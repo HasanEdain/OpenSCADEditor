@@ -37,9 +37,9 @@ parser, whose rendering attributes don't redraw by themselves, `Spikes/EditorNat
 view (`decide-coloring-mechanism`, `25c9c29`); the parser checked against
 BOSL2, BOSL, NopSCADlib and MCAD at pinned commits (`library-parse-check`, `cf597e1`); files a model uses read through
 folders granted on demand (`decide-file-access`, `f8cc5a0`); a use/include's file found as OpenSCAD
-finds it, with the folder whose grant covers it (`library-search`, `90fe558`).
+finds it, with the folder whose grant covers it (`library-search`, `90fe558`); every name and message knows its file
+(`source-files`, `1ccd840`).
 
-- [ ] `source-files` — every position, binding, use and diagnostic names its file as well as its place, so names and messages from different files can't collide; a single file behaves as now.
 - [ ] `scope-across-files` — `include` and `use` in scope resolution, as OpenSCAD 2026.10.31 does them (probed): an `include` splices the file's statements into the including scope, its assignments merging (last wins, with the cross-file overwrite message `"x" was assigned on line 1 of "c.scad" but was overwritten`); a `use` adds the file's functions and modules, not its variables, after local definitions, a later `use` winning, not transitively (a used file's own `include`s come along); a file including itself is included once more, then `Can't find include file`; missing files are `Can't open library 'x'.` and `Can't find include file 'x'.`; messages in another file name it. Files are found through `library-search`.
 - [ ] `library-cache` — parse each library file once and reuse its tree until the file changes (by path and modification date), so a document using BOSL2 (about 70 files, 98,000 lines) reanalyses only itself.
 - [ ] `evaluate-libraries` — evaluation across files: a used function runs in its own file's scope and sees its file's variables; an included file's statements run where they are spliced; errors and warnings in another file name it. The `Use` and `Include` fixtures' asserts then pass.
