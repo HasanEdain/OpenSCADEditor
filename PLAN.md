@@ -9,9 +9,10 @@ open-source portfolio piece. The author drives it, writing `.scad` by hand.
 settled and recorded in their homes (README, ARCHITECTURE, ENGINEERING_LOCAL).
 **Status:** open.
 
-Done so far: release intent (App Store, open source), native editor, in-house
-parser, and the first refactorings decided. Fold marks are added once this is
-committed.
+Done so far: release intent decided, App Store and open source
+(`decide-release-intent`, `800236c`); native editor (`decide-editor-engine`,
+`800236c`); in-house parser (`decide-parser`, `800236c`); first refactorings
+chosen (`decide-refactorings`, `800236c`).
 
 - [ ] `spike-render-cli` — render a real classroom `.scad` file through the `openscad` command-line tool from a sandboxed app, both user-installed (located by the user through an open panel) and bundled as a helper. Record whether each works, and render time per backend (CGAL, Manifold).
 - [ ] `spike-render-wasm` — render the same file with OpenSCAD's WebAssembly build inside a `WKWebView`. Record whether it works sandboxed, and its render time.
