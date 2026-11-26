@@ -28,9 +28,9 @@ generic lossless tree (`parser-syntax-tree`, `658c581`); expressions
 (`parser-statements`, `7b5a999`); errors on OpenSCAD's lines (`parser-errors`, `cb96687`); the shared
 fixture-run method (`fixture-run-method`, `403b95f`); names resolved as OpenSCAD
 resolves them (`scope-bindings`, `c249cb6`); OpenSCAD's warnings about names, on its lines
-(`scope-warnings`, `58fd90f`).
+(`scope-warnings`, `58fd90f`); expressions evaluated to OpenSCAD's values, with every
+pure built-in and the top-level asserts checked (`evaluate-expressions`, `d592982`).
 
-- [ ] `evaluate-expressions` — evaluate expressions to OpenSCAD's values: undef, bool, number (`Double`), string, vector, range and function literal (objects later). Every pure built-in function; `textmetrics`, `fontmetrics`, `dxf_dim`, `dxf_cross` and `rands` say they aren't supported. A failing assert is an ERROR on its line, in OpenSCAD's words. The fixture-run method checks the top-level asserts.
 - [ ] `evaluate-statements` — run the statements without geometry: module calls with their arguments, `$` variables passed by call, `$children`, `$parent_modules` and `parent_module()`, `for`, `if` and `let`, so the asserts in bodies are checked too.
 - [ ] `evaluate-warnings` — OpenSCAD's warnings from evaluation (such as `undefined operation`), on its lines, checked by the fixture-run method.
 - [ ] `spike-editor-native` — TextKit 2 `NSTextView` on the fixture `Engine/Benchmark/BenchmarkComplex.scad`: coloring, bracket pairing and folding, driven by the parser. APIs confirmed: rendering attributes on `NSTextLayoutManager` (`setRenderingAttributes`, `renderingAttributesValidator`) for color and pair highlights, and `NSTextContentManagerDelegate.textContentManager(_:shouldEnumerate:options:)` to hide folded paragraphs.
