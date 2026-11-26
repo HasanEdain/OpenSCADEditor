@@ -61,3 +61,11 @@
   that OpenSCAD's log and our editor report exactly the marked lines; a
   warning or error on an unmarked line is a failure. **Why:** the answer sits
   on the line it describes, and an unexpected message can't pass unnoticed.
+- **What a fixture can't say about itself is an optional expectation passed
+  to the shared fixture-run method**, in test code: for example, which
+  definition a use of a name resolves to. Every run still checks what the file
+  carries (it parses, its asserts pass, its geometry matches `Golden/`, its
+  messages match its `// expect:` lines). The method's shape is designed with
+  `parser`. **Why:** fixtures stay plain OpenSCAD, and an expectation is typed
+  code. An edit that leaves an expectation pointing at nothing fails at once,
+  so keeping the answer apart from the file costs nothing silent.
