@@ -140,9 +140,9 @@ folder beside the fixtures that use it.
 
 ## Errors (`Errors/`)
 
-- [ ] `SyntaxError.scad` — one missing semicolon.
-- [ ] `UndefinedModule.scad` — a call to a module that doesn't exist.
-- [ ] `UndefinedVariable.scad` — a use of an undefined variable.
+- [x] `SyntaxError.scad` — one missing semicolon.
+- [x] `UndefinedModule.scad` — a call to a module that doesn't exist.
+- [x] `UndefinedVariable.scad` — a use of an undefined variable.
 
 ## Native preview boundary (`NativePreview/`)
 

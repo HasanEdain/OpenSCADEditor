@@ -73,3 +73,8 @@ Scope/ModuleScope.scad
 Refactoring/ExtractTarget.scad
 Refactoring/InlineTarget.scad
 Refactoring/InlineShadowed.scad
+
+# Errors
+Errors/SyntaxError.scad
+Errors/UndefinedModule.scad
+Errors/UndefinedVariable.scad
