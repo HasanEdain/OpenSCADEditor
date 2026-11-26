@@ -11,7 +11,7 @@ nonisolated extension Evaluator {
         if case .binding(let range) = use.resolution, let module = frame.module(for: range) {
             try invoke(module, named: use.name, arguments, child: child, from: frame, at: call.range)
         } else if use.name == BuiltinNames.childrenModule {
-            try runChildren(arguments, in: frame)
+            try runChildren(arguments, in: frame, at: call.range)
         } else if use.name == BuiltinNames.loopModule {
             let bindings = arguments?.nodes.filter { $0.kind == .argument } ?? []
             try loop(bindings[...], child: child, in: frame)
@@ -43,7 +43,8 @@ nonisolated extension Evaluator {
         }
         let statements = child.map { $0.kind == .block ? ScopeResolver.statements(in: $0.nodes) : [$0] } ?? []
         let invocation = ModuleInvocation(name: name, statements: statements, callSite: caller)
-        let frame = try bind(module.parameters, definedIn: module.frame, arguments, from: caller, invocation: invocation)
+        let frame = try bind(module.parameters, definedIn: module.frame, arguments, from: caller,
+                             invocation: invocation, at: range)
         frame.setSpecial(.number(Double(invocation.instantiations.count)), name: BuiltinNames.childrenVariable)
         frame.setSpecial(.number(Double(moduleStack.count)), name: BuiltinNames.parentModulesVariable)
         try runChild(module.body, in: frame)
@@ -51,25 +52,31 @@ nonisolated extension Evaluator {
 
     /// `children()`, `children(i)`, `children([i, j])`, `children([a : b])`:
     /// the call's children, each index's integer part; any other argument,
-    /// or an index outside them, runs nothing for it. They run where they
+    /// or an index outside them, runs nothing for it, with OpenSCAD's message. They run where they
     /// were written, with this module's `$` variables, and with whichever
     /// of their scope's assignments they need.
-    private func runChildren(_ arguments: SyntaxNode?, in frame: EvaluationFrame) throws {
+    private func runChildren(_ arguments: SyntaxNode?, in frame: EvaluationFrame, at range: SourceRange) throws {
         guard let invocation = frame.enclosingInvocation else { return }
         let children = invocation.instantiations
         let selected: [Value]
-        switch try self.arguments(arguments, in: frame).positional.first {
+        let argument = try self.arguments(arguments, in: frame).positional.first
+        switch argument {
         case nil: selected = children.indices.map { .number(Double($0)) }
         case .number(let index)?: selected = [.number(index)]
         case .vector(let indices)?: selected = indices
         case .range(let range)?: selected = range.values?.map(Value.number) ?? []
-        default: return
+        case let other?:
+            warn("Bad parameter type (\(other.echoed)) for children, only accept: empty, number, vector, range", at: range)
+            return
         }
         let selection = selected.compactMap { $0.number.flatMap(Value.integer).flatMap { Int(exactly: $0) } }
         let scope = EvaluationFrame(parent: invocation.callSite, caller: frame)
         try enter(invocation.statements, in: scope)
         for index in selection {
-            guard let statement = children[safe: index] else { continue }
+            guard let statement = children[safe: index] else {
+                warn("Children index (\(index)) out of bounds (\(children.count) children)", at: range)
+                continue
+            }
             try run(statement, in: scope)
         }
     }

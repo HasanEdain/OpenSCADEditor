@@ -19,7 +19,7 @@ nonisolated extension Evaluator {
             return try branch.map { try elements($0, in: frame) } ?? []
         case .comprehensionEach:
             guard let operand = parts.first else { return [] }
-            return try elements(operand, in: frame).flatMap { $0.iterated ?? [] }
+            return try elements(operand, in: frame).flatMap { iterated($0, at: node) }
         case .comprehensionLet:
             let (body, inner) = try prelude(node, in: frame)
             return try body.map { try elements($0, in: inner) } ?? []
@@ -45,7 +45,7 @@ nonisolated extension Evaluator {
         let source = try binding.nodes.first.map { try evaluate($0, in: frame) } ?? .undef
         let name = ScopeResolver.argumentName(binding)
         var result: [Value] = []
-        for item in source.iterated ?? [] {
+        for item in iterated(source, at: binding) {
             let inner = EvaluationFrame(parent: frame)
             if let name { inner.set(item, for: name.range, name: text(name)) }
             result += try loop(bindings.dropFirst(), body: body, in: inner)

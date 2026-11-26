@@ -1,15 +1,17 @@
 import Foundation
 
 /// OpenSCAD 2026.10.31's operators on values (checked by running it). An
-/// operation on types it doesn't take is `undef`; OpenSCAD also warns.
+/// operation on types it doesn't take is `undef`; `Value+OperatorWarnings`
+/// adds the warnings OpenSCAD gives.
 nonisolated extension Value {
 
-    /// A binary operator other than `&&` and `||`, which short-circuit.
+    /// A binary operator other than `&&` and `||`, which short-circuit,
+    /// without warnings, as an element of a vector is worked out.
     static func binary(_ symbol: Symbol, _ left: Value, _ right: Value) -> Value {
         switch symbol {
         case .plus: add(left, right, +)
         case .minus: add(left, right, -)
-        case .star: multiply(left, right)
+        case .star: multiply(left, right) { _ in }
         case .slash: divide(left, right)
         case .percent: numeric(left, right) { fmod($0, $1) }
         case .caret: numeric(left, right) { pow($0, $1) }

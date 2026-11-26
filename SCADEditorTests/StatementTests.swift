@@ -4,12 +4,13 @@ import Testing
 
 /// Statements and module calls, each rule as OpenSCAD 2026.10.31 showed it
 /// by running it. Each program passes only if every assert in it holds, so
-/// a rule that breaks shows as a failed assert on its line.
+/// a rule that breaks shows as a failed assert on its line. Warnings are
+/// `EvaluationWarningTests`' business, so they aren't counted here.
 @Suite("Statements — modules, children and control flow as OpenSCAD runs them")
 struct StatementTests {
 
     private func holds(_ program: String, sourceLocation: SourceLocation = #_sourceLocation) async {
-        #expect(await Evaluate.diagnostics(program).isEmpty, sourceLocation: sourceLocation)
+        #expect(await Evaluate.errors(program).isEmpty, sourceLocation: sourceLocation)
     }
 
     @Test func assertsInBodiesRun() async {

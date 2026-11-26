@@ -74,7 +74,8 @@ struct BuiltinFunctionTests {
         ("lookup(1.5, [[1, 10], [2, 20]])", "15"), ("lookup(0, [[1, 10], [2, 20]])", "10"),
         ("lookup(5, [[1, 10], [2, 20]])", "20"), ("lookup(3, [[1, 10], [5, 50], [2, 20]])", "30"),
         ("lookup(1.5, [[2, 20], [1, 10]])", "15"), ("lookup(1, [])", "undef"), ("lookup(1, [[1, 2, 3]])", "undef"),
-        ("lookup(\"a\", [[1, 2]])", "undef"),
+        ("lookup(\"a\", [[1, 2]])", "undef"), ("lookup(1, [[1, 2], [3]])", "2"), ("lookup(1, [[1, 2], [3, \"a\"]])", "2"),
+        ("abs(1, 2)", "undef"), ("is_num(1, 2)", "undef"), ("version_num(1)", "undef"), ("log(10)", "1"),
     ]
 
     static let textAndTypesCases: [(String, String)] = [

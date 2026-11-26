@@ -71,7 +71,7 @@ nonisolated extension Evaluator {
         }
         let source = try binding.nodes.first.map { try evaluate($0, in: frame) } ?? .undef
         let name = ScopeResolver.argumentName(binding)
-        for item in source.iterated ?? [] {
+        for item in iterated(source, at: binding) {
             let inner = EvaluationFrame(parent: frame)
             if let name { inner.set(item, for: name.range, name: text(name)) }
             try loop(bindings.dropFirst(), child: child, in: inner)

@@ -3,9 +3,9 @@ import Foundation
 /// The built-ins on strings and characters.
 nonisolated extension BuiltinFunctions {
 
-    static let text: [String: ([Value]) -> Value] = [
-        "str": { .string($0.map(\.text).joined()) },
-        "chr": { .string($0.map(characters).joined()) },
+    static let text: [String: (BuiltinCall) -> Value] = [
+        "str": { .string($0.arguments.map(\.text).joined()) },
+        "chr": { .string($0.arguments.map(characters).joined()) },
         "ord": ord,
     ]
 
@@ -25,8 +25,8 @@ nonisolated extension BuiltinFunctions {
     }
 
     /// The code point of a string's first character.
-    private static func ord(_ arguments: [Value]) -> Value {
-        guard case .string(let text)? = arguments.first, let first = text.unicodeScalars.first else { return .undef }
+    private static func ord(_ call: BuiltinCall) -> Value {
+        guard call.expect(1), let text = call.string(0), let first = text.unicodeScalars.first else { return .undef }
         return .number(Double(first.value))
     }
 }

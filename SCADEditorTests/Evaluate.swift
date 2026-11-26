@@ -25,4 +25,10 @@ enum Evaluate {
     static func diagnostics(_ text: String) async -> [String] {
         await Evaluation.run(Parser.parse(SourceText(text))).diagnostics.map { "\($0.line): \($0.message)" }
     }
+
+    /// The errors only, for tests about what stops evaluation.
+    static func errors(_ text: String) async -> [String] {
+        await Evaluation.run(Parser.parse(SourceText(text))).diagnostics
+            .filter { $0.severity == .error }.map { "\($0.line): \($0.message)" }
+    }
 }

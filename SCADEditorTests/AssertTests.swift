@@ -36,7 +36,7 @@ struct AssertTests {
     @Test(arguments: writesTheConditionBackAsOpenSCADDoesCases)
     func writesTheConditionBackAsOpenSCADDoes(_ expression: String, _ printed: String) async {
         let prelude = "a=false;b=0;c=0;v=[1];f=function() 1;g=f;\n"
-        #expect(await Evaluate.diagnostics(prelude + "assert((\(expression)) && false);")
+        #expect(await Evaluate.errors(prelude + "assert((\(expression)) && false);")
                 == ["2: Assertion '(\(printed) && false)' failed"])
     }
 

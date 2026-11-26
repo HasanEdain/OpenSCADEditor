@@ -14,11 +14,14 @@ import Foundation
 ///   list per element.
 ///
 /// `num` 0 or less means every match. A bool or `undef` match is `undef`.
+/// Searching for a string's characters among rows that aren't all vectors
+/// warns at the first that isn't, and finds nothing.
 nonisolated enum Search {
 
     private static let defaultMatches = 1
 
-    static func search(_ arguments: [Value]) -> Value {
+    static func search(_ call: BuiltinCall) -> Value {
+        let arguments = call.arguments
         guard let match = arguments.first, let table = arguments[safe: 1] else { return .undef }
         let limit = arguments[safe: 2]?.number.flatMap(Value.integer).flatMap { Int(exactly: $0) } ?? defaultMatches
         let column = arguments[safe: 3]?.number.flatMap(Value.integer).flatMap { Int(exactly: $0) } ?? 0
@@ -33,7 +36,11 @@ nonisolated enum Search {
             return .vector(indices(of: match, in: rows, column: column, limit: limit).map(index))
         case .string(let text):
             let isText = if case .string = table { true } else { false }
-            guard isText || rows.allSatisfy({ if case .vector = $0 { true } else { false } }) else { return .vector([]) }
+            if !isText, let bad = rows.firstIndex(where: { if case .vector = $0 { false } else { true } }) {
+                call.warn("Invalid entry in search vector at index \(bad), required number of values in the entry: 1. "
+                          + "Invalid entry: \(rows[bad].echoed)")
+                return .vector([])
+            }
             let found = text.unicodeScalars.map {
                 indices(of: .string(String($0)), in: rows, column: column, limit: limit)
             }

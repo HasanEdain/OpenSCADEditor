@@ -5,7 +5,7 @@ import Foundation
 /// is 0.5, `cos(90)` is 0).
 nonisolated extension BuiltinFunctions {
 
-    static let math: [String: ([Value]) -> Value] = [
+    static let math: [String: (BuiltinCall) -> Value] = [
         "abs": unary { abs($0) },
         "sign": unary { $0 > 0 ? 1 : $0 < 0 ? -1 : 0 },
         "floor": unary { $0.rounded(.down) },
@@ -14,9 +14,10 @@ nonisolated extension BuiltinFunctions {
         "sqrt": unary { sqrt($0) },
         "exp": unary { exp($0) },
         "ln": unary { Foundation.log($0) },
-        "log": { arguments in
-            arguments.count == 2 ? binary { Foundation.log($1) / Foundation.log($0) }(arguments)
-                                 : unary { log10($0) }(arguments)
+        "log": { call in
+            guard call.expect(1 ... 2, saying: "2") else { return .undef }
+            return call.arguments.count == 2 ? binary(countChecked: true) { Foundation.log($1) / Foundation.log($0) }(call)
+                                             : unary(countChecked: true) { log10($0) }(call)
         },
         "pow": binary { pow($0, $1) },
         "sin": unary(sinDegrees),
@@ -28,13 +29,20 @@ nonisolated extension BuiltinFunctions {
         "atan2": binary { degrees(atan2($0, $1)) },
     ]
 
-    private static func unary(_ operation: @escaping (Double) -> Double) -> ([Value]) -> Value {
-        { arguments in arguments.first?.number.map { .number(operation($0)) } ?? .undef }
+    /// One number. `countChecked` when the caller has checked the count
+    /// itself, as `log`, which takes one or two, does.
+    private static func unary(countChecked: Bool = false,
+                              _ operation: @escaping (Double) -> Double) -> (BuiltinCall) -> Value {
+        { call in
+            guard countChecked || call.expect(1), let x = call.number(0) else { return .undef }
+            return .number(operation(x))
+        }
     }
 
-    private static func binary(_ operation: @escaping (Double, Double) -> Double) -> ([Value]) -> Value {
-        { arguments in
-            guard let a = arguments[safe: 0]?.number, let b = arguments[safe: 1]?.number else { return .undef }
+    private static func binary(countChecked: Bool = false,
+                               _ operation: @escaping (Double, Double) -> Double) -> (BuiltinCall) -> Value {
+        { call in
+            guard countChecked || call.expect(2), let a = call.number(0), let b = call.number(1) else { return .undef }
             return .number(operation(a, b))
         }
     }

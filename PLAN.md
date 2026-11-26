@@ -32,7 +32,7 @@ resolves them (`scope-bindings`, `c249cb6`); OpenSCAD's warnings about names, on
 pure built-in and the top-level asserts checked (`evaluate-expressions`, `d592982`); statements
 run as OpenSCAD runs them, so every assert is checked (`evaluate-statements`, `aa392c0`).
 
-- [ ] `evaluate-warnings` — OpenSCAD's warnings from evaluation (such as `undefined operation`), on its lines, checked by the fixture-run method.
+- [ ] `evaluate-warnings` — OpenSCAD's warnings from evaluating values, in its words and on its lines: undefined operations, built-in functions' arguments, ranges, vector lengths, string escapes, `children()` and `parent_module()` indices, and calls' arguments; checked by the fixture-run method. Built-in modules' arguments are `evaluate-module-warnings`.
 - [ ] `spike-editor-native` — TextKit 2 `NSTextView` on the fixture `Engine/Benchmark/BenchmarkComplex.scad`: coloring, bracket pairing and folding, driven by the parser. APIs confirmed: rendering attributes on `NSTextLayoutManager` (`setRenderingAttributes`, `renderingAttributesValidator`) for color and pair highlights, and `NSTextContentManagerDelegate.textContentManager(_:shouldEnumerate:options:)` to hide folded paragraphs.
 - [ ] `decide-file-access` — how the app gets read access to the files a document `use`s and `include`s, and to OpenSCAD's library folders, when opening a single file grants only that file (`Spikes/RenderCLI.md`): for example, asking once for the document's folder, a project-folder model, or a list of granted folders remembered as bookmarks.
 - [ ] `evaluate-libraries` — read the files a document `use`s and `include`s, through the access `decide-file-access` chose, so `use` brings in their functions and modules and `include` everything; the `Use` and `Include` fixtures' asserts then pass (tests read the libraries from `Fixtures/`).
@@ -84,6 +84,7 @@ the preview can be diffed against OpenSCAD's render. Export stays with OpenSCAD.
 
 - [ ] `engine-adopt` — once the engine works in its harness (the *Boolean engine* milestone in `~Programming/3DBooleanRender/PLAN.md`, which tracks all engine work), move `MeshBooleanKit` from `~Programming/3DBooleanRender/Packages` to `~Packages` as its own repo, and depend on it by branch. The harness then repoints to it (`repoint-to-packages` there).
 - [ ] `preview-evaluate` — evaluate the parse tree to the engine's `CSGTreeV1`; unsupported nodes are reported with the source range of the operation that caused them.
+- [ ] `evaluate-module-warnings` — OpenSCAD's warnings about built-in modules' arguments (such as `Unable to convert translate(undef) parameter to a vec3 or vec2 of numbers`), on its lines, from the argument reading `preview-evaluate` builds; checked by the fixture-run method.
 - [ ] `preview-boundary-coloring` — color every unsupported subtree, each linked to the line of its causing operation.
 - [ ] `preview-view` — show the native preview in the mesh viewer.
 - [ ] `preview-diff` — compare the native preview with OpenSCAD's render: images from fixed views, plus the volume of the geometric difference.

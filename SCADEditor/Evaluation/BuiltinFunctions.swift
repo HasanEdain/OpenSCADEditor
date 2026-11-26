@@ -2,7 +2,7 @@ import Foundation
 
 /// OpenSCAD 2026.10.31's built-in functions, each as it behaves there
 /// (checked by running it). A function given arguments it doesn't take
-/// returns `undef`; OpenSCAD also warns.
+/// warns as OpenSCAD does and returns `undef`.
 nonisolated enum BuiltinFunctions {
 
     /// Built-ins the editor doesn't evaluate: they need fonts or files, or
@@ -18,22 +18,33 @@ nonisolated enum BuiltinFunctions {
 
     /// The value of the built-in `name` on `arguments`, or `nil` when there is
     /// no such built-in.
-    static func call(_ name: String, _ arguments: [Value]) -> Value? {
-        if let function = math[name] { return function(arguments) }
-        if let function = lists[name] { return function(arguments) }
-        if let function = text[name] { return function(arguments) }
+    static func call(_ name: String, _ arguments: [Value], warn: @escaping Warn) -> Value? {
+        let call = BuiltinCall(name: name, arguments: arguments, warn: warn)
+        if let function = math[name] ?? lists[name] ?? text[name] ?? types[name] { return function(call) }
         switch name {
-        case "is_undef": return .bool(arguments.first == .undef || arguments.isEmpty)
-        case "is_bool": return .bool(arguments.first.map { if case .bool = $0 { true } else { false } } ?? false)
-        case "is_num": return .bool(arguments.first?.number.map { !$0.isNaN } ?? false)
-        case "is_string": return .bool(arguments.first.map { if case .string = $0 { true } else { false } } ?? false)
-        case "is_list": return .bool(arguments.first.map { if case .vector = $0 { true } else { false } } ?? false)
-        case "is_function": return .bool(arguments.first.map { if case .function = $0 { true } else { false } } ?? false)
-        case "is_object": return .bool(false)
         case "version": return .vector(version.map(Value.number))
-        case "version_num": return .number(version.reduce(0) { $0 * versionPartScale + $1 })
-        case "search": return Search.search(arguments)
+        // With arguments, OpenSCAD's `version_num` is `undef`, silently.
+        case "version_num": return arguments.isEmpty ? .number(version.reduce(0) { $0 * versionPartScale + $1 }) : .undef
+        case "search": return Search.search(call)
         default: return nil
+        }
+    }
+
+    /// The `is_` tests: exactly one argument, and its type.
+    private static let types: [String: (BuiltinCall) -> Value] = [
+        "is_undef": test { $0 == .undef },
+        "is_bool": test { if case .bool = $0 { true } else { false } },
+        "is_num": test { $0.number.map { !$0.isNaN } ?? false },
+        "is_string": test { if case .string = $0 { true } else { false } },
+        "is_list": test { if case .vector = $0 { true } else { false } },
+        "is_function": test { if case .function = $0 { true } else { false } },
+        "is_object": test { _ in false },
+    ]
+
+    private static func test(_ isMatch: @escaping (Value) -> Bool) -> (BuiltinCall) -> Value {
+        { call in
+            guard call.expect(1), let value = call.arguments.first else { return .undef }
+            return .bool(isMatch(value))
         }
     }
 

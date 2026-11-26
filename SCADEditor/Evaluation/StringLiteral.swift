@@ -18,10 +18,16 @@ nonisolated enum StringLiteral {
     /// The value of the literal `token`, quotes included; an unterminated
     /// literal has no closing quote to drop.
     static func value(of token: String) -> String {
+        read(token).value
+    }
+
+    /// The value, and how many escapes in it OpenSCAD calls undefined.
+    static func read(_ token: String) -> (value: String, undefinedEscapes: Int) {
         var scalars = Array(token.unicodeScalars)
         if scalars.first == "\"" { scalars.removeFirst() }
         if scalars.last == "\"", !endsInEscapedQuote(scalars) { scalars.removeLast() }
         var result = String.UnicodeScalarView()
+        var undefinedEscapes = 0
         var index = 0
         while index < scalars.count {
             let scalar = scalars[index]
@@ -44,11 +50,15 @@ nonisolated enum StringLiteral {
                     index += length
                 } else {
                     result.append(marker)
+                    undefinedEscapes += 1
                 }
-            default: result.append(marker)
+            case "\\", "\"": result.append(marker)
+            default:
+                result.append(marker)
+                undefinedEscapes += 1
             }
         }
-        return String(result)
+        return (String(result), undefinedEscapes)
     }
 
     private static func hex(_ scalars: [Unicode.Scalar], from start: Int, length: Int) -> UInt32? {

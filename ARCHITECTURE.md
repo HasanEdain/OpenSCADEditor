@@ -251,12 +251,38 @@ hosted in it. Engineering rules that bind future code are in
   and their reflections, and `asin`/`acos` of the values those give; radians
   as `x * (π / 180)`, matching it bit for bit), `len`, `concat`, `min`,
   `max`, `norm`, `cross`, `lookup` (interpolating between the nearest keys
-  either side, in any order), `str`, `chr`, `ord`, **`Search`** (`search`,
+  either side, in any order; the first entry must be a pair, a later one
+  that isn't is skipped), `str`, `chr`, `ord`, **`Search`** (`search`,
   by what is sought: a number, a string's characters, or a vector's
-  elements), the `is_` tests, `version` and `version_num`. `textmetrics`,
+  elements), the `is_` tests (exactly one argument), `version` and
+  `version_num` (`undef` given any argument). `textmetrics`,
   `fontmetrics`, `dxf_dim`, `dxf_cross` and `rands` are `undef` with a
   warning that the editor doesn't evaluate them. Built-ins take arguments by
   position.
+- **Warnings** from evaluation use OpenSCAD's exact words (each probed) and
+  land on the line where the expression, call or statement starts; every
+  occurrence is reported, as OpenSCAD prints them.
+  - **Operators** (`Value+OperatorWarnings`): `undefined operation (string +
+    number)` for a pair of types an operator doesn't take, `operation
+    undefined (undefined < undefined)` for two `undef`s compared;
+    element-by-element work on vectors stays silent, as in OpenSCAD.
+    `Value+Multiply` checks a vector product's sizes, then its contents, with
+    OpenSCAD's messages (vector-by-matrix ones twice, as OpenSCAD prints them).
+  - **Built-in functions** read their arguments through **`BuiltinCall`**:
+    a wrong count is `f() number of parameters does not match: expected N,
+    found M`, a wrong type `f() parameter could not be converted: argument
+    i: expected T, found T (value)`, and the result `undef`. `norm`, `cross`,
+    `search` and `parent_module` have their own messages.
+  - **Ranges** warn as they are made when they step away from their end, and
+    `Bad range parameter in for statement: too many elements (N)` when a
+    `for` or `each` would step through too many.
+  - **Calls** warn about extra unnamed arguments, a named one that sets no
+    parameter, and one that overrides a positional one; calling a value that
+    isn't a function is `Ignoring unknown function 'x'`. `children()` warns
+    about an index outside the children or an argument of the wrong type.
+  - `Undefined escape sequence` is found when the file is read, in all code
+    (`SyntaxTree.escapeWarnings`, from **`StringLiteral.read`**).
+  - Built-in modules' argument checks are `evaluate-module-warnings`.
 - `BuiltinNames.specialDefaults` gives each `$` variable's value when
   nothing sets it (`$fn` 0, `$fa` 12, `$fs` 2, `$t` 0, `$vpr`, `$vpt`,
   `$vpd`, `$vpf`).
@@ -269,9 +295,9 @@ hosted in it. Engineering rules that bind future code are in
   what the file carries: it reprints exactly; the parser's and the
   evaluator's errors are on exactly its `// expect: ERROR` lines, so a
   failing assert anywhere that runs fails it; and the warnings and deprecations about
-  names are on exactly its `WARNING` and `DEPRECATED` lines (a `(no line)`
-  marker comes from rendering and isn't compared). Later leaves add
-  evaluation's warnings (`evaluate-warnings`) and geometry against `Golden/` (`preview-evaluate`).
+  names, string escapes and evaluation are on exactly its `WARNING` and
+  `DEPRECATED` lines (a `(no line)` marker comes from rendering and isn't
+  compared). A later leaf adds geometry against `Golden/` (`preview-evaluate`).
   The `Use` and `Include` fixtures run as known issues until
   `evaluate-libraries` reads their library.
 - **`Fixture`** loads one file below `Fixtures/` (`allPaths` lists all 114),
@@ -313,7 +339,7 @@ Results: `Spikes/RenderCLI.md`.
 ## Planned
 
 - **Document editing** — Tool: SwiftUI document APIs and the AppKit text system (TextKit 2). Leaves: `spike-editor-native`, `editor-document`, `first-launch-examples`.
-- **Parsing, scope resolution and evaluation** — Tool: in-repo code, in the app target. Leaves: `evaluate-warnings`, `evaluate-libraries`.
+- **Parsing, scope resolution and evaluation** — Tool: in-repo code, in the app target. Leaves: `evaluate-libraries`, `evaluate-module-warnings`.
 - **Language features** (coloring, presentation mode, folding, pairing, completion) — Tool: in-repo code. Leaves: `syntax-coloring`, `teaching-presentation`, `folding-pairing`, `autofill`.
 - **Refactoring and scope warnings** — Tool: in-repo code. Leaves: `refactor-rename`, `scope-shadow-detect`, `refactor-extract`, `refactor-inline`, `refactor-cross-file`.
 - **Rendering** — Tool: OpenSCAD, the user's own install, through its command-line tool. Leaves: `openscad-locate`, `confirm-app-review-openscad`, `render-pipeline`.

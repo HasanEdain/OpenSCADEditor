@@ -26,9 +26,17 @@ nonisolated extension Evaluator {
             guard let function = frame.function(for: range) else { return .undef }
             return try invoke(function, arguments, from: frame, name: use.name, at: node.range)
         }
-        guard case .function(let function) = try evaluate(callee, in: frame) else { return .undef }
-        let name = callee.kind == .name ? callee.significantTokens.first.map(text) ?? "" : ""
-        return try invoke(function, arguments, from: frame, name: name, at: node.range)
+        let name = callee.kind == .name ? callee.significantTokens.first.map(text) : nil
+        let value = try evaluate(callee, in: frame)
+        guard case .function(let function) = value else {
+            if let name {
+                warn("Ignoring unknown function '\(name)'", at: node.range)
+            } else {
+                warn("Can't call function on \(value.typeName)", at: node.range)
+            }
+            return .undef
+        }
+        return try invoke(function, arguments, from: frame, name: name ?? "", at: node.range)
     }
 
     func invoke(_ function: FunctionValue, _ arguments: SyntaxNode?, from caller: EvaluationFrame,
@@ -38,7 +46,7 @@ nonisolated extension Evaluator {
         }
         callDepth += 1
         defer { callDepth -= 1 }
-        var frame = try bind(function.parameters, definedIn: function.frame, arguments, from: caller)
+        var frame = try bind(function.parameters, definedIn: function.frame, arguments, from: caller, at: range)
         var calls = 1
         while true {
             guard let body = function.body else { return .undef }
@@ -50,7 +58,7 @@ nonisolated extension Evaluator {
                 guard calls <= Self.maximumTailCalls else {
                     throw EvaluationError(message: EvaluationError.recursion(name), range: callRange)
                 }
-                frame = try bind(function.parameters, definedIn: function.frame, next, from: argumentFrame)
+                frame = try bind(function.parameters, definedIn: function.frame, next, from: argumentFrame, at: callRange)
             }
         }
     }
@@ -84,10 +92,14 @@ nonisolated extension Evaluator {
     /// A frame for one call of a function or module: each parameter's value
     /// from its named argument, else its position's, else its default
     /// (evaluated where it was defined), else `undef`; and the `$` variables
-    /// the call passes.
+    /// the call passes. Warns, at `range`, as OpenSCAD does about arguments
+    /// that set no parameter or one already set.
     func bind(_ parameters: [SyntaxNode], definedIn definition: EvaluationFrame, _ list: SyntaxNode?,
-              from caller: EvaluationFrame, invocation: ModuleInvocation? = nil) throws -> EvaluationFrame {
+              from caller: EvaluationFrame, invocation: ModuleInvocation? = nil,
+              at range: SourceRange) throws -> EvaluationFrame {
         let (positional, named) = try arguments(list, in: caller)
+        warnAboutArguments(positional: positional.count, named: named.map(\.name),
+                           parameters: parameters.compactMap { $0.significantTokens.first.map(text) }, at: range)
         let frame = EvaluationFrame(parent: definition, caller: caller, invocation: invocation)
         var parameterNames: Set<String> = []
         for (position, parameter) in parameters.enumerated() {
@@ -110,6 +122,17 @@ nonisolated extension Evaluator {
             frame.setSpecial(argument.value, name: argument.name)
         }
         return frame
+    }
+
+    private func warnAboutArguments(positional: Int, named: [String], parameters: [String], at range: SourceRange) {
+        if positional > parameters.count { warn("Too many unnamed arguments supplied", at: range) }
+        for name in named where !name.hasPrefix("$") {
+            guard let position = parameters.firstIndex(of: name) else {
+                warn("variable \"\(name)\" not specified as parameter", at: range)
+                continue
+            }
+            if position < positional { warn("argument \"\(name)\" overrides positional argument", at: range) }
+        }
     }
 
     /// A call's argument values, unnamed in order and named by name.

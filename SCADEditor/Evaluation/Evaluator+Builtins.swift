@@ -11,15 +11,32 @@ nonisolated extension Evaluator {
             warn(BuiltinFunctions.unsupportedMessage(name), at: range)
             return .undef
         }
-        if name == BuiltinNames.parentModuleFunction { return parentModule(positional.first) }
-        return BuiltinFunctions.call(name, positional) ?? .undef
+        let warnHere: Warn = { message in self.warn(message, at: range) }
+        if name == BuiltinNames.parentModuleFunction {
+            return parentModule(BuiltinCall(name: name, arguments: positional, warn: warnHere))
+        }
+        return BuiltinFunctions.call(name, positional, warn: warnHere) ?? .undef
     }
 
     /// `parent_module(n)`: the name of the user-defined module `n` calls out
-    /// from the innermost (0, the default); `undef` past the outermost.
-    private func parentModule(_ argument: Value?) -> Value {
-        let depth = argument.map { $0.number.flatMap(Value.integer).flatMap { Int(exactly: $0) } } ?? 0
-        guard let depth, depth >= 0 else { return .undef }
-        return moduleStack[safe: moduleStack.count - 1 - depth].map(Value.string) ?? .undef
+    /// from the innermost (0, the default); `undef`, with OpenSCAD's
+    /// message, below 0 or past the outermost.
+    private func parentModule(_ call: BuiltinCall) -> Value {
+        guard call.expect(0 ... 1, saying: "1") else { return .undef }
+        var depth = 0
+        if !call.arguments.isEmpty {
+            guard let number = call.number(0) else { return .undef }
+            guard let whole = Value.integer(number).flatMap({ Int(exactly: $0) }) else { return .undef }
+            depth = whole
+        }
+        guard depth >= 0 else {
+            call.warn("Negative parent module index (\(depth)) not allowed")
+            return .undef
+        }
+        guard let name = moduleStack[safe: moduleStack.count - 1 - depth] else {
+            call.warn("Parent module index (\(depth)) greater than the number of modules on the stack")
+            return .undef
+        }
+        return .string(name)
     }
 }

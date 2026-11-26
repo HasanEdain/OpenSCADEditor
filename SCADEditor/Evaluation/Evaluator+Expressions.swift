@@ -15,7 +15,7 @@ nonisolated extension Evaluator {
         case .vector:
             return .vector(try parts.flatMap { try elements($0, in: frame) })
         case .range:
-            return try range(parts, in: frame)
+            return try range(parts, in: frame, at: node)
         case .index:
             guard let target = parts[safe: 0], let index = parts[safe: 1] else { return .undef }
             return Self.index(try evaluate(target, in: frame), try evaluate(index, in: frame))
@@ -26,7 +26,7 @@ nonisolated extension Evaluator {
             return try call(node, in: frame)
         case .unary:
             guard let unary = UnaryExpression(node) else { return .undef }
-            return Value.unary(unary.operator, try evaluate(unary.operand, in: frame))
+            return Value.unary(unary.operator, try evaluate(unary.operand, in: frame), warn: warner(at: node))
         case .binary:
             return try binary(node, in: frame)
         case .conditional:
@@ -61,18 +61,36 @@ nonisolated extension Evaluator {
         switch binary.operator {
         case .and: return .bool(left.isTruthy ? try evaluate(binary.right, in: frame).isTruthy : false)
         case .or: return .bool(left.isTruthy ? true : try evaluate(binary.right, in: frame).isTruthy)
-        default: return Value.binary(binary.operator, left, try evaluate(binary.right, in: frame))
+        default: return Value.binary(binary.operator, left, try evaluate(binary.right, in: frame), warn: warner(at: node))
         }
     }
 
-    /// `[begin : end]` or `[begin : step : end]`, of numbers.
-    private func range(_ parts: [SyntaxNode], in frame: EvaluationFrame) throws -> Value {
+    /// `[begin : end]` or `[begin : step : end]`, of numbers. One that steps
+    /// away from its end is empty, and OpenSCAD warns as it is made.
+    private func range(_ parts: [SyntaxNode], in frame: EvaluationFrame, at node: SyntaxNode) throws -> Value {
         let values = try parts.map { try evaluate($0, in: frame).number }
         guard values.count == 2 || values.count == 3 else { return .undef }
         let numbers = values.compactMap { $0 }
         guard numbers.count == values.count, let begin = numbers.first, let end = numbers.last else { return .undef }
         let step = numbers.count == 3 ? numbers[1] : 1
+        if step > 0, begin > end { warn("begin is greater than the end, but step is positive", at: node.range) }
+        if step < 0, begin < end { warn("begin is smaller than the end, but step is negative", at: node.range) }
         return .range(RangeValue(begin: begin, step: step, end: end))
+    }
+
+    /// A warning reported on `node`'s line.
+    func warner(at node: SyntaxNode) -> Warn {
+        { message in self.warn(message, at: node.range) }
+    }
+
+    /// The values a `for` or `each` steps through; none, with OpenSCAD's
+    /// message, for a range with too many.
+    func iterated(_ value: Value, at node: SyntaxNode) -> [Value] {
+        if let items = value.iterated { return items }
+        if case .range(let range) = value {
+            warn("Bad range parameter in for statement: too many elements (\(range.count))", at: node.range)
+        }
+        return []
     }
 
     /// `value[index]`: a vector's element, a string's character or a range's
