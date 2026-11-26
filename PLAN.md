@@ -25,9 +25,9 @@ answers into the container, `Spikes/GoldenInTests.md` (`spike-golden-in-tests`, 
 its positions (`parser-source-text`, `bb5c2d0`); lossless tokens (`parser-lexer`, `a541841`); the
 generic lossless tree (`parser-syntax-tree`, `658c581`); expressions
 (`parser-expressions`, `0f8535a`); statements and comprehensions
-(`parser-statements`, `7b5a999`); errors on OpenSCAD's lines (`parser-errors`, `cb96687`).
+(`parser-statements`, `7b5a999`); errors on OpenSCAD's lines (`parser-errors`, `cb96687`); the shared
+fixture-run method (`fixture-run-method`, `403b95f`).
 
-- [ ] `fixture-run-method` — the shared fixture-run test method: every fixture parses and reprints exactly, its messages match its `// expect:` lines, and optional expectations can be passed. The assert check is a placeholder that `evaluate-values` fills in.
 - [ ] `scope-resolution` — lexical scopes, the last assignment winning for its whole scope, `$` variables scoped by call, and `use` against `include`, as OpenSCAD resolves them. Tested on *Scope*, with name-resolution expectations.
 - [ ] `evaluate-values` — evaluate expressions to OpenSCAD's values, so the fixture-run method checks every fixture's asserts.
 - [ ] `spike-editor-native` — TextKit 2 `NSTextView` on the fixture `Engine/Benchmark/BenchmarkComplex.scad`: coloring, bracket pairing and folding, driven by the parser. APIs confirmed: rendering attributes on `NSTextLayoutManager` (`setRenderingAttributes`, `renderingAttributesValidator`) for color and pair highlights, and `NSTextContentManagerDelegate.textContentManager(_:shouldEnumerate:options:)` to hide folded paragraphs.
