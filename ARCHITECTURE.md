@@ -116,6 +116,42 @@ hosted in it. Engineering rules that bind future code are in
 - **Recovery:** a run of tokens no statement can start is one `error` node
   and one diagnostic; parsing carries on after it.
 
+## Scope (`SCADEditor/Language/`)
+
+- **`ScopeResolution(tree)`** lists every **`Binding`** (a definition: name,
+  **`Namespace`**, kind, and its name's range as identity) and every
+  **`NameUse`** with its resolution: a binding, `.dynamic` (a `$` variable its
+  callers set) or `.unresolved` (no definition in the file).
+  `assignmentGroups` groups every assignment to a name in a scope under the
+  winning one; `uses(of:)` finds a binding's uses.
+- **`ScopeResolver`** walks the tree in **`ScopeFrame`**s, two passes per
+  statement list: declare (functions and modules are hoisted; a variable's
+  binding is its last assignment), then resolve in order.
+- **OpenSCAD 2026.10.31's rules**, checked by running it:
+  - **Scopes**: a module body, a function, `let`, `for`, and the braces of
+    `if`/`else` or of a module call's children each make one. **A bare
+    `{ }` doesn't.** Nested modules and functions are visible only inside
+    their parent, and hoisted there.
+  - **Three namespaces**, variables, functions and modules, never clash. A
+    call in an expression tries a function first, then a variable holding a
+    function literal.
+  - **The order rule**: a use in a statement sees its whole scope; a use in
+    an assignment's right-hand side sees a same-scope variable only if that
+    variable's first assignment comes earlier, else the enclosing scope's
+    (`a = b; b = 2;` is unknown; `x = x + 1` reads the outer `x`). A function
+    body or literal is evaluated when called, so it sees its whole scope.
+  - **Parameters**: visible in the body, where an assignment can shadow one;
+    a default is evaluated in the definition's scope and can't see the other
+    parameters. `let` and `for` bind in order; a binding's own value reads the
+    outer name (`let(i = i + 5)`).
+  - **`$` variables** pass through calls: a `$` use is looked for up to the
+    nearest module or function scope, and past it is `.dynamic`.
+  - A named argument's name is a use of the callee's parameter when the
+    callee is defined in the file; a built-in's named arguments aren't uses.
+- The fixture expectation **`Resolves`** (`SCADEditorTests/`) checks a use
+  on a line resolves to the definition on another, `.dynamic` or
+  `.unresolved`, and fails when either isn't there.
+
 ## Fixture tests (`SCADEditorTests/`)
 
 - **`FixtureRun.run(_:expecting:)`** is the shared fixture-run method
@@ -164,7 +200,7 @@ Results: `Spikes/RenderCLI.md`.
 ## Planned
 
 - **Document editing** — Tool: SwiftUI document APIs and the AppKit text system (TextKit 2). Leaves: `spike-editor-native`, `editor-document`, `first-launch-examples`.
-- **Parsing and scope resolution** — Tool: in-repo code, in the app target. Leaves: `scope-bindings`, `scope-warnings`, `evaluate-values`.
+- **Parsing and scope resolution** — Tool: in-repo code, in the app target. Leaves: `scope-warnings`, `evaluate-values`.
 - **Language features** (coloring, presentation mode, folding, pairing, completion) — Tool: in-repo code. Leaves: `syntax-coloring`, `teaching-presentation`, `folding-pairing`, `autofill`.
 - **Refactoring and scope warnings** — Tool: in-repo code. Leaves: `refactor-rename`, `scope-shadow-detect`, `refactor-extract`, `refactor-inline`, `refactor-cross-file`.
 - **Rendering** — Tool: OpenSCAD, the user's own install, through its command-line tool. Leaves: `openscad-locate`, `confirm-app-review-openscad`, `render-pipeline`.

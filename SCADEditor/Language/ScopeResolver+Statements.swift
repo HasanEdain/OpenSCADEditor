@@ -1,0 +1,114 @@
+import Foundation
+
+/// Statements: scopes, definitions, calls and control flow.
+nonisolated extension ScopeResolver {
+
+    /// Declares a statement list's definitions in `frame`, then resolves its
+    /// statements in order.
+    mutating func resolveStatements(_ statements: [SyntaxNode], in frame: ScopeFrame) {
+        for (index, statement) in statements.enumerated() { declare(statement, at: index, in: frame) }
+        for (index, statement) in statements.enumerated() { resolve(statement, at: index, in: frame) }
+    }
+
+    /// The first pass: assignments, and functions and modules with their
+    /// parameters, so later uses and calls before a definition both find it.
+    private mutating func declare(_ statement: SyntaxNode, at index: Int, in frame: ScopeFrame) {
+        let tokens = statement.significantTokens
+        switch statement.kind {
+        case .assignment:
+            if let name = tokens.first { assign(name, at: index, in: frame) }
+        case .functionDefinition, .moduleDefinition:
+            guard tokens.count >= 2, tokens[1].kind == .identifier else { return }
+            let isFunction = statement.kind == .functionDefinition
+            bind(tokens[1], isFunction ? .function : .module, isFunction ? .function : .module)
+            if isFunction { frame.functions[text(tokens[1])] = tokens[1].range } else { frame.modules[text(tokens[1])] = tokens[1].range }
+            var named: [String: SourceRange] = [:]
+            for parameter in parameterNodes(of: statement) {
+                guard let name = parameter.significantTokens.first else { continue }
+                bind(name, .variable, .parameter)
+                named[text(name)] = name.range
+            }
+            parameters[tokens[1].range] = named
+        case .modifier:
+            if let inner = statement.nodes.first { declare(inner, at: index, in: frame) }
+        default:
+            break
+        }
+    }
+
+    /// The second pass, for one statement at position `index` of `frame`.
+    private mutating func resolve(_ statement: SyntaxNode, at index: Int, in frame: ScopeFrame) {
+        switch statement.kind {
+        case .assignment:
+            if let value = statement.nodes.first {
+                resolveExpression(value, in: frame, cutoff: Cutoff(frame: frame, index: index))
+            }
+        case .functionDefinition, .moduleDefinition:
+            resolveDefinition(statement, in: frame)
+        case .moduleCall:
+            guard let callee = statement.significantTokens.first else { return }
+            let module = lookupModule(text(callee), from: frame)
+            use(callee, .module, module.map(NameUse.Resolution.binding) ?? .unresolved)
+            if let arguments = statement.nodes.first(where: { $0.kind == .argumentList }) {
+                resolveArguments(arguments, in: frame, cutoff: nil, parameters: module.flatMap { parameters[$0] })
+            }
+            if let child = statement.nodes.last, child.kind != .argumentList { resolveChild(child, in: frame) }
+        case .forStatement, .letStatement:
+            let inner = ScopeFrame(parent: frame)
+            if let arguments = statement.nodes.first(where: { $0.kind == .argumentList }) {
+                bindSequentially(arguments.nodes, in: inner, cutoff: nil,
+                                 kind: statement.kind == .forStatement ? .loopVariable : .letVariable)
+            }
+            if let child = statement.nodes.last, child.kind != .argumentList { resolveChild(child, in: inner) }
+        case .assertStatement, .echoStatement:
+            if let arguments = statement.nodes.first(where: { $0.kind == .argumentList }) {
+                resolveArguments(arguments, in: frame, cutoff: nil, parameters: nil)
+            }
+            if let child = statement.nodes.last, child.kind != .argumentList { resolveChild(child, in: frame) }
+        case .ifStatement:
+            let parts = statement.nodes
+            if let condition = parts.first { resolveExpression(condition, in: frame, cutoff: nil) }
+            for part in parts.dropFirst() {
+                if part.kind == .elseClause {
+                    if let child = part.nodes.first { resolveChild(child, in: frame) }
+                } else {
+                    resolveChild(part, in: frame)
+                }
+            }
+        case .modifier:
+            if let inner = statement.nodes.first { resolve(inner, at: index, in: frame) }
+        default:
+            break
+        }
+    }
+
+    /// A function or module: defaults in the scope around it, the body in a
+    /// scope holding the parameters.
+    private mutating func resolveDefinition(_ definition: SyntaxNode, in frame: ScopeFrame) {
+        let scope = ScopeFrame(parent: frame, isDefinition: true)
+        for parameter in parameterNodes(of: definition) {
+            guard let name = parameter.significantTokens.first else { continue }
+            if let value = parameter.nodes.first { resolveExpression(value, in: frame, cutoff: nil) }
+            scope.variables[text(name)] = ScopeFrame.Variable(binding: name.range, firstIndex: -1)
+        }
+        guard let body = definition.nodes.last, body.kind != .parameterList else { return }
+        if definition.kind == .functionDefinition {
+            resolveExpression(body, in: scope, cutoff: nil)
+        } else {
+            resolveChild(body, in: scope)
+        }
+    }
+
+    /// What follows a call, `if` or `for`: a block makes a new scope.
+    mutating func resolveChild(_ child: SyntaxNode, in frame: ScopeFrame) {
+        if child.kind == .block {
+            resolveStatements(Self.statements(in: child.nodes), in: ScopeFrame(parent: frame))
+        } else {
+            resolve(child, at: 0, in: frame)
+        }
+    }
+
+    private func parameterNodes(of definition: SyntaxNode) -> [SyntaxNode] {
+        definition.nodes.first { $0.kind == .parameterList }?.nodes.filter { $0.kind == .parameter } ?? []
+    }
+}
