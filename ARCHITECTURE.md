@@ -129,10 +129,14 @@ hosted in it. Engineering rules that bind future code are in
 
 ## Scope (`SCADEditor/Language/`)
 
-- **`ScopeResolution(tree)`** lists every **`Binding`** (a definition: name,
-  **`Namespace`**, kind, and its name's range as identity) and every
-  **`NameUse`** with its resolution: a binding, `.dynamic` (a `$` variable its
-  callers set) or `.unresolved` (no definition in the file).
+- **`ScopeResolution(tree, loader:)`** lists every **`Binding`** (a
+  definition: name, **`Namespace`**, kind, and its name's file and range as
+  identity) and every **`NameUse`** with its resolution: a binding,
+  `.dynamic` (a `$` variable its callers set) or `.unresolved` (no
+  definition found), across the document and the files it uses and
+  includes. `documentUses` are the document's and its included files' uses;
+  `references` every `use` and `include` as a **`FileReference`**; `trees`
+  the document's tree and every file read.
   `assignmentGroups` groups every assignment to a name in a scope under the
   winning one; `uses(of:)` finds a binding's uses.
 - **`ScopeResolver`** walks the tree in **`ScopeFrame`**s, two passes per
@@ -162,25 +166,54 @@ hosted in it. Engineering rules that bind future code are in
     callee is defined in the file; a built-in's named arguments aren't uses.
   - `intersection_for` is a call to the parser, but its arguments are loop
     variables, as `for`'s are.
-- **`ScopeResolution.warnings(in:)`** gives OpenSCAD's messages about names,
-  as **`Diagnostic`**s with a **`Severity`** (`.warning`, `.deprecated`), on
-  its lines:
+- **`ScopeResolution.warnings()`** gives OpenSCAD's messages about names
+  and files, as **`Diagnostic`**s with a **`Severity`** (`.warning`,
+  `.deprecated`), on its lines, the document's first:
   - each later assignment in a scope: `"x" was assigned on line A but was
-    overwritten`, A being the first's line;
+    overwritten`, A being the first's line (across files, see below);
   - an unresolved use that isn't built in: `Ignoring unknown variable "u"`,
     `Ignoring unknown function 'f'` (a call that finds neither a function nor
     a variable), `Ignoring unknown module 'm'`. A name given directly to
     `is_undef` is silent; `$children` outside a module is unknown;
   - a name starting with a digit, on every line that defines or uses it
     (DEPRECATED).
+  - `Can't open library 'x'.` for a `use`, and `Can't find include file
+    'x'.` for an `include`, of a missing file;
   - OpenSCAD finds unknown names only in code it runs; the editor reports
-    them in all code. With an `include` in the file no unknown name is
-    reported, and with a `use` no unknown function or module, since the
-    library may supply them, until the editor reads libraries
-    (`refactor-cross-file`).
+    them in all of the document and its included files, and none in its
+    used files. A file that wasn't read (no loader, or it needs access) may
+    define what it could supply: after an unread `include` no unknown name
+    is reported, after an unread `use` no unknown function or module.
   - **`BuiltinNames`** lists OpenSCAD 2026.10.31's built-in modules,
     functions and `$` variables, as `Tools/builtin-names.sh` found them by
     running it, each name in its own file.
+- **Across files** (`ScopeResolver+Files`), as OpenSCAD 2026.10.31 does it,
+  checked by running it:
+  - **`include`** splices its file's statements into the statement list
+    holding it, so its assignments merge with the scope's (last wins) and
+    an `include` inside a module is local to it. A file already being
+    included around an `include` is refused as missing, so a file including
+    itself is included once more. OpenSCAD's include is textual, so it may
+    also be a statement's child (`if (c) include <x>`), spliced there; the
+    two differ only where the text wouldn't be a statement list.
+  - **`use`** is a statement only at a file's own level (elsewhere a syntax
+    error). It adds the file's functions and modules, not its variables, to
+    the file's top scope (**`ScopeFrame.usedFunctions`**, `usedModules`),
+    found after the file's own definitions; a later `use` wins. A used file
+    is resolved once, in its own top scope, so it sees its own variables
+    and its own includes come along; its uses don't (not transitive). A
+    file used while being resolved (the document using itself) adds nothing.
+  - **An overwrite across files** is reported only when the first
+    assignment is in the document or in the overwrite's own file, and names
+    the first's file unless both are in the document: `"x" was assigned on
+    line 1 of "sub/c.scad" but was overwritten`. Another file is named by
+    its path from the document's folder (`SourceFileID.path(from:)`), as
+    OpenSCAD does (`../lib/f.scad`). A used file's own overwrites are
+    reported.
+  - Files come from a **`SourceLoader`**, which gives a **`LoadedSource`**:
+    the app's **`FileSourceLoader`** reads them through `LibraryResolver`;
+    the tests' **`MemoryLoader`** holds them in memory. Each `<name>` from
+    each file is read and parsed once per resolution.
 - The fixture expectation **`Resolves`** (`SCADEditorTests/`) checks a use
   on a line resolves to the definition on another, `.dynamic` or
   `.unresolved`, and fails when either isn't there.
@@ -308,7 +341,10 @@ hosted in it. Engineering rules that bind future code are in
   failing assert anywhere that runs fails it; and the warnings and deprecations about
   names, string escapes and evaluation are on exactly its `WARNING` and
   `DEPRECATED` lines (a `(no line)` marker comes from rendering and isn't
-  compared). A later leaf adds geometry against `Golden/` (`preview-evaluate`).
+  compared). Its files are named by their paths and read with
+  **`Fixture.loader`**, which finds a file beside the fixture only; only the
+  fixture's own messages are compared. A later leaf adds geometry against
+  `Golden/` (`preview-evaluate`).
   The `Use` and `Include` fixtures run as known issues until
   `evaluate-libraries` reads their library.
 - **The library parse check** (`LibraryParseTests`) parses every `.scad`
@@ -353,7 +389,7 @@ hosted in it. Engineering rules that bind future code are in
 
 - **`LibraryResolver.resolve(_:from:)`** finds the file a `use` or `include`
   names as OpenSCAD 2026.10.31 does (checked by running it): the folder of
-  the file holding the statement (so a nested file's own `use` resolves from
+  the file holding the statement (none for an unsaved document) (so a nested file's own `use` resolves from
   its own folder), then **`LibrarySearchPath`**: `OPENSCADPATH`'s folders,
   the user library `~/Documents/OpenSCAD/libraries` (in the real home, from
   **`RealHome`**: in the sandbox `HOME` is the container), then the located
@@ -418,7 +454,7 @@ Results: `Spikes/RenderCLI.md`.
 ## Planned
 
 - **Document editing** — Tool: SwiftUI document APIs and the AppKit text system (TextKit 2). Leaves: `editor-document`, `first-launch-examples`.
-- **Parsing, scope resolution and evaluation** — Tool: in-repo code, in the app target. Leaves: `scope-across-files`, `library-cache`, `evaluate-libraries`, `evaluate-module-warnings`.
+- **Parsing, scope resolution and evaluation** — Tool: in-repo code, in the app target. Leaves: `library-cache`, `evaluate-libraries`, `evaluate-module-warnings`.
 - **Language features** (coloring, presentation mode, folding, pairing, completion) — Tool: in-repo code. Leaves: `incremental-reparse`, `syntax-coloring`, `teaching-presentation`, `folding-pairing`, `autofill`.
 - **Refactoring and scope warnings** — Tool: in-repo code. Leaves: `refactor-rename`, `scope-shadow-detect`, `refactor-extract`, `refactor-inline`, `refactor-cross-file`.
 - **Rendering** — Tool: OpenSCAD, the user's own install, through its command-line tool. Leaves: `openscad-locate`, `confirm-app-review-openscad`, `render-pipeline`.

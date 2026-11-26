@@ -24,7 +24,7 @@ nonisolated extension Parser {
         while let next = peek(), close.map({ next != .symbol($0) }) ?? true {
             let leading = trivia()
             let before = position
-            let statement = statement()
+            let statement = statement(atFileLevel: close == nil)
             if position == before {
                 // Nothing parsed: skip one token into the current bad stretch.
                 if skipped.isEmpty { children += leading } else { skipped += leading }
@@ -42,18 +42,18 @@ nonisolated extension Parser {
         return children
     }
 
-    /// One statement.
-    mutating func statement() -> SyntaxElement {
+    /// One statement. `use` is one only at the file's own level, as in
+    /// OpenSCAD 2026.10.31 (inside any block, a bare one included, or as a
+    /// statement's child, it is a syntax error); `include` is a child, so
+    /// it is one anywhere.
+    mutating func statement(atFileLevel: Bool = false) -> SyntaxElement {
         switch peek() {
         case .keyword(.module):
             return moduleDefinition()
         case .keyword(.function) where peek(1) == .identifier:
             return functionDefinition()
-        case .keyword(.use), .keyword(.include):
-            let kind: SyntaxKind = at(.use) ? .useStatement : .includeStatement
-            let keyword = bump()
-            let path = peek() == .importPath ? bump() : [.node(SyntaxNode(missing: .error, at: offset))]
-            return node(kind, keyword + path)
+        case .keyword(.use) where atFileLevel:
+            return fileStatement(.useStatement)
         case .identifier where peek(1) == .symbol(.assign):
             return assignment()
         case .specialVariable where peek(1) == .symbol(.assign):
@@ -61,6 +61,13 @@ nonisolated extension Parser {
         default:
             return child()
         }
+    }
+
+    /// `use <path>` or `include <path>`.
+    mutating func fileStatement(_ kind: SyntaxKind) -> SyntaxElement {
+        let keyword = bump()
+        let path = peek() == .importPath ? bump() : [.node(SyntaxNode(missing: .error, at: offset))]
+        return node(kind, keyword + path)
     }
 
     /// `{ statements }`.

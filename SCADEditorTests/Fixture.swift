@@ -16,6 +16,10 @@ struct Fixture {
         return urls.map { String($0.path(percentEncoded: false).dropFirst(prefix.count)) }.sorted()
     }()
 
+    /// Reads the files a fixture uses and includes: beside it only, since a
+    /// fixture never relies on an installed library.
+    static let loader = FileSourceLoader(resolver: LibraryResolver(searchPath: LibrarySearchPath(folders: [])))
+
     /// Every fixture's file, in the order of `allPaths`.
     static var allURLs: [URL] { allPaths.map { folder.appending(path: $0) } }
 
@@ -26,9 +30,10 @@ struct Fixture {
 
     /// Loads and parses the fixture at `path` below `Fixtures/`.
     init(_ path: String) throws {
-        let text = try String(contentsOf: Self.folder.appending(path: path), encoding: .utf8)
+        let url = Self.folder.appending(path: path)
+        let text = try String(contentsOf: url, encoding: .utf8)
         self.path = path
-        source = SourceText(text)
+        source = SourceText(text, file: SourceFileID(url))
         tree = Parser.parse(source)
         expected = ExpectedMessage.markers(in: text)
     }

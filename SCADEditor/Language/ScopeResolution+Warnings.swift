@@ -1,78 +1,117 @@
 import Foundation
 
-/// The warnings and deprecations OpenSCAD 2026.10.31 gives about names, on
-/// the lines it gives them (checked by running it; see ARCHITECTURE → Scope).
+/// The warnings and deprecations OpenSCAD 2026.10.31 gives about names and
+/// the files a document uses and includes, on the lines it gives them
+/// (checked by running it; see ARCHITECTURE → Scope). A message about
+/// another file names that file.
 ///
-/// OpenSCAD finds overwrites and digit names when it reads the file, so in
-/// all code. It finds unknown names only in code it runs; the editor reports
-/// them in all code, which is a deliberate difference.
+/// OpenSCAD finds overwrites, digit names and missing files when it reads a
+/// file, so in all code. It finds unknown names only in code it runs; the
+/// editor reports them in all of the document and what it includes, which is
+/// a deliberate difference, and not in the files it uses.
 nonisolated extension ScopeResolution {
 
-    func warnings(in tree: SyntaxTree) -> [Diagnostic] {
-        let source = tree.source
-        func diagnostic(_ message: String, at range: SourceRange,
-                        _ severity: Diagnostic.Severity) -> Diagnostic? {
-            source.position(of: range.start).map {
-                Diagnostic(message: message, file: source.file, range: range, line: $0.line, severity: severity)
+    func warnings() -> [Diagnostic] {
+        var found = overwrites().compactMap { diagnostic($0.message, at: $0.location, .warning) }
+        found += missingFiles().compactMap { diagnostic($0.message, at: $0.location, .warning) }
+        found += unknownUses().compactMap { diagnostic(Self.unknownMessage($0), at: $0.location, .warning) }
+        found += digitNames().compactMap { diagnostic(Diagnostic.digitName($0.name), at: $0.location, .deprecated) }
+        return found.uniqued().sorted(by: inReadingOrder)
+    }
+
+    private func diagnostic(_ message: String, at location: FileRange,
+                            _ severity: Diagnostic.Severity) -> Diagnostic? {
+        trees[location.file]?.source.position(of: location.range.start).map {
+            Diagnostic(message: message, file: location.file, range: location.range, line: $0.line, severity: severity)
+        }
+    }
+
+    /// The document's messages first, then each other file's by path, each
+    /// file's in order.
+    private func inReadingOrder(_ a: Diagnostic, _ b: Diagnostic) -> Bool {
+        guard a.file == b.file else {
+            if a.file == file || b.file == file { return a.file == file }
+            return (a.file.path ?? "") < (b.file.path ?? "")
+        }
+        return a.range.start < b.range.start
+    }
+
+    /// Each later assignment in a scope, citing the first. Across files,
+    /// OpenSCAD reports one only when the first is in the document or in the
+    /// overwrite's own file, and names the first's file unless both are in
+    /// the document. A file included twice assigns at the same place twice,
+    /// which is no overwrite.
+    private func overwrites() -> [(message: String, location: FileRange)] {
+        assignmentGroups.values.flatMap { group -> [(message: String, location: FileRange)] in
+            guard let first = group.first,
+                  let firstLine = trees[first.file]?.source.position(of: first.range.start)?.line,
+                  let name = binding(at: first)?.name else { return [] }
+            return group.dropFirst().compactMap { later in
+                guard later != first, first.file == file || first.file == later.file else { return nil }
+                let named = first.file == file && later.file == file ? nil : first.file.path(from: file)
+                return (Diagnostic.overwritten(name, firstLine: firstLine, inFile: named), later)
             }
         }
-        var found = overwrites(in: source).compactMap { diagnostic($0.message, at: $0.range, .warning) }
-        found += unknownUses(in: tree).compactMap { diagnostic(Self.unknownMessage($0), at: $0.range, .warning) }
-        found += digitNames().compactMap { diagnostic(Diagnostic.digitName($0.name), at: $0.range, .deprecated) }
-        return found.sorted { $0.range.start < $1.range.start }
     }
 
-    /// Each later assignment in a scope, citing the line of the first.
-    private func overwrites(in source: SourceText) -> [(message: String, range: SourceRange)] {
-        assignmentGroups.values.flatMap { group -> [(message: String, range: SourceRange)] in
-            guard let first = group.first, let firstLine = source.position(of: first.range.start)?.line,
-                  let name = binding(at: first)?.name else { return [] }
-            return group.dropFirst().map { (Diagnostic.overwritten(name, firstLine: firstLine), $0.range) }
+    /// A `use` or `include` whose file isn't found, or is refused.
+    private func missingFiles() -> [(message: String, location: FileRange)] {
+        references.compactMap { reference in
+            switch (reference.kind, reference.status) {
+            case (.use, .missing): (Diagnostic.cantOpenLibrary(reference.name), reference.location)
+            case (.include, .missing), (.include, .refused): (Diagnostic.cantFindInclude(reference.name), reference.location)
+            default: nil
+            }
         }
     }
 
-    /// Unresolved uses that aren't built in. A `use` may supply functions and
-    /// modules, and an `include` anything, so with one in the file those
-    /// names may be defined elsewhere and aren't reported.
-    private func unknownUses(in tree: SyntaxTree) -> [NameUse] {
-        let statements = tree.root.nodes.map(\.kind)
-        let includes = statements.contains(.includeStatement)
-        let usesLibrary = statements.contains(.useStatement)
-        let tested = Self.isUndefArguments(tree.root, resolution: self)
-        return uses.filter { use in
-            guard use.resolution == .unresolved, !tested.contains(use.range), !includes else { return false }
+    /// The document's unresolved uses that aren't built in. A file that
+    /// couldn't be read may define any name it could supply: an `include`
+    /// anything, a `use` functions and modules. Those aren't reported.
+    private func unknownUses() -> [NameUse] {
+        let unread = references.filter(\.status.isUnread).map(\.kind)
+        let includesUnread = unread.contains(.include)
+        let usesUnread = unread.contains(.use)
+        let tested = trees.values.reduce(into: Set<FileRange>()) { $0.formUnion(isUndefArguments(in: $1)) }
+        return documentUses.filter { use in
+            guard use.resolution == .unresolved, !tested.contains(use.location), !includesUnread else { return false }
             switch use.namespace {
             case .variable: return !BuiltinNames.specialVariables.contains(use.name)
-            case .function: return !usesLibrary && !BuiltinNames.functions.contains(use.name)
-            case .module: return !usesLibrary && !BuiltinNames.modules.contains(use.name)
+            case .function: return !usesUnread && !BuiltinNames.functions.contains(use.name)
+            case .module: return !usesUnread && !BuiltinNames.modules.contains(use.name)
             }
         }
     }
 
     /// Names given directly to the built-in `is_undef`, which tests them
     /// without a warning.
-    private static func isUndefArguments(_ node: SyntaxNode, resolution: ScopeResolution) -> Set<SourceRange> {
-        var found: Set<SourceRange> = []
-        if node.kind == .call, let callee = node.nodes.first, callee.kind == .name,
-           let token = callee.significantTokens.first,
-           resolution.uses.contains(where: { $0.range == token.range && $0.name == "is_undef"
-                                             && $0.namespace == .function && $0.resolution == .unresolved }),
-           let arguments = node.nodes.first(where: { $0.kind == .argumentList }) {
-            for argument in arguments.nodes where argument.kind == .argument {
-                if let value = argument.nodes.first, value.kind == .name,
-                   let name = value.significantTokens.first {
-                    found.insert(name.range)
+    private func isUndefArguments(in tree: SyntaxTree) -> Set<FileRange> {
+        let file = tree.source.file
+        let builtinCalls = Set(uses.filter { $0.name == "is_undef" && $0.namespace == .function
+                                             && $0.resolution == .unresolved }.map(\.location))
+        func arguments(_ node: SyntaxNode) -> Set<FileRange> {
+            var found: Set<FileRange> = []
+            if node.kind == .call, let callee = node.nodes.first, callee.kind == .name,
+               let token = callee.significantTokens.first,
+               builtinCalls.contains(FileRange(file: file, range: token.range)),
+               let list = node.nodes.first(where: { $0.kind == .argumentList }) {
+                for argument in list.nodes where argument.kind == .argument {
+                    if let value = argument.nodes.first, value.kind == .name,
+                       let name = value.significantTokens.first {
+                        found.insert(FileRange(file: file, range: name.range))
+                    }
                 }
             }
+            for child in node.nodes { found.formUnion(arguments(child)) }
+            return found
         }
-        for child in node.nodes { found.formUnion(isUndefArguments(child, resolution: resolution)) }
-        return found
+        return arguments(tree.root)
     }
 
     /// Every definition and use of a name that starts with a digit.
-    private func digitNames() -> [(name: String, range: SourceRange)] {
-        let defined = bindings.map { (name: $0.name, range: $0.nameRange) }
-        let used = uses.map { (name: $0.name, range: $0.range) }
+    private func digitNames() -> [(name: String, location: FileRange)] {
+        let defined = bindings.map { (name: $0.name, location: $0.location) }
+        let used = uses.map { (name: $0.name, location: $0.location) }
         return (defined + used).filter { $0.name.first?.isNumber ?? false }
     }
 

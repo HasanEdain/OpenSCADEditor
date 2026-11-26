@@ -34,7 +34,7 @@ struct SourceFileTests {
         let parsed = Parser.parse(SourceText("x = ;", file: library))
         #expect(parsed.diagnostics.map(\.file) == [library])
         let warned = Parser.parse(SourceText("x = 1;\nx = 2;\ny = \"\\q\";", file: library))
-        #expect(ScopeResolution(warned).warnings(in: warned).map(\.file) == [library])
+        #expect(ScopeResolution(warned).warnings().map(\.file) == [library])
         #expect(warned.escapeWarnings.map(\.file) == [library])
         let evaluated = await Evaluation.run(Parser.parse(SourceText("assert(false);\nz = 1 + \"a\";", file: library)))
         #expect(evaluated.diagnostics.map(\.file) == [library, library])

@@ -4,10 +4,20 @@ import Foundation
 nonisolated extension ScopeResolver {
 
     /// Declares a statement list's definitions in `frame`, then resolves its
-    /// statements in order.
-    mutating func resolveStatements(_ statements: [SyntaxNode], in frame: ScopeFrame) {
-        for (index, statement) in statements.enumerated() { declare(statement, at: index, in: frame) }
-        for (index, statement) in statements.enumerated() { resolve(statement, at: index, in: frame) }
+    /// statements in order. Bare blocks are opened up and included files
+    /// spliced in first, so each statement is resolved in its own file.
+    mutating func resolveStatements(_ nodes: [SyntaxNode], in frame: ScopeFrame) {
+        let outer = (source, includes)
+        let statements = expanded(nodes)
+        for (index, statement) in statements.enumerated() {
+            (source, includes) = (statement.source, statement.includes)
+            declare(statement.node, at: index, in: frame)
+        }
+        for (index, statement) in statements.enumerated() {
+            (source, includes) = (statement.source, statement.includes)
+            resolve(statement.node, at: index, in: frame)
+        }
+        (source, includes) = outer
     }
 
     /// The first pass: assignments, and functions and modules with their
@@ -31,6 +41,8 @@ nonisolated extension ScopeResolver {
             parameters[at(tokens[1])] = named
         case .modifier:
             if let inner = statement.nodes.first { declare(inner, at: index, in: frame) }
+        case .useStatement:
+            use(statement, in: frame)
         default:
             break
         }
@@ -110,10 +122,13 @@ nonisolated extension ScopeResolver {
         }
     }
 
-    /// What follows a call, `if` or `for`: a block makes a new scope.
+    /// What follows a call, `if` or `for`: a block makes a new scope, and
+    /// an included file's statements are spliced in where the `include` is.
     mutating func resolveChild(_ child: SyntaxNode, in frame: ScopeFrame) {
         if child.kind == .block {
-            resolveStatements(Self.statements(in: child.nodes), in: ScopeFrame(parent: frame))
+            resolveStatements(child.nodes, in: ScopeFrame(parent: frame))
+        } else if child.kind == .includeStatement {
+            resolveStatements([child], in: frame)
         } else {
             resolve(child, at: 0, in: frame)
         }

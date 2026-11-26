@@ -16,15 +16,17 @@ nonisolated struct LibraryResolver: Sendable {
         self.status = status
     }
 
-    /// Where `name` (the text between `<` and `>`) leads from `file`.
-    func resolve(_ name: String, from file: URL) -> LibraryLookup {
-        let documentFolder = file.deletingLastPathComponent()
+    /// Where `name` (the text between `<` and `>`) leads from `file`; an
+    /// unsaved document (`nil`) has no folder, so only the search path counts.
+    func resolve(_ name: String, from file: URL?) -> LibraryLookup {
         if name.hasPrefix("/") {
             let target = URL(filePath: name).standardizedFileURL
             return lookup(target, suggesting: target.deletingLastPathComponent())
         }
-        let candidates = [(documentFolder, Self.commonFolder(documentFolder, documentFolder.appending(path: name)))]
-            + searchPath.folders.map { ($0, $0) }
+        let own = file.map { $0.deletingLastPathComponent() }.map { folder in
+            [(folder, Self.commonFolder(folder, folder.appending(path: name)))]
+        } ?? []
+        let candidates = own + searchPath.folders.map { ($0, $0) }
         for (folder, suggestion) in candidates {
             let target = folder.appending(path: name).standardizedFileURL
             switch lookup(target, suggesting: suggestion.standardizedFileURL) {

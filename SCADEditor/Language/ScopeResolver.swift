@@ -14,20 +14,45 @@ nonisolated struct ScopeResolver {
         let index: Int
     }
 
-    let source: SourceText
+    /// The file whose statements are being resolved: the document, or a
+    /// file it uses or includes.
+    var source: SourceText
+    /// The files being included around the statements being resolved,
+    /// outermost first; the document, or a used file, isn't one of them.
+    var includes: [SourceFileID] = []
+    /// Whether the statements are a used file's, whose unknown names aren't
+    /// reported (OpenSCAD reports them only in code it runs).
+    var inUsedFile = false
+    let loader: (any SourceLoader)?
+
     private(set) var bindings: [Binding] = []
     private(set) var uses: [NameUse] = []
+    /// The uses in the document and the files it includes.
+    private(set) var documentUses: [NameUse] = []
     private(set) var assignmentGroups: [FileRange: [FileRange]] = [:]
     /// Each user-defined function's and module's parameters, by name, so a
     /// named argument resolves to the parameter it sets.
     var parameters: [FileRange: [String: FileRange]] = [:]
+    var references: [FileReference] = []
+    /// Every file's tree: the document's, and each one read.
+    var trees: [SourceFileID: SyntaxTree] = [:]
+    /// What each `<name>` from each file loaded as, so a file is read once.
+    var loads: [LoadKey: Loaded] = [:]
+    /// Each used file's functions and modules, once resolved.
+    var usedFiles: [SourceFileID: UsedFile] = [:]
+    /// Used files being resolved, the document first: using one of them
+    /// again adds nothing.
+    var resolving: Set<SourceFileID> = []
 
-    init(source: SourceText) {
+    init(source: SourceText, loader: (any SourceLoader)?) {
         self.source = source
+        self.loader = loader
     }
 
-    mutating func resolveFile(_ root: SyntaxNode) {
-        resolveStatements(Self.statements(in: root.nodes), in: ScopeFrame(parent: nil))
+    mutating func resolveFile(_ tree: SyntaxTree) {
+        trees[tree.source.file] = tree
+        resolving.insert(tree.source.file)
+        resolveStatements(tree.root.nodes, in: ScopeFrame(parent: nil))
     }
 
     // MARK: Recording
@@ -42,7 +67,9 @@ nonisolated struct ScopeResolver {
     }
 
     mutating func use(_ token: Token, _ namespace: Namespace, _ resolution: NameUse.Resolution) {
-        uses.append(NameUse(name: text(token), namespace: namespace, location: at(token), resolution: resolution))
+        let use = NameUse(name: text(token), namespace: namespace, location: at(token), resolution: resolution)
+        uses.append(use)
+        if !inUsedFile { documentUses.append(use) }
     }
 
     /// Adds an assignment to `frame`: the latest assignment wins, the first
@@ -83,7 +110,7 @@ nonisolated struct ScopeResolver {
     func lookupFunction(_ name: String, from frame: ScopeFrame) -> FileRange? {
         var current: ScopeFrame? = frame
         while let scope = current {
-            if let found = scope.functions[name] { return found }
+            if let found = scope.functions[name] ?? scope.usedFunctions[name] { return found }
             current = scope.parent
         }
         return nil
@@ -92,7 +119,7 @@ nonisolated struct ScopeResolver {
     func lookupModule(_ name: String, from frame: ScopeFrame) -> FileRange? {
         var current: ScopeFrame? = frame
         while let scope = current {
-            if let found = scope.modules[name] { return found }
+            if let found = scope.modules[name] ?? scope.usedModules[name] { return found }
             current = scope.parent
         }
         return nil

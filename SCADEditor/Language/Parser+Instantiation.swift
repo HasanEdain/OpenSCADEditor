@@ -15,6 +15,9 @@ nonisolated extension Parser {
             return node(.emptyStatement, bump())
         case .symbol(.openBrace):
             return block()
+        case .keyword(.include):
+            // OpenSCAD's include is textual, so its file may be a child.
+            return fileStatement(.includeStatement)
         default:
             return instantiation()
         }

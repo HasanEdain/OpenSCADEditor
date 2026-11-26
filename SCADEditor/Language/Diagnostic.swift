@@ -36,9 +36,15 @@ nonisolated struct Diagnostic: Hashable, Sendable {
     static func unknownModule(_ name: String) -> String { "Ignoring unknown module '\(name)'" }
     static func unknownFunction(_ name: String) -> String { "Ignoring unknown function '\(name)'" }
 
-    static func overwritten(_ name: String, firstLine: Int) -> String {
-        "\"\(name)\" was assigned on line \(firstLine) but was overwritten"
+    /// `inFile` names the first assignment's file when it, or the
+    /// overwrite, isn't in the document.
+    static func overwritten(_ name: String, firstLine: Int, inFile file: String? = nil) -> String {
+        let place = file.map { "line \(firstLine) of \"\($0)\"" } ?? "line \(firstLine)"
+        return "\"\(name)\" was assigned on \(place) but was overwritten"
     }
+
+    static func cantOpenLibrary(_ name: String) -> String { "Can't open library '\(name)'." }
+    static func cantFindInclude(_ name: String) -> String { "Can't find include file '\(name)'." }
 
     static func digitName(_ name: String) -> String {
         "Variable names starting with digits (\"\(name)\") will be removed in future releases."

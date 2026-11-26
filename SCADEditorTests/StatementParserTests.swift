@@ -50,6 +50,15 @@ struct StatementParserTests {
         #expect(shape("include <a.scad>;") == "(includeStatement include <a.scad>) (emptyStatement ;)")
     }
 
+    /// OpenSCAD 2026.10.31 takes `use` only at a file's own level, and
+    /// `include` anywhere.
+    @Test func useIsAStatementOnlyAtTheFileLevel() {
+        for text in ["{ use <a.scad> }", "module m() { use <a.scad> }", "if (a) use <a.scad>"] {
+            #expect(parse(text).diagnostics.map(\.message) == [Diagnostic.syntaxError], "\(text)")
+        }
+        #expect(parse("module m() { include <a.scad> }\nif (a) include <a.scad>").diagnostics.isEmpty)
+    }
+
     @Test func readsIfAndElse() {
         #expect(shape("if (a) cube(1); else sphere(1);").contains("(elseClause else (moduleCall sphere"))
         #expect(shape("if (a) { } else if (b) { } else { }").contains("(elseClause else (ifStatement if"))

@@ -9,7 +9,7 @@ struct ScopeWarningTests {
 
     private func warnings(_ text: String) -> [String] {
         let tree = Parser.parse(SourceText(text))
-        return ScopeResolution(tree).warnings(in: tree).map { "\($0.line): \($0.message)" }
+        return ScopeResolution(tree).warnings().map { "\($0.line): \($0.message)" }
     }
 
     @Test func eachLaterAssignmentCitesTheFirst() {

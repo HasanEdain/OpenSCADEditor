@@ -21,6 +21,10 @@ nonisolated final class ScopeFrame {
     var variables: [String: Variable] = [:]
     var functions: [String: FileRange] = [:]
     var modules: [String: FileRange] = [:]
+    /// Functions and modules from `use`d files, a later `use` winning; found
+    /// only after the scope's own (a file's own definitions win).
+    var usedFunctions: [String: FileRange] = [:]
+    var usedModules: [String: FileRange] = [:]
 
     init(parent: ScopeFrame?, isCallScope: Bool = false) {
         self.parent = parent

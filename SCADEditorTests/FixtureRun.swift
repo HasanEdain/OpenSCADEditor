@@ -40,10 +40,12 @@ enum FixtureRun {
     /// The editor's warnings and deprecations, about names, string escapes
     /// and evaluation, are on exactly the lines marked `WARNING` and
     /// `DEPRECATED`. A `(no line)` marker is a message from rendering, which
-    /// the editor doesn't give, so it isn't compared.
+    /// the editor doesn't give, so it isn't compared. The files it uses and
+    /// includes are read; their own messages are their own fixtures' to mark.
     static func checkWarnings(_ fixture: Fixture, _ evaluation: Evaluation, sourceLocation: SourceLocation) {
-        let warnings = ScopeResolution(fixture.tree).warnings(in: fixture.tree) + fixture.tree.escapeWarnings
-            + evaluation.diagnostics.filter { $0.severity != .error }
+        let resolution = ScopeResolution(fixture.tree, loader: Fixture.loader)
+        let warnings = (resolution.warnings() + fixture.tree.escapeWarnings
+            + evaluation.diagnostics.filter { $0.severity != .error }).filter { $0.file == fixture.source.file }
         let reported = Set(warnings.map { ExpectedMessage(kind: kind(of: $0.severity), line: $0.line) })
         let marked = Set(fixture.expected.filter { $0.kind != .error && $0.line != nil })
         #expect(reported == marked,
