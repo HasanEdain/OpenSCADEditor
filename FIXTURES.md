@@ -29,7 +29,7 @@ stays small, about the size of a classroom example.
 - [x] `Mirror.scad` — `mirror` on a primitive whose mirrored shape differs from the original (the pyramid, flipped apex-down).
 - [x] `Multmatrix.scad` — `multmatrix` with an explicit 3×4 matrix on a primitive; also the geometry engine's shear case.
 - [x] `NestedTransforms.scad` — one transform nested inside another, around a single primitive (e.g. `rotate` around a non-uniform `scale` around a cube); no modules or `color`.
-- [ ] `TransformOrder.scad` — the same two transforms nested in both orders, side by side, inline, separated by a `translate`, showing that order changes the result.
+- [x] `TransformOrder.scad` — the same two transforms nested in both orders, side by side, inline, separated by a `translate`, showing that order changes the result.
 
 ### Named arguments
 
