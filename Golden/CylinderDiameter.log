@@ -1,0 +1,19 @@
+== manifold
+Geometries in cache: 1
+Geometry cache size in bytes: 16984
+CGAL Polyhedrons in cache: 0
+CGAL cache size in bytes: 0
+Total rendering time: 0:00:00.001
+Top level object is a 3D object (PolySet):
+   Convex:       yes
+   Facets:       102
+== cgal
+Geometries in cache: 1
+Geometry cache size in bytes: 16984
+CGAL Polyhedrons in cache: 0
+CGAL cache size in bytes: 0
+Total rendering time: 0:00:00.001
+Top level object is a 3D object (PolySet):
+   Convex:       yes
+   Facets:       102
+== csg

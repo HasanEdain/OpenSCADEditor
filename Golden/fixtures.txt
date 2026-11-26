@@ -1,0 +1,31 @@
+# Fixtures whose geometry answer (.csg and .stl) golden.sh exports here.
+# Regenerate: ~/Developer/NPCDevelopment/~Programming/3DBooleanRender/Tools/golden.sh Golden
+
+# Examples
+Cube.scad
+Cuboid.scad
+Cylinder.scad
+SimpleDifference.scad
+SimpleIntersection.scad
+SimpleUnion.scad
+Sphere.scad
+SphereCube.scad
+
+# Primitives
+Pyramid.scad
+Cone.scad
+Color.scad
+
+# Transforms
+Translate.scad
+Rotate.scad
+Scale.scad
+Mirror.scad
+Multmatrix.scad
+NestedTransforms.scad
+TransformOrder.scad
+
+# Named arguments
+NamedCube.scad
+NamedCylinder.scad
+CylinderDiameter.scad

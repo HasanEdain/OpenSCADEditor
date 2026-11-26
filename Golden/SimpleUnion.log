@@ -1,0 +1,26 @@
+== manifold
+Geometries in cache: 2
+Geometry cache size in bytes: 440240
+CGAL Polyhedrons in cache: 1
+CGAL cache size in bytes: 626000
+Total rendering time: 0:00:00.032
+   Top level object is a 3D object (manifold):
+   Status:     NoError
+   Genus:      0
+   Vertices:     2504
+   Facets:       5004
+== cgal
+Geometries in cache: 2
+Geometry cache size in bytes: 440240
+CGAL Polyhedrons in cache: 1
+CGAL cache size in bytes: 7287376
+Total rendering time: 0:00:00.878
+Top level object is a 3D object (Nef polyhedron):
+   Simple:     yes
+   Vertices:     2824
+   Halfedges:   14048
+   Edges:        7024
+   Halffacets:   8416
+   Facets:       4208
+   Volumes:         2
+== csg

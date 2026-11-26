@@ -1,0 +1,2 @@
+sphere($fn = 100, $fa = 12, $fs = 2, r = 20, style = "orig");
+
