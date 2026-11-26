@@ -47,14 +47,14 @@ simple second use is fine.
 
 ### Expressions
 
-- [ ] `Arithmetic.scad` — `+`, `-`, `*`, `/`, `%`, with expressions whose result depends on precedence.
-- [ ] `UnaryMinus.scad` — unary minus on a number, a variable, and a parenthesized expression.
-- [ ] `Comparisons.scad` — `<`, `<=`, `>`, `>=`, `==`, `!=`.
-- [ ] `Logic.scad` — `&&`, `||`, and `!`.
-- [ ] `Conditional.scad` — the `? :` conditional, including one nested inside another.
-- [ ] `Vectors.scad` — vector literals, including a nested vector.
-- [ ] `Indexing.scad` — indexing a vector, including a nested index (`v[1][0]`).
-- [ ] `Ranges.scad` — ranges `[a:b]` and `[a:step:b]`.
+- [x] `Arithmetic.scad` — `+`, `-`, `*`, `/`, `%`, `^`, with expressions whose result depends on precedence and grouping.
+- [x] `UnaryMinus.scad` — unary minus on a number, a variable, and a parenthesized expression.
+- [x] `Comparisons.scad` — `<`, `<=`, `>`, `>=`, `==`, `!=`.
+- [x] `Logic.scad` — `&&`, `||`, and `!`.
+- [x] `Conditional.scad` — the `? :` conditional, including one nested inside another.
+- [x] `Vectors.scad` — vector literals, including a nested vector.
+- [x] `Indexing.scad` — indexing a vector, including a nested index (`v[1][0]`).
+- [x] `Ranges.scad` — ranges `[a:b]` and `[a:step:b]`.
 
 ### Comments and strings
 
