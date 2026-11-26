@@ -25,6 +25,9 @@ the app (`decide-preview-setting-storage`, `d98b426`).
 **Done when:** a `.scad` file opens with syntax coloring, folding and pairing,
 completion, and the refactorings, each covered by tests. **Status:** open.
 
+Done so far: value-only fixtures check themselves with `assert()`
+(`decide-value-fixture-answers`, `1d66e7e`).
+
 - [ ] `decide-expected-results` — how the remaining kinds of fixture record their correct answer (name resolution for rename and shadowing, error line and message, geometry), and where that answer lives. Value-only fixtures use `assert()` (`ENGINEERING_LOCAL.md`).
 - [ ] `author-fixtures` — Claude drafts and the author reviews the `.scad` test fixtures listed in `FIXTURES.md`.
 - [ ] `parser` — the in-house parser with scope resolution (lexical scopes, last assignment wins within a scope, `$` variables scoped by call), tested on real files.
