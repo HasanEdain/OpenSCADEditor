@@ -39,9 +39,9 @@ BOSL2, BOSL, NopSCADlib and MCAD at pinned commits (`library-parse-check`, `cf59
 folders granted on demand (`decide-file-access`, `f8cc5a0`); a use/include's file found as OpenSCAD
 finds it, with the folder whose grant covers it (`library-search`, `90fe558`); every name and message knows its file
 (`source-files`, `1ccd840`); names resolved across `use` and `include`, with OpenSCAD's
-messages about missing files and cross-file overwrites (`scope-across-files`, `abc13da`).
+messages about missing files and cross-file overwrites (`scope-across-files`, `abc13da`); a BOSL2 include
+resolves without false warnings, its warnings found in 23 ms instead of 277 (`scope-library-fixes`, `5735195`).
 
-- [ ] `scope-library-fixes` — a document including BOSL2's `std.scad` gives no warnings, and its warnings are found quickly. A benchmark test reports a BOSL2 include's timings (skipped when the libraries aren't fetched); measured in Release on 2026-11-26, the 34 files and 58,932 lines took 370 ms to resolve and 277 ms for `warnings()`, which gave 132 false warnings. Fixes, each tested from OpenSCAD 2026.10.31's behaviour: `PI` is a built-in variable (`INF`, `NAN` and `E` aren't); a C-style `for`'s update assignments see the ones before them (`j = i, i = j + 1`); a function literal in `let` sees its own name; the `is_undef` scan and the overwrite check look up instead of searching.
 - [ ] `library-cache` — parse each library file once and reuse its tree until the file changes (by path and modification date), and reuse a used file's resolution until it or a file it reads changes. An included file's names resolve in the document's scope, so it is resolved again on every analysis: a BOSL2 include saves its parse (244 ms of 370 ms in Release), not its resolution.
 - [ ] `evaluate-libraries` — evaluation across files: a used function runs in its own file's scope and sees its file's variables; an included file's statements run where they are spliced; errors and warnings in another file name it. The `Use` and `Include` fixtures' asserts then pass.
 - [ ] `editor-document` — document-based app that opens, edits, and saves `.scad` files in a native text view. Typing undoes and redoes through the document's undo manager (⌘Z, ⇧⌘Z), with a typed run as one step.
