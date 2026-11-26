@@ -4,6 +4,20 @@ A macOS-only app, sandboxed, with a Swift Testing target (`SCADEditorTests`)
 hosted in it. Engineering rules that bind future code are in
 `ENGINEERING_LOCAL.md`.
 
+## Source text (`SCADEditor/Language/`)
+
+- **`SourceText`**: a file's text with the conversions between UTF-8 offsets
+  (**`SourceOffset`**, the parser's unit), UTF-16 offsets (TextKit's
+  `NSRange`) and **`SourcePosition`** (line and column from 1; the column
+  counts Unicode scalars). Each line's start is cached in both units at
+  `init`; a conversion is a binary search and a walk within the line. An
+  offset inside a multi-byte character, or between the halves of a surrogate
+  pair, converts to `nil`. **`SourceRange`** is half-open and can't run
+  backwards.
+- A line ends at `\n`, and a `\r` before it belongs to the line ending; a
+  lone `\r` is ordinary text. Checked against OpenSCAD 2026.10.31: an error
+  after a lone `\r` is reported on the same line, after `\r\n` on the next.
+
 ## Running OpenSCAD (`SCADEditor/OpenSCAD/`)
 
 - **`OpenSCADInstall`**: the located `.app` bundle, its executable
@@ -35,7 +49,7 @@ Results: `Spikes/RenderCLI.md`.
 ## Planned
 
 - **Document editing** — Tool: SwiftUI document APIs and the AppKit text system (TextKit 2). Leaves: `spike-editor-native`, `editor-document`, `first-launch-examples`.
-- **Parsing and scope resolution** — Tool: in-repo code, in the app target. Leaves: `parser-source-text`, `parser-lexer`, `parser-syntax-tree`, `parser-expressions`, `parser-statements`, `parser-errors`, `fixture-run-method`, `scope-resolution`, `evaluate-values`.
+- **Parsing and scope resolution** — Tool: in-repo code, in the app target. Leaves: `parser-lexer`, `parser-syntax-tree`, `parser-expressions`, `parser-statements`, `parser-errors`, `fixture-run-method`, `scope-resolution`, `evaluate-values`.
 - **Language features** (coloring, presentation mode, folding, pairing, completion) — Tool: in-repo code. Leaves: `syntax-coloring`, `teaching-presentation`, `folding-pairing`, `autofill`.
 - **Refactoring and scope warnings** — Tool: in-repo code. Leaves: `refactor-rename`, `scope-shadow-detect`, `refactor-extract`, `refactor-inline`, `refactor-cross-file`.
 - **Rendering** — Tool: OpenSCAD, the user's own install, through its command-line tool. Leaves: `openscad-locate`, `confirm-app-review-openscad`, `render-pipeline`.
