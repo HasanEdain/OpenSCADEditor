@@ -22,9 +22,9 @@ exports its customizer reading as JSON, `Spikes/CustomizerExport.md`
 export from `Golden/` (`decide-expected-results`, `160d3fc`); the 115 fixture
 files in `FIXTURES.md` written, with their answers (`author-fixtures`, `0708309`); app-hosted tests can run `golden.sh`,
 answers into the container, `Spikes/GoldenInTests.md` (`spike-golden-in-tests`, `1108cdb`); source text and
-its positions (`parser-source-text`, `bb5c2d0`); lossless tokens (`parser-lexer`, `a541841`).
+its positions (`parser-source-text`, `bb5c2d0`); lossless tokens (`parser-lexer`, `a541841`); the
+generic lossless tree (`parser-syntax-tree`, `658c581`).
 
-- [ ] `parser-syntax-tree` — the lossless tree's node types, each with its source range; the tree reprints its source exactly.
 - [ ] `parser-expressions` — expressions with OpenSCAD's precedence and grouping, as the *Expressions* fixtures pin it (`^` above unary minus above `*`; `^` groups right to left).
 - [ ] `parser-statements` — statements, modules, functions, `use`/`include`, control flow, modifiers, and list comprehensions.
 - [ ] `parser-errors` — recovery that keeps parsing after an error, reporting each on the line OpenSCAD does (`Errors/`). OpenSCAD reports an unterminated string or comment at end of file on a line past the file's last (line 4 of a one-line file); match it.
