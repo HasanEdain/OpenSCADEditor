@@ -26,7 +26,8 @@ the app (`decide-preview-setting-storage`, `d98b426`).
 completion, and the refactorings, each covered by tests. **Status:** open.
 
 Done so far: value-only fixtures check themselves with `assert()`
-(`decide-value-fixture-answers`, `1d66e7e`).
+(`decide-value-fixture-answers`, `1d66e7e`); geometry fixtures take OpenSCAD's
+`.csg` and `.stl` from `Golden/` (`decide-geometry-answers`, `0475901`).
 
 - [ ] `decide-expected-results` — how the remaining kinds of fixture record their correct answer (name resolution for rename and shadowing, error line and message), and where that answer lives. Value-only fixtures use `assert()`, geometry uses OpenSCAD's `.csg` and `.stl` (`ENGINEERING_LOCAL.md`).
 - [ ] `author-fixtures` — Claude drafts and the author reviews the `.scad` test fixtures listed in `FIXTURES.md`.
