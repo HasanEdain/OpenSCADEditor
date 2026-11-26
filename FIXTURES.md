@@ -19,6 +19,7 @@ stays small, about the size of a classroom example.
 
 - [x] `Pyramid.scad` — a `cylinder` with `$fn=3` and a top radius of 0; also the mixed-argument fixture: named arguments followed by a positional `true`. In 2026.10.31 the `true` binds to `center` (the pyramid renders centred, 4 facets, no warnings).
 - [x] `Cone.scad` — a `cylinder` with `r1=` and `r2=`; also the geometry engine's cone-to-a-point case (`r2=0`).
+- [ ] `Color.scad` — `color()` on a primitive, by name and by vector.
 
 ### Transforms
 
@@ -27,7 +28,8 @@ stays small, about the size of a classroom example.
 - [x] `Scale.scad` — `scale` by a vector on a primitive.
 - [x] `Mirror.scad` — `mirror` on a primitive whose mirrored shape differs from the original (the pyramid, flipped apex-down).
 - [x] `Multmatrix.scad` — `multmatrix` with an explicit 3×4 matrix on a primitive; also the geometry engine's shear case.
-- [ ] `NestedTransforms.scad` — transforms nested inside transforms.
+- [x] `NestedTransforms.scad` — one transform nested inside another, around a single primitive (e.g. `rotate` around a non-uniform `scale` around a cube); no modules or `color`.
+- [ ] `TransformOrder.scad` — the same two transforms nested in both orders, side by side, inline, separated by a `translate`, showing that order changes the result.
 
 ### Named arguments
 
@@ -57,6 +59,7 @@ stays small, about the size of a classroom example.
 ### Modules
 
 - [ ] `Module.scad` — a module with parameters, called.
+- [ ] `ModuleBeforeDefinition.scad` — a module called above the line that defines it.
 - [ ] `ModuleDefaults.scad` — a module with default parameter values, called with and without them.
 - [ ] `Children.scad` — a module that uses `children()`.
 - [ ] `ModuleCallsModule.scad` — a module that calls another.
