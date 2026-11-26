@@ -36,9 +36,9 @@ parser, whose rendering attributes don't redraw by themselves, `Spikes/EditorNat
 (`spike-editor-native`, `ca0a6e3`); colors shown as text-storage attributes on the lines in
 view (`decide-coloring-mechanism`, `25c9c29`); the parser checked against
 BOSL2, BOSL, NopSCADlib and MCAD at pinned commits (`library-parse-check`, `cf597e1`); files a model uses read through
-folders granted on demand (`decide-file-access`, `f8cc5a0`).
+folders granted on demand (`decide-file-access`, `f8cc5a0`); a use/include's file found as OpenSCAD
+finds it, with the folder whose grant covers it (`library-search`, `90fe558`).
 
-- [ ] `library-search` — find the file a `use` or `include` names as OpenSCAD 2026.10.31 does (probed: the document's folder, `OPENSCADPATH`, the user library `~/Documents/OpenSCAD/libraries`, then OpenSCAD's own); keep the granted folders as read-only security-scoped bookmarks in key-value storage; and for an unreadable file, work out the folder to suggest: the lowest one holding both the document and the file, or the library folder.
 - [ ] `evaluate-libraries` — read the files a document `use`s and `include`s, found and opened through `library-search`, so `use` brings in their functions and modules and `include` everything; the `Use` and `Include` fixtures' asserts then pass (tests read the libraries from `Fixtures/`).
 - [ ] `editor-document` — document-based app that opens, edits, and saves `.scad` files in a native text view. Typing undoes and redoes through the document's undo manager (⌘Z, ⇧⌘Z), with a typed run as one step.
 - [ ] `library-access-prompt` — a `use` or `include` the app can't read is marked on its line with what's missing and a **Grant access…** button, which opens the panel at `library-search`'s suggested folder; until granted, that file's names count as external, not unknown. Settings lists the granted folders and removes one.
