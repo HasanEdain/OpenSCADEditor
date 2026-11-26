@@ -118,6 +118,8 @@ Engine/ExtrusionVariants/RotateExtrudePartial.scad
 # Engine: robustness
 Engine/Robustness/FlushDifference.scad
 Engine/Robustness/TouchingFace.scad
+Engine/Robustness/TouchingEdge.scad
+Engine/Robustness/TouchingVertex.scad
 Engine/Robustness/Coincident.scad
 Engine/Robustness/NearlyFlatRoundTrip.scad
 Engine/Robustness/NearlyFlatOffsets.scad
