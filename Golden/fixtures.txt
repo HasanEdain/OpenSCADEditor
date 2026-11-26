@@ -68,3 +68,8 @@ Scope/CustomDollar.scad
 Scope/IfScope.scad
 Scope/ForScope.scad
 Scope/ModuleScope.scad
+
+# Refactoring
+Refactoring/ExtractTarget.scad
+Refactoring/InlineTarget.scad
+Refactoring/InlineShadowed.scad

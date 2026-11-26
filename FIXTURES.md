@@ -134,9 +134,9 @@ folder beside the fixtures that use it.
 
 ## Refactoring (`Refactoring/`)
 
-- [ ] `ExtractTarget.scad` — an expression repeated enough to extract into a module.
-- [ ] `InlineTarget.scad` — a variable used once, to inline.
-- [ ] `InlineShadowed.scad` — a variable whose inlining would change meaning, because its expression uses a name shadowed where it's used.
+- [x] `ExtractTarget.scad` — an expression repeated enough to extract into a module.
+- [x] `InlineTarget.scad` — a variable used once, to inline.
+- [x] `InlineShadowed.scad` — a variable whose inlining would change meaning, because its expression uses a name shadowed where it's used.
 
 ## Errors (`Errors/`)
 
