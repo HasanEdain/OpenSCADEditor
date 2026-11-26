@@ -40,6 +40,23 @@ hosted in it. Engineering rules that bind future code are in
     two numbers).
   - After `use` or `include`, `<…>` on one line is a single `importPath`.
 
+## Syntax tree (`SCADEditor/Language/`)
+
+- **Generic and lossless**, as Roslyn, rust-analyzer and SwiftSyntax build
+  theirs: a **`SyntaxNode`** is a **`SyntaxKind`** and its children, each a
+  **`SyntaxElement`** (a `Token`, trivia included, or a node). Typed views,
+  added as each construct is parsed, read the nodes of their kind.
+- **A node's children are contiguous**: its initializer refuses children with
+  a gap, out of order, or none, so a node covers its range exactly. A
+  *missing* node (`init(missing:at:)`) has no children and an empty range
+  where the absent thing would be, e.g. the expression in `x = ;`.
+- **`SyntaxTree`** pairs the `SourceText` with the root (`sourceFile`);
+  `reprinted` concatenates the tokens, and `isLossless` checks it equals the
+  source. `SyntaxTree.flat` makes the unstructured tree (every token a child
+  of the root) that the parser refines.
+- `innermost(containing:)` finds the deepest node at an offset (for the
+  editor); `walk` visits nodes parents first.
+
 ## Running OpenSCAD (`SCADEditor/OpenSCAD/`)
 
 - **`OpenSCADInstall`**: the located `.app` bundle, its executable
@@ -71,7 +88,7 @@ Results: `Spikes/RenderCLI.md`.
 ## Planned
 
 - **Document editing** — Tool: SwiftUI document APIs and the AppKit text system (TextKit 2). Leaves: `spike-editor-native`, `editor-document`, `first-launch-examples`.
-- **Parsing and scope resolution** — Tool: in-repo code, in the app target. Leaves: `parser-syntax-tree`, `parser-expressions`, `parser-statements`, `parser-errors`, `fixture-run-method`, `scope-resolution`, `evaluate-values`.
+- **Parsing and scope resolution** — Tool: in-repo code, in the app target. Leaves: `parser-expressions`, `parser-statements`, `parser-errors`, `fixture-run-method`, `scope-resolution`, `evaluate-values`.
 - **Language features** (coloring, presentation mode, folding, pairing, completion) — Tool: in-repo code. Leaves: `syntax-coloring`, `teaching-presentation`, `folding-pairing`, `autofill`.
 - **Refactoring and scope warnings** — Tool: in-repo code. Leaves: `refactor-rename`, `scope-shadow-detect`, `refactor-extract`, `refactor-inline`, `refactor-cross-file`.
 - **Rendering** — Tool: OpenSCAD, the user's own install, through its command-line tool. Leaves: `openscad-locate`, `confirm-app-review-openscad`, `render-pipeline`.

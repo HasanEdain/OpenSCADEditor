@@ -16,7 +16,9 @@
   with the colorer is wrong in one of them.
 - **The parser builds a lossless tree:** every character of the source,
   spaces and comments included, belongs to a node, so the tree reprints the
-  file exactly. Editor features read it and show their results as rendering
+  file exactly. It is generic (a node is a kind and its children, tokens or
+  nodes) with typed views on top, the pattern Roslyn, rust-analyzer and
+  SwiftSyntax use. Editor features read it and show their results as rendering
   attributes; the tree is never stored in the text storage. **Why:**
   refactorings edit source precisely, coloring and folding read comments from
   the same tree, and a value-type tree parses and tests off the main actor.

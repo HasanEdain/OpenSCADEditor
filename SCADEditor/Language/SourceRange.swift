@@ -13,6 +13,12 @@ nonisolated struct SourceRange: Hashable, Sendable {
         self.end = end
     }
 
+    /// The empty range at `offset`, which can't run backwards.
+    init(emptyAt offset: SourceOffset) {
+        start = offset
+        end = offset
+    }
+
     var isEmpty: Bool { start == end }
     var length: Int { end.utf8 - start.utf8 }
 }
