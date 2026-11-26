@@ -61,7 +61,8 @@ nonisolated struct ScopeResolver {
     // MARK: Lookup
 
     /// A variable use. A `$` name is looked for only up to the nearest module
-    /// or function scope; past it, its callers set it.
+    /// or function scope, or a module call's children; past it, its callers
+    /// set it.
     func lookupVariable(_ name: String, from frame: ScopeFrame, cutoff: Cutoff?) -> NameUse.Resolution {
         let isSpecial = name.hasPrefix("$")
         var current: ScopeFrame? = frame
@@ -70,7 +71,7 @@ nonisolated struct ScopeResolver {
                !(cutoff.map { $0.frame === scope && variable.firstIndex >= $0.index } ?? false) {
                 return .binding(variable.binding)
             }
-            if isSpecial, scope.isDefinition { return .dynamic }
+            if isSpecial, scope.isCallScope { return .dynamic }
             current = scope.parent
         }
         return .unresolved

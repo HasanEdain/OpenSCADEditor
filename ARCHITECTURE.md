@@ -145,7 +145,8 @@ hosted in it. Engineering rules that bind future code are in
     parameters. `let` and `for` bind in order; a binding's own value reads the
     outer name (`let(i = i + 5)`).
   - **`$` variables** pass through calls: a `$` use is looked for up to the
-    nearest module or function scope, and past it is `.dynamic`.
+    nearest module or function scope, or the children of a module call
+    (which run inside the module), and past it is `.dynamic`.
   - A named argument's name is a use of the callee's parameter when the
     callee is defined in the file; a built-in's named arguments aren't uses.
   - `intersection_for` is a call to the parser, but its arguments are loop
@@ -184,12 +185,28 @@ hosted in it. Engineering rules that bind future code are in
 - **`Evaluator`** runs each scope as OpenSCAD does: its functions defined,
   then its assignments in the order of each name's first assignment, each to
   its last assignment's value (`ScopeResolution.assignmentGroups`), then its
-  statements. Only top-level `assert` statements run so far
-  (`evaluate-statements`). Every name is found through `ScopeResolution`:
+  statements. Every name is found through `ScopeResolution`:
   a use's binding range keys its value in an **`EvaluationFrame`**, a
   reference type holding one running scope (lexical parent, and for a call
   its caller, which `$` lookups follow). **`FunctionValue`** is a function
   definition or literal with the frame it was defined in.
+- **Statements** run without geometry (`Evaluator+Statements`,
+  `Evaluator+Modules`): `for`, `if`/`else`, `let`, `assert` and `echo` run
+  their children; a block child is a new scope; a statement under `*` doesn't
+  run. A user module (**`ModuleValue`**) binds its arguments as a function
+  does, sets `$children` and `$parent_modules`, and runs its body; its frame
+  holds the **`ModuleInvocation`**, so `children()` finds its call's
+  children. Those run in a frame whose lexical parent is where they were
+  written and whose caller is the module, so they see that scope's names
+  and the module's `$` variables. `$children` counts what instantiates (not
+  assignments, `;`, or `*` statements); `children(i)`, `([i, j])` and
+  `([a : b])` pick by integer part, and anything else, or an index outside
+  them, runs nothing. A built-in module evaluates its arguments and runs its
+  children with the `$` variables it was passed; an unknown module does
+  neither. `parent_module(n)` names the user module `n` calls out
+  (`moduleStack`). Module calls share `maximumCallDepth` with functions:
+  "Recursion detected calling module 'm'" (OpenSCAD, by stack size, near
+  15,000).
 - **`Value`**: `undef`, bool, number (`Double`), string, vector,
   **`RangeValue`** and function; objects are later work. Truth: `undef`,
   `false`, 0, `""` and `[]` are false, `nan` true.
@@ -238,8 +255,8 @@ hosted in it. Engineering rules that bind future code are in
   by what is sought: a number, a string's characters, or a vector's
   elements), the `is_` tests, `version` and `version_num`. `textmetrics`,
   `fontmetrics`, `dxf_dim`, `dxf_cross` and `rands` are `undef` with a
-  warning that the editor doesn't evaluate them. `parent_module` waits for
-  `evaluate-statements`. Built-ins take arguments by position.
+  warning that the editor doesn't evaluate them. Built-ins take arguments by
+  position.
 - `BuiltinNames.specialDefaults` gives each `$` variable's value when
   nothing sets it (`$fn` 0, `$fa` 12, `$fs` 2, `$t` 0, `$vpr`, `$vpt`,
   `$vpd`, `$vpf`).
@@ -251,11 +268,10 @@ hosted in it. Engineering rules that bind future code are in
   It is `async`, since evaluation runs on its own thread. Each run checks
   what the file carries: it reprints exactly; the parser's and the
   evaluator's errors are on exactly its `// expect: ERROR` lines, so a
-  failing top-level assert fails it; and the warnings and deprecations about
+  failing assert anywhere that runs fails it; and the warnings and deprecations about
   names are on exactly its `WARNING` and `DEPRECATED` lines (a `(no line)`
-  marker comes from rendering and isn't compared). Later leaves add the
-  asserts in bodies (`evaluate-statements`), evaluation's warnings
-  (`evaluate-warnings`) and geometry against `Golden/` (`preview-evaluate`).
+  marker comes from rendering and isn't compared). Later leaves add
+  evaluation's warnings (`evaluate-warnings`) and geometry against `Golden/` (`preview-evaluate`).
   The `Use` and `Include` fixtures run as known issues until
   `evaluate-libraries` reads their library.
 - **`Fixture`** loads one file below `Fixtures/` (`allPaths` lists all 114),
@@ -297,7 +313,7 @@ Results: `Spikes/RenderCLI.md`.
 ## Planned
 
 - **Document editing** — Tool: SwiftUI document APIs and the AppKit text system (TextKit 2). Leaves: `spike-editor-native`, `editor-document`, `first-launch-examples`.
-- **Parsing, scope resolution and evaluation** — Tool: in-repo code, in the app target. Leaves: `evaluate-statements`, `evaluate-warnings`, `evaluate-libraries`.
+- **Parsing, scope resolution and evaluation** — Tool: in-repo code, in the app target. Leaves: `evaluate-warnings`, `evaluate-libraries`.
 - **Language features** (coloring, presentation mode, folding, pairing, completion) — Tool: in-repo code. Leaves: `syntax-coloring`, `teaching-presentation`, `folding-pairing`, `autofill`.
 - **Refactoring and scope warnings** — Tool: in-repo code. Leaves: `refactor-rename`, `scope-shadow-detect`, `refactor-extract`, `refactor-inline`, `refactor-cross-file`.
 - **Rendering** — Tool: OpenSCAD, the user's own install, through its command-line tool. Leaves: `openscad-locate`, `confirm-app-review-openscad`, `render-pipeline`.

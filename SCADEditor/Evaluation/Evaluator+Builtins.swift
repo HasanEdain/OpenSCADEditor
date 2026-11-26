@@ -11,6 +11,15 @@ nonisolated extension Evaluator {
             warn(BuiltinFunctions.unsupportedMessage(name), at: range)
             return .undef
         }
+        if name == BuiltinNames.parentModuleFunction { return parentModule(positional.first) }
         return BuiltinFunctions.call(name, positional) ?? .undef
+    }
+
+    /// `parent_module(n)`: the name of the user-defined module `n` calls out
+    /// from the innermost (0, the default); `undef` past the outermost.
+    private func parentModule(_ argument: Value?) -> Value {
+        let depth = argument.map { $0.number.flatMap(Value.integer).flatMap { Int(exactly: $0) } } ?? 0
+        guard let depth, depth >= 0 else { return .undef }
+        return moduleStack[safe: moduleStack.count - 1 - depth].map(Value.string) ?? .undef
     }
 }

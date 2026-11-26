@@ -38,7 +38,7 @@ nonisolated extension Evaluator {
         }
         callDepth += 1
         defer { callDepth -= 1 }
-        var frame = try bind(function, arguments, from: caller)
+        var frame = try bind(function.parameters, definedIn: function.frame, arguments, from: caller)
         var calls = 1
         while true {
             guard let body = function.body else { return .undef }
@@ -50,7 +50,7 @@ nonisolated extension Evaluator {
                 guard calls <= Self.maximumTailCalls else {
                     throw EvaluationError(message: EvaluationError.recursion(name), range: callRange)
                 }
-                frame = try bind(function, next, from: argumentFrame)
+                frame = try bind(function.parameters, definedIn: function.frame, next, from: argumentFrame)
             }
         }
     }
@@ -81,14 +81,16 @@ nonisolated extension Evaluator {
         }
     }
 
-    /// A frame for one call: each parameter's value from its named argument,
-    /// else its position's, else its default (evaluated where the function
-    /// was defined), else `undef`; and the `$` variables the call passes.
-    private func bind(_ function: FunctionValue, _ list: SyntaxNode?, from caller: EvaluationFrame) throws -> EvaluationFrame {
+    /// A frame for one call of a function or module: each parameter's value
+    /// from its named argument, else its position's, else its default
+    /// (evaluated where it was defined), else `undef`; and the `$` variables
+    /// the call passes.
+    func bind(_ parameters: [SyntaxNode], definedIn definition: EvaluationFrame, _ list: SyntaxNode?,
+              from caller: EvaluationFrame, invocation: ModuleInvocation? = nil) throws -> EvaluationFrame {
         let (positional, named) = try arguments(list, in: caller)
-        let frame = EvaluationFrame(parent: function.frame, caller: caller)
+        let frame = EvaluationFrame(parent: definition, caller: caller, invocation: invocation)
         var parameterNames: Set<String> = []
-        for (position, parameter) in function.parameters.enumerated() {
+        for (position, parameter) in parameters.enumerated() {
             guard let token = parameter.significantTokens.first else { continue }
             let name = text(token)
             parameterNames.insert(name)
@@ -98,7 +100,7 @@ nonisolated extension Evaluator {
             } else if let argument = positional[safe: position] {
                 value = argument
             } else if let fallback = parameter.nodes.first {
-                value = try evaluate(fallback, in: function.frame)
+                value = try evaluate(fallback, in: definition)
             } else {
                 value = .undef
             }

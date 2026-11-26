@@ -13,16 +13,17 @@ nonisolated final class ScopeFrame {
     }
 
     let parent: ScopeFrame?
-    /// A module or function's own scope: a `$` name is not looked for past it,
-    /// since beyond it the value comes from whoever called.
-    let isDefinition: Bool
+    /// A module's or function's own scope, or the children of a module
+    /// call, which run inside the module: a `$` name is not looked for past
+    /// it, since beyond it the value comes from the call.
+    let isCallScope: Bool
 
     var variables: [String: Variable] = [:]
     var functions: [String: SourceRange] = [:]
     var modules: [String: SourceRange] = [:]
 
-    init(parent: ScopeFrame?, isDefinition: Bool = false) {
+    init(parent: ScopeFrame?, isCallScope: Bool = false) {
         self.parent = parent
-        self.isDefinition = isDefinition
+        self.isCallScope = isCallScope
     }
 }

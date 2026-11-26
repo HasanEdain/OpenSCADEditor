@@ -6,8 +6,8 @@ import Foundation
 /// Names are found through scope resolution, so evaluation and every other
 /// feature read the language the same way.
 ///
-/// Statements other than top-level asserts don't run yet
-/// (`evaluate-statements`). One evaluation, one evaluator.
+/// Statements run without geometry (`Evaluator+Statements`). One
+/// evaluation, one evaluator.
 nonisolated final class Evaluator {
 
     /// The deepest nesting of calls before "Recursion detected". OpenSCAD
@@ -28,6 +28,9 @@ nonisolated final class Evaluator {
     /// For each name's first assignment in a scope, its last, whose value wins.
     private let winners: [SourceRange: SourceRange]
     var callDepth = 0
+    /// The names of the user-defined modules running, outermost first, for
+    /// `parent_module()`.
+    var moduleStack: [String] = []
     private(set) var warnings: [Diagnostic] = []
 
     init(_ tree: SyntaxTree, resolution: ScopeResolution, preview: Bool) {
@@ -46,10 +49,7 @@ nonisolated final class Evaluator {
     func run() -> EvaluationError? {
         let statements = ScopeResolver.statements(in: tree.root.nodes)
         do {
-            try enter(statements, in: root)
-            for statement in statements where statement.kind == .assertStatement {
-                try checkAssert(statement, in: root)
-            }
+            try runScope(statements, in: root)
             return nil
         } catch let error as EvaluationError {
             return error
@@ -58,7 +58,7 @@ nonisolated final class Evaluator {
         }
     }
 
-    /// Defines a scope's functions, then evaluates its assignments.
+    /// Defines a scope's functions and modules, then evaluates its assignments.
     func enter(_ statements: [SyntaxNode], in frame: EvaluationFrame) throws {
         var assignments: [SourceRange: SyntaxNode] = [:]
         for statement in statements {
@@ -67,6 +67,9 @@ nonisolated final class Evaluator {
             case .functionDefinition:
                 guard let name = tokens[safe: 1], name.kind == .identifier else { continue }
                 frame.define(FunctionValue(node: statement, frame: frame, source: source), for: name.range)
+            case .moduleDefinition:
+                guard let name = tokens[safe: 1], name.kind == .identifier else { continue }
+                frame.define(ModuleValue(node: statement, frame: frame), for: name.range)
             case .assignment:
                 if let name = tokens.first { assignments[name.range] = statement }
             default:
@@ -81,7 +84,7 @@ nonisolated final class Evaluator {
         }
     }
 
-    /// An `assert` statement or expression's check; its child doesn't run yet.
+    /// An `assert` statement or expression's check.
     func checkAssert(_ node: SyntaxNode, in frame: EvaluationFrame) throws {
         let arguments = node.nodes.first { $0.kind == .argumentList }?.nodes.filter { $0.kind == .argument } ?? []
         let condition = argument(arguments, position: 0, name: "condition")

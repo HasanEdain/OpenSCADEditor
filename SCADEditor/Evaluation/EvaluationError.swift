@@ -15,5 +15,9 @@ nonisolated struct EvaluationError: Error {
         "Recursion detected calling function '\(name)'"
     }
 
+    static func moduleRecursion(_ name: String) -> String {
+        "Recursion detected calling module '\(name)'"
+    }
+
     static let loopLimit = "For loop counter exceeded limit"
 }

@@ -56,7 +56,9 @@ nonisolated extension ScopeResolver {
             if let arguments = statement.nodes.first(where: { $0.kind == .argumentList }) {
                 resolveArguments(arguments, in: frame, cutoff: nil, parameters: module.flatMap { parameters[$0] })
             }
-            if let child = statement.nodes.last, child.kind != .argumentList { resolveChild(child, in: frame) }
+            if let child = statement.nodes.last, child.kind != .argumentList {
+                resolveChild(child, in: ScopeFrame(parent: frame, isCallScope: true))
+            }
         case .forStatement, .letStatement:
             resolveLoop(statement, in: frame, kind: statement.kind == .forStatement ? .loopVariable : .letVariable)
         case .assertStatement, .echoStatement:
@@ -94,7 +96,7 @@ nonisolated extension ScopeResolver {
     /// A function or module: defaults in the scope around it, the body in a
     /// scope holding the parameters.
     private mutating func resolveDefinition(_ definition: SyntaxNode, in frame: ScopeFrame) {
-        let scope = ScopeFrame(parent: frame, isDefinition: true)
+        let scope = ScopeFrame(parent: frame, isCallScope: true)
         for parameter in parameterNodes(of: definition) {
             guard let name = parameter.significantTokens.first else { continue }
             if let value = parameter.nodes.first { resolveExpression(value, in: frame, cutoff: nil) }

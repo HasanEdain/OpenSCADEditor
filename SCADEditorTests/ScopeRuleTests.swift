@@ -81,6 +81,15 @@ struct ScopeRuleTests {
         #expect(try target("i = 3;\nv = [for (i = [0:1]) let(i = i + 5) i];", "i", 1) == 2)
     }
 
+    /// A module call's children run inside the module, so a `$` use there
+    /// is the call's, not the scope it is written in.
+    @Test func aDollarUseInACallsChildrenIsDynamic() throws {
+        #expect(try target("$fn = 20;\nm() echo($fn);", "$fn") == 0)
+        #expect(try target("$fn = 20;\ntranslate([1, 0, 0]) { echo($fn); }", "$fn") == 0)
+        #expect(try target("m() { $fn = 3; echo($fn); }", "$fn") == 1)
+        #expect(try target("$fn = 20;\nfor (i = [0:1]) echo($fn);", "$fn") == 1)
+    }
+
     @Test func aNamedArgumentResolvesToTheParameter() throws {
         #expect(try target("module m(size) cube(size);\nm(size = 2);", "size", 1) == 1)
         // A built-in's named arguments aren't uses.

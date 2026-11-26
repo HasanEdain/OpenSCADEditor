@@ -7,8 +7,7 @@ import Testing
 ///
 /// - it parses and reprints exactly;
 /// - its errors are on exactly the lines marked `// expect: ERROR`: the
-///   parser's, and the evaluator's, so a failing assert fails the run
-///   (`evaluate-statements` runs the asserts in bodies);
+///   parser's, and the evaluator's, so a failing assert fails the run;
 /// - its warnings and deprecations about names are on exactly their marked
 ///   lines (`evaluate-warnings` adds the ones evaluation finds);
 /// - its geometry matches `Golden/` — a placeholder for `preview-evaluate`.

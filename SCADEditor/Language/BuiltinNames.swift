@@ -16,6 +16,15 @@ nonisolated enum BuiltinNames {
     /// are; to the parser it is an ordinary call.
     static let loopModule = "intersection_for"
 
+    /// The built-in module that runs the calling module's children.
+    static let childrenModule = "children"
+    /// The `$` variables a module call sets: how many children it was
+    /// given, and how many module calls are running.
+    static let childrenVariable = "$children"
+    static let parentModulesVariable = "$parent_modules"
+    /// The built-in function that names the running modules.
+    static let parentModuleFunction = "parent_module"
+
     static let functions: Set<String> = [
         "abs", "sign", "sin", "cos", "tan", "acos", "asin", "atan", "atan2", "floor", "round", "ceil",
         "ln", "log", "pow", "sqrt", "exp", "min", "max", "norm", "cross", "len", "concat", "lookup",

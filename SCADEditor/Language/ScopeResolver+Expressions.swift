@@ -89,7 +89,7 @@ nonisolated extension ScopeResolver {
     /// `function(params) body`: defaults where the literal is, the body later,
     /// when called, so it sees its whole scope.
     private mutating func resolveFunctionLiteral(_ node: SyntaxNode, in frame: ScopeFrame, cutoff: Cutoff?) {
-        let scope = ScopeFrame(parent: frame, isDefinition: true)
+        let scope = ScopeFrame(parent: frame, isCallScope: true)
         for parameter in node.nodes.first(where: { $0.kind == .parameterList })?.nodes ?? []
         where parameter.kind == .parameter {
             guard let name = parameter.significantTokens.first else { continue }
