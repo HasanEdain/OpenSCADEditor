@@ -39,10 +39,11 @@ enum TreeShape {
         }
     }
 
-    /// Whether the tree holds any error or missing node, or error token.
+    /// Whether the tree holds any error or missing node, or error token. An
+    /// empty file's root has no children, which is not an error.
     static func hasErrors(_ node: SyntaxNode) -> Bool {
         var found = false
-        node.walk { if $0.kind == .error || $0.isMissing { found = true } }
+        node.walk { if $0.kind == .error || ($0.isMissing && $0.kind != .sourceFile) { found = true } }
         return found || node.tokens.contains { $0.kind.isError }
     }
 }

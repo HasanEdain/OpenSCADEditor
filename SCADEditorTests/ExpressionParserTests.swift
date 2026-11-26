@@ -100,15 +100,14 @@ struct ExpressionParserTests {
     }
 
     /// Every asserted expression in the Expressions fixtures parses with no
-    /// errors and reprints exactly. List comprehensions (`[for …]`) are
-    /// parsed by `parser-statements` and checked there.
+    /// errors and reprints exactly, list comprehensions included.
     @Test func parsesEveryAssertedExpressionInTheFixtures() throws {
         let folder = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
             .appending(path: "Fixtures/Language/Expressions")
         var count = 0
         for file in try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil) {
             for line in try String(contentsOf: file, encoding: .utf8).split(separator: "\n")
-            where line.hasPrefix("assert(") && line.hasSuffix(");") && !line.contains("[for ") {
+            where line.hasPrefix("assert(") && line.hasSuffix(");") {
                 let inner = String(line.dropFirst("assert(".count).dropLast(");".count))
                 let tree = parse(inner)
                 #expect(tree.isLossless, "\(file.lastPathComponent): \(inner)")

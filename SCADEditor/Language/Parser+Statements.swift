@@ -1,0 +1,88 @@
+import Foundation
+
+/// Files, blocks, definitions, assignments and `use`/`include`.
+nonisolated extension Parser {
+
+    /// Parses a whole file. Every token ends up in the tree, so it is always
+    /// lossless, whatever the source holds.
+    static func parse(_ source: SourceText) -> SyntaxTree {
+        var parser = Parser(source: source)
+        var children = parser.statements(until: nil)
+        children += parser.trivia()
+        let root = SyntaxNode(kind: .sourceFile, children: children)
+            ?? SyntaxNode(missing: .sourceFile, at: SourceOffset(utf8: 0))
+        return SyntaxTree(source: source, root: root)
+    }
+
+    /// Statements up to `close` (not consumed) or the end of the file. A
+    /// statement that consumes nothing is skipped as one `error` token, so the
+    /// loop always moves on.
+    mutating func statements(until close: Symbol?) -> [SyntaxElement] {
+        var children: [SyntaxElement] = []
+        while let next = peek(), close.map({ next != .symbol($0) }) ?? true {
+            children += trivia()
+            let before = position
+            let statement = statement()
+            if position == before {
+                children.append(node(.error, bump()))
+            } else {
+                children.append(statement)
+            }
+        }
+        return children
+    }
+
+    /// One statement.
+    mutating func statement() -> SyntaxElement {
+        switch peek() {
+        case .keyword(.module):
+            return moduleDefinition()
+        case .keyword(.function) where peek(1) == .identifier:
+            return functionDefinition()
+        case .keyword(.use), .keyword(.include):
+            let kind: SyntaxKind = at(.use) ? .useStatement : .includeStatement
+            let keyword = bump()
+            let path = peek() == .importPath ? bump() : [.node(SyntaxNode(missing: .error, at: offset))]
+            return node(kind, keyword + path)
+        case .identifier where peek(1) == .symbol(.assign):
+            return assignment()
+        case .specialVariable where peek(1) == .symbol(.assign):
+            return assignment()
+        default:
+            return child()
+        }
+    }
+
+    /// `{ statements }`.
+    mutating func block() -> SyntaxElement {
+        let children = bump() + statements(until: .closeBrace)
+        return node(.block, children + expect(.closeBrace))
+    }
+
+    /// `name = expression;`
+    mutating func assignment() -> SyntaxElement {
+        var children = bump() + bump() + trivia()
+        children.append(expression())
+        return node(.assignment, children + expect(.semicolon))
+    }
+
+    /// `module name(parameters) body`.
+    mutating func moduleDefinition() -> SyntaxElement {
+        var children = bump()
+        children += peek() == .identifier ? bump() : [.node(SyntaxNode(missing: .error, at: offset))]
+        children += trivia()
+        children.append(parameterList())
+        children += trivia()
+        children.append(child())
+        return node(.moduleDefinition, children)
+    }
+
+    /// `function name(parameters) = expression;`
+    mutating func functionDefinition() -> SyntaxElement {
+        var children = bump() + bump() + trivia()
+        children.append(parameterList())
+        children += expect(.assign) + trivia()
+        children.append(expression())
+        return node(.functionDefinition, children + expect(.semicolon))
+    }
+}

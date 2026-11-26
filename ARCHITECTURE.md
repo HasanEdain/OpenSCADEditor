@@ -79,6 +79,18 @@ hosted in it. Engineering rules that bind future code are in
   arguments (positional or `name = value`), function literals
   `function(x, y = 2) …`, and `let(…)`, `assert(…)`, `echo(…)` before an
   expression.
+- **Statements** (`Parser.parse` for a whole file), as OpenSCAD 2026.10.31
+  accepts them, checked by running it: assignments; `module` and `function`
+  definitions (modules may nest); `use <…>` and `include <…>`, with or
+  without a `;`; module calls; `if`/`else`; `for`, `let`, `assert`, `echo` as
+  statements; the modifiers `!` `#` `%` `*`; blocks and empty statements. A
+  call's or `if`'s child is `;`, a block or another call: an assignment can't
+  be an unbraced child (`if (c) x = 1;` is refused). Statement-level `for`
+  takes bindings only; the C-style form exists only in comprehensions.
+- **List comprehensions**: `for (…)`, C-style `for (init; condition; update)`,
+  `if … else`, `each`, `let (…)`, and a parenthesized generator `(for …)`.
+- **Progress:** a statement that consumes nothing is taken as one `error`
+  token, so a file always parses to the end.
 - Typed views so far: **`BinaryExpression`** (left, operator, right) and
   **`UnaryExpression`** (operator, operand).
 
@@ -113,7 +125,7 @@ Results: `Spikes/RenderCLI.md`.
 ## Planned
 
 - **Document editing** — Tool: SwiftUI document APIs and the AppKit text system (TextKit 2). Leaves: `spike-editor-native`, `editor-document`, `first-launch-examples`.
-- **Parsing and scope resolution** — Tool: in-repo code, in the app target. Leaves: `parser-statements`, `parser-errors`, `fixture-run-method`, `scope-resolution`, `evaluate-values`.
+- **Parsing and scope resolution** — Tool: in-repo code, in the app target. Leaves: `parser-errors`, `fixture-run-method`, `scope-resolution`, `evaluate-values`.
 - **Language features** (coloring, presentation mode, folding, pairing, completion) — Tool: in-repo code. Leaves: `syntax-coloring`, `teaching-presentation`, `folding-pairing`, `autofill`.
 - **Refactoring and scope warnings** — Tool: in-repo code. Leaves: `refactor-rename`, `scope-shadow-detect`, `refactor-extract`, `refactor-inline`, `refactor-cross-file`.
 - **Rendering** — Tool: OpenSCAD, the user's own install, through its command-line tool. Leaves: `openscad-locate`, `confirm-app-review-openscad`, `render-pipeline`.

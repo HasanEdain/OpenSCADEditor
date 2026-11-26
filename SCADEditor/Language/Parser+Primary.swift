@@ -22,13 +22,15 @@ nonisolated extension Parser {
         }
     }
 
-    /// `[]`, `[a, b, c]` (a trailing comma allowed), `[a : b]` or `[a : step : b]`.
+    /// `[]`, `[a, b, c]` (a trailing comma allowed), `[a : b]` or
+    /// `[a : step : b]`. Vector elements may be generators (list comprehensions).
     mutating func vectorOrRange() -> SyntaxElement {
         var children = bump()
         if at(.closeBracket) { return node(.vector, children + bump()) }
         children += trivia()
-        children.append(expression())
-        if at(.colon) {
+        let startsWithGenerator = atGenerator || (at(.let) && peek(1) == .symbol(.openParen))
+        children.append(element())
+        if at(.colon), !startsWithGenerator {
             children += bump() + trivia()
             children.append(expression())
             if at(.colon) {
@@ -41,7 +43,7 @@ nonisolated extension Parser {
             children += bump()
             if at(.closeBracket) { break }
             children += trivia()
-            children.append(expression())
+            children.append(element())
         }
         return node(.vector, children + expect(.closeBracket))
     }
