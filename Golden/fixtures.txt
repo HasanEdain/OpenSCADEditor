@@ -58,3 +58,13 @@ Language/Facets/FacetCount.scad
 Language/Facets/FacetCountLow.scad
 Language/Facets/FacetAngle.scad
 Language/Facets/FacetSize.scad
+
+# Scope
+Scope/ShadowParameter.scad
+Scope/LastAssignmentWins.scad
+Scope/LastAssignmentWinsModule.scad
+Scope/DollarOverride.scad
+Scope/CustomDollar.scad
+Scope/IfScope.scad
+Scope/ForScope.scad
+Scope/ModuleScope.scad

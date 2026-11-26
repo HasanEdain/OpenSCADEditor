@@ -123,14 +123,14 @@ folder beside the fixtures that use it.
 
 ## Scope (`Scope/`)
 
-- [ ] `ShadowParameter.scad` — a top-level variable and a module parameter with the same name, each used.
-- [ ] `LastAssignmentWins.scad` — `x = 1; echo(x); x = 2;` at top level.
-- [ ] `LastAssignmentWinsModule.scad` — the same pattern inside a module.
-- [ ] `DollarOverride.scad` — `$fn` set at top level, overridden in a call (`part($fn=8)`), and read inside a module that doesn't take it as a parameter.
-- [ ] `CustomDollar.scad` — a custom `$` variable, set in a call and read inside the module.
-- [ ] `IfScope.scad` — a variable assigned inside `if`, with a same-named variable outside.
-- [ ] `ForScope.scad` — a variable assigned inside `for`, with a same-named variable outside.
-- [ ] `ModuleScope.scad` — a variable assigned inside a module body, with a same-named variable outside.
+- [x] `ShadowParameter.scad` — a top-level variable and a module parameter with the same name, each used.
+- [x] `LastAssignmentWins.scad` — `x = 1; assert(x == 2); x = 2;` at top level, with OpenSCAD's overwrite warning marked `// expect:`.
+- [x] `LastAssignmentWinsModule.scad` — the same pattern inside a module, with its warning marked.
+- [x] `DollarOverride.scad` — `$fn` set at top level, overridden in a call (`part($fn=8)`), and read inside a module that doesn't take it as a parameter.
+- [x] `CustomDollar.scad` — a custom `$` variable, set in a call and read inside the module.
+- [x] `IfScope.scad` — a variable assigned inside `if`, with a same-named variable outside.
+- [x] `ForScope.scad` — a variable assigned inside `for`, with a same-named variable outside.
+- [x] `ModuleScope.scad` — a variable assigned inside a module body, with a same-named variable outside.
 
 ## Refactoring (`Refactoring/`)
 
