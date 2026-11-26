@@ -94,6 +94,28 @@ hosted in it. Engineering rules that bind future code are in
 - Typed views so far: **`BinaryExpression`** (left, operator, right) and
   **`UnaryExpression`** (operator, operand).
 
+## Errors (`SCADEditor/Language/`)
+
+- **`SyntaxTree.diagnostics`** lists each problem as a **`Diagnostic`**:
+  OpenSCAD's message, the `range` to mark, and the `line` OpenSCAD reports.
+  OpenSCAD stops at its first error, so the first diagnostic is the one it
+  reports; the rest come from our recovery, so the editor can show more.
+- **Where OpenSCAD 2026.10.31 reports**, checked by running it:
+  - A syntax error is on the line of the first token it can't accept, the
+    *next* significant token after the failure: `x = 1` then `cube(x);` is
+    blamed on `cube`'s line. At the end of the file it is one line past the
+    last (`lineCount + 1`).
+  - An unterminated string or comment is two lines past the last
+    (`lineCount + 2`), wherever it opened. Its message is `Unterminated
+    string` or `Unterminated comment`.
+  - A character that starts no token is a `syntax error` on its line if it is
+    ASCII (`@`, `` ` ``, `\`), and `Identifier cannot start with U+XXXX` if not
+    (`°`, an emoji).
+  - An error the lexer finds in the token where a syntax error would be
+    reported wins: `y = 2` then `"open` reports the unterminated string.
+- **Recovery:** a run of tokens no statement can start is one `error` node
+  and one diagnostic; parsing carries on after it.
+
 ## Running OpenSCAD (`SCADEditor/OpenSCAD/`)
 
 - **`OpenSCADInstall`**: the located `.app` bundle, its executable
@@ -125,7 +147,7 @@ Results: `Spikes/RenderCLI.md`.
 ## Planned
 
 - **Document editing** — Tool: SwiftUI document APIs and the AppKit text system (TextKit 2). Leaves: `spike-editor-native`, `editor-document`, `first-launch-examples`.
-- **Parsing and scope resolution** — Tool: in-repo code, in the app target. Leaves: `parser-errors`, `fixture-run-method`, `scope-resolution`, `evaluate-values`.
+- **Parsing and scope resolution** — Tool: in-repo code, in the app target. Leaves: `fixture-run-method`, `scope-resolution`, `evaluate-values`.
 - **Language features** (coloring, presentation mode, folding, pairing, completion) — Tool: in-repo code. Leaves: `syntax-coloring`, `teaching-presentation`, `folding-pairing`, `autofill`.
 - **Refactoring and scope warnings** — Tool: in-repo code. Leaves: `refactor-rename`, `scope-shadow-detect`, `refactor-extract`, `refactor-inline`, `refactor-cross-file`.
 - **Rendering** — Tool: OpenSCAD, the user's own install, through its command-line tool. Leaves: `openscad-locate`, `confirm-app-review-openscad`, `render-pipeline`.

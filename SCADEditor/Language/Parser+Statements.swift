@@ -15,20 +15,30 @@ nonisolated extension Parser {
     }
 
     /// Statements up to `close` (not consumed) or the end of the file. A
-    /// statement that consumes nothing is skipped as one `error` token, so the
-    /// loop always moves on.
+    /// statement that consumes nothing is skipped token by token, and a run of
+    /// skipped tokens becomes one `error` node, so the loop always moves on
+    /// and one bad stretch is one problem.
     mutating func statements(until close: Symbol?) -> [SyntaxElement] {
         var children: [SyntaxElement] = []
+        var skipped: [SyntaxElement] = []
         while let next = peek(), close.map({ next != .symbol($0) }) ?? true {
-            children += trivia()
+            let leading = trivia()
             let before = position
             let statement = statement()
             if position == before {
-                children.append(node(.error, bump()))
-            } else {
-                children.append(statement)
+                // Nothing parsed: skip one token into the current bad stretch.
+                if skipped.isEmpty { children += leading } else { skipped += leading }
+                skipped += bump()
+                continue
             }
+            if !skipped.isEmpty {
+                children.append(node(.error, skipped))
+                skipped = []
+            }
+            children += leading
+            children.append(statement)
         }
+        if !skipped.isEmpty { children.append(node(.error, skipped)) }
         return children
     }
 
