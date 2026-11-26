@@ -43,3 +43,11 @@
   instead of skipping it as a library. Our evaluator must pass the same
   asserts. **Why:** OpenSCAD checks the answer itself, so it can't drift from
   what OpenSCAD does, and it lives in the file it describes.
+- **A geometry fixture's answer is OpenSCAD's own output from stock
+  2026.10.31:** its flattened CSG tree (`.csg`) for the evaluator and its mesh
+  (`.stl`) for the preview. Both live in `Golden/` at the repo root, with the
+  `fixtures.txt` that lists which fixtures get them, and are committed.
+  `~Programming/3DBooleanRender/Tools/golden.sh Golden` regenerates them; it is
+  reused, never copied, and Claude runs it when a geometry batch is ready.
+  **Why:** OpenSCAD is the oracle, the `.csg` tests the evaluator without mesh
+  booleans, and one script keeps the engine's corpus and ours from drifting.
