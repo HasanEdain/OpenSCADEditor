@@ -1,0 +1,29 @@
+# Standard .gitignore for every repo under ~/Developer/NPCDevelopment/.
+# Copy to a repo's root as `.gitignore` (new-project.sh does this).
+# Xcode's local per-user state (xcuserdata/, .swiftpm/) is deliberately NOT
+# ignored: it stays tracked. The exceptions are *.xcuserstate, a binary
+# UI-state blob that changes on nearly every click in Xcode, and
+# xcschememanagement.plist, scheme-order bookkeeping that Xcode rewrites
+# whenever it reorders or discovers schemes and regenerates when missing.
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon?
+._*
+
+# Xcode UI state
+*.xcuserstate
+xcschememanagement.plist
+
+# Build products
+DerivedData/
+build/
+Build/
+.build/
+*.moved-aside
+*.hmap
+*.ipa
+*.dSYM
+*.dSYM.zip
