@@ -27,3 +27,6 @@ Build/
 *.ipa
 *.dSYM
 *.dSYM.zip
+
+# Design project
+/render/

@@ -32,3 +32,9 @@
 - **The editor is native**, built on the AppKit text system, never a web editor
   in a `WKWebView`. Folding, pairing, and completion are built here. **Why:**
   precise control, and the work stays demonstrable Swift.
+- **ModelBench renders the fixtures for visual checks; it doesn't set their
+  expected results** unless the construct behaves the same without its
+  experimental features (`lazy-union` changes how `for`, `if` and `let` merge
+  their children). Expected results for the rest come from stock 2026.10.31
+  (`spike-render-cli`, `compat-report`). **Why:** ModelBench always renders with
+  the design standard's features on, and the app targets a plain install.

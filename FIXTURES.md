@@ -18,14 +18,14 @@ stays small, about the size of a classroom example.
 ### Primitives
 
 - [x] `Pyramid.scad` — a `cylinder` with `$fn=3` and a top radius of 0; also the mixed-argument fixture: named arguments followed by a positional `true`. In 2026.10.31 the `true` binds to `center` (the pyramid renders centred, 4 facets, no warnings).
-- [x] `Cone.scad` — a `cylinder` with `r1=` and `r2=`.
+- [x] `Cone.scad` — a `cylinder` with `r1=` and `r2=`; also the geometry engine's cone-to-a-point case (`r2=0`).
 
 ### Transforms
 
 - [x] `Translate.scad` — `translate` on a primitive.
 - [x] `Rotate.scad` — `rotate` by a vector of angles on a primitive.
 - [x] `Scale.scad` — `scale` by a vector on a primitive.
-- [ ] `Mirror.scad` — `mirror` on a primitive placed off its mirror plane.
+- [x] `Mirror.scad` — `mirror` on a primitive whose mirrored shape differs from the original (the pyramid, flipped apex-down).
 - [ ] `Multmatrix.scad` — `multmatrix` with an explicit matrix on a primitive.
 - [ ] `NestedTransforms.scad` — transforms nested inside transforms.
 
@@ -146,3 +146,52 @@ stays small, about the size of a classroom example.
 
 - [ ] `Empty.scad` — an empty file.
 - [ ] `OnlyComments.scad` — comments and nothing else.
+
+## Geometry engine
+
+Variants and robustness cases for MeshBooleanKit, the native preview's engine
+(built in `~Programming/3DBooleanRender`). That repo's `Tools/golden.sh` copies
+the geometry fixtures, the ones above and these, into the engine's corpus with
+OpenSCAD's STL for each. Each one varies one thing.
+
+### Primitive variants
+
+- [ ] `CubeCentered.scad` — `cube` with a scalar size and with a vector size, each with `center=true` and `center=false`.
+- [ ] `SphereDiameter.scad` — `sphere(d=…)`.
+- [ ] `SphereTinyRadius.scad` — a `sphere` with a radius below 0.000001.
+- [ ] `ConeInverted.scad` — `cylinder` with `r1=0`.
+- [ ] `PolyhedronQuads.scad` — a closed `polyhedron` with quad faces and one non-planar face.
+- [ ] `SquareCentered.scad` — `square` with a vector size and `center=true`, extruded.
+- [ ] `CircleDiameter.scad` — `circle(d=…)`, extruded.
+- [ ] `PolygonHoles.scad` — `polygon` with `paths`: an outline and one hole, extruded.
+- [ ] `PolygonNestedHoles.scad` — `polygon` with an outline, a hole, and an island inside the hole, extruded.
+
+### Transform variants
+
+- [ ] `RotateAxisAngle.scad` — `rotate(a, v)` about a non-axis vector.
+- [ ] `RotateRightAngles.scad` — `rotate` by exact multiples of 90°.
+- [ ] `ScaleNegative.scad` — `scale` with one negative factor.
+- [ ] `MirrorUnnormalized.scad` — `mirror` by a vector that isn't unit length.
+- [ ] `MultmatrixShear.scad` — `multmatrix` with a shear.
+- [ ] `MultmatrixHomogeneous.scad` — `multmatrix` whose bottom-right entry isn't 1.
+
+### Extrusion variants
+
+- [ ] `LinearExtrudeSlices.scad` — `linear_extrude` with `twist` and explicit `slices`.
+- [ ] `LinearExtrudeCentered.scad` — `linear_extrude` with `center=true`.
+- [ ] `RotateExtrudePartial.scad` — `rotate_extrude` with `angle` less than 360.
+
+### Robustness
+
+- [ ] `FlushDifference.scad` — a cube minus a cylinder of exactly the same height.
+- [ ] `TouchingFace.scad` — two cubes sharing a face.
+- [ ] `TouchingEdge.scad` — two cubes sharing only an edge.
+- [ ] `TouchingVertex.scad` — two cubes sharing only a vertex.
+- [ ] `NearlyFlatRoundTrip.scad` — a difference whose faces meet after `rotate(45) rotate(-45)`.
+- [ ] `NearlyFlatOffsets.scad` — faces 1e-9, 1e-6 and 1e-4 apart.
+- [ ] `ThinWall.scad` — a 0.01 mm shell made as the difference of two nearly equal solids.
+- [ ] `ManyHoles.scad` — a plate minus a 20 × 20 grid of cylinders.
+
+### Benchmark
+
+- [ ] `BenchmarkComplex.scad` — one realistic part with many pieces and operations, e.g. a vented enclosure with screw bosses and a rotate-extruded rim.
