@@ -92,7 +92,7 @@ the largest files of four popular libraries (2026-11-26, best of 5):
   (`incremental-reparse`).
 - About half of `gears.scad`'s lines are comments (BOSL2's documentation).
 - **Parsing every file of the four libraries (527) found 23 false syntax errors**,
-  all in BOSL2 and all one pattern: a bodiless `echo(…)` or `assert(…)` before
+  21 in BOSL2 and 2 in BOSL's `compat.scad`, all one pattern: a bodiless `echo(…)` or `assert(…)` before
   a conditional's `:` (`dummy = v ? echo("…") : 0`). Fixed; the libraries now
   parse with none (`library-parse-check` keeps it so).
 - The owner's own 466 `.scad` files parse with two errors, both genuine

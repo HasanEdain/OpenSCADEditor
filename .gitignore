@@ -34,3 +34,6 @@ Build/
 # Geometry answers golden.sh writes; regenerated when needed, never committed
 /Golden/*
 !/Golden/fixtures.txt
+
+# Libraries the parser is checked against; fetched by Tools/fetch-libraries.sh
+/Libraries/

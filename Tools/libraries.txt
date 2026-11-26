@@ -1,0 +1,8 @@
+# Popular OpenSCAD libraries the parser is checked against (library-parse-check).
+# One per line: name, repository, pinned commit. Tools/fetch-libraries.sh fetches
+# each into Libraries/<name>, which git ignores: the libraries' licences differ
+# (NopSCADlib's is GPL), so none is copied into this repo.
+BOSL2 https://github.com/BelfrySCAD/BOSL2.git 1351a9f7e5f30a95228e580d167fd4f2e184ad2c
+BOSL https://github.com/revarbat/BOSL.git 4ce427a8a38786e5f74b728c1e33d9fe7d4904d2
+NopSCADlib https://github.com/nophead/NopSCADlib.git 00ec2898c0a2cdebd446f0175671b633d5ae7d5f
+MCAD https://github.com/openscad/MCAD.git bd0a7ba3f042bfbced5ca1894b236cea08904e26

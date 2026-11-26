@@ -303,6 +303,16 @@ hosted in it. Engineering rules that bind future code are in
   compared). A later leaf adds geometry against `Golden/` (`preview-evaluate`).
   The `Use` and `Include` fixtures run as known issues until
   `evaluate-libraries` reads their library.
+- **The library parse check** (`LibraryParseTests`) parses every `.scad`
+  file of BOSL2, BOSL, NopSCADlib and MCAD and requires no syntax error.
+  **`PinnedLibrary`** reads the pins in `Tools/libraries.txt` (name,
+  repository, full commit). `Tools/fetch-libraries.sh`, run from a shell,
+  fetches each at its pin into `Libraries/`, which git ignores: the tests run
+  in the app's sandbox, which has no network, and the libraries' licences
+  differ, so none is copied into the repo. The test reads them as it reads
+  `Fixtures/`; when one isn't fetched or isn't at its pin (its detached
+  `HEAD`), the test is disabled and says to run the script. A failure lists
+  the first 10 errors by file and line.
 - **`Fixture`** loads one file below `Fixtures/` (`allPaths` lists all 114),
   parses it, and reads its markers as **`ExpectedMessage`**s, the same way
   `golden.sh` does.
