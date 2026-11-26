@@ -21,9 +21,9 @@ exports its customizer reading as JSON, `Spikes/CustomizerExport.md`
 (`spike-customizer-export`, `a49c6ae`); customizer fixtures take that
 export from `Golden/` (`decide-expected-results`, `160d3fc`); the 115 fixture
 files in `FIXTURES.md` written, with their answers (`author-fixtures`, `0708309`); app-hosted tests can run `golden.sh`,
-answers into the container, `Spikes/GoldenInTests.md` (`spike-golden-in-tests`, `1108cdb`).
+answers into the container, `Spikes/GoldenInTests.md` (`spike-golden-in-tests`, `1108cdb`); source text and
+its positions (`parser-source-text`, `bb5c2d0`).
 
-- [ ] `parser-source-text` — the source text and its positions: UTF-8 (the file), UTF-16 (TextKit's ranges) and line/column (OpenSCAD's messages), converted both ways. Tested on `NonASCIIStrings`.
 - [ ] `parser-lexer` — tokens for numbers, strings with every escape, names, `$` variables, operators and punctuation, with spaces and comments kept as trivia. Tested on *Comments and strings* and *Expressions*.
 - [ ] `parser-syntax-tree` — the lossless tree's node types, each with its source range; the tree reprints its source exactly.
 - [ ] `parser-expressions` — expressions with OpenSCAD's precedence and grouping, as the *Expressions* fixtures pin it (`^` above unary minus above `*`; `^` groups right to left).
