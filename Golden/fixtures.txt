@@ -78,3 +78,16 @@ Refactoring/InlineShadowed.scad
 Errors/SyntaxError.scad
 Errors/UndefinedModule.scad
 Errors/UndefinedVariable.scad
+
+# Native preview boundary
+NativePreview/UnsupportedMinkowski.scad
+NativePreview/UnsupportedHull.scad
+NativePreview/UnsupportedOffset.scad
+NativePreview/UnsupportedText.scad
+NativePreview/UnsupportedImportShape.stl
+NativePreview/UnsupportedImport.scad
+NativePreview/UnsupportedNested.scad
+
+# Edge cases
+EdgeCases/Empty.scad
+EdgeCases/OnlyComments.scad

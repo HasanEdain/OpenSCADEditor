@@ -146,18 +146,18 @@ folder beside the fixtures that use it.
 
 ## Native preview boundary (`NativePreview/`)
 
-- [ ] `UnsupportedMinkowski.scad` — a supported shape beside a `minkowski`.
-- [ ] `UnsupportedHull.scad` — a supported shape beside a `hull`.
-- [ ] `UnsupportedOffset.scad` — a supported shape beside an `offset`.
-- [ ] `UnsupportedText.scad` — a supported shape beside a `text`.
-- [ ] `UnsupportedImportShape` — a small hand-made STL or SVG in `Fixtures/`, for `UnsupportedImport.scad` to import.
-- [ ] `UnsupportedImport.scad` — a supported shape beside an `import` of `UnsupportedImportShape`.
-- [ ] `UnsupportedNested.scad` — one unsupported operation nested inside a transform that holds supported children.
+- [x] `UnsupportedMinkowski.scad` — a supported shape beside a `minkowski`.
+- [x] `UnsupportedHull.scad` — a supported shape beside a `hull`.
+- [x] `UnsupportedOffset.scad` — a supported shape beside an extruded `offset`.
+- [x] `UnsupportedText.scad` — a supported shape beside extruded `text`, in Liberation Sans, which ships with OpenSCAD.
+- [x] `UnsupportedImportShape.stl` — a small hand-written ASCII STL (a tetrahedron) beside `UnsupportedImport.scad`, for it to import.
+- [x] `UnsupportedImport.scad` — a supported shape beside an `import` of `UnsupportedImportShape.stl`.
+- [x] `UnsupportedNested.scad` — one unsupported operation nested inside a transform that holds supported children.
 
 ## Edge cases (`EdgeCases/`)
 
-- [ ] `Empty.scad` — an empty file.
-- [ ] `OnlyComments.scad` — comments and nothing else.
+- [x] `Empty.scad` — an empty file.
+- [x] `OnlyComments.scad` — comments and nothing else.
 
 ## Geometry engine
 
