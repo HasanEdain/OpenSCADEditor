@@ -71,3 +71,10 @@
   `parser`. **Why:** fixtures stay plain OpenSCAD, and an expectation is typed
   code. An edit that leaves an expectation pointing at nothing fails at once,
   so keeping the answer apart from the file costs nothing silent.
+- **A fixture's customizer answer is OpenSCAD's own reading of it**, its
+  `--export-format=param` JSON, which `golden.sh` writes for every model as
+  `Golden/<name>.param.json`. The editor's test compares its reading with it
+  value by value (OpenSCAD writes numbers as floats). **Why:** OpenSCAD is the
+  oracle here too, and checking every fixture, not only the customizer ones,
+  shows the editor reads a plain file's parameters the way OpenSCAD does
+  (`Spikes/CustomizerExport.md`).
