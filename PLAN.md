@@ -3,23 +3,9 @@
 A native macOS editor and viewer for OpenSCAD: rich editing for teaching, and an
 open-source portfolio piece. The author drives it, writing `.scad` by hand.
 
-## Milestone — Foundations decided
+Earlier folds: 8
 
-**Done when:** release intent, licence, render engine, editor engine, and parser are
-settled and recorded in their homes (README, ARCHITECTURE, ENGINEERING_LOCAL).
-**Status:** open.
-
-Done so far: release intent decided, App Store and open source
-(`decide-release-intent`, `800236c`); native editor (`decide-editor-engine`,
-`800236c`); in-house parser (`decide-parser`, `800236c`); first refactorings
-chosen (`decide-refactorings`, `800236c`); render through the user's own
-OpenSCAD (`decide-render-engine`, `d98b426`); local-rendering toggle stored in
-the app (`decide-preview-setting-storage`, `d98b426`); the user's OpenSCAD renders
-from the sandbox, but a `use`d file needs its folder granted, `Spikes/RenderCLI.md`
-(`spike-render-cli`, `53e2d7e`); MIT for the code, CC0 for the fixtures
-(`decide-licence`, `ddbfcaf`).
-
-- [ ] `spike-editor-native` — TextKit 2 `NSTextView` on the classroom file: coloring, bracket pairing, and folding. Confirm the APIs with `DocumentationSearch` first.
+## Milestone — Foundations decided — met: release intent, licence, render engine, editor engine and parser settled and recorded.
 
 ## Milestone — Editor
 
@@ -38,6 +24,7 @@ files in `FIXTURES.md` written, with their answers (`author-fixtures`, `0708309`
 
 - [ ] `spike-golden-in-tests` — confirm, with `DocumentationSearch` and a real run, which kind of test target can launch `golden.sh` (and so OpenSCAD) to regenerate `Golden/` answers: app-hosted unit tests, a host-less test bundle, or a local Swift package's tests. Record the result; it decides where the parser and evaluator code lives.
 - [ ] `parser` — the in-house parser with scope resolution (lexical scopes, last assignment wins within a scope, `$` variables scoped by call), tested on real files.
+- [ ] `spike-editor-native` — TextKit 2 `NSTextView` on the fixture `Engine/Benchmark/BenchmarkComplex.scad`: coloring, bracket pairing and folding, driven by the parser. APIs confirmed: rendering attributes on `NSTextLayoutManager` (`setRenderingAttributes`, `renderingAttributesValidator`) for color and pair highlights, and `NSTextContentManagerDelegate.textContentManager(_:shouldEnumerate:options:)` to hide folded paragraphs.
 - [ ] `decide-file-access` — how the app gets read access to the files a document `use`s and `include`s, and to OpenSCAD's library folders, when opening a single file grants only that file (`Spikes/RenderCLI.md`): for example, asking once for the document's folder, a project-folder model, or a list of granted folders remembered as bookmarks.
 - [ ] `editor-document` — document-based app that opens, edits, and saves `.scad` files in a native text view.
 - [ ] `first-launch-examples` — the first launch opens a document of example models, with comments linking to the OpenSCAD cheat sheet and other resources.
