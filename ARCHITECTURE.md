@@ -109,8 +109,11 @@ hosted in it. Engineering rules that bind future code are in
     (`lineCount + 2`), wherever it opened. Its message is `Unterminated
     string` or `Unterminated comment`.
   - A character that starts no token is a `syntax error` on its line if it is
-    ASCII (`@`, `` ` ``, `\`), and `Identifier cannot start with U+XXXX` if not
-    (`°`, an emoji).
+    ASCII (`@`, `` ` ``, `\`). If not (`°`, an emoji, a zero-width space) it is
+    `Identifier cannot contain U+XXXX` straight after a name or `$` name, and
+    `Identifier cannot start with U+XXXX` anywhere else. At the start of a
+    statement (`com\u{200B}.npc`) OpenSCAD reports it before the syntax error
+    on the same line; we report both, the syntax error first.
   - An error the lexer finds in the token where a syntax error would be
     reported wins: `y = 2` then `"open` reports the unterminated string.
 - **Recovery:** a run of tokens no statement can start is one `error` node
@@ -369,7 +372,7 @@ Results: `Spikes/RenderCLI.md`.
 
 - **Document editing** — Tool: SwiftUI document APIs and the AppKit text system (TextKit 2). Leaves: `editor-document`, `first-launch-examples`.
 - **Parsing, scope resolution and evaluation** — Tool: in-repo code, in the app target. Leaves: `evaluate-libraries`, `evaluate-module-warnings`.
-- **Language features** (coloring, presentation mode, folding, pairing, completion) — Tool: in-repo code. Leaves: `decide-coloring-mechanism`, `syntax-coloring`, `teaching-presentation`, `folding-pairing`, `autofill`.
+- **Language features** (coloring, presentation mode, folding, pairing, completion) — Tool: in-repo code. Leaves: `library-parse-check`, `incremental-reparse`, `syntax-coloring`, `teaching-presentation`, `folding-pairing`, `autofill`.
 - **Refactoring and scope warnings** — Tool: in-repo code. Leaves: `refactor-rename`, `scope-shadow-detect`, `refactor-extract`, `refactor-inline`, `refactor-cross-file`.
 - **Rendering** — Tool: OpenSCAD, the user's own install, through its command-line tool. Leaves: `openscad-locate`, `confirm-app-review-openscad`, `render-pipeline`.
 - **OpenSCAD version compatibility** — Tool: in-repo code; reports are JSON files submitted as GitHub pull requests and rendered into a table. Leaves: `compat-predict`, `compat-report`, `compat-submit`, `compat-table`, `openscad-version-compat`.

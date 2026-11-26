@@ -38,11 +38,13 @@ nonisolated extension Parser {
         return node(.conditional, children)
     }
 
-    /// Whether the next token ends an expression: `)`, `]`, `,`, `;`, or
+    /// Whether the next token ends an expression: `)`, `]`, `,`, `;`, the
+    /// `:` of a conditional (`c ? echo("…") : 0`, as BOSL2 writes it), or
     /// the end of the file.
     private var atExpressionEnd: Bool {
         guard let next = peek() else { return true }
-        return [.symbol(.closeParen), .symbol(.closeBracket), .symbol(.comma), .symbol(.semicolon)].contains(next)
+        return [.symbol(.closeParen), .symbol(.closeBracket), .symbol(.comma), .symbol(.semicolon),
+                .symbol(.colon)].contains(next)
     }
 
     /// Binary operators from `level` down, each level grouping left to right.

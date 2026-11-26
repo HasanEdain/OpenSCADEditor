@@ -20,12 +20,12 @@ nonisolated extension SyntaxTree {
         // Errors the lexer found, at their own token; within one skipped
         // stretch (an error node), only the first counts.
         var reportedStretches: Set<SourceOffset> = []
-        for token in tokens where token.kind.isError {
+        for (index, token) in tokens.enumerated() where token.kind.isError {
             if let stretch = failures.first(where: { !$0.isEmpty && $0.start <= token.range.start
                                                      && token.range.end <= $0.end }) {
                 guard reportedStretches.insert(stretch.start).inserted else { continue }
             }
-            found[token.range.start] = lexerDiagnostic(token)
+            found[token.range.start] = lexerDiagnostic(token, afterName: Self.isName(tokens[safe: index - 1]))
         }
         // Syntax errors, at the token after the failure; a lexer error at the
         // same token is kept instead.
@@ -55,7 +55,14 @@ nonisolated extension SyntaxTree {
         return failures
     }
 
-    private func lexerDiagnostic(_ token: Token) -> Diagnostic {
+    /// Whether `token` is a name, so a character straight after it is "in" it.
+    private static func isName(_ token: Token?) -> Bool {
+        token?.kind == .identifier || token?.kind == .specialVariable
+    }
+
+    /// A character OpenSCAD can't read: "cannot contain" straight after a
+    /// name, "cannot start with" anywhere else.
+    private func lexerDiagnostic(_ token: Token, afterName: Bool) -> Diagnostic {
         switch token.kind {
         case .unterminatedString:
             return Diagnostic(message: Diagnostic.unterminatedString, range: token.range, line: source.lineCount + 2)
@@ -64,7 +71,10 @@ nonisolated extension SyntaxTree {
         default:
             let line = source.position(of: token.range.start)?.line ?? source.lineCount
             let scalar = source.string(in: token.range).unicodeScalars.first
-            let message = scalar.map { $0.isASCII ? Diagnostic.syntaxError : Diagnostic.identifierCannotStart(with: $0) }
+            let message = scalar.map { scalar -> String in
+                if scalar.isASCII { return Diagnostic.syntaxError }
+                return afterName ? Diagnostic.identifierCannotContain(scalar) : Diagnostic.identifierCannotStart(with: scalar)
+            }
             return Diagnostic(message: message ?? Diagnostic.syntaxError, range: token.range, line: line)
         }
     }

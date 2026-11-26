@@ -44,6 +44,11 @@ struct OperatorTests {
         #expect(Evaluate.echoed("[echo(1), 2]") == "[undef, 2]")
         #expect(Evaluate.echoed("(echo(1))") == "undef")
         #expect(Evaluate.echoed("assert(true) + 1") == "1")
+        // As BOSL2 writes them: a bodiless `echo` or `assert` before a conditional's `:`.
+        #expect(Evaluate.echoed("true ? echo(\"e\") : 2") == "undef")
+        #expect(Evaluate.echoed("false ? 1 : assert(true)") == "undef")
+        #expect(Evaluate.echoed("[true ? echo(\"a\") : 0]") == "[undef]")
+        #expect(Parser.parse(SourceText("d = v ? echo(\"x\") : 0;")).diagnostics.isEmpty)
         #expect(!Parser.parse(SourceText("x = let(a = 1);")).diagnostics.isEmpty)
         #expect(!Parser.parse(SourceText("x = assert(true) ? 1 : 2;")).diagnostics.isEmpty)
     }

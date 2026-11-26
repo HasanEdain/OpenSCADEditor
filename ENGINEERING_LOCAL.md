@@ -18,11 +18,19 @@
   spaces and comments included, belongs to a node, so the tree reprints the
   file exactly. It is generic (a node is a kind and its children, tokens or
   nodes) with typed views on top, the pattern Roslyn, rust-analyzer and
-  SwiftSyntax use. Editor features read it and show their results as rendering
-  attributes; the tree is never stored in the text storage. **Why:**
+  SwiftSyntax use. The tree is never stored in the text storage. **Why:**
   refactorings edit source precisely, coloring and folding read comments from
   the same tree, and a value-type tree parses and tests off the main actor.
   Attributed text stores flat runs, which can't hold a nested tree.
+- **Editor features show their results as display attributes in the text
+  storage** (colors, the caret's bracket pair), set only on the lines in view
+  and set again as lines scroll into view; never as TextKit 2 rendering
+  attributes. Only display attributes are stored, never the tree, and setting
+  them changes neither the text nor the undo history. **Why:** rendering
+  attributes are validated once per fragment and no public call redraws them
+  after a change (`Spikes/EditorNative.md`), while an attribute change in the
+  text storage redraws; limiting it to the view keeps the cost to what is
+  seen.
 - **Scope resolution follows OpenSCAD's semantics exactly:** lexical scopes, the
   last assignment in a scope wins for the whole scope, and `$` variables are
   scoped by call, not by where they are written. **Why:** rename, extract,

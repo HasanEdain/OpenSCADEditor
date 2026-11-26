@@ -36,11 +36,27 @@ struct DiagnosticTests {
         ("a = 1;\n\n😀 = 1;", "Identifier cannot start with U+1F600", 3),
         ("x = 1 ° 2;", "Identifier cannot start with U+00B0", 1),
         ("x = \"a\" 😀;", "Identifier cannot start with U+1F600", 1),
+        // Straight after a name, OpenSCAD says "contain"; after anything else, "start with".
+        ("x = a\u{200B}b;", "Identifier cannot contain U+200B", 1),
+        ("x = \u{200B}b;", "Identifier cannot start with U+200B", 1),
+        ("x = a \u{200B}b;", "Identifier cannot start with U+200B", 1),
+        ("x = 1\u{200B};", "Identifier cannot start with U+200B", 1),
+        ("x = a😀;", "Identifier cannot contain U+1F600", 1),
+        ("x = $a\u{200B};", "Identifier cannot contain U+200B", 1),
+        ("x = \"s\"\u{200B};", "Identifier cannot start with U+200B", 1),
+        ("x = a_\u{200B};", "Identifier cannot contain U+200B", 1),
     ])
     func reportsTheFirstErrorAsOpenSCADDoes(_ text: String, _ message: String, _ line: Int) throws {
         let first = try #require(diagnostics(text).first, "\(text)")
         #expect(first.message == message, "\(text)")
         #expect(first.line == line, "\(text)")
+    }
+
+    /// OpenSCAD reports both on line 1, the bad character first; we report the
+    /// same two messages on the same line, the syntax error first.
+    @Test func aBadCharacterAfterAStatementsFirstNameIsReportedWithTheSyntaxError() {
+        let found = Set(diagnostics("com\u{200B}.npc").map { "\($0.line): \($0.message)" })
+        #expect(found == ["1: Identifier cannot contain U+200B", "1: syntax error"])
     }
 
     @Test func aCleanFileHasNoDiagnostics() {

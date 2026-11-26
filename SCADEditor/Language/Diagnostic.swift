@@ -44,4 +44,9 @@ nonisolated struct Diagnostic: Hashable, Sendable {
     static func identifierCannotStart(with scalar: Unicode.Scalar) -> String {
         "Identifier cannot start with U+" + String(format: "%04X", scalar.value)
     }
+
+    /// OpenSCAD's wording when the character directly follows a name.
+    static func identifierCannotContain(_ scalar: Unicode.Scalar) -> String {
+        "Identifier cannot contain U+" + String(format: "%04X", scalar.value)
+    }
 }
