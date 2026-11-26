@@ -187,6 +187,7 @@ OpenSCAD's STL for each. Each one varies one thing.
 
 - [ ] `FlushDifference.scad` — a cube minus a cylinder of exactly the same height.
 - [ ] `TouchingFace.scad` — two cubes sharing a face.
+- [ ] `Coincident.scad` — two identical cubes in the same place, unioned.
 - [ ] `TouchingEdge.scad` — two cubes sharing only an edge.
 - [ ] `TouchingVertex.scad` — two cubes sharing only a vertex.
 - [ ] `NearlyFlatRoundTrip.scad` — a difference whose faces meet after `rotate(45) rotate(-45)`.
