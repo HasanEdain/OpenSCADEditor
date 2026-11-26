@@ -76,14 +76,21 @@ nonisolated extension ScopeResolver {
 
     /// `name = value, …` binding in order: each value sees the names bound
     /// before it, but not its own, so `let(i = i + 5)` reads the outer `i`.
+    /// A function literal in a `let` sees the whole `let` (`deferredBodies`).
     mutating func bindSequentially(_ arguments: [SyntaxNode], in frame: ScopeFrame, cutoff: Cutoff?,
                                    kind: Binding.Kind) {
+        let outer = deferredBodies
+        if kind == .letVariable { deferredBodies = [] }
         for argument in arguments where argument.kind == .argument {
             if let value = argument.nodes.first { resolveExpression(value, in: frame, cutoff: cutoff) }
             guard let name = Self.argumentName(argument) else { continue }
             bind(name, .variable, kind)
             frame.variables[text(name)] = ScopeFrame.Variable(binding: at(name), firstIndex: -1)
         }
+        guard kind == .letVariable else { return }
+        let bodies = deferredBodies ?? []
+        deferredBodies = outer
+        for (body, scope) in bodies { resolveExpression(body, in: scope, cutoff: nil) }
     }
 
     /// `function(params) body`: defaults where the literal is, the body later,
@@ -97,13 +104,23 @@ nonisolated extension ScopeResolver {
             bind(name, .variable, .parameter)
             scope.variables[text(name)] = ScopeFrame.Variable(binding: at(name), firstIndex: -1)
         }
-        if let body = node.nodes.last, body.kind != .parameterList { resolveExpression(body, in: scope, cutoff: nil) }
+        guard let body = node.nodes.last, body.kind != .parameterList else { return }
+        if deferredBodies != nil {
+            deferredBodies?.append((body, scope))
+        } else {
+            resolveExpression(body, in: scope, cutoff: nil)
+        }
     }
 
     /// `for (init; condition; update) element`: the init bindings are the
-    /// loop's variables; the update reassigns them.
+    /// loop's variables. The update assigns in order, each assignment seeing
+    /// the ones before it: one to a loop variable reassigns it, one to any
+    /// other name makes a variable the later assignments see (OpenSCAD
+    /// 2026.10.31 runs `j = i, i = j + 1`). The condition and element don't
+    /// see those: on the first pass they don't exist yet.
     private mutating func resolveCStyleFor(_ node: SyntaxNode, in frame: ScopeFrame, cutoff: Cutoff?) {
         let inner = ScopeFrame(parent: frame)
+        let updates = ScopeFrame(parent: inner)
         var section = 0
         for child in node.children {
             switch child {
@@ -112,10 +129,14 @@ nonisolated extension ScopeResolver {
             case .node(let part) where part.kind == .argument && section == 0:
                 bindSequentially([part], in: inner, cutoff: cutoff, kind: .loopVariable)
             case .node(let part) where part.kind == .argument:
-                if let name = Self.argumentName(part) {
-                    use(name, .variable, lookupVariable(text(name), from: inner, cutoff: cutoff))
+                if let value = part.nodes.first { resolveExpression(value, in: updates, cutoff: cutoff) }
+                guard let name = Self.argumentName(part) else { continue }
+                if let loop = updates.variables[text(name)] ?? inner.variables[text(name)] {
+                    use(name, .variable, .binding(loop.binding))
+                } else {
+                    bind(name, .variable, .loopVariable)
+                    updates.variables[text(name)] = ScopeFrame.Variable(binding: at(name), firstIndex: -1)
                 }
-                if let value = part.nodes.first { resolveExpression(value, in: inner, cutoff: cutoff) }
             case .node(let part):
                 resolveExpression(part, in: inner, cutoff: cutoff)
             default:

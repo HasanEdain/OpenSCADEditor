@@ -89,11 +89,11 @@ nonisolated extension ScopeResolver {
         if let known = usedFiles[file] { return known }
         guard !resolving.contains(file) else { return nil }
         resolving.insert(file)
-        let outer = (source, includes, inUsedFile)
-        (source, includes, inUsedFile) = (tree.source, [], true)
+        let outer = (source, includes)
+        (source, includes) = (tree.source, [])
         let root = ScopeFrame(parent: nil)
         resolveStatements(tree.root.nodes, in: root)
-        (source, includes, inUsedFile) = outer
+        (source, includes) = outer
         resolving.remove(file)
         let used = UsedFile(functions: root.functions, modules: root.modules)
         usedFiles[file] = used

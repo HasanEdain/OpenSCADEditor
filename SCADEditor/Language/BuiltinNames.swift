@@ -49,4 +49,8 @@ nonisolated enum BuiltinNames {
     ]
 
     static let specialVariables = Set(specialDefaults.keys).union([previewVariable])
+
+    /// Built-in variables that aren't `$` variables, with their values. Only
+    /// `PI`: OpenSCAD 2026.10.31 has no `INF`, `NAN`, `E` or `TAU`.
+    static let constants: [String: Value] = ["PI": .number(Double.pi)]
 }

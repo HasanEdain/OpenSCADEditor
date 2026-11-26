@@ -80,6 +80,19 @@ struct ScopeAcrossFilesTests {
         #expect(files.warnings("/m/a.scad") == ["a.scad:5: Ignoring unknown variable \"x\""])
     }
 
+    /// Unknown names are reported in the document's own file only; another
+    /// file's code may never run, and isn't the user's to fix.
+    @Test func unknownNamesAreReportedInTheDocumentOnly() {
+        let files = MemoryLoader(files: [
+            "/m/a.scad": "include <c.scad>\necho(u);",
+            "/m/c.scad": "guard = is_undef(SETTING) || !SETTING;\nfunction f() = missing();\nx = 1;\nx = 2;",
+        ])
+        #expect(files.warnings("/m/a.scad") == [
+            "a.scad:2: Ignoring unknown variable \"u\"",
+            "c.scad:4: \"x\" was assigned on line 3 of \"c.scad\" but was overwritten",
+        ])
+    }
+
     /// OpenSCAD's include is textual, so it may stand as a statement's child.
     @Test func anIncludeMayBeAChild() {
         let files = MemoryLoader(files: [

@@ -20,19 +20,18 @@ nonisolated struct ScopeResolver {
     /// The files being included around the statements being resolved,
     /// outermost first; the document, or a used file, isn't one of them.
     var includes: [SourceFileID] = []
-    /// Whether the statements are a used file's, whose unknown names aren't
-    /// reported (OpenSCAD reports them only in code it runs).
-    var inUsedFile = false
     let loader: (any SourceLoader)?
 
     private(set) var bindings: [Binding] = []
     private(set) var uses: [NameUse] = []
-    /// The uses in the document and the files it includes.
-    private(set) var documentUses: [NameUse] = []
     private(set) var assignmentGroups: [FileRange: [FileRange]] = [:]
     /// Each user-defined function's and module's parameters, by name, so a
     /// named argument resolves to the parameter it sets.
     var parameters: [FileRange: [String: FileRange]] = [:]
+    /// While a `let`'s bindings are resolved, the bodies of the function
+    /// literals in them, resolved once every binding is made: a literal
+    /// runs when called, so it sees all of its `let`, itself included.
+    var deferredBodies: [(body: SyntaxNode, scope: ScopeFrame)]?
     var references: [FileReference] = []
     /// Every file's tree: the document's, and each one read.
     var trees: [SourceFileID: SyntaxTree] = [:]
@@ -67,9 +66,7 @@ nonisolated struct ScopeResolver {
     }
 
     mutating func use(_ token: Token, _ namespace: Namespace, _ resolution: NameUse.Resolution) {
-        let use = NameUse(name: text(token), namespace: namespace, location: at(token), resolution: resolution)
-        uses.append(use)
-        if !inUsedFile { documentUses.append(use) }
+        uses.append(NameUse(name: text(token), namespace: namespace, location: at(token), resolution: resolution))
     }
 
     /// Adds an assignment to `frame`: the latest assignment wins, the first

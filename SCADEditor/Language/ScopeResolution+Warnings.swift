@@ -6,9 +6,10 @@ import Foundation
 /// another file names that file.
 ///
 /// OpenSCAD finds overwrites, digit names and missing files when it reads a
-/// file, so in all code. It finds unknown names only in code it runs; the
-/// editor reports them in all of the document and what it includes, which is
-/// a deliberate difference, and not in the files it uses.
+/// file, so in all code of every file. It finds unknown names only in code
+/// it runs; the editor reports them in all code of the document's own file,
+/// a deliberate difference, and in no other file: a library's code that
+/// never runs isn't the user's to fix (BOSL2 has some).
 nonisolated extension ScopeResolution {
 
     func warnings() -> [Diagnostic] {
@@ -65,30 +66,32 @@ nonisolated extension ScopeResolution {
         }
     }
 
-    /// The document's unresolved uses that aren't built in. A file that
+    /// The document's own unresolved uses that aren't built in. A file that
     /// couldn't be read may define any name it could supply: an `include`
     /// anything, a `use` functions and modules. Those aren't reported.
     private func unknownUses() -> [NameUse] {
         let unread = references.filter(\.status.isUnread).map(\.kind)
         let includesUnread = unread.contains(.include)
         let usesUnread = unread.contains(.use)
-        let tested = trees.values.reduce(into: Set<FileRange>()) { $0.formUnion(isUndefArguments(in: $1)) }
-        return documentUses.filter { use in
-            guard use.resolution == .unresolved, !tested.contains(use.location), !includesUnread else { return false }
+        let builtinCalls = Set(uses.filter { $0.name == "is_undef" && $0.namespace == .function
+                                             && $0.resolution == .unresolved }.map(\.location))
+        let tested = trees.values.reduce(into: Set<FileRange>()) {
+            $0.formUnion(Self.isUndefArguments(in: $1, builtinCalls: builtinCalls))
+        }
+        return uses.filter { use in
+            guard use.location.file == file, use.resolution == .unresolved, !tested.contains(use.location), !includesUnread else { return false }
             switch use.namespace {
-            case .variable: return !BuiltinNames.specialVariables.contains(use.name)
+            case .variable: return !BuiltinNames.specialVariables.contains(use.name) && BuiltinNames.constants[use.name] == nil
             case .function: return !usesUnread && !BuiltinNames.functions.contains(use.name)
             case .module: return !usesUnread && !BuiltinNames.modules.contains(use.name)
             }
         }
     }
 
-    /// Names given directly to the built-in `is_undef`, which tests them
-    /// without a warning.
-    private func isUndefArguments(in tree: SyntaxTree) -> Set<FileRange> {
+    /// Names given directly to the built-in `is_undef` (its calls at
+    /// `builtinCalls`), which tests them without a warning.
+    private static func isUndefArguments(in tree: SyntaxTree, builtinCalls: Set<FileRange>) -> Set<FileRange> {
         let file = tree.source.file
-        let builtinCalls = Set(uses.filter { $0.name == "is_undef" && $0.namespace == .function
-                                             && $0.resolution == .unresolved }.map(\.location))
         func arguments(_ node: SyntaxNode) -> Set<FileRange> {
             var found: Set<FileRange> = []
             if node.kind == .call, let callee = node.nodes.first, callee.kind == .name,

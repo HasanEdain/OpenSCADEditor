@@ -1,6 +1,6 @@
 #!/bin/zsh
 # Asks the installed OpenSCAD which candidate names are built in: modules,
-# functions and $ variables. A candidate is built in when using it gives no
+# functions, $ variables and constants. A candidate is built in when using it gives no
 # "Ignoring unknown …" warning. Prints the built-in names, one category per
 # line, for SCADEditor/Language/BuiltinNames.swift; rerun after a pin bump.
 #
@@ -21,6 +21,7 @@ readonly FUNCTIONS=(abs sign sin cos tan acos asin atan atan2 floor round ceil l
     textmetrics fontmetrics import dxf_dim dxf_cross cube sphere)
 readonly SPECIALS=('$fn' '$fa' '$fs' '$t' '$preview' '$children' '$vpr' '$vpt' '$vpd' '$vpf'
     '$parent_modules')
+readonly CONSTANTS=(PI INF NAN E TAU)
 
 scratch=$(mktemp -d)
 trap 'rm -rf "$scratch"' EXIT
@@ -58,3 +59,5 @@ one_by_one functions function 'x = NAME();' $FUNCTIONS
 { print -r -- "module probe() {"; for name in $SPECIALS; do print -r -- "  echo($name);"; done
   print -r -- "}"; print -r -- "probe();"; } >"$scratch/probe.scad"
 builtins specials variable $SPECIALS
+{ for name in $CONSTANTS; do print -r -- "echo($name);"; done } >"$scratch/probe.scad"
+builtins constants variable $CONSTANTS

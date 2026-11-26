@@ -134,8 +134,7 @@ hosted in it. Engineering rules that bind future code are in
   identity) and every **`NameUse`** with its resolution: a binding,
   `.dynamic` (a `$` variable its callers set) or `.unresolved` (no
   definition found), across the document and the files it uses and
-  includes. `documentUses` are the document's and its included files' uses;
-  `references` every `use` and `include` as a **`FileReference`**; `trees`
+  includes. `references` every `use` and `include` as a **`FileReference`**; `trees`
   the document's tree and every file read.
   `assignmentGroups` groups every assignment to a name in a scope under the
   winning one; `uses(of:)` finds a binding's uses.
@@ -166,6 +165,16 @@ hosted in it. Engineering rules that bind future code are in
     callee is defined in the file; a built-in's named arguments aren't uses.
   - `intersection_for` is a call to the parser, but its arguments are loop
     variables, as `for`'s are.
+  - **A function literal in `let`** sees the whole `let`, itself and later
+    bindings included, since it runs when called; the resolver defers its
+    body until the `let`'s bindings are made (`deferredBodies`). Other
+    values see only the bindings before them.
+  - **A C-style `for`'s update** assigns in order, each assignment seeing
+    those before it. One to a loop variable reassigns it; one to any other
+    name makes a variable the later updates see. The condition and element
+    don't see such a name, since on the first pass it doesn't exist; where
+    an element does use one, our values differ from OpenSCAD's on later
+    passes.
 - **`ScopeResolution.warnings()`** gives OpenSCAD's messages about names
   and files, as **`Diagnostic`**s with a **`Severity`** (`.warning`,
   `.deprecated`), on its lines, the document's first:
@@ -180,12 +189,14 @@ hosted in it. Engineering rules that bind future code are in
   - `Can't open library 'x'.` for a `use`, and `Can't find include file
     'x'.` for an `include`, of a missing file;
   - OpenSCAD finds unknown names only in code it runs; the editor reports
-    them in all of the document and its included files, and none in its
-    used files. A file that wasn't read (no loader, or it needs access) may
+    them in all code of the document's own file, and in no other: a
+    library's code that never runs isn't the user's to fix (BOSL2 reads
+    `BOSL2_NO_STD_WARNING` only where it never runs). A file that wasn't read (no loader, or it needs access) may
     define what it could supply: after an unread `include` no unknown name
     is reported, after an unread `use` no unknown function or module.
   - **`BuiltinNames`** lists OpenSCAD 2026.10.31's built-in modules,
-    functions and `$` variables, as `Tools/builtin-names.sh` found them by
+    functions, `$` variables and constants (only `PI`), the last two with
+    their values for the evaluator, as `Tools/builtin-names.sh` found them by
     running it, each name in its own file.
 - **Across files** (`ScopeResolver+Files`), as OpenSCAD 2026.10.31 does it,
   checked by running it:
@@ -357,6 +368,12 @@ hosted in it. Engineering rules that bind future code are in
   `Fixtures/`; when one isn't fetched or isn't at its pin (its detached
   `HEAD`), the test is disabled and says to run the script. A failure lists
   the first 10 errors by file and line.
+- **The library benchmark** (`LibraryBenchmarkTests`) resolves a document
+  including BOSL2's `std.scad` (33 files, 58,731 lines) through the fetched
+  libraries, requires no warnings, and prints how long resolving and
+  finding the warnings took. It is skipped, as the parse check is, when
+  the libraries aren't fetched. Release, 2026-11-26: resolving 390 ms
+  (parsing 250 ms of it), warnings 23 ms.
 - **`Fixture`** loads one file below `Fixtures/` (`allPaths` lists all 115),
   parses it, and reads its markers as **`ExpectedMessage`**s, the same way
   `golden.sh` does.

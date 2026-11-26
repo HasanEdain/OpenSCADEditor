@@ -112,11 +112,12 @@ nonisolated final class Evaluator {
 
     func use(at token: Token) -> NameUse? { uses[at(token)] }
 
-    /// A variable's value: its binding's, a `$` variable's from its callers,
-    /// or `undef`.
+    /// A variable's value: its binding's, a built-in constant's, a `$`
+    /// variable's from its callers, or `undef`.
     func variable(_ token: Token, in frame: EvaluationFrame) -> Value {
         guard let use = uses[at(token)] else { return .undef }
         if case .binding(let range) = use.resolution { return frame.value(for: range) ?? .undef }
+        if let constant = BuiltinNames.constants[use.name] { return constant }
         return special(use.name, in: frame)
     }
 

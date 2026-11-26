@@ -82,10 +82,13 @@ nonisolated extension Evaluator {
                 next.set(current.value(for: at(name)) ?? .undef, for: at(name), name: text(name))
             }
             for update in updates {
-                guard let name = ScopeResolver.argumentName(update), let use = use(at: name),
-                      case .binding(let range) = use.resolution else { continue }
+                guard let name = ScopeResolver.argumentName(update) else { continue }
+                // A loop variable's reassignment is a use of it; any other
+                // name is a variable of its own, which later updates read.
+                var target = at(name)
+                if let use = use(at: name), case .binding(let range) = use.resolution { target = range }
                 let value = try update.nodes.first.map { try evaluate($0, in: next) } ?? .undef
-                next.set(value, for: range, name: text(name))
+                next.set(value, for: target, name: text(name))
             }
             current = next
         }
