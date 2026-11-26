@@ -31,9 +31,9 @@ Done so far: value-only fixtures check themselves with `assert()`
 warnings and errors are marked `// expect:` on their line (`decide-message-answers`, `b0bb80c`); name resolution is an optional
 expectation on the shared fixture-run method (`decide-name-answers`, `7a9669d`); OpenSCAD
 exports its customizer reading as JSON, `Spikes/CustomizerExport.md`
-(`spike-customizer-export`, `a49c6ae`).
+(`spike-customizer-export`, `a49c6ae`); customizer fixtures take that
+export from `Golden/` (`decide-expected-results`, `160d3fc`).
 
-- [ ] `decide-expected-results` — how a customizer fixture records its correct answer (each parameter's kind, limits and section), informed by `spike-customizer-export`, and where that answer lives. Value-only fixtures use `assert()`, geometry uses OpenSCAD's `.csg` and `.stl`, expected messages use `// expect:` comments, and name resolution is an optional expectation in test code (`ENGINEERING_LOCAL.md`).
 - [ ] `author-fixtures` — Claude drafts and the author reviews the `.scad` test fixtures listed in `FIXTURES.md`.
 - [ ] `spike-golden-in-tests` — confirm, with `DocumentationSearch` and a real run, which kind of test target can launch `golden.sh` (and so OpenSCAD) to regenerate `Golden/` answers: app-hosted unit tests, a host-less test bundle, or a local Swift package's tests. Record the result; it decides where the parser and evaluator code lives.
 - [ ] `parser` — the in-house parser with scope resolution (lexical scopes, last assignment wins within a scope, `$` variables scoped by call), tested on real files.
