@@ -36,6 +36,13 @@
   scoped by call, not by where they are written. **Why:** rename, extract,
   inline, and scope warnings are only correct if they resolve names the way
   OpenSCAD does.
+- **A file is part of every name's and message's identity.** Positions,
+  bindings, uses and diagnostics carry their file as well as their place, and
+  `include` and `use` are resolved in scope resolution, which evaluation then
+  follows, rather than by a by-name fallback. **Why:** a library's names and
+  the document's would otherwise collide, rename across files
+  (`refactor-cross-file`) needs exactly this, and one scope resolution keeps
+  driving every feature.
 - **OpenSCAD is the user's own install, run as a separate program** through its
   command-line tool; never bundled, linked, or copied into the app. **Why:**
   OpenSCAD is GPL. Distributing none of it keeps the App Store release and our

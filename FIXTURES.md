@@ -205,6 +205,7 @@ OpenSCAD's STL for each. Each one varies one thing.
 - `TouchingVertex.scad` — two cubes sharing only a vertex.
 - `NearlyFlatRoundTrip.scad` — a difference whose faces meet after `rotate(45) rotate(-45)`.
 - `NearlyFlatOffsets.scad` — faces 1e-9, 1e-6 and 1e-4 apart.
+- `NearlyFlatSkin.scad` — skins 1e-9, 1e-6 and 1e-4 thick, left over a notch whose cutter stops just below the top face.
 - `ThinWall.scad` — a 0.01 mm shell made as the difference of two nearly equal solids.
 - `ManyHoles.scad` — a plate minus a 20 × 20 grid of cylinders.
 
