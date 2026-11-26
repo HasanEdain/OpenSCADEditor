@@ -36,3 +36,11 @@ ForList.scad
 NestedFor.scad
 IntersectionFor.scad
 IfElse.scad
+
+# Extrusions
+Square.scad
+Circle.scad
+Polygon.scad
+LinearExtrudeTwist.scad
+LinearExtrudeScale.scad
+RotateExtrude.scad

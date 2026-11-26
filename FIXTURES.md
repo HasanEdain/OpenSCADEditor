@@ -89,12 +89,12 @@ simple second use is fine.
 
 ### Extrusions
 
-- [ ] `Square.scad` — `square`.
-- [ ] `Circle.scad` — `circle`.
-- [ ] `Polygon.scad` — `polygon` with explicit points.
-- [ ] `LinearExtrudeTwist.scad` — `linear_extrude` with `twist`.
-- [ ] `LinearExtrudeScale.scad` — `linear_extrude` with `scale`.
-- [ ] `RotateExtrude.scad` — `rotate_extrude`.
+- [x] `Square.scad` — `square`.
+- [x] `Circle.scad` — `circle`.
+- [x] `Polygon.scad` — `polygon` with explicit points.
+- [x] `LinearExtrudeTwist.scad` — `linear_extrude` with `twist`.
+- [x] `LinearExtrudeScale.scad` — `linear_extrude` with `scale`.
+- [x] `RotateExtrude.scad` — `rotate_extrude`.
 
 ### Polyhedron
 
