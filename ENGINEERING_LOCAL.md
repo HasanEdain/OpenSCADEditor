@@ -14,6 +14,13 @@
   scope resolution; none keeps its own lexer or regular expressions. **Why:** two
   readings of the language drift apart, and a refactoring tool that disagrees
   with the colorer is wrong in one of them.
+- **The parser builds a lossless tree:** every character of the source,
+  spaces and comments included, belongs to a node, so the tree reprints the
+  file exactly. Editor features read it and show their results as rendering
+  attributes; the tree is never stored in the text storage. **Why:**
+  refactorings edit source precisely, coloring and folding read comments from
+  the same tree, and a value-type tree parses and tests off the main actor.
+  Attributed text stores flat runs, which can't hold a nested tree.
 - **Scope resolution follows OpenSCAD's semantics exactly:** lexical scopes, the
   last assignment in a scope wins for the whole scope, and `$` variables are
   scoped by call, not by where they are written. **Why:** rename, extract,
@@ -74,7 +81,7 @@
   definition a use of a name resolves to. Every run still checks what the file
   carries (it parses, its asserts pass, its geometry matches `Golden/`, its
   messages match its `// expect:` lines). The method's shape is designed with
-  `parser`. **Why:** fixtures stay plain OpenSCAD, and an expectation is typed
+  `fixture-run-method`. **Why:** fixtures stay plain OpenSCAD, and an expectation is typed
   code. An edit that leaves an expectation pointing at nothing fails at once,
   so keeping the answer apart from the file costs nothing silent.
 - **A fixture's customizer answer is OpenSCAD's own reading of it**, its

@@ -23,7 +23,15 @@ export from `Golden/` (`decide-expected-results`, `160d3fc`); the 115 fixture
 files in `FIXTURES.md` written, with their answers (`author-fixtures`, `0708309`); app-hosted tests can run `golden.sh`,
 answers into the container, `Spikes/GoldenInTests.md` (`spike-golden-in-tests`, `1108cdb`).
 
-- [ ] `parser` — the in-house parser with scope resolution (lexical scopes, last assignment wins within a scope, `$` variables scoped by call), tested on real files.
+- [ ] `parser-source-text` — the source text and its positions: UTF-8 (the file), UTF-16 (TextKit's ranges) and line/column (OpenSCAD's messages), converted both ways. Tested on `NonASCIIStrings`.
+- [ ] `parser-lexer` — tokens for numbers, strings with every escape, names, `$` variables, operators and punctuation, with spaces and comments kept as trivia. Tested on *Comments and strings* and *Expressions*.
+- [ ] `parser-syntax-tree` — the lossless tree's node types, each with its source range; the tree reprints its source exactly.
+- [ ] `parser-expressions` — expressions with OpenSCAD's precedence and grouping, as the *Expressions* fixtures pin it (`^` above unary minus above `*`; `^` groups right to left).
+- [ ] `parser-statements` — statements, modules, functions, `use`/`include`, control flow, modifiers, and list comprehensions.
+- [ ] `parser-errors` — recovery that keeps parsing after an error, reporting each on the line OpenSCAD does (`Errors/`).
+- [ ] `fixture-run-method` — the shared fixture-run test method: every fixture parses and reprints exactly, its messages match its `// expect:` lines, and optional expectations can be passed. The assert check is a placeholder that `evaluate-values` fills in.
+- [ ] `scope-resolution` — lexical scopes, the last assignment winning for its whole scope, `$` variables scoped by call, and `use` against `include`, as OpenSCAD resolves them. Tested on *Scope*, with name-resolution expectations.
+- [ ] `evaluate-values` — evaluate expressions to OpenSCAD's values, so the fixture-run method checks every fixture's asserts.
 - [ ] `spike-editor-native` — TextKit 2 `NSTextView` on the fixture `Engine/Benchmark/BenchmarkComplex.scad`: coloring, bracket pairing and folding, driven by the parser. APIs confirmed: rendering attributes on `NSTextLayoutManager` (`setRenderingAttributes`, `renderingAttributesValidator`) for color and pair highlights, and `NSTextContentManagerDelegate.textContentManager(_:shouldEnumerate:options:)` to hide folded paragraphs.
 - [ ] `decide-file-access` — how the app gets read access to the files a document `use`s and `include`s, and to OpenSCAD's library folders, when opening a single file grants only that file (`Spikes/RenderCLI.md`): for example, asking once for the document's folder, a project-folder model, or a list of granted folders remembered as bookmarks.
 - [ ] `editor-document` — document-based app that opens, edits, and saves `.scad` files in a native text view.
