@@ -4,6 +4,11 @@
   parser library. **Why:** the app is a public demonstration of engineering
   ability, and the parser is its centrepiece; adopting one would demonstrate
   only integration.
+- **The parser and evaluator live in the app target**, with Swift's default
+  `internal` access and `nonisolated` value types, tested by
+  `SCADEditorTests`. **Why:** the app-hosted tests can run everything they
+  need (`Spikes/GoldenInTests.md`), so a package would add only setup; keeping
+  to `internal` leaves extraction into a package open for later.
 - **One parser drives every language feature.** Coloring, folding, pairing,
   completion, refactoring, and scope warnings all read the same parse tree and
   scope resolution; none keeps its own lexer or regular expressions. **Why:** two
