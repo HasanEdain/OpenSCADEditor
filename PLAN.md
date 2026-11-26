@@ -20,9 +20,9 @@ expectation on the shared fixture-run method (`decide-name-answers`, `7a9669d`);
 exports its customizer reading as JSON, `Spikes/CustomizerExport.md`
 (`spike-customizer-export`, `a49c6ae`); customizer fixtures take that
 export from `Golden/` (`decide-expected-results`, `160d3fc`); the 115 fixture
-files in `FIXTURES.md` written, with their answers (`author-fixtures`, `0708309`).
+files in `FIXTURES.md` written, with their answers (`author-fixtures`, `0708309`); app-hosted tests can run `golden.sh`,
+answers into the container, `Spikes/GoldenInTests.md` (`spike-golden-in-tests`, `1108cdb`).
 
-- [ ] `spike-golden-in-tests` — confirm, with `DocumentationSearch` and a real run, which kind of test target can launch `golden.sh` (and so OpenSCAD) to regenerate `Golden/` answers: app-hosted unit tests, a host-less test bundle, or a local Swift package's tests. Record the result; it decides where the parser and evaluator code lives.
 - [ ] `parser` — the in-house parser with scope resolution (lexical scopes, last assignment wins within a scope, `$` variables scoped by call), tested on real files.
 - [ ] `spike-editor-native` — TextKit 2 `NSTextView` on the fixture `Engine/Benchmark/BenchmarkComplex.scad`: coloring, bracket pairing and folding, driven by the parser. APIs confirmed: rendering attributes on `NSTextLayoutManager` (`setRenderingAttributes`, `renderingAttributesValidator`) for color and pair highlights, and `NSTextContentManagerDelegate.textContentManager(_:shouldEnumerate:options:)` to hide folded paragraphs.
 - [ ] `decide-file-access` — how the app gets read access to the files a document `use`s and `include`s, and to OpenSCAD's library folders, when opening a single file grants only that file (`Spikes/RenderCLI.md`): for example, asking once for the document's folder, a project-folder model, or a list of granted folders remembered as bookmarks.

@@ -46,9 +46,10 @@
 - **A geometry fixture's answer is OpenSCAD's own output from stock
   2026.10.31:** its flattened CSG tree (`.csg`) for the evaluator and its mesh
   (`.stl`, or `.svg` for a 2D model) for the preview. `Golden/fixtures.txt` lists which fixtures get
-  them and is committed; the answers themselves are generated into `Golden/`
-  and ignored, and the geometry tests regenerate them when they are missing or
-  stale. Where the pinned OpenSCAD isn't installed, a geometry test skips with
+  them and is committed. A shell run of `golden.sh` writes the answers into
+  `Golden/`, ignored; the geometry tests, which run in the app's sandbox and
+  can't write into the repo, regenerate them into the container when missing
+  or stale, passing `golden.sh` the real home folder (`Spikes/GoldenInTests.md`). Where the pinned OpenSCAD isn't installed, a geometry test skips with
   a message naming the version it needs; it never passes silently.
   `~Programming/3DBooleanRender/Tools/golden.sh Golden` generates them;
   it is reused, never copied. **Why:** OpenSCAD is the oracle, and it is always
