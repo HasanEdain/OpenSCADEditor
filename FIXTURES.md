@@ -74,18 +74,18 @@ simple second use is fine.
 
 ### Functions
 
-- [ ] `Function.scad` — a function, used in a shape's arguments.
-- [ ] `RecursiveFunction.scad` — a recursive function.
-- [ ] `Let.scad` — `let()` in a function and in an expression.
-- [ ] `ListComprehension.scad` — a list comprehension.
+- [x] `Function.scad` — a function, used in a shape's arguments.
+- [x] `RecursiveFunction.scad` — a recursive function.
+- [x] `Let.scad` — `let()` in a function and in an expression; also the `let` scope case: a `let` binding shadowing a same-named outer variable only inside the `let`.
+- [x] `ListComprehension.scad` — a list comprehension.
 
 ### Control
 
-- [ ] `ForRange.scad` — `for` over a range.
-- [ ] `ForList.scad` — `for` over a list.
-- [ ] `NestedFor.scad` — a `for` inside a `for`.
-- [ ] `IntersectionFor.scad` — `intersection_for`.
-- [ ] `IfElse.scad` — `if`/`else`.
+- [x] `ForRange.scad` — `for` over a range.
+- [x] `ForList.scad` — `for` over a list.
+- [x] `NestedFor.scad` — a `for` inside a `for`.
+- [x] `IntersectionFor.scad` — `intersection_for`.
+- [x] `IfElse.scad` — `if`/`else`.
 
 ### Extrusions
 
@@ -129,7 +129,6 @@ simple second use is fine.
 - [ ] `IfScope.scad` — a variable assigned inside `if`, with a same-named variable outside.
 - [ ] `ForScope.scad` — a variable assigned inside `for`, with a same-named variable outside.
 - [ ] `ModuleScope.scad` — a variable assigned inside a module body, with a same-named variable outside.
-- [ ] `LetScope.scad` — a `let` binding, with a same-named variable outside.
 
 ## Refactoring
 

@@ -29,3 +29,10 @@ TransformOrder.scad
 NamedCube.scad
 NamedCylinder.scad
 CylinderDiameter.scad
+
+# Control
+ForRange.scad
+ForList.scad
+NestedFor.scad
+IntersectionFor.scad
+IfElse.scad
