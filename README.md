@@ -36,6 +36,18 @@ Full rendering uses OpenSCAD 2026.10.31, installed separately. The first time
 you press Render, SCADEditor asks where OpenSCAD is installed, or links you to
 where to download it.
 
+### Libraries and the files a model uses
+
+A model that `use`s or `include`s other files (its project's parts, or a
+library such as BOSL2) needs SCADEditor to be allowed to read them; macOS lets
+an app read only what you've opened or granted. The first time a model reaches
+for a file it can't read, the line is marked with what's missing and a
+**Grant access…** button. It opens at the folder that holds both your model
+and that file, so one grant usually covers the whole project. Your OpenSCAD
+library folder is asked for the same way, the first time a model uses it.
+Granted folders are remembered, and Settings lists them so you can remove
+one.
+
 Have a different OpenSCAD version? SCADEditor can test it and produce a
 compatibility report. Submit it as a pull request on GitHub; once merged, it
 appears in the project's compatibility table, and a passing version joins the
