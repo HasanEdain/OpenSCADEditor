@@ -35,7 +35,8 @@ warnings in OpenSCAD's words, on its lines (`evaluate-warnings`, `315c879`); a T
 parser, whose rendering attributes don't redraw by themselves, `Spikes/EditorNative.md`
 (`spike-editor-native`, `ca0a6e3`); colors shown as text-storage attributes on the lines in
 view (`decide-coloring-mechanism`, `25c9c29`); the parser checked against
-BOSL2, BOSL, NopSCADlib and MCAD at pinned commits (`library-parse-check`, `cf597e1`).
+BOSL2, BOSL, NopSCADlib and MCAD at pinned commits (`library-parse-check`, `cf597e1`); files a model uses read through
+folders granted on demand (`decide-file-access`, `f8cc5a0`).
 
 - [ ] `library-search` — find the file a `use` or `include` names as OpenSCAD 2026.10.31 does (probed: the document's folder, `OPENSCADPATH`, the user library `~/Documents/OpenSCAD/libraries`, then OpenSCAD's own); keep the granted folders as read-only security-scoped bookmarks in key-value storage; and for an unreadable file, work out the folder to suggest: the lowest one holding both the document and the file, or the library folder.
 - [ ] `evaluate-libraries` — read the files a document `use`s and `include`s, found and opened through `library-search`, so `use` brings in their functions and modules and `include` everything; the `Use` and `Include` fixtures' asserts then pass (tests read the libraries from `Fixtures/`).
