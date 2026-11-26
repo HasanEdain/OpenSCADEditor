@@ -56,7 +56,7 @@ OpenSCAD installed, unsupported code is colored and traceable to its cause, and
 the preview can be diffed against OpenSCAD's render. Export stays with OpenSCAD.
 **Status:** open.
 
-- [ ] `engine-adopt` — move the geometry engine package from `~Programming/3DBooleanRender` to `~Packages` and depend on it by branch.
+- [ ] `engine-adopt` — once the engine works in its harness (the *Boolean engine* milestone in `~Programming/3DBooleanRender/PLAN.md`, which tracks all engine work), move `MeshBooleanKit` from `~Programming/3DBooleanRender/Packages` to `~Packages` as its own repo, and depend on it by branch. The harness then repoints to it (`repoint-to-packages` there).
 - [ ] `preview-evaluate` — evaluate the parse tree to the engine's `CSGTreeV1`; unsupported nodes are reported with the source range of the operation that caused them.
 - [ ] `preview-boundary-coloring` — color every unsupported subtree, each linked to the line of its causing operation.
 - [ ] `preview-view` — show the native preview in the mesh viewer.
