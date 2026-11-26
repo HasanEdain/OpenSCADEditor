@@ -31,6 +31,7 @@ Done so far: value-only fixtures check themselves with `assert()`
 
 - [ ] `decide-expected-results` — how the remaining kinds of fixture record their correct answer (name resolution for rename and shadowing, error line and message), and where that answer lives. Value-only fixtures use `assert()`, geometry uses OpenSCAD's `.csg` and `.stl` (`ENGINEERING_LOCAL.md`).
 - [ ] `author-fixtures` — Claude drafts and the author reviews the `.scad` test fixtures listed in `FIXTURES.md`.
+- [ ] `spike-golden-in-tests` — confirm, with `DocumentationSearch` and a real run, which kind of test target can launch `golden.sh` (and so OpenSCAD) to regenerate `Golden/` answers: app-hosted unit tests, a host-less test bundle, or a local Swift package's tests. Record the result; it decides where the parser and evaluator code lives.
 - [ ] `parser` — the in-house parser with scope resolution (lexical scopes, last assignment wins within a scope, `$` variables scoped by call), tested on real files.
 - [ ] `editor-document` — document-based app that opens, edits, and saves `.scad` files in a native text view.
 - [ ] `first-launch-examples` — the first launch opens a document of example models, with comments linking to the OpenSCAD cheat sheet and other resources.

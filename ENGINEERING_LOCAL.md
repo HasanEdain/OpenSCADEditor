@@ -48,7 +48,9 @@
   (`.stl`) for the preview. `Golden/fixtures.txt` lists which fixtures get
   them and is committed; the answers themselves are generated into `Golden/`
   and ignored, and the geometry tests regenerate them when they are missing or
-  stale. `~Programming/3DBooleanRender/Tools/golden.sh Golden` generates them;
+  stale. Where the pinned OpenSCAD isn't installed, a geometry test skips with
+  a message naming the version it needs; it never passes silently.
+  `~Programming/3DBooleanRender/Tools/golden.sh Golden` generates them;
   it is reused, never copied. **Why:** OpenSCAD is the oracle, and it is always
   installed where these tests run; the `.csg` tests the evaluator without mesh
   booleans; one script keeps the engine's corpus and ours from drifting; and
