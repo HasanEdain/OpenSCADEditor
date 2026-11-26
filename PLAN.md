@@ -38,7 +38,8 @@ warnings in OpenSCAD's words, on its lines (`evaluate-warnings`, `315c879`).
 - [ ] `evaluate-libraries` — read the files a document `use`s and `include`s, through the access `decide-file-access` chose, so `use` brings in their functions and modules and `include` everything; the `Use` and `Include` fixtures' asserts then pass (tests read the libraries from `Fixtures/`).
 - [ ] `editor-document` — document-based app that opens, edits, and saves `.scad` files in a native text view. Typing undoes and redoes through the document's undo manager (⌘Z, ⇧⌘Z), with a typed run as one step.
 - [ ] `first-launch-examples` — the first launch opens a document of example models, with comments linking to the OpenSCAD cheat sheet and other resources.
-- [ ] `syntax-coloring` — coloring driven by the parser, with named theme colors.
+- [ ] `decide-coloring-mechanism` — how the editor shows colors and the caret's bracket pair, given that TextKit 2 rendering attributes don't redraw by themselves (`Spikes/EditorNative.md`): as text-storage attributes (changing the rendering-attributes rule in `ENGINEERING_LOCAL.md`), rendering attributes for colors with the pair drawn as an overlay, or a custom `NSTextLayoutFragment` that draws its own colors.
+- [ ] `syntax-coloring` — coloring driven by the parser, with named theme colors, through the mechanism `decide-coloring-mechanism` chose; the bracket pair's background is picked for contrast with the text over it, in light and dark mode.
 - [ ] `teaching-presentation` — a projector-friendly theme and a large-font presentation mode for classes.
 - [ ] `folding-pairing` — fold ranges and bracket pairing from the parse tree. An auto-inserted closing bracket undoes with the bracket typed; folding is view state and never enters undo.
 - [ ] `autofill` — scope-aware completion of user symbols and OpenSCAD built-ins.
@@ -62,6 +63,7 @@ exports to its own named file in one batch. **Status:** open.
 - [ ] `confirm-app-review-openscad` — confirm with App Review (a pre-submission question, or a TestFlight build) that a Mac App Store app may run the user's separately installed OpenSCAD through its command-line tool. Guideline 2.5.2 bars executing code that changes the app's features; if the answer is no, `decide-render-engine` reopens.
 - [ ] `render-pipeline` — async, cancellable renders through the chosen engine; every failure is logged and reported.
 - [ ] `mesh-viewer` — import the rendered mesh and display it with drag-to-orbit and zoom buttons. Check Spru's `Mesh+RenderData.swift` first.
+- [ ] `decide-repeated-warnings` — how the editor shows a warning OpenSCAD repeats each time code runs (a warning inside a 100-step loop prints 100 times): each distinct message once per line, every occurrence, or a count. The evaluator keeps every occurrence; this decides only the display.
 - [ ] `error-markers` — parse OpenSCAD's error output into inline markers on their lines.
 - [ ] `customizer-controls` — native controls from `// [min:step:max]` annotations, offering only values OpenSCAD will honour. A whole drag or choice is one undo step.
 - [ ] `spike-batch-cli` — on OpenSCAD 2026.10.31, with a real file: `-p <sets.json> -P <name>` renders one named set from a file of several; how the export format is chosen (`-o`'s extension, `--export-format`, and what the GUI does); and what a script on stock macOS can use to list a set file's names (`plutil`, JavaScript for Automation). Record the results.

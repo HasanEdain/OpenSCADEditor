@@ -7,7 +7,7 @@ import Observation
 @Observable
 final class RenderSpikeModel {
 
-    private(set) var report = RenderSpikeReport()
+    private(set) var report = SpikeReport(fileName: "RenderCLI.txt")
     private(set) var install: OpenSCADInstall?
     private(set) var isBusy = false
 

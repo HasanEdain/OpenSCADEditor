@@ -328,9 +328,38 @@ hosted in it. Engineering rules that bind future code are in
 - Logged under subsystem `com.npcdevelopment.scadeditor`, categories
   `process` and `openscad`.
 
+## Editor analysis (`SCADEditor/Editor/`)
+
+- **`DocumentAnalysis`** is everything the editor reads from one version of a
+  document, from one parse: the `SyntaxTree`, `ScopeResolution`,
+  **`SyntaxHighlights`**, **`BracketPairs`** and fold regions. A `Sendable`
+  value, so it can be worked out off the main actor.
+- **`SyntaxHighlights`** gives each token its **`HighlightStyle`** from the
+  tree and scope resolution, never from a pattern of its own: comment, string
+  (an import path included), number, keyword, `$` variable, a module or
+  function the file defines (where it is defined and where it is used), a
+  built-in, or an error token. Plain names and punctuation get no span.
+  `spans(overlapping:)` finds a stretch's spans by binary search.
+- **`BracketPairs`** pairs an opening and closing bracket only when they are
+  direct tokens of the same node, so a bracket in a string or comment, or one
+  the parser gave no partner, pairs with nothing. `pair(atCaret:in:)` takes the
+  bracket after the caret, else the one before.
+- **`FoldRegions`** turns each pair with at least one line between its
+  brackets into a **`FoldRegion`**: the lines between them, one region per
+  opening line (the outermost).
+
+## The editor spike (`SCADEditor/Spike/`)
+
+The **Editor spike** tab shows a file in a TextKit 2 `NSTextView`, colored
+through rendering attributes, the caret's bracket pair highlighted and fold
+regions toggled from a list; each analysis is timed into a report
+(`Application Support/Spike/EditorNative.txt`). It marks every view under the
+text view for redisplay after recoloring, a diagnostic that relies on private
+views. Results: `Spikes/EditorNative.md`.
+
 ## The render spike (`SCADEditor/Spike/`)
 
-The window `ContentView` shows for now: locate OpenSCAD, then render a chosen
+The **Render spike** tab: locate OpenSCAD, then render a chosen
 file (a single-file grant) or every `.scad` in a chosen folder (a folder
 grant) with both backends, timing each. Findings are logged (category `spike`)
 and appended to `Application Support/Spike/RenderCLI.txt` in the container.
@@ -338,9 +367,9 @@ Results: `Spikes/RenderCLI.md`.
 
 ## Planned
 
-- **Document editing** — Tool: SwiftUI document APIs and the AppKit text system (TextKit 2). Leaves: `spike-editor-native`, `editor-document`, `first-launch-examples`.
+- **Document editing** — Tool: SwiftUI document APIs and the AppKit text system (TextKit 2). Leaves: `editor-document`, `first-launch-examples`.
 - **Parsing, scope resolution and evaluation** — Tool: in-repo code, in the app target. Leaves: `evaluate-libraries`, `evaluate-module-warnings`.
-- **Language features** (coloring, presentation mode, folding, pairing, completion) — Tool: in-repo code. Leaves: `syntax-coloring`, `teaching-presentation`, `folding-pairing`, `autofill`.
+- **Language features** (coloring, presentation mode, folding, pairing, completion) — Tool: in-repo code. Leaves: `decide-coloring-mechanism`, `syntax-coloring`, `teaching-presentation`, `folding-pairing`, `autofill`.
 - **Refactoring and scope warnings** — Tool: in-repo code. Leaves: `refactor-rename`, `scope-shadow-detect`, `refactor-extract`, `refactor-inline`, `refactor-cross-file`.
 - **Rendering** — Tool: OpenSCAD, the user's own install, through its command-line tool. Leaves: `openscad-locate`, `confirm-app-review-openscad`, `render-pipeline`.
 - **OpenSCAD version compatibility** — Tool: in-repo code; reports are JSON files submitted as GitHub pull requests and rendered into a table. Leaves: `compat-predict`, `compat-report`, `compat-submit`, `compat-table`, `openscad-version-compat`.
