@@ -44,3 +44,17 @@ Language/Extrusions/Polygon.scad
 Language/Extrusions/LinearExtrudeTwist.scad
 Language/Extrusions/LinearExtrudeScale.scad
 Language/Extrusions/RotateExtrude.scad
+
+# Polyhedron
+Language/Polyhedron/Polyhedron.scad
+
+# Use and include
+Language/UseInclude/Library/Library.scad
+Language/UseInclude/Use.scad
+Language/UseInclude/Include.scad
+
+# Facets
+Language/Facets/FacetCount.scad
+Language/Facets/FacetCountLow.scad
+Language/Facets/FacetAngle.scad
+Language/Facets/FacetSize.scad

@@ -100,13 +100,13 @@ folder beside the fixtures that use it.
 
 ### Polyhedron (`Language/Polyhedron/`)
 
-- [ ] `Polyhedron.scad` — one `polyhedron` with explicit points and faces.
+- [x] `Polyhedron.scad` — one `polyhedron` with explicit points and faces.
 
 ### Use and include (`Language/UseInclude/`)
 
-- [ ] `Library/Library.scad` — a library in its own folder: a module, a function, a variable, and an `echo`, and nothing that draws.
-- [ ] `Use.scad` — `use <Library/Library.scad>`, calling the module; the library's variable and `echo` are not brought in.
-- [ ] `Include.scad` — `include <Library/Library.scad>`, calling the module; the library's variable and `echo` are brought in.
+- [x] `Library/Library.scad` — a library in its own folder: a module, a function, a variable, and an `echo`, and nothing that draws.
+- [x] `Use.scad` — `use <Library/Library.scad>`, calling the module; the library's variable and `echo` are not brought in.
+- [x] `Include.scad` — `include <Library/Library.scad>`, calling the module; the library's variable and `echo` are brought in.
 
 ### Customizer (`Language/Customizer/`)
 
@@ -116,10 +116,10 @@ folder beside the fixtures that use it.
 
 ### Facets (`Language/Facets/`)
 
-- [ ] `FacetCount.scad` — `$fn` varied on small and large circles and spheres.
-- [ ] `FacetCountLow.scad` — `$fn=3` and `$fn=5` on a circle and a sphere.
-- [ ] `FacetAngle.scad` — `$fa` varied on small and large circles and spheres.
-- [ ] `FacetSize.scad` — `$fs` varied on small and large circles and spheres.
+- [x] `FacetCount.scad` — `$fn` varied on small and large cylinders and spheres.
+- [x] `FacetCountLow.scad` — `$fn=3` and `$fn=5` on a cylinder and a sphere, and `$fn=2`, below the minimum, on a cylinder.
+- [x] `FacetAngle.scad` — `$fa` varied on small and large cylinders and spheres, with `$fs` tiny so `$fa` decides.
+- [x] `FacetSize.scad` — `$fs` varied on small and large cylinders and spheres, with `$fa` tiny so `$fs` decides.
 
 ## Scope (`Scope/`)
 
