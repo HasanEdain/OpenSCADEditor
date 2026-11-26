@@ -21,10 +21,11 @@ nonisolated struct ScopeResolver {
     /// outermost first; the document, or a used file, isn't one of them.
     var includes: [SourceFileID] = []
     let loader: (any SourceLoader)?
+    let cache: UsedFileCache?
 
-    private(set) var bindings: [Binding] = []
-    private(set) var uses: [NameUse] = []
-    private(set) var assignmentGroups: [FileRange: [FileRange]] = [:]
+    var bindings: [Binding] = []
+    var uses: [NameUse] = []
+    var assignmentGroups: [FileRange: [FileRange]] = [:]
     /// Each user-defined function's and module's parameters, by name, so a
     /// named argument resolves to the parameter it sets.
     var parameters: [FileRange: [String: FileRange]] = [:]
@@ -37,21 +38,31 @@ nonisolated struct ScopeResolver {
     var trees: [SourceFileID: SyntaxTree] = [:]
     /// What each `<name>` from each file loaded as, so a file is read once.
     var loads: [LoadKey: Loaded] = [:]
-    /// Each used file's functions and modules, once resolved.
-    var usedFiles: [SourceFileID: UsedFile] = [:]
+    /// Every load made, and what it gave: what this resolution depends on.
+    var loadOutcomes: [LoadKey: LoadOutcome] = [:]
+    /// Each used file's resolution, once adopted.
+    var usedFiles: [SourceFileID: UsedFileResolution] = [:]
     /// Used files being resolved, the document first: using one of them
     /// again adds nothing.
     var resolving: Set<SourceFileID> = []
+    /// False once a `use` cycle cut the resolution short: what it found then
+    /// depends on where it started, so it isn't cached.
+    var isComplete = true
 
-    init(source: SourceText, loader: (any SourceLoader)?) {
+    init(source: SourceText, loader: (any SourceLoader)?, cache: UsedFileCache?) {
         self.source = source
         self.loader = loader
+        self.cache = cache
     }
 
-    mutating func resolveFile(_ tree: SyntaxTree) {
+    /// Resolves a whole file in a new top-level scope, which it returns.
+    @discardableResult
+    mutating func resolveFile(_ tree: SyntaxTree) -> ScopeFrame {
         trees[tree.source.file] = tree
         resolving.insert(tree.source.file)
-        resolveStatements(tree.root.nodes, in: ScopeFrame(parent: nil))
+        let root = ScopeFrame(parent: nil)
+        resolveStatements(tree.root.nodes, in: root)
+        return root
     }
 
     // MARK: Recording

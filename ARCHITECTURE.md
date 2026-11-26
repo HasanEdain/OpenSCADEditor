@@ -222,9 +222,23 @@ hosted in it. Engineering rules that bind future code are in
     OpenSCAD does (`../lib/f.scad`). A used file's own overwrites are
     reported.
   - Files come from a **`SourceLoader`**, which gives a **`LoadedSource`**:
-    the app's **`FileSourceLoader`** reads them through `LibraryResolver`;
-    the tests' **`MemoryLoader`** holds them in memory. Each `<name>` from
-    each file is read and parsed once per resolution.
+    a **`LoadedFile`** (its tree and **`FileVersion`**: modification date
+    and size), or why there is none. The app's **`FileSourceLoader`** finds
+    them through `LibraryResolver` and keeps each tree in a **`ParseCache`**
+    (by path, thread-safe through a `Mutex`) until its version changes, so
+    an unchanged library costs a `stat`; the tests' **`MemoryLoader`** holds
+    them in memory. Each **`LoadKey`** (a `<name>` from a file) is loaded
+    once per resolution, and every load's **`LoadOutcome`** is recorded.
+  - **A used file is resolved by a resolver of its own**
+    (`ScopeResolver+UsedFiles`), so its result, a **`UsedFileResolution`**,
+    doesn't depend on the file using it: its own functions and modules,
+    everything it found, and every load it made, its used and included
+    files' too. A **`UsedFileCache`** keeps them across analyses; one is
+    reused while each of its loads gives the same file at the same version
+    now, which also catches a different file being found. A result cut
+    short by a `use` cycle depends on where it started and isn't cached.
+    An included file resolves in the document's scope, so it is resolved
+    again on every analysis; only its parse is cached.
 - The fixture expectation **`Resolves`** (`SCADEditorTests/`) checks a use
   on a line resolves to the definition on another, `.dynamic` or
   `.unresolved`, and fails when either isn't there.
@@ -370,10 +384,11 @@ hosted in it. Engineering rules that bind future code are in
   the first 10 errors by file and line.
 - **The library benchmark** (`LibraryBenchmarkTests`) resolves a document
   including BOSL2's `std.scad` (33 files, 58,731 lines) through the fetched
-  libraries, requires no warnings, and prints how long resolving and
-  finding the warnings took. It is skipped, as the parse check is, when
-  the libraries aren't fetched. Release, 2026-11-26: resolving 390 ms
-  (parsing 250 ms of it), warnings 23 ms.
+  libraries, requires no warnings, and prints how long resolving took
+  with the caches cold and then warm, and finding the warnings. It is
+  skipped, as the parse check is, when the libraries aren't fetched.
+  Release, 2026-11-26: resolving 358 ms cold, 85 ms warm; warnings 22 ms.
+  The same library `use`d: 338 ms cold, 54 ms warm.
 - **`Fixture`** loads one file below `Fixtures/` (`allPaths` lists all 115),
   parses it, and reads its markers as **`ExpectedMessage`**s, the same way
   `golden.sh` does.
@@ -471,7 +486,7 @@ Results: `Spikes/RenderCLI.md`.
 ## Planned
 
 - **Document editing** — Tool: SwiftUI document APIs and the AppKit text system (TextKit 2). Leaves: `editor-document`, `first-launch-examples`.
-- **Parsing, scope resolution and evaluation** — Tool: in-repo code, in the app target. Leaves: `library-cache`, `evaluate-libraries`, `evaluate-module-warnings`.
+- **Parsing, scope resolution and evaluation** — Tool: in-repo code, in the app target. Leaves: `evaluate-libraries`, `evaluate-module-warnings`.
 - **Language features** (coloring, presentation mode, folding, pairing, completion) — Tool: in-repo code. Leaves: `incremental-reparse`, `syntax-coloring`, `teaching-presentation`, `folding-pairing`, `autofill`.
 - **Refactoring and scope warnings** — Tool: in-repo code. Leaves: `refactor-rename`, `scope-shadow-detect`, `refactor-extract`, `refactor-inline`, `refactor-cross-file`.
 - **Rendering** — Tool: OpenSCAD, the user's own install, through its command-line tool. Leaves: `openscad-locate`, `confirm-app-review-openscad`, `render-pipeline`.

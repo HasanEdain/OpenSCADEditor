@@ -15,21 +15,16 @@ nonisolated extension ScopeResolver {
         let includes: [SourceFileID]
     }
 
-    /// A `<name>` looked for from one file.
-    struct LoadKey: Hashable {
-        let name: String
-        let file: SourceFileID
-    }
-
     enum Loaded {
-        case tree(SyntaxTree)
+        case file(LoadedFile)
         case unavailable(FileReference.Status)
-    }
 
-    /// What a used file adds to the file using it.
-    struct UsedFile {
-        let functions: [String: FileRange]
-        let modules: [String: FileRange]
+        var outcome: LoadOutcome {
+            switch self {
+            case .file(let file): .file(file.tree.source.file, file.version)
+            case .unavailable(let status): .unavailable(status)
+            }
+        }
     }
 
     // MARK: Include
@@ -47,9 +42,10 @@ nonisolated extension ScopeResolver {
             case .includeStatement:
                 guard let (name, token) = importName(node) else { continue }
                 switch load(name) {
-                case .tree(let tree) where includes.contains(tree.source.file):
+                case .file(let loaded) where includes.contains(loaded.tree.source.file):
                     record(.include, name, token, .refused)
-                case .tree(let tree):
+                case .file(let loaded):
+                    let tree = loaded.tree
                     record(.include, name, token, .loaded(tree.source.file))
                     let outer = (source, includes)
                     (source, includes) = (tree.source, includes + [tree.source.file])
@@ -73,9 +69,9 @@ nonisolated extension ScopeResolver {
     mutating func use(_ statement: SyntaxNode, in frame: ScopeFrame) {
         guard let (name, token) = importName(statement) else { return }
         switch load(name) {
-        case .tree(let tree):
-            record(.use, name, token, .loaded(tree.source.file))
-            guard let used = usedFile(tree) else { return }
+        case .file(let loaded):
+            record(.use, name, token, .loaded(loaded.tree.source.file))
+            guard let used = usedFile(loaded.tree) else { return }
             frame.usedFunctions.merge(used.functions) { $1 }
             frame.usedModules.merge(used.modules) { $1 }
         case .unavailable(let status):
@@ -83,42 +79,34 @@ nonisolated extension ScopeResolver {
         }
     }
 
-    /// Resolves a used file in its own top-level scope, once.
-    private mutating func usedFile(_ tree: SyntaxTree) -> UsedFile? {
-        let file = tree.source.file
-        if let known = usedFiles[file] { return known }
-        guard !resolving.contains(file) else { return nil }
-        resolving.insert(file)
-        let outer = (source, includes)
-        (source, includes) = (tree.source, [])
-        let root = ScopeFrame(parent: nil)
-        resolveStatements(tree.root.nodes, in: root)
-        (source, includes) = outer
-        resolving.remove(file)
-        let used = UsedFile(functions: root.functions, modules: root.modules)
-        usedFiles[file] = used
-        return used
-    }
-
     // MARK: Loading
 
-    /// The file `name` leads to from the current file, read and parsed once.
+    /// The file `name` leads to from the current file.
     private mutating func load(_ name: String) -> Loaded {
-        guard let loader else { return .unavailable(.notLoaded) }
-        let key = LoadKey(name: name, file: source.file)
-        if let known = loads[key] { return known }
+        load(LoadKey(name: name, file: source.file))
+    }
+
+    /// What `key` leads to, read once per resolution, and noted as a load
+    /// this resolution depends on.
+    mutating func load(_ key: LoadKey) -> Loaded {
         let loaded: Loaded
-        switch loader.load(name, from: source.file) {
-        case .loaded(let text):
-            let tree = trees[text.file] ?? Parser.parse(text)
-            trees[text.file] = tree
-            loaded = .tree(tree)
-        case .needsAccess(let url, let folder):
-            loaded = .unavailable(.needsAccess(url, suggesting: folder))
-        case .missing:
-            loaded = .unavailable(.missing)
+        if let known = loads[key] {
+            loaded = known
+        } else if let loader {
+            switch loader.load(key.name, from: key.file) {
+            case .loaded(let file):
+                trees[file.tree.source.file] = trees[file.tree.source.file] ?? file.tree
+                loaded = .file(file)
+            case .needsAccess(let url, let folder):
+                loaded = .unavailable(.needsAccess(url, suggesting: folder))
+            case .missing:
+                loaded = .unavailable(.missing)
+            }
+        } else {
+            loaded = .unavailable(.notLoaded)
         }
         loads[key] = loaded
+        loadOutcomes[key] = loaded.outcome
         return loaded
     }
 

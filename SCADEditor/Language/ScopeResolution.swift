@@ -20,9 +20,10 @@ nonisolated struct ScopeResolution: Sendable {
     private let bindingsByLocation: [FileRange: Binding]
 
     /// Resolves `tree`, reading the files it uses and includes through
-    /// `loader`; without one, their names are unknown and may exist.
-    init(_ tree: SyntaxTree, loader: (any SourceLoader)? = nil) {
-        var resolver = ScopeResolver(source: tree.source, loader: loader)
+    /// `loader`; without one, their names are unknown and may exist. A used
+    /// file's resolution is reused from `cache` while its files are unchanged.
+    init(_ tree: SyntaxTree, loader: (any SourceLoader)? = nil, cache: UsedFileCache? = nil) {
+        var resolver = ScopeResolver(source: tree.source, loader: loader, cache: cache)
         resolver.resolveFile(tree)
         file = tree.source.file
         // A file included twice is resolved twice, to the same places.

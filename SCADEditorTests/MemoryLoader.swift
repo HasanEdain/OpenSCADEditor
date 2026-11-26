@@ -3,7 +3,9 @@ import Foundation
 
 /// Files held in memory, by absolute path, found beside the file naming
 /// them (or where an absolute name says), as `FileSourceLoader` finds files
-/// on disk with no search path. A path in `locked` needs access.
+/// on disk with no search path. A path in `locked` needs access. A file's
+/// version is its size at a fixed date, so changing a file's text changes
+/// its version, as long as the size changes too.
 struct MemoryLoader: SourceLoader {
 
     let files: [String: String]
@@ -15,12 +17,14 @@ struct MemoryLoader: SourceLoader {
         let path = url.path(percentEncoded: false)
         if locked.contains(path) { return .needsAccess(url, suggesting: url.deletingLastPathComponent()) }
         guard let text = files[path] else { return .missing }
-        return .loaded(SourceText(text, file: SourceFileID(url)))
+        let version = FileVersion(modified: .distantPast, size: text.utf8.count)
+        return .loaded(LoadedFile(tree: Parser.parse(SourceText(text, file: SourceFileID(url))), version: version))
     }
 
     /// The document at `path`, resolved with these files.
-    func resolve(_ path: String) -> ScopeResolution {
-        ScopeResolution(Parser.parse(SourceText(files[path] ?? "", file: SourceFileID(URL(filePath: path)))), loader: self)
+    func resolve(_ path: String, cache: UsedFileCache? = nil) -> ScopeResolution {
+        ScopeResolution(Parser.parse(SourceText(files[path] ?? "", file: SourceFileID(URL(filePath: path)))),
+                        loader: self, cache: cache)
     }
 
     /// Its warnings as `file:line: message`, the file named from the document.
