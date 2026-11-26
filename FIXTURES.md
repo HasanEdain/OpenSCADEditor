@@ -17,7 +17,7 @@ stays small, about the size of a classroom example.
 
 ### Primitives
 
-- [x] `Pyramid.scad` — a `cylinder` with `$fn=3` and a top radius of 0, called with named arguments followed by a positional `true`.
+- [x] `Pyramid.scad` — a `cylinder` with `$fn=3` and a top radius of 0; also the mixed-argument fixture: named arguments followed by a positional `true`. In 2026.10.31 the `true` binds to `center` (the pyramid renders centred, 4 facets, no warnings).
 - [x] `Cone.scad` — a `cylinder` with `r1=` and `r2=`.
 
 ### Transforms
@@ -34,7 +34,6 @@ stays small, about the size of a classroom example.
 - [ ] `NamedCube.scad` — `cube(size=…, center=true)`.
 - [ ] `NamedCylinder.scad` — `cylinder(h=…, r=…)`.
 - [ ] `CylinderDiameter.scad` — `cylinder` with `d=`.
-- [ ] `MixedArguments.scad` — one call mixing positional and named arguments.
 
 ### Expressions
 
