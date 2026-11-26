@@ -33,6 +33,10 @@ completion, and the refactorings, each covered by tests. **Status:** open.
 - [ ] `teaching-presentation` — a projector-friendly theme and a large-font presentation mode for classes.
 - [ ] `folding-pairing` — fold ranges and bracket pairing from the parse tree.
 - [ ] `autofill` — scope-aware completion of user symbols and OpenSCAD built-ins.
+The refactoring leaves below share a before-and-after test case: the owner's
+`~/Documents/OpenSCAD/Knob.scad`, which needs exactly this kind of cleanup.
+Copy its before state into `Fixtures/` when the first refactoring leaf starts.
+
 - [ ] `refactor-rename` — rename a binding and only the references that resolve to it, within one file, leaving same-named bindings in other scopes untouched.
 - [ ] `scope-shadow-detect` — flag where a name's meaning changes: a parameter or inner assignment shadowing an outer one, or a later assignment overriding an earlier one in the same scope. Offer to rename one binding apart.
 - [ ] `refactor-extract` — extract a selection into a new module or function, passing its free variables as parameters.
