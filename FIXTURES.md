@@ -26,7 +26,7 @@ stays small, about the size of a classroom example.
 - [x] `Rotate.scad` — `rotate` by a vector of angles on a primitive.
 - [x] `Scale.scad` — `scale` by a vector on a primitive.
 - [x] `Mirror.scad` — `mirror` on a primitive whose mirrored shape differs from the original (the pyramid, flipped apex-down).
-- [ ] `Multmatrix.scad` — `multmatrix` with an explicit matrix on a primitive.
+- [x] `Multmatrix.scad` — `multmatrix` with an explicit 3×4 matrix on a primitive; also the geometry engine's shear case.
 - [ ] `NestedTransforms.scad` — transforms nested inside transforms.
 
 ### Named arguments
@@ -172,7 +172,6 @@ OpenSCAD's STL for each. Each one varies one thing.
 - [ ] `RotateRightAngles.scad` — `rotate` by exact multiples of 90°.
 - [ ] `ScaleNegative.scad` — `scale` with one negative factor.
 - [ ] `MirrorUnnormalized.scad` — `mirror` by a vector that isn't unit length.
-- [ ] `MultmatrixShear.scad` — `multmatrix` with a shear.
 - [ ] `MultmatrixHomogeneous.scad` — `multmatrix` whose bottom-right entry isn't 1.
 
 ### Extrusion variants
