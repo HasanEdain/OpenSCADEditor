@@ -1,0 +1,121 @@
+import Foundation
+
+/// Splits source text into tokens, keeping every byte: the tokens, end to
+/// end, are the source. The rules follow what OpenSCAD 2026.10.31 accepts
+/// (checked against it; see ARCHITECTURE): a number and a name are matched at
+/// the same place and the longer wins, a number winning a tie; reserved words
+/// become keywords; and the `<path>` after `use` or `include` is one token.
+nonisolated struct Lexer {
+
+    static func tokens(in source: SourceText) -> [Token] {
+        var lexer = Lexer(bytes: source.bytes)
+        return lexer.run()
+    }
+
+    let bytes: [UInt8]
+    var index = 0
+    /// The last token that wasn't trivia, which decides whether `<` opens a path.
+    private var lastSignificant: TokenKind?
+
+    private init(bytes: [UInt8]) {
+        self.bytes = bytes
+    }
+
+    private mutating func run() -> [Token] {
+        var tokens: [Token] = []
+        while index < bytes.count {
+            let start = index
+            let kind = next()
+            // Every rule consumes at least one byte, so the loop always advances.
+            guard let range = SourceRange(start: SourceOffset(utf8: start), end: SourceOffset(utf8: index)) else { break }
+            tokens.append(Token(kind: kind, range: range))
+            if !kind.isTrivia { lastSignificant = kind }
+        }
+        return tokens
+    }
+
+    private mutating func next() -> TokenKind {
+        let byte = bytes[index]
+        if Self.isWhitespace(byte) {
+            while index < bytes.count, Self.isWhitespace(bytes[index]) { index += 1 }
+            return .whitespace
+        }
+        if byte == Byte.slash, peek(1) == Byte.slash { return lineComment() }
+        if byte == Byte.slash, peek(1) == Byte.star { return blockComment() }
+        if byte == Byte.quote { return string() }
+        if byte == Byte.less, lastSignificant == .keyword(.use) || lastSignificant == .keyword(.include),
+           let path = importPath() {
+            return path
+        }
+        if byte == Byte.dollar {
+            index += 1
+            index += identifierLength(at: index)
+            return .specialVariable
+        }
+        if let word = numberOrName() { return word }
+        if let symbol = symbol() { return .symbol(symbol) }
+        index += SourceText.sequenceLength(byte)
+        return .unknown
+    }
+
+    private mutating func lineComment() -> TokenKind {
+        while index < bytes.count, bytes[index] != SourceText.newline { index += 1 }
+        return .lineComment
+    }
+
+    private mutating func blockComment() -> TokenKind {
+        index += 2
+        while index < bytes.count {
+            if bytes[index] == Byte.star, peek(1) == Byte.slash {
+                index += 2
+                return .blockComment
+            }
+            index += 1
+        }
+        return .unterminatedComment
+    }
+
+    private mutating func string() -> TokenKind {
+        index += 1
+        while index < bytes.count {
+            switch bytes[index] {
+            case Byte.quote:
+                index += 1
+                return .string
+            case Byte.backslash where index + 1 < bytes.count:
+                index += 1 + SourceText.sequenceLength(bytes[index + 1])
+            default:
+                index += 1
+            }
+        }
+        return .unterminatedString
+    }
+
+    /// `<…>` on one line; `nil` (leaving `<` as a symbol) if it isn't closed.
+    private mutating func importPath() -> TokenKind? {
+        var end = index + 1
+        while end < bytes.count, bytes[end] != Byte.greater, bytes[end] != SourceText.newline { end += 1 }
+        guard end < bytes.count, bytes[end] == Byte.greater else { return nil }
+        index = end + 1
+        return .importPath
+    }
+
+    private mutating func symbol() -> Symbol? {
+        for symbol in Symbol.allCases {
+            let text = Array(symbol.rawValue.utf8)
+            if index + text.count <= bytes.count, Array(bytes[index ..< index + text.count]) == text {
+                index += text.count
+                return symbol
+            }
+        }
+        return nil
+    }
+
+    func peek(_ distance: Int) -> UInt8? {
+        index + distance < bytes.count ? bytes[index + distance] : nil
+    }
+
+    static func isWhitespace(_ byte: UInt8) -> Bool {
+        byte == Byte.space || byte == Byte.tab || byte == SourceText.newline || byte == SourceText.carriageReturn
+    }
+}

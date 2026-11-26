@@ -18,6 +18,28 @@ hosted in it. Engineering rules that bind future code are in
   lone `\r` is ordinary text. Checked against OpenSCAD 2026.10.31: an error
   after a lone `\r` is reported on the same line, after `\r\n` on the next.
 
+## Lexer (`SCADEditor/Language/`)
+
+- **`Lexer.tokens(in:)`** splits a `SourceText` into **`Token`**s (a
+  **`TokenKind`** and a `SourceRange`) that, end to end, are the source:
+  spaces and comments are kept as trivia. It never fails; what it can't read
+  becomes an error token (`unterminatedString`, `unterminatedComment`,
+  `unknown`).
+- The rules match OpenSCAD 2026.10.31, checked by running it:
+  - **A number and a name are matched at the same place; the longer wins, a
+    number winning a tie.** So `0xFF`, `1e3`, `1.`, `.5` are numbers, and
+    `2abc`, `1e`, `0x`, `0Xff`, `1e3e` are names (OpenSCAD deprecates names
+    starting with a digit). Hexadecimal takes a lower-case `x` only.
+  - A name is ASCII letters, digits and `_`, and Unicode letters (`é`); an
+    emoji is part of no token outside a string.
+  - **`Keyword`**: `module function if else for let assert echo each true
+    false undef use include` are reserved; `intersection_for` is a name.
+  - `$` names, `$` alone included, are `specialVariable`.
+  - **`Symbol`**: two-character operators are tried before one-character
+    ones. Block comments don't nest; a comment separates tokens (`1/**/2` is
+    two numbers).
+  - After `use` or `include`, `<…>` on one line is a single `importPath`.
+
 ## Running OpenSCAD (`SCADEditor/OpenSCAD/`)
 
 - **`OpenSCADInstall`**: the located `.app` bundle, its executable
@@ -49,7 +71,7 @@ Results: `Spikes/RenderCLI.md`.
 ## Planned
 
 - **Document editing** — Tool: SwiftUI document APIs and the AppKit text system (TextKit 2). Leaves: `spike-editor-native`, `editor-document`, `first-launch-examples`.
-- **Parsing and scope resolution** — Tool: in-repo code, in the app target. Leaves: `parser-lexer`, `parser-syntax-tree`, `parser-expressions`, `parser-statements`, `parser-errors`, `fixture-run-method`, `scope-resolution`, `evaluate-values`.
+- **Parsing and scope resolution** — Tool: in-repo code, in the app target. Leaves: `parser-syntax-tree`, `parser-expressions`, `parser-statements`, `parser-errors`, `fixture-run-method`, `scope-resolution`, `evaluate-values`.
 - **Language features** (coloring, presentation mode, folding, pairing, completion) — Tool: in-repo code. Leaves: `syntax-coloring`, `teaching-presentation`, `folding-pairing`, `autofill`.
 - **Refactoring and scope warnings** — Tool: in-repo code. Leaves: `refactor-rename`, `scope-shadow-detect`, `refactor-extract`, `refactor-inline`, `refactor-cross-file`.
 - **Rendering** — Tool: OpenSCAD, the user's own install, through its command-line tool. Leaves: `openscad-locate`, `confirm-app-review-openscad`, `render-pipeline`.
