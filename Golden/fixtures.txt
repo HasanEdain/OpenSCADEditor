@@ -2,45 +2,45 @@
 # Regenerate: ~/Developer/NPCDevelopment/~Programming/3DBooleanRender/Tools/golden.sh Golden
 
 # Examples
-Cube.scad
-Cuboid.scad
-Cylinder.scad
-SimpleDifference.scad
-SimpleIntersection.scad
-SimpleUnion.scad
-Sphere.scad
-SphereCube.scad
+Examples/Cube.scad
+Examples/Cuboid.scad
+Examples/Cylinder.scad
+Examples/SimpleDifference.scad
+Examples/SimpleIntersection.scad
+Examples/SimpleUnion.scad
+Examples/Sphere.scad
+Examples/SphereCube.scad
 
 # Primitives
-Pyramid.scad
-Cone.scad
-Color.scad
+Language/Primitives/Pyramid.scad
+Language/Primitives/Cone.scad
+Language/Primitives/Color.scad
 
 # Transforms
-Translate.scad
-Rotate.scad
-Scale.scad
-Mirror.scad
-Multmatrix.scad
-NestedTransforms.scad
-TransformOrder.scad
+Language/Transforms/Translate.scad
+Language/Transforms/Rotate.scad
+Language/Transforms/Scale.scad
+Language/Transforms/Mirror.scad
+Language/Transforms/Multmatrix.scad
+Language/Transforms/NestedTransforms.scad
+Language/Transforms/TransformOrder.scad
 
 # Named arguments
-NamedCube.scad
-NamedCylinder.scad
-CylinderDiameter.scad
+Language/NamedArguments/NamedCube.scad
+Language/NamedArguments/NamedCylinder.scad
+Language/NamedArguments/CylinderDiameter.scad
 
 # Control
-ForRange.scad
-ForList.scad
-NestedFor.scad
-IntersectionFor.scad
-IfElse.scad
+Language/Control/ForRange.scad
+Language/Control/ForList.scad
+Language/Control/NestedFor.scad
+Language/Control/IntersectionFor.scad
+Language/Control/IfElse.scad
 
 # Extrusions
-Square.scad
-Circle.scad
-Polygon.scad
-LinearExtrudeTwist.scad
-LinearExtrudeScale.scad
-RotateExtrude.scad
+Language/Extrusions/Square.scad
+Language/Extrusions/Circle.scad
+Language/Extrusions/Polygon.scad
+Language/Extrusions/LinearExtrudeTwist.scad
+Language/Extrusions/LinearExtrudeScale.scad
+Language/Extrusions/RotateExtrude.scad

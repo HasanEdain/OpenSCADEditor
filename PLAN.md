@@ -29,7 +29,8 @@ Done so far: value-only fixtures check themselves with `assert()`
 (`decide-value-fixture-answers`, `1d66e7e`); geometry fixtures take OpenSCAD's
 `.csg` and `.stl` from `Golden/` (`decide-geometry-answers`, `0475901`).
 
-- [ ] `decide-expected-results` — how the remaining kinds of fixture record their correct answer (name resolution for rename and shadowing, error line and message), and where that answer lives. Value-only fixtures use `assert()`, geometry uses OpenSCAD's `.csg` and `.stl` (`ENGINEERING_LOCAL.md`).
+- [ ] `spike-customizer-export` — confirm whether OpenSCAD 2026.10.31 can export its own reading of a file's customizer annotations (ranges, dropdowns, sections), and in what format, with `--help` and a real run on a small file.
+- [ ] `decide-expected-results` — how the remaining kinds of fixture record their correct answer (name resolution for rename and shadowing, error line and message, and customizer parameters, informed by `spike-customizer-export`), and where that answer lives. Value-only fixtures use `assert()`, geometry uses OpenSCAD's `.csg` and `.stl` (`ENGINEERING_LOCAL.md`).
 - [ ] `author-fixtures` — Claude drafts and the author reviews the `.scad` test fixtures listed in `FIXTURES.md`.
 - [ ] `spike-golden-in-tests` — confirm, with `DocumentationSearch` and a real run, which kind of test target can launch `golden.sh` (and so OpenSCAD) to regenerate `Golden/` answers: app-hosted unit tests, a host-less test bundle, or a local Swift package's tests. Record the result; it decides where the parser and evaluator code lives.
 - [ ] `parser` — the in-house parser with scope resolution (lexical scopes, last assignment wins within a scope, `$` variables scoped by call), tested on real files.
