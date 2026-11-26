@@ -194,16 +194,16 @@ OpenSCAD's STL for each. Each one varies one thing.
 
 ### Robustness (`Engine/Robustness/`)
 
-- [ ] `FlushDifference.scad` — a cube minus a cylinder of exactly the same height.
-- [ ] `TouchingFace.scad` — two cubes sharing a face.
-- [ ] `Coincident.scad` — two identical cubes in the same place, unioned.
-- [ ] `TouchingEdge.scad` — two cubes sharing only an edge.
-- [ ] `TouchingVertex.scad` — two cubes sharing only a vertex.
-- [ ] `NearlyFlatRoundTrip.scad` — a difference whose faces meet after `rotate(45) rotate(-45)`.
-- [ ] `NearlyFlatOffsets.scad` — faces 1e-9, 1e-6 and 1e-4 apart.
-- [ ] `ThinWall.scad` — a 0.01 mm shell made as the difference of two nearly equal solids.
-- [ ] `ManyHoles.scad` — a plate minus a 20 × 20 grid of cylinders.
+- [x] `FlushDifference.scad` — a cube minus a cylinder of exactly the same height.
+- [x] `TouchingFace.scad` — two cubes sharing a face.
+- [x] `Coincident.scad` — two identical cubes in the same place, unioned.
+- [x] `TouchingEdge.scad` — two cubes sharing only an edge.
+- [x] `TouchingVertex.scad` — two cubes sharing only a vertex.
+- [x] `NearlyFlatRoundTrip.scad` — a difference whose faces meet after `rotate(45) rotate(-45)`.
+- [x] `NearlyFlatOffsets.scad` — faces 1e-9, 1e-6 and 1e-4 apart.
+- [x] `ThinWall.scad` — a 0.01 mm shell made as the difference of two nearly equal solids.
+- [x] `ManyHoles.scad` — a plate minus a 20 × 20 grid of cylinders.
 
 ### Benchmark (`Engine/Benchmark/`)
 
-- [ ] `BenchmarkComplex.scad` — one realistic part with many pieces and operations, e.g. a vented enclosure with screw bosses and a rotate-extruded rim.
+- [x] `BenchmarkComplex.scad` — one realistic part with many pieces and operations, e.g. a vented enclosure with screw bosses and a rotate-extruded rim.

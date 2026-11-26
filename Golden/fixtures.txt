@@ -114,3 +114,15 @@ Engine/TransformVariants/MultmatrixHomogeneous.scad
 Engine/ExtrusionVariants/LinearExtrudeSlices.scad
 Engine/ExtrusionVariants/LinearExtrudeCentered.scad
 Engine/ExtrusionVariants/RotateExtrudePartial.scad
+
+# Engine: robustness
+Engine/Robustness/FlushDifference.scad
+Engine/Robustness/TouchingFace.scad
+Engine/Robustness/Coincident.scad
+Engine/Robustness/NearlyFlatRoundTrip.scad
+Engine/Robustness/NearlyFlatOffsets.scad
+Engine/Robustness/ThinWall.scad
+Engine/Robustness/ManyHoles.scad
+
+# Engine: benchmark
+Engine/Benchmark/BenchmarkComplex.scad
