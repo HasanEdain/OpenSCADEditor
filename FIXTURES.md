@@ -34,7 +34,7 @@ stays small, about the size of a classroom example.
 ### Named arguments
 
 - [x] `NamedCube.scad` — `cube(size=…, center=true)`, with a vector size.
-- [ ] `NamedCylinder.scad` — `cylinder(h=…, r=…)`.
+- [x] `NamedCylinder.scad` — `cylinder(h=…, r=…)`.
 - [ ] `CylinderDiameter.scad` — `cylinder` with `d=`.
 
 ### Expressions
