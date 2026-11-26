@@ -110,9 +110,9 @@ folder beside the fixtures that use it.
 
 ### Customizer (`Language/Customizer/`)
 
-- [ ] `CustomizerRange.scad` — parameters with `// [min:max:step]`.
-- [ ] `CustomizerDropdown.scad` — a dropdown `// [a, b, c]`.
-- [ ] `CustomizerSections.scad` — parameters in `/* [Section] */` groups.
+- [x] `CustomizerRange.scad` — sliders: `// [max]`, `// [min:max]` and `// [min:step:max]`, with a negative minimum and a fractional step.
+- [x] `CustomizerDropdown.scad` — dropdowns of plain numbers, plain strings, and labelled values (`// [1:Small, 2:Medium]`).
+- [x] `CustomizerSections.scad` — parameters in `/* [Section] */` groups, a caption, a `[Hidden]` section, and a variable after the first module, which isn't a parameter.
 
 ### Facets (`Language/Facets/`)
 

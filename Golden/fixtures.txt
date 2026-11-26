@@ -128,3 +128,8 @@ Engine/Robustness/ManyHoles.scad
 
 # Engine: benchmark
 Engine/Benchmark/BenchmarkComplex.scad
+
+# Customizer
+Language/Customizer/CustomizerRange.scad
+Language/Customizer/CustomizerDropdown.scad
+Language/Customizer/CustomizerSections.scad
