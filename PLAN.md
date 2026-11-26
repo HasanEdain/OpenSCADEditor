@@ -16,9 +16,9 @@ chosen (`decide-refactorings`, `800236c`); render through the user's own
 OpenSCAD (`decide-render-engine`, `d98b426`); local-rendering toggle stored in
 the app (`decide-preview-setting-storage`, `d98b426`); the user's OpenSCAD renders
 from the sandbox, but a `use`d file needs its folder granted, `Spikes/RenderCLI.md`
-(`spike-render-cli`, `53e2d7e`).
+(`spike-render-cli`, `53e2d7e`); MIT for the code, CC0 for the fixtures
+(`decide-licence`, `ddbfcaf`).
 
-- [ ] `decide-licence` — the licence for our code and the fixtures. We distribute no OpenSCAD, so the choice is free.
 - [ ] `spike-editor-native` — TextKit 2 `NSTextView` on the classroom file: coloring, bracket pairing, and folding. Confirm the APIs with `DocumentationSearch` first.
 
 ## Milestone — Editor
