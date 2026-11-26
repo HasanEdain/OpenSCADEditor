@@ -116,6 +116,23 @@ hosted in it. Engineering rules that bind future code are in
 - **Recovery:** a run of tokens no statement can start is one `error` node
   and one diagnostic; parsing carries on after it.
 
+## Fixture tests (`SCADEditorTests/`)
+
+- **`FixtureRun.run(_:expecting:)`** is the shared fixture-run method
+  (`ENGINEERING_LOCAL.md`); `FixtureRunTests` runs every fixture through it.
+  Each run checks what the file carries: it reprints exactly, and the
+  parser's errors are on exactly its `// expect: ERROR` lines. Three checks
+  are placeholders, filled by later leaves: asserts (`evaluate-values`),
+  warnings and deprecations (`scope-resolution`, `evaluate-values`), and
+  geometry against `Golden/` (`preview-evaluate`).
+- **`Fixture`** loads one file below `Fixtures/` (`allPaths` lists all 114),
+  parses it, and reads its markers as **`ExpectedMessage`**s, the same way
+  `golden.sh` does.
+- **`FixtureExpectation`** is the hook for what a file can't say about
+  itself: a protocol, so each kind of expectation is its own type, and each
+  must record an issue when what it points at is missing.
+- **`TreeShape`** prints a tree compactly for tests: `(+ 1 (* 2 3))`.
+
 ## Running OpenSCAD (`SCADEditor/OpenSCAD/`)
 
 - **`OpenSCADInstall`**: the located `.app` bundle, its executable
@@ -147,7 +164,7 @@ Results: `Spikes/RenderCLI.md`.
 ## Planned
 
 - **Document editing** — Tool: SwiftUI document APIs and the AppKit text system (TextKit 2). Leaves: `spike-editor-native`, `editor-document`, `first-launch-examples`.
-- **Parsing and scope resolution** — Tool: in-repo code, in the app target. Leaves: `fixture-run-method`, `scope-resolution`, `evaluate-values`.
+- **Parsing and scope resolution** — Tool: in-repo code, in the app target. Leaves: `scope-resolution`, `evaluate-values`.
 - **Language features** (coloring, presentation mode, folding, pairing, completion) — Tool: in-repo code. Leaves: `syntax-coloring`, `teaching-presentation`, `folding-pairing`, `autofill`.
 - **Refactoring and scope warnings** — Tool: in-repo code. Leaves: `refactor-rename`, `scope-shadow-detect`, `refactor-extract`, `refactor-inline`, `refactor-cross-file`.
 - **Rendering** — Tool: OpenSCAD, the user's own install, through its command-line tool. Leaves: `openscad-locate`, `confirm-app-review-openscad`, `render-pipeline`.

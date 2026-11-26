@@ -18,10 +18,7 @@ struct SyntaxTreeTests {
     }
 
     @Test func everyFixtureReprintsExactlyFromAFlatTree() throws {
-        let fixtures = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
-            .appending(path: "Fixtures")
-        let files = try #require(FileManager.default.enumerator(at: fixtures, includingPropertiesForKeys: nil))
-            .compactMap { $0 as? URL }.filter { $0.pathExtension == "scad" }
+        let files = Fixture.allURLs
         for file in files {
             let tree = SyntaxTree.flat(SourceText(try String(contentsOf: file, encoding: .utf8)))
             #expect(tree.isLossless, "\(file.lastPathComponent)")

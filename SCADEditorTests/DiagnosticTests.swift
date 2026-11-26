@@ -61,25 +61,4 @@ struct DiagnosticTests {
         #expect(found.map(\.line) == [2, 3])
         #expect(Parser.parse(SourceText("x = 1\ncube(x);\ny = ;\n")).isLossless)
     }
-
-    /// The fixtures: SyntaxError's one problem is on the line it marks
-    /// `// expect: ERROR`; every other fixture has none.
-    @Test func matchesTheFixtures() throws {
-        let fixtures = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
-            .appending(path: "Fixtures")
-        let files = try #require(FileManager.default.enumerator(at: fixtures, includingPropertiesForKeys: nil))
-            .compactMap { $0 as? URL }.filter { $0.pathExtension == "scad" }
-        for file in files {
-            let text = try String(contentsOf: file, encoding: .utf8)
-            let found = Parser.parse(SourceText(text)).diagnostics
-            if file.lastPathComponent == "SyntaxError.scad" {
-                let marked = text.split(separator: "\n", omittingEmptySubsequences: false).enumerated()
-                    .filter { $0.element.contains("// expect: ERROR") }.map { $0.offset + 1 }
-                #expect(found.map(\.line) == marked)
-                #expect(found.map(\.message) == [Diagnostic.syntaxError])
-            } else {
-                #expect(found.isEmpty, "\(file.lastPathComponent): \(found)")
-            }
-        }
-    }
 }

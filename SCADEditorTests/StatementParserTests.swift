@@ -13,10 +13,7 @@ struct StatementParserTests {
     /// Every fixture parses losslessly; all but the one written to be broken
     /// parse with no error or missing node.
     @Test func everyFixtureParses() throws {
-        let fixtures = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
-            .appending(path: "Fixtures")
-        let files = try #require(FileManager.default.enumerator(at: fixtures, includingPropertiesForKeys: nil))
-            .compactMap { $0 as? URL }.filter { $0.pathExtension == "scad" }
+        let files = Fixture.allURLs
         #expect(files.count > 100)
         for file in files {
             let tree = Parser.parse(SourceText(try String(contentsOf: file, encoding: .utf8)))

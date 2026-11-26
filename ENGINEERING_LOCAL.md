@@ -91,8 +91,8 @@
   to the shared fixture-run method**, in test code: for example, which
   definition a use of a name resolves to. Every run still checks what the file
   carries (it parses, its asserts pass, its geometry matches `Golden/`, its
-  messages match its `// expect:` lines). The method's shape is designed with
-  `fixture-run-method`. **Why:** fixtures stay plain OpenSCAD, and an expectation is typed
+  messages match its `// expect:` lines). The method is `FixtureRun` in
+  `SCADEditorTests`. **Why:** fixtures stay plain OpenSCAD, and an expectation is typed
   code. An edit that leaves an expectation pointing at nothing fails at once,
   so keeping the answer apart from the file costs nothing silent.
 - **A fixture's customizer answer is OpenSCAD's own reading of it**, its
