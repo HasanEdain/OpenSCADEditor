@@ -38,6 +38,13 @@
   merged compatibility reports; the app never fetches it. **Why:** no network
   access, and no fallback path for when a fetch fails. A newly supported version
   reaches users with the next app release.
+- **Every edit goes through the text system and its undo manager, and one
+  user action is one undo step.** A refactoring, an inserted bracket or a
+  customizer drag changes the text through the text view as one grouped
+  edit, never by writing the text storage directly; view state such as
+  folding never enters undo. Each such leaf tests its undo against an
+  `UndoManager`. **Why:** a rename that takes ten ⌘Zs, or an edit undo can't
+  reach, breaks the user's trust in every other edit.
 - **Settings live in the app's key-value storage, never in a `.scad`
   file.** **Why:** files stay plain OpenSCAD, with nothing in them that
   only this editor understands.

@@ -63,3 +63,5 @@ pass into the modules you call. SCADEditor follows these rules:
   rename one of them so the code says what you meant.
 - **Extract** and **inline** refuse a change that would alter what your model
   means.
+
+Every change, a refactoring or a slider drag included, undoes in a single step.

@@ -34,21 +34,21 @@ answers into the container, `Spikes/GoldenInTests.md` (`spike-golden-in-tests`, 
 - [ ] `evaluate-values` — evaluate expressions to OpenSCAD's values, so the fixture-run method checks every fixture's asserts.
 - [ ] `spike-editor-native` — TextKit 2 `NSTextView` on the fixture `Engine/Benchmark/BenchmarkComplex.scad`: coloring, bracket pairing and folding, driven by the parser. APIs confirmed: rendering attributes on `NSTextLayoutManager` (`setRenderingAttributes`, `renderingAttributesValidator`) for color and pair highlights, and `NSTextContentManagerDelegate.textContentManager(_:shouldEnumerate:options:)` to hide folded paragraphs.
 - [ ] `decide-file-access` — how the app gets read access to the files a document `use`s and `include`s, and to OpenSCAD's library folders, when opening a single file grants only that file (`Spikes/RenderCLI.md`): for example, asking once for the document's folder, a project-folder model, or a list of granted folders remembered as bookmarks.
-- [ ] `editor-document` — document-based app that opens, edits, and saves `.scad` files in a native text view.
+- [ ] `editor-document` — document-based app that opens, edits, and saves `.scad` files in a native text view. Typing undoes and redoes through the document's undo manager (⌘Z, ⇧⌘Z), with a typed run as one step.
 - [ ] `first-launch-examples` — the first launch opens a document of example models, with comments linking to the OpenSCAD cheat sheet and other resources.
 - [ ] `syntax-coloring` — coloring driven by the parser, with named theme colors.
 - [ ] `teaching-presentation` — a projector-friendly theme and a large-font presentation mode for classes.
-- [ ] `folding-pairing` — fold ranges and bracket pairing from the parse tree.
+- [ ] `folding-pairing` — fold ranges and bracket pairing from the parse tree. An auto-inserted closing bracket undoes with the bracket typed; folding is view state and never enters undo.
 - [ ] `autofill` — scope-aware completion of user symbols and OpenSCAD built-ins.
 The refactoring leaves below share a before-and-after test case: the owner's
 `~/Documents/OpenSCAD/Knob.scad`, which needs exactly this kind of cleanup.
 Copy its before state into `Fixtures/` when the first refactoring leaf starts.
 
-- [ ] `refactor-rename` — rename a binding and only the references that resolve to it, within one file, leaving same-named bindings in other scopes untouched.
-- [ ] `scope-shadow-detect` — flag where a name's meaning changes: a parameter or inner assignment shadowing an outer one, or a later assignment overriding an earlier one in the same scope. Offer to rename one binding apart.
-- [ ] `refactor-extract` — extract a selection into a new module or function, passing its free variables as parameters.
-- [ ] `refactor-inline` — inline a variable at its references, refusing where scope would change the meaning.
-- [ ] `refactor-cross-file` — extend rename and shadow detection across `use` and `include`.
+- [ ] `refactor-rename` — rename a binding and only the references that resolve to it, within one file, leaving same-named bindings in other scopes untouched. The whole rename is one undo step, restoring the selection.
+- [ ] `scope-shadow-detect` — flag where a name's meaning changes: a parameter or inner assignment shadowing an outer one, or a later assignment overriding an earlier one in the same scope. Offer to rename one binding apart. Its rename is one undo step.
+- [ ] `refactor-extract` — extract a selection into a new module or function, passing its free variables as parameters. One undo step.
+- [ ] `refactor-inline` — inline a variable at its references, refusing where scope would change the meaning. One undo step.
+- [ ] `refactor-cross-file` — extend rename and shadow detection across `use` and `include`. A rename across files is one undo step in each file it changes.
 
 ## Milestone — Render and view
 
@@ -61,7 +61,7 @@ exports to its own named file in one batch. **Status:** open.
 - [ ] `render-pipeline` — async, cancellable renders through the chosen engine; every failure is logged and reported.
 - [ ] `mesh-viewer` — import the rendered mesh and display it with drag-to-orbit and zoom buttons. Check Spru's `Mesh+RenderData.swift` first.
 - [ ] `error-markers` — parse OpenSCAD's error output into inline markers on their lines.
-- [ ] `customizer-controls` — native controls from `// [min:step:max]` annotations, offering only values OpenSCAD will honour.
+- [ ] `customizer-controls` — native controls from `// [min:step:max]` annotations, offering only values OpenSCAD will honour. A whole drag or choice is one undo step.
 - [ ] `spike-batch-cli` — on OpenSCAD 2026.10.31, with a real file: `-p <sets.json> -P <name>` renders one named set from a file of several; how the export format is chosen (`-o`'s extension, `--export-format`, and what the GUI does); and what a script on stock macOS can use to list a set file's names (`plutil`, JavaScript for Automation). Record the results.
 - [ ] `decide-batch-output` — how a set name becomes a file name (characters such as `/` in `1/8in`, two names that collide), informed by `spike-batch-cli`.
 - [ ] `batch-script` — a plain-text script that takes a `.scad` file and OpenSCAD's own parameter-set file (one set or many; no format of ours) and renders every set to its own file in an output folder, named per `decide-batch-output`. A repeatable format option chooses the outputs, STL by default; `--format stl --format 3mf` writes both for every set. A list-only mode prints the file names it would write without running OpenSCAD. Runs a capped number of jobs at once; a failed set is reported without stopping the rest; names that would collide or escape the folder are rejected before anything runs. Tested against real fixtures through the pinned OpenSCAD.
