@@ -1,13 +1,21 @@
 # Fixtures to write
 
 The `.scad` test fixtures for the parser, scope resolution, refactorings,
-errors, and native preview. The author writes each one by hand, so the author
-owns its copyright and it ships under the project's licence. They go in
-`Fixtures/` at the repo root. Check each off as it lands; when all are done,
-this list folds into `author-fixtures` in `PLAN.md`.
+errors, and native preview. They are internal correctness checks, not
+examples for users (those are `first-launch-examples` in `PLAN.md`): each is a
+minimal input with one clear correct answer. They go in `Fixtures/` at the repo
+root and ship under the project's licence. Check each off as it lands; when all
+are done, this list folds into `author-fixtures` in `PLAN.md`.
 
-Each entry says what the file must contain. Each file exercises one thing and
-stays small, about the size of a classroom example.
+Claude drafts each fixture from the OpenSCAD manual, written fresh: nothing is
+copied from the manual's examples (CC BY-SA) or OpenSCAD's own tests (GPL).
+Where the manual is unclear, Claude asks, and settles the answer by rendering
+on 2026.10.31. The author reviews and approves each batch before it is
+committed. The first fixtures, up to `CylinderDiameter.scad`, the author wrote
+by hand.
+
+Each entry says what the file must contain. Each file exercises one thing; a
+simple second use is fine.
 
 ## Your examples
 

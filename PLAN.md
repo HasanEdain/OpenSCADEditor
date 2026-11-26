@@ -25,7 +25,8 @@ the app (`decide-preview-setting-storage`, `d98b426`).
 **Done when:** a `.scad` file opens with syntax coloring, folding and pairing,
 completion, and the refactorings, each covered by tests. **Status:** open.
 
-- [ ] `author-fixtures` — the author hand-writes the `.scad` test fixtures listed in `FIXTURES.md`.
+- [ ] `decide-expected-results` — how each kind of fixture records its correct answer (parse and scope facts, error line and message, geometry), and where that answer lives.
+- [ ] `author-fixtures` — Claude drafts and the author reviews the `.scad` test fixtures listed in `FIXTURES.md`.
 - [ ] `parser` — the in-house parser with scope resolution (lexical scopes, last assignment wins within a scope, `$` variables scoped by call), tested on real files.
 - [ ] `editor-document` — document-based app that opens, edits, and saves `.scad` files in a native text view.
 - [ ] `first-launch-examples` — the first launch opens a document of example models, with comments linking to the OpenSCAD cheat sheet and other resources.
