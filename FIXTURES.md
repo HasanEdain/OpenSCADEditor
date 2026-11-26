@@ -4,7 +4,8 @@ The `.scad` test fixtures for the parser, scope resolution, refactorings,
 errors, and native preview. They are internal correctness checks, not
 examples for users (those are `first-launch-examples` in `PLAN.md`): each is a
 minimal input with one clear correct answer. They live in `Fixtures/` at the
-repo root and ship under the project's licence. How each kind records its
+repo root and are dedicated to the public domain under CC0
+(`Fixtures/LICENSE`), unlike the code, which is MIT. How each kind records its
 answer is in `ENGINEERING_LOCAL.md`.
 
 This is the live index: a new fixture gets an entry here, under its folder's

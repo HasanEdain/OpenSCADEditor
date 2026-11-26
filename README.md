@@ -9,6 +9,8 @@ OpenSCAD's own scope rules. Your model renders beside the code, and errors
 show up on the lines that caused them.
 
 SCADEditor is free and open source; the About window links to its source.
+The code is under the MIT licence (`LICENSE`); the test models in `Fixtures/`
+are dedicated to the public domain under CC0 (`Fixtures/LICENSE`).
 
 ## Major features
 
