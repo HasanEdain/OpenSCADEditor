@@ -55,13 +55,19 @@ Copy its before state into `Fixtures/` when the first refactoring leaf starts.
 ## Milestone — Render and view
 
 **Done when:** editing re-renders the model, errors land on their lines, and
-customizer parameters have native controls. **Status:** open.
+customizer parameters have native controls, and every variant of a file
+exports to its own named file in one batch. **Status:** open.
 
 - [ ] `openscad-locate` — a Render button; the first press asks where OpenSCAD is installed (remembered across launches) or links to its download. Any version other than 2026.10.31 is refused with a message naming the required version and linking to its download. The editor stays fully usable without it.
 - [ ] `render-pipeline` — async, cancellable renders through the chosen engine; every failure is logged and reported.
 - [ ] `mesh-viewer` — import the rendered mesh and display it with drag-to-orbit and zoom buttons. Check Spru's `Mesh+RenderData.swift` first.
 - [ ] `error-markers` — parse OpenSCAD's error output into inline markers on their lines.
 - [ ] `customizer-controls` — native controls from `// [min:max:step]` annotations, offering only values OpenSCAD will honour.
+- [ ] `spike-batch-cli` — on OpenSCAD 2026.10.31, with a real file: `-p <sets.json> -P <name>` renders one named set from a file of several; how the export format is chosen (`-o`'s extension, `--export-format`, and what the GUI does); and what a script on stock macOS can use to list a set file's names (`plutil`, JavaScript for Automation). Record the results.
+- [ ] `decide-batch-output` — how a set name becomes a file name (characters such as `/` in `1/8in`, two names that collide), informed by `spike-batch-cli`.
+- [ ] `batch-script` — a plain-text script that takes a `.scad` file and OpenSCAD's own parameter-set file (one set or many; no format of ours) and renders every set to its own file in an output folder, named per `decide-batch-output`. A repeatable format option chooses the outputs, STL by default; `--format stl --format 3mf` writes both for every set. A list-only mode prints the file names it would write without running OpenSCAD. Runs a capped number of jobs at once; a failed set is reported without stopping the rest; names that would collide or escape the folder are rejected before anything runs. Tested against real fixtures through the pinned OpenSCAD.
+- [ ] `batch-export` — the app's batch command: write the chosen variants as a parameter-set file, then render each set through `render-pipeline` with the same naming as `batch-script`, a capped number at once; one failed set is reported without stopping the rest. Unit tests run the script's list-only mode and the app's naming on the same set files, formats, and awkward names, and require identical file names.
+- [ ] `batch-script-install` — an app command that copies `batch-script`, shipped as text in the app, to a folder the user chooses, with instructions to `chmod +x` it.
 - [ ] `compat-predict` — compare an installed OpenSCAD's features (options, error format, backends) with 2026.10.31's, and guess whether it should work.
 - [ ] `compat-report` — run the fixtures through the installed OpenSCAD and save a compatibility report: a versioned JSON file (`schemaVersion`) of per-fixture results against the expected ones. It carries no personal data (no paths).
 - [ ] `compat-submit` — a report is submitted as a pull request adding its file to `Compatibility/` in the repo; contributor instructions explain how, and the app points to them.
