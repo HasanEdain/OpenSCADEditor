@@ -14,9 +14,10 @@ Done so far: release intent decided, App Store and open source
 `800236c`); in-house parser (`decide-parser`, `800236c`); first refactorings
 chosen (`decide-refactorings`, `800236c`); render through the user's own
 OpenSCAD (`decide-render-engine`, `d98b426`); local-rendering toggle stored in
-the app (`decide-preview-setting-storage`, `d98b426`).
+the app (`decide-preview-setting-storage`, `d98b426`); the user's OpenSCAD renders
+from the sandbox, but a `use`d file needs its folder granted, `Spikes/RenderCLI.md`
+(`spike-render-cli`, `53e2d7e`).
 
-- [ ] `spike-render-cli` — render a real classroom `.scad` file through the user's own OpenSCAD (located through an open panel) from a sandboxed app, including a file that uses `use`/`include`. Record what works, and render time per backend (CGAL, Manifold).
 - [ ] `decide-licence` — the licence for our code and the fixtures. We distribute no OpenSCAD, so the choice is free.
 - [ ] `spike-editor-native` — TextKit 2 `NSTextView` on the classroom file: coloring, bracket pairing, and folding. Confirm the APIs with `DocumentationSearch` first.
 
@@ -37,6 +38,7 @@ files in `FIXTURES.md` written, with their answers (`author-fixtures`, `0708309`
 
 - [ ] `spike-golden-in-tests` — confirm, with `DocumentationSearch` and a real run, which kind of test target can launch `golden.sh` (and so OpenSCAD) to regenerate `Golden/` answers: app-hosted unit tests, a host-less test bundle, or a local Swift package's tests. Record the result; it decides where the parser and evaluator code lives.
 - [ ] `parser` — the in-house parser with scope resolution (lexical scopes, last assignment wins within a scope, `$` variables scoped by call), tested on real files.
+- [ ] `decide-file-access` — how the app gets read access to the files a document `use`s and `include`s, and to OpenSCAD's library folders, when opening a single file grants only that file (`Spikes/RenderCLI.md`): for example, asking once for the document's folder, a project-folder model, or a list of granted folders remembered as bookmarks.
 - [ ] `editor-document` — document-based app that opens, edits, and saves `.scad` files in a native text view.
 - [ ] `first-launch-examples` — the first launch opens a document of example models, with comments linking to the OpenSCAD cheat sheet and other resources.
 - [ ] `syntax-coloring` — coloring driven by the parser, with named theme colors.
