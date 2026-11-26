@@ -28,7 +28,8 @@ completion, and the refactorings, each covered by tests. **Status:** open.
 Done so far: value-only fixtures check themselves with `assert()`
 (`decide-value-fixture-answers`, `1d66e7e`); geometry fixtures take OpenSCAD's
 `.csg` and `.stl` from `Golden/` (`decide-geometry-answers`, `0475901`); expected
-warnings and errors are marked `// expect:` on their line (`decide-message-answers`, `b0bb80c`).
+warnings and errors are marked `// expect:` on their line (`decide-message-answers`, `b0bb80c`); name resolution is an optional
+expectation on the shared fixture-run method (`decide-name-answers`, `7a9669d`).
 
 - [ ] `spike-customizer-export` — confirm whether OpenSCAD 2026.10.31 can export its own reading of a file's customizer annotations (ranges, dropdowns, sections), and in what format, with `--help` and a real run on a small file.
 - [ ] `decide-expected-results` — how a customizer fixture records its correct answer (each parameter's kind, limits and section), informed by `spike-customizer-export`, and where that answer lives. Value-only fixtures use `assert()`, geometry uses OpenSCAD's `.csg` and `.stl`, expected messages use `// expect:` comments, and name resolution is an optional expectation in test code (`ENGINEERING_LOCAL.md`).
