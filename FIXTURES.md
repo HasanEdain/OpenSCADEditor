@@ -19,7 +19,7 @@ stays small, about the size of a classroom example.
 
 - [x] `Pyramid.scad` — a `cylinder` with `$fn=3` and a top radius of 0; also the mixed-argument fixture: named arguments followed by a positional `true`. In 2026.10.31 the `true` binds to `center` (the pyramid renders centred, 4 facets, no warnings).
 - [x] `Cone.scad` — a `cylinder` with `r1=` and `r2=`; also the geometry engine's cone-to-a-point case (`r2=0`).
-- [ ] `Color.scad` — `color()` on a primitive, by name and by vector.
+- [x] `Color.scad` — every argument form of `color()`: name, name with alpha, vector, vector with alpha, and hex (long and short, each with and without alpha).
 
 ### Transforms
 
