@@ -45,7 +45,10 @@ nonisolated extension ScopeResolver {
                 use(token, .function, .binding(function))
                 calleeParameters = parameters[function]
             } else {
-                use(token, .variable, lookupVariable(text(token), from: frame, cutoff: cutoff))
+                // Neither a function nor a variable: OpenSCAD calls it an
+                // unknown function, so the use is a function's.
+                let variable = lookupVariable(text(token), from: frame, cutoff: cutoff)
+                use(token, variable == .unresolved ? .function : .variable, variable)
             }
         } else {
             resolveExpression(callee, in: frame, cutoff: cutoff)

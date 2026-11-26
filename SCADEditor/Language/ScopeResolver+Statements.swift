@@ -49,17 +49,16 @@ nonisolated extension ScopeResolver {
             guard let callee = statement.significantTokens.first else { return }
             let module = lookupModule(text(callee), from: frame)
             use(callee, .module, module.map(NameUse.Resolution.binding) ?? .unresolved)
+            if module == nil, text(callee) == BuiltinNames.loopModule {
+                resolveLoop(statement, in: frame, kind: .loopVariable)
+                return
+            }
             if let arguments = statement.nodes.first(where: { $0.kind == .argumentList }) {
                 resolveArguments(arguments, in: frame, cutoff: nil, parameters: module.flatMap { parameters[$0] })
             }
             if let child = statement.nodes.last, child.kind != .argumentList { resolveChild(child, in: frame) }
         case .forStatement, .letStatement:
-            let inner = ScopeFrame(parent: frame)
-            if let arguments = statement.nodes.first(where: { $0.kind == .argumentList }) {
-                bindSequentially(arguments.nodes, in: inner, cutoff: nil,
-                                 kind: statement.kind == .forStatement ? .loopVariable : .letVariable)
-            }
-            if let child = statement.nodes.last, child.kind != .argumentList { resolveChild(child, in: inner) }
+            resolveLoop(statement, in: frame, kind: statement.kind == .forStatement ? .loopVariable : .letVariable)
         case .assertStatement, .echoStatement:
             if let arguments = statement.nodes.first(where: { $0.kind == .argumentList }) {
                 resolveArguments(arguments, in: frame, cutoff: nil, parameters: nil)
@@ -80,6 +79,16 @@ nonisolated extension ScopeResolver {
         default:
             break
         }
+    }
+
+    /// `for`, `let` or `intersection_for`: its arguments bound in order, in a
+    /// scope its child sees.
+    private mutating func resolveLoop(_ statement: SyntaxNode, in frame: ScopeFrame, kind: Binding.Kind) {
+        let inner = ScopeFrame(parent: frame)
+        if let arguments = statement.nodes.first(where: { $0.kind == .argumentList }) {
+            bindSequentially(arguments.nodes, in: inner, cutoff: nil, kind: kind)
+        }
+        if let child = statement.nodes.last, child.kind != .argumentList { resolveChild(child, in: inner) }
     }
 
     /// A function or module: defaults in the scope around it, the body in a

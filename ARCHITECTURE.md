@@ -148,6 +148,27 @@ hosted in it. Engineering rules that bind future code are in
     nearest module or function scope, and past it is `.dynamic`.
   - A named argument's name is a use of the callee's parameter when the
     callee is defined in the file; a built-in's named arguments aren't uses.
+  - `intersection_for` is a call to the parser, but its arguments are loop
+    variables, as `for`'s are.
+- **`ScopeResolution.warnings(in:)`** gives OpenSCAD's messages about names,
+  as **`Diagnostic`**s with a **`Severity`** (`.warning`, `.deprecated`), on
+  its lines:
+  - each later assignment in a scope: `"x" was assigned on line A but was
+    overwritten`, A being the first's line;
+  - an unresolved use that isn't built in: `Ignoring unknown variable "u"`,
+    `Ignoring unknown function 'f'` (a call that finds neither a function nor
+    a variable), `Ignoring unknown module 'm'`. A name given directly to
+    `is_undef` is silent; `$children` outside a module is unknown;
+  - a name starting with a digit, on every line that defines or uses it
+    (DEPRECATED).
+  - OpenSCAD finds unknown names only in code it runs; the editor reports
+    them in all code. With an `include` in the file no unknown name is
+    reported, and with a `use` no unknown function or module, since the
+    library may supply them, until the editor reads libraries
+    (`refactor-cross-file`).
+  - **`BuiltinNames`** lists OpenSCAD 2026.10.31's built-in modules,
+    functions and `$` variables, as `Tools/builtin-names.sh` found them by
+    running it, each name in its own file.
 - The fixture expectation **`Resolves`** (`SCADEditorTests/`) checks a use
   on a line resolves to the definition on another, `.dynamic` or
   `.unresolved`, and fails when either isn't there.
@@ -157,9 +178,11 @@ hosted in it. Engineering rules that bind future code are in
 - **`FixtureRun.run(_:expecting:)`** is the shared fixture-run method
   (`ENGINEERING_LOCAL.md`); `FixtureRunTests` runs every fixture through it.
   Each run checks what the file carries: it reprints exactly, and the
-  parser's errors are on exactly its `// expect: ERROR` lines. Three checks
-  are placeholders, filled by later leaves: asserts (`evaluate-values`),
-  warnings and deprecations (`scope-warnings`, `evaluate-values`), and
+  parser's errors are on exactly its `// expect: ERROR` lines, and the
+  warnings and deprecations about names on exactly its `WARNING` and
+  `DEPRECATED` lines (a `(no line)` marker comes from rendering and isn't
+  compared). Two checks are placeholders, filled by later leaves: asserts
+  (`evaluate-values`, which also adds the warnings evaluation finds), and
   geometry against `Golden/` (`preview-evaluate`).
 - **`Fixture`** loads one file below `Fixtures/` (`allPaths` lists all 114),
   parses it, and reads its markers as **`ExpectedMessage`**s, the same way
@@ -200,7 +223,7 @@ Results: `Spikes/RenderCLI.md`.
 ## Planned
 
 - **Document editing** — Tool: SwiftUI document APIs and the AppKit text system (TextKit 2). Leaves: `spike-editor-native`, `editor-document`, `first-launch-examples`.
-- **Parsing and scope resolution** — Tool: in-repo code, in the app target. Leaves: `scope-warnings`, `evaluate-values`.
+- **Parsing and scope resolution** — Tool: in-repo code, in the app target. Leaves: `evaluate-values`.
 - **Language features** (coloring, presentation mode, folding, pairing, completion) — Tool: in-repo code. Leaves: `syntax-coloring`, `teaching-presentation`, `folding-pairing`, `autofill`.
 - **Refactoring and scope warnings** — Tool: in-repo code. Leaves: `refactor-rename`, `scope-shadow-detect`, `refactor-extract`, `refactor-inline`, `refactor-cross-file`.
 - **Rendering** — Tool: OpenSCAD, the user's own install, through its command-line tool. Leaves: `openscad-locate`, `confirm-app-review-openscad`, `render-pipeline`.

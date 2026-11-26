@@ -8,9 +8,8 @@ import Testing
 /// - it parses and reprints exactly;
 /// - its errors are on exactly the lines marked `// expect: ERROR`;
 /// - its asserts pass — a placeholder that `evaluate-values` fills in;
-/// - its warnings and deprecations are on exactly their marked lines — a
-///   placeholder that `scope-warnings` and `evaluate-values` fill in, as
-///   they come to report them;
+/// - its warnings and deprecations about names are on exactly their marked
+///   lines (`evaluate-values` adds the ones evaluation finds);
 /// - its geometry matches `Golden/` — a placeholder for `preview-evaluate`.
 enum FixtureRun {
 
@@ -40,7 +39,23 @@ enum FixtureRun {
     /// Placeholder: `evaluate-values` evaluates each `assert` and checks it holds.
     static func checkAsserts(_ fixture: Fixture, sourceLocation: SourceLocation) {}
 
-    /// Placeholder: warnings and deprecations, checked against their markers
-    /// once the editor reports them (`scope-warnings`, `evaluate-values`).
-    static func checkWarnings(_ fixture: Fixture, sourceLocation: SourceLocation) {}
+    /// The editor's warnings and deprecations are on exactly the lines marked
+    /// `WARNING` and `DEPRECATED`. A `(no line)` marker is a message from
+    /// rendering, which the parse doesn't give, so it isn't compared.
+    static func checkWarnings(_ fixture: Fixture, sourceLocation: SourceLocation) {
+        let warnings = ScopeResolution(fixture.tree).warnings(in: fixture.tree)
+        let reported = Set(warnings.map { ExpectedMessage(kind: kind(of: $0.severity), line: $0.line) })
+        let marked = Set(fixture.expected.filter { $0.kind != .error && $0.line != nil })
+        #expect(reported == marked,
+                "\(fixture.path): reported \(reported.sorted { $0.description < $1.description }), marked \(marked)",
+                sourceLocation: sourceLocation)
+    }
+
+    private static func kind(of severity: Diagnostic.Severity) -> ExpectedMessage.Kind {
+        switch severity {
+        case .error: .error
+        case .warning: .warning
+        case .deprecated: .deprecated
+        }
+    }
 }
