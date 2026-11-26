@@ -34,14 +34,19 @@ Full rendering uses OpenSCAD 2026.10.31, installed separately. The first time
 you press Render, SCADEditor asks where OpenSCAD is installed, or links you to
 where to download it.
 
+Have a different OpenSCAD version? SCADEditor can test it and produce a
+compatibility report. Submit it as a pull request on GitHub; once merged, it
+appears in the project's compatibility table, and a passing version joins the
+supported list for everyone.
+
 ## Native preview
 
 SCADEditor previews the core of the language itself — basic shapes,
 transforms, extrusions, and booleans — instantly, with no OpenSCAD needed. Code
 the preview can't show is colored, and each colored line leads you to the
-operation that caused it. For a model that needs OpenSCAD's advanced
-features, a toggle at the top of the editor turns local rendering off; SCADEditor
-remembers it for that file. A diff compares the preview
+operation that caused it. When your work needs OpenSCAD's advanced
+features, a toggle at the top of the editor turns local rendering off until you
+turn it back on. A diff compares the preview
 with OpenSCAD's render, so you can see where they differ.
 
 ## Scope-aware editing

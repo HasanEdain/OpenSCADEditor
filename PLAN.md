@@ -44,12 +44,16 @@ completion, and the refactorings, each covered by tests. **Status:** open.
 **Done when:** editing re-renders the model, errors land on their lines, and
 customizer parameters have native controls. **Status:** open.
 
-- [ ] `openscad-locate` — a Render button; the first press asks where OpenSCAD is installed (remembered across launches) or links to its download. Any version other than 2026.10.31 is refused with a message naming the required version. The editor stays fully usable without it.
+- [ ] `openscad-locate` — a Render button; the first press asks where OpenSCAD is installed (remembered across launches) or links to its download. Any version other than 2026.10.31 is refused with a message naming the required version and linking to its download. The editor stays fully usable without it.
 - [ ] `render-pipeline` — async, cancellable renders through the chosen engine; every failure is logged and reported.
 - [ ] `mesh-viewer` — import the rendered mesh and display it with drag-to-orbit and zoom buttons. Check Spru's `Mesh+RenderData.swift` first.
 - [ ] `error-markers` — parse OpenSCAD's error output into inline markers on their lines.
 - [ ] `customizer-controls` — native controls from `// [min:max:step]` annotations, offering only values OpenSCAD will honour.
-- [ ] `openscad-version-compat` — support OpenSCAD versions beyond 2026.10.31: detect the version, and handle the differences in options and error output.
+- [ ] `compat-predict` — compare an installed OpenSCAD's features (options, error format, backends) with 2026.10.31's, and guess whether it should work.
+- [ ] `compat-report` — run the fixtures through the installed OpenSCAD and save a compatibility report: a versioned JSON file (`schemaVersion`) of per-fixture results against the expected ones. It carries no personal data (no paths).
+- [ ] `compat-submit` — a report is submitted as a pull request adding its file to `Compatibility/` in the repo; contributor instructions explain how, and the app points to them.
+- [ ] `compat-table` — render every merged report into a compatibility table (OpenSCAD version × feature area, pass/fail), regenerated whenever a report lands.
+- [ ] `openscad-version-compat` — accept every version the merged reports show passing, and offer predicted-compatible versions with a warning and a prompt to run the report.
 
 ## Milestone — Native preview
 
@@ -63,4 +67,4 @@ the preview can be diffed against OpenSCAD's render. Export stays with OpenSCAD.
 - [ ] `preview-boundary-coloring` — color every unsupported subtree, each linked to the line of its causing operation.
 - [ ] `preview-view` — show the native preview in the mesh viewer.
 - [ ] `preview-diff` — compare the native preview with OpenSCAD's render: images from fixed views, plus the volume of the geometric difference.
-- [ ] `preview-setting` — a "use local rendering" toggle at the top of the editor, on by default, stored per file in the app's key-value storage. When off, the document skips native preview and its coloring.
+- [ ] `preview-setting` — one app-wide "use local rendering" toggle at the top of the editor, on by default, stored in the app's key-value storage. When off, documents skip native preview and its coloring.
