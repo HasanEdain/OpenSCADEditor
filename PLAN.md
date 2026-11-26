@@ -60,6 +60,7 @@ customizer parameters have native controls, and every variant of a file
 exports to its own named file in one batch. **Status:** open.
 
 - [ ] `openscad-locate` — a Render button; the first press asks where OpenSCAD is installed (remembered across launches) or links to its download. Any version other than 2026.10.31 is refused with a message naming the required version and linking to its download. The editor stays fully usable without it.
+- [ ] `confirm-app-review-openscad` — confirm with App Review (a pre-submission question, or a TestFlight build) that a Mac App Store app may run the user's separately installed OpenSCAD through its command-line tool. Guideline 2.5.2 bars executing code that changes the app's features; if the answer is no, `decide-render-engine` reopens.
 - [ ] `render-pipeline` — async, cancellable renders through the chosen engine; every failure is logged and reported.
 - [ ] `mesh-viewer` — import the rendered mesh and display it with drag-to-orbit and zoom buttons. Check Spru's `Mesh+RenderData.swift` first.
 - [ ] `error-markers` — parse OpenSCAD's error output into inline markers on their lines.
