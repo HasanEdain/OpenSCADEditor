@@ -40,9 +40,9 @@ folders granted on demand (`decide-file-access`, `f8cc5a0`); a use/include's fil
 finds it, with the folder whose grant covers it (`library-search`, `90fe558`); every name and message knows its file
 (`source-files`, `1ccd840`); names resolved across `use` and `include`, with OpenSCAD's
 messages about missing files and cross-file overwrites (`scope-across-files`, `abc13da`); a BOSL2 include
-resolves without false warnings, its warnings found in 23 ms instead of 277 (`scope-library-fixes`, `5735195`).
+resolves without false warnings, its warnings found in 23 ms instead of 277 (`scope-library-fixes`, `5735195`); library files parsed once and used
+files' resolutions reused while unchanged, a warm BOSL2 include resolving in 85 ms instead of 358 (`library-cache`, `316d41b`).
 
-- [ ] `library-cache` — parse each library file once and reuse its tree until the file changes (by path and modification date), and reuse a used file's resolution until it or a file it reads changes. An included file's names resolve in the document's scope, so it is resolved again on every analysis: a BOSL2 include saves its parse (244 ms of 370 ms in Release), not its resolution.
 - [ ] `evaluate-libraries` — evaluation across files: a used function runs in its own file's scope and sees its file's variables; an included file's statements run where they are spliced; errors and warnings in another file name it. The `Use` and `Include` fixtures' asserts then pass.
 - [ ] `editor-document` — document-based app that opens, edits, and saves `.scad` files in a native text view. Typing undoes and redoes through the document's undo manager (⌘Z, ⇧⌘Z), with a typed run as one step.
 - [ ] `library-access-prompt` — a `use` or `include` the app can't read is marked on its line with what's missing and a **Grant access…** button, which opens the panel at `library-search`'s suggested folder; until granted, that file's names count as external, not unknown. Settings lists the granted folders and removes one.
