@@ -1,5 +1,0 @@
-union() {
-	cube(size = [45, 45, 45], center = true);
-	sphere($fn = 100, $fa = 12, $fs = 2, r = 25, style = "orig");
-}
-

@@ -1,2 +1,0 @@
-cylinder($fn = 3, $fa = 12, $fs = 2, h = 20, r1 = 10, r2 = 0, center = true);
-

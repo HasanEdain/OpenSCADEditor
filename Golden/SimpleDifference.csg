@@ -1,5 +1,0 @@
-difference() {
-	cube(size = [30, 30, 30], center = true);
-	cylinder($fn = 100, $fa = 12, $fs = 2, h = 40, r1 = 10, r2 = 10, center = true);
-}
-

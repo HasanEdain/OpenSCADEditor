@@ -30,3 +30,7 @@ Build/
 
 # Design project
 /render/
+
+# Geometry answers golden.sh writes; regenerated when needed, never committed
+/Golden/*
+!/Golden/fixtures.txt
