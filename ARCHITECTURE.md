@@ -173,17 +173,91 @@ hosted in it. Engineering rules that bind future code are in
   on a line resolves to the definition on another, `.dynamic` or
   `.unresolved`, and fails when either isn't there.
 
+## Evaluation (`SCADEditor/Evaluation/`)
+
+- **`Evaluation.run(_:preview:)`** evaluates a tree, as OpenSCAD 2026.10.31
+  does (each rule checked by running it), on its own thread with a 1 GiB
+  stack, and returns its **`Diagnostic`**s: the error that stopped it, since
+  OpenSCAD stops at its first, and warnings. A file with a syntax error isn't
+  evaluated. `preview` is `$preview`: true for a preview or `.csg` export,
+  false for a render.
+- **`Evaluator`** runs each scope as OpenSCAD does: its functions defined,
+  then its assignments in the order of each name's first assignment, each to
+  its last assignment's value (`ScopeResolution.assignmentGroups`), then its
+  statements. Only top-level `assert` statements run so far
+  (`evaluate-statements`). Every name is found through `ScopeResolution`:
+  a use's binding range keys its value in an **`EvaluationFrame`**, a
+  reference type holding one running scope (lexical parent, and for a call
+  its caller, which `$` lookups follow). **`FunctionValue`** is a function
+  definition or literal with the frame it was defined in.
+- **`Value`**: `undef`, bool, number (`Double`), string, vector,
+  **`RangeValue`** and function; objects are later work. Truth: `undef`,
+  `false`, 0, `""` and `[]` are false, `nan` true.
+  - **Operators** (`Value+Operators`, `Value+Multiply`): anything on types
+    an operator doesn't take is `undef`. `+`/`-` on vectors go element by
+    element to the shorter; `*` between vectors is a dot product, vector by
+    matrix, matrix by vector or matrix by matrix; bitwise operators take the
+    numbers' integer parts as 64-bit integers. `==` needs the same type
+    (`1 == true` is false); `<` orders numbers, strings by code point, bools
+    and vectors (element by element), and is `undef` otherwise.
+  - **Ranges** count `nextUp((end - begin) / step)` steps, as OpenSCAD does
+    (`[0 : 0.1 : 0.3]` has 4 values); a zero step or infinite bound is too
+    many values, which iterate as none. Values are `begin + i * step`.
+  - **Indexing** takes the index's integer part (toward zero); `.x`, `.y`,
+    `.z` are a vector's first three elements; strings index and iterate by
+    Unicode scalar.
+- **Calls** bind each parameter from its named argument, else its position,
+  else its default (evaluated where the function was defined), else
+  `undef`; a `$` named argument is set for the callee. A built-in function
+  wins over a variable of the same name. Calls nest up to
+  `maximumCallDepth` (9,000; OpenSCAD stops by stack size, a simple
+  recursive function between 9,000 and 10,000) before "Recursion detected
+  calling function 'f'". A call to the function itself in tail position
+  (through `?:`, `let`, `assert`, `echo` and parentheses) loops instead, up
+  to OpenSCAD's 1,000,000 calls. A C-style `for` stops after OpenSCAD's
+  1,000,000 iterations, "For loop counter exceeded limit".
+- **Asserts** fail as `Assertion '<condition>' failed`, with `: <message>`
+  when given one, on the `assert` keyword's line. **`ExpressionPrinter`**
+  writes the condition back as OpenSCAD does: every binary and conditional
+  parenthesised, grouping parentheses and unary `+` dropped, comprehensions
+  in its own spacing (`[for(i = [0 : 3]) (i)]`).
+- **Printing**: **`NumberFormat`** writes six significant digits, an exact
+  half rounding up (on the double's exact value), trailing zeros dropped,
+  exponent form below 1e-5 or from 1e6 (`1e-6`, `1.23457e+6`). `echo`
+  quotes strings without escaping them; `str` writes them bare.
+- **Literals**: **`NumberLiteral`** reads decimal and `0x` hex;
+  **`StringLiteral`** reads `\n \t \r \\ \"`, `\xHH` (01–7F), `\uHHHH`,
+  `\UHHHHHH`; an escape naming no character is a space, and any other
+  escape drops its backslash.
+- **`BuiltinFunctions`** has every pure built-in: the math functions,
+  trigonometry in degrees exact where OpenSCAD's is (at 0, 30, 45, 60, 90
+  and their reflections, and `asin`/`acos` of the values those give; radians
+  as `x * (π / 180)`, matching it bit for bit), `len`, `concat`, `min`,
+  `max`, `norm`, `cross`, `lookup` (interpolating between the nearest keys
+  either side, in any order), `str`, `chr`, `ord`, **`Search`** (`search`,
+  by what is sought: a number, a string's characters, or a vector's
+  elements), the `is_` tests, `version` and `version_num`. `textmetrics`,
+  `fontmetrics`, `dxf_dim`, `dxf_cross` and `rands` are `undef` with a
+  warning that the editor doesn't evaluate them. `parent_module` waits for
+  `evaluate-statements`. Built-ins take arguments by position.
+- `BuiltinNames.specialDefaults` gives each `$` variable's value when
+  nothing sets it (`$fn` 0, `$fa` 12, `$fs` 2, `$t` 0, `$vpr`, `$vpt`,
+  `$vpd`, `$vpf`).
+
 ## Fixture tests (`SCADEditorTests/`)
 
 - **`FixtureRun.run(_:expecting:)`** is the shared fixture-run method
   (`ENGINEERING_LOCAL.md`); `FixtureRunTests` runs every fixture through it.
-  Each run checks what the file carries: it reprints exactly, and the
-  parser's errors are on exactly its `// expect: ERROR` lines, and the
-  warnings and deprecations about names on exactly its `WARNING` and
-  `DEPRECATED` lines (a `(no line)` marker comes from rendering and isn't
-  compared). Two checks are placeholders, filled by later leaves: asserts
-  (`evaluate-values`, which also adds the warnings evaluation finds), and
-  geometry against `Golden/` (`preview-evaluate`).
+  It is `async`, since evaluation runs on its own thread. Each run checks
+  what the file carries: it reprints exactly; the parser's and the
+  evaluator's errors are on exactly its `// expect: ERROR` lines, so a
+  failing top-level assert fails it; and the warnings and deprecations about
+  names are on exactly its `WARNING` and `DEPRECATED` lines (a `(no line)`
+  marker comes from rendering and isn't compared). Later leaves add the
+  asserts in bodies (`evaluate-statements`), evaluation's warnings
+  (`evaluate-warnings`) and geometry against `Golden/` (`preview-evaluate`).
+  The `Use` and `Include` fixtures run as known issues until
+  `evaluate-libraries` reads their library.
 - **`Fixture`** loads one file below `Fixtures/` (`allPaths` lists all 114),
   parses it, and reads its markers as **`ExpectedMessage`**s, the same way
   `golden.sh` does.
@@ -223,7 +297,7 @@ Results: `Spikes/RenderCLI.md`.
 ## Planned
 
 - **Document editing** — Tool: SwiftUI document APIs and the AppKit text system (TextKit 2). Leaves: `spike-editor-native`, `editor-document`, `first-launch-examples`.
-- **Parsing and scope resolution** — Tool: in-repo code, in the app target. Leaves: `evaluate-values`.
+- **Parsing, scope resolution and evaluation** — Tool: in-repo code, in the app target. Leaves: `evaluate-statements`, `evaluate-warnings`, `evaluate-libraries`.
 - **Language features** (coloring, presentation mode, folding, pairing, completion) — Tool: in-repo code. Leaves: `syntax-coloring`, `teaching-presentation`, `folding-pairing`, `autofill`.
 - **Refactoring and scope warnings** — Tool: in-repo code. Leaves: `refactor-rename`, `scope-shadow-detect`, `refactor-extract`, `refactor-inline`, `refactor-cross-file`.
 - **Rendering** — Tool: OpenSCAD, the user's own install, through its command-line tool. Leaves: `openscad-locate`, `confirm-app-review-openscad`, `render-pipeline`.

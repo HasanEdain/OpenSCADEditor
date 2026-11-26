@@ -36,7 +36,8 @@ nonisolated extension ScopeResolver {
         }
     }
 
-    /// `f(…)`: a function by that name first, else a variable holding one.
+    /// `f(…)`: a function by that name first, a built-in one included, else
+    /// a variable holding one.
     private mutating func resolveCall(_ node: SyntaxNode, in frame: ScopeFrame, cutoff: Cutoff?) {
         guard let callee = node.nodes.first else { return }
         var calleeParameters: [String: SourceRange]?
@@ -44,6 +45,9 @@ nonisolated extension ScopeResolver {
             if let function = lookupFunction(text(token), from: frame) {
                 use(token, .function, .binding(function))
                 calleeParameters = parameters[function]
+            } else if BuiltinNames.functions.contains(text(token)) {
+                // A built-in function wins over a variable of the same name.
+                use(token, .function, .unresolved)
             } else {
                 // Neither a function nor a variable: OpenSCAD calls it an
                 // unknown function, so the use is a function's.

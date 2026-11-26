@@ -24,9 +24,20 @@ nonisolated enum BuiltinNames {
         "textmetrics", "fontmetrics", "dxf_dim", "dxf_cross",
     ]
 
-    /// `$` variables OpenSCAD always sets. `$children` is set only inside a
-    /// module, so it is not here; a module's `$` uses never go unresolved.
-    static let specialVariables: Set<String> = [
-        "$fn", "$fa", "$fs", "$t", "$preview", "$vpr", "$vpt", "$vpd", "$vpf", "$parent_modules",
+    /// The `$` variable that depends on how OpenSCAD runs: true for a
+    /// preview, a `.csg` export included, false for a render such as `.stl`.
+    static let previewVariable = "$preview"
+
+    /// `$` variables OpenSCAD always sets, with their values when nothing
+    /// sets them, as OpenSCAD 2026.10.31 echoes them; `$preview` too.
+    /// `$children` and `$parent_modules` are set only inside a module, so
+    /// they aren't here: outside one they are unknown.
+    static let specialDefaults: [String: Value] = [
+        "$fn": .number(0), "$fa": .number(12), "$fs": .number(2), "$t": .number(0),
+        "$vpr": .vector([.number(55), .number(0), .number(25)]),
+        "$vpt": .vector([.number(0), .number(0), .number(0)]),
+        "$vpd": .number(140), "$vpf": .number(22.5),
     ]
+
+    static let specialVariables = Set(specialDefaults.keys).union([previewVariable])
 }

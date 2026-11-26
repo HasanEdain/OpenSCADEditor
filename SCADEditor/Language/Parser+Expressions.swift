@@ -23,7 +23,11 @@ nonisolated extension Parser {
         }
         for (keyword, kind) in [(Keyword.let, SyntaxKind.letExpression), (.assert, .assertExpression),
                                 (.echo, .echoExpression)] where at(keyword) && peek(1) == .symbol(.openParen) {
-            return node(kind, bump() + trivia() + [argumentList()] + trivia() + [expression()])
+            let head = bump() + trivia() + [argumentList()]
+            // `assert(…)` and `echo(…)` may end where the expression does;
+            // `let(…)` needs its body.
+            if kind != .letExpression, atExpressionEnd { return node(kind, head) }
+            return node(kind, head + trivia() + [expression()])
         }
         let condition = binary(level: 0)
         guard at(.question) else { return condition }
@@ -32,6 +36,13 @@ nonisolated extension Parser {
         children += expect(.colon) + trivia()
         children.append(expression())
         return node(.conditional, children)
+    }
+
+    /// Whether the next token ends an expression: `)`, `]`, `,`, `;`, or
+    /// the end of the file.
+    private var atExpressionEnd: Bool {
+        guard let next = peek() else { return true }
+        return [.symbol(.closeParen), .symbol(.closeBracket), .symbol(.comma), .symbol(.semicolon)].contains(next)
     }
 
     /// Binary operators from `level` down, each level grouping left to right.

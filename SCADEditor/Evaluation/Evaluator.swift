@@ -1,0 +1,129 @@
+import Foundation
+
+/// Runs a file's values as OpenSCAD 2026.10.31 does: each scope's
+/// functions defined, its assignments evaluated in the order of each name's
+/// first assignment to its last assignment's value, then its statements.
+/// Names are found through scope resolution, so evaluation and every other
+/// feature read the language the same way.
+///
+/// Statements other than top-level asserts don't run yet
+/// (`evaluate-statements`). One evaluation, one evaluator.
+nonisolated final class Evaluator {
+
+    /// The deepest nesting of calls before "Recursion detected". OpenSCAD
+    /// stops by stack size, so its depth varies; a simple recursive function
+    /// stops between 9,000 and 10,000 calls there.
+    static let maximumCallDepth = 9_000
+    /// OpenSCAD's limit on one call's tail calls of itself, the first call
+    /// included: a million run, one more is "Recursion detected".
+    static let maximumTailCalls = 1_000_000
+    /// OpenSCAD's limit on a C-style `for`'s iterations.
+    static let maximumLoopCount = 1_000_000
+
+    let source: SourceText
+    let preview: Bool
+    let root = EvaluationFrame(parent: nil)
+    private let tree: SyntaxTree
+    private let uses: [SourceRange: NameUse]
+    /// For each name's first assignment in a scope, its last, whose value wins.
+    private let winners: [SourceRange: SourceRange]
+    var callDepth = 0
+    private(set) var warnings: [Diagnostic] = []
+
+    init(_ tree: SyntaxTree, resolution: ScopeResolution, preview: Bool) {
+        self.tree = tree
+        source = tree.source
+        self.preview = preview
+        uses = Dictionary(resolution.uses.map { ($0.range, $0) }, uniquingKeysWith: { first, _ in first })
+        var winners: [SourceRange: SourceRange] = [:]
+        for (winner, group) in resolution.assignmentGroups {
+            if let first = group.first { winners[first] = winner }
+        }
+        self.winners = winners
+    }
+
+    /// Runs the file; the error that stopped it, if one did.
+    func run() -> EvaluationError? {
+        let statements = ScopeResolver.statements(in: tree.root.nodes)
+        do {
+            try enter(statements, in: root)
+            for statement in statements where statement.kind == .assertStatement {
+                try checkAssert(statement, in: root)
+            }
+            return nil
+        } catch let error as EvaluationError {
+            return error
+        } catch {
+            return EvaluationError(message: "\(error)", range: tree.root.range)
+        }
+    }
+
+    /// Defines a scope's functions, then evaluates its assignments.
+    func enter(_ statements: [SyntaxNode], in frame: EvaluationFrame) throws {
+        var assignments: [SourceRange: SyntaxNode] = [:]
+        for statement in statements {
+            let tokens = statement.significantTokens
+            switch statement.kind {
+            case .functionDefinition:
+                guard let name = tokens[safe: 1], name.kind == .identifier else { continue }
+                frame.define(FunctionValue(node: statement, frame: frame, source: source), for: name.range)
+            case .assignment:
+                if let name = tokens.first { assignments[name.range] = statement }
+            default:
+                break
+            }
+        }
+        for statement in statements where statement.kind == .assignment {
+            guard let name = statement.significantTokens.first, let winner = winners[name.range],
+                  let assignment = assignments[winner] else { continue }
+            let value = try assignment.nodes.first.map { try evaluate($0, in: frame) } ?? .undef
+            frame.set(value, for: winner, name: text(name))
+        }
+    }
+
+    /// An `assert` statement or expression's check; its child doesn't run yet.
+    func checkAssert(_ node: SyntaxNode, in frame: EvaluationFrame) throws {
+        let arguments = node.nodes.first { $0.kind == .argumentList }?.nodes.filter { $0.kind == .argument } ?? []
+        let condition = argument(arguments, position: 0, name: "condition")
+        let conditionValue = try condition.flatMap(\.nodes.first).map { try evaluate($0, in: frame) } ?? .undef
+        guard !conditionValue.isTruthy else { return }
+        let message = try argument(arguments, position: 1, name: "message")?.nodes.first
+            .map { try evaluate($0, in: frame).echoed }
+        let printed = condition?.nodes.first.map(ExpressionPrinter(source: source).string) ?? ""
+        let keyword = node.significantTokens.first?.range ?? node.range
+        throw EvaluationError(message: EvaluationError.assertionFailed(printed, message: message), range: keyword)
+    }
+
+    /// The argument at `position` among the unnamed ones, or named `name`.
+    private func argument(_ arguments: [SyntaxNode], position: Int, name: String) -> SyntaxNode? {
+        if let named = arguments.first(where: { ScopeResolver.argumentName($0).map(text) == name }) { return named }
+        return arguments.filter { ScopeResolver.argumentName($0) == nil }[safe: position]
+    }
+
+    // MARK: Names
+
+    func text(_ token: Token) -> String { source.string(in: token.range) }
+
+    func use(at token: Token) -> NameUse? { uses[token.range] }
+
+    /// A variable's value: its binding's, a `$` variable's from its callers,
+    /// or `undef`.
+    func variable(_ token: Token, in frame: EvaluationFrame) -> Value {
+        guard let use = uses[token.range] else { return .undef }
+        if case .binding(let range) = use.resolution { return frame.value(for: range) ?? .undef }
+        return special(use.name, in: frame)
+    }
+
+    func special(_ name: String, in frame: EvaluationFrame) -> Value {
+        guard name.hasPrefix("$") else { return .undef }
+        if let value = frame.special(name) { return value }
+        if name == BuiltinNames.previewVariable { return .bool(preview) }
+        return BuiltinNames.specialDefaults[name] ?? .undef
+    }
+
+    /// Records a warning; the warnings leaf decides which OpenSCAD gives.
+    func warn(_ message: String, at range: SourceRange) {
+        guard let line = source.position(of: range.start)?.line else { return }
+        warnings.append(Diagnostic(message: message, range: range, line: line, severity: .warning))
+    }
+}

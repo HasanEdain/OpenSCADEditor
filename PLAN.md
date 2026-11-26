@@ -30,9 +30,12 @@ fixture-run method (`fixture-run-method`, `403b95f`); names resolved as OpenSCAD
 resolves them (`scope-bindings`, `c249cb6`); OpenSCAD's warnings about names, on its lines
 (`scope-warnings`, `58fd90f`).
 
-- [ ] `evaluate-values` — evaluate expressions to OpenSCAD's values, so the fixture-run method checks every fixture's asserts.
+- [ ] `evaluate-expressions` — evaluate expressions to OpenSCAD's values: undef, bool, number (`Double`), string, vector, range and function literal (objects later). Every pure built-in function; `textmetrics`, `fontmetrics`, `dxf_dim`, `dxf_cross` and `rands` say they aren't supported. A failing assert is an ERROR on its line, in OpenSCAD's words. The fixture-run method checks the top-level asserts.
+- [ ] `evaluate-statements` — run the statements without geometry: module calls with their arguments, `$` variables passed by call, `$children`, `$parent_modules` and `parent_module()`, `for`, `if` and `let`, so the asserts in bodies are checked too.
+- [ ] `evaluate-warnings` — OpenSCAD's warnings from evaluation (such as `undefined operation`), on its lines, checked by the fixture-run method.
 - [ ] `spike-editor-native` — TextKit 2 `NSTextView` on the fixture `Engine/Benchmark/BenchmarkComplex.scad`: coloring, bracket pairing and folding, driven by the parser. APIs confirmed: rendering attributes on `NSTextLayoutManager` (`setRenderingAttributes`, `renderingAttributesValidator`) for color and pair highlights, and `NSTextContentManagerDelegate.textContentManager(_:shouldEnumerate:options:)` to hide folded paragraphs.
 - [ ] `decide-file-access` — how the app gets read access to the files a document `use`s and `include`s, and to OpenSCAD's library folders, when opening a single file grants only that file (`Spikes/RenderCLI.md`): for example, asking once for the document's folder, a project-folder model, or a list of granted folders remembered as bookmarks.
+- [ ] `evaluate-libraries` — read the files a document `use`s and `include`s, through the access `decide-file-access` chose, so `use` brings in their functions and modules and `include` everything; the `Use` and `Include` fixtures' asserts then pass (tests read the libraries from `Fixtures/`).
 - [ ] `editor-document` — document-based app that opens, edits, and saves `.scad` files in a native text view. Typing undoes and redoes through the document's undo manager (⌘Z, ⇧⌘Z), with a typed run as one step.
 - [ ] `first-launch-examples` — the first launch opens a document of example models, with comments linking to the OpenSCAD cheat sheet and other resources.
 - [ ] `syntax-coloring` — coloring driven by the parser, with named theme colors.

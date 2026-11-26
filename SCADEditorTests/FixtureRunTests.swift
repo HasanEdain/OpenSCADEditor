@@ -5,9 +5,20 @@ import Testing
 @Suite("Fixture run — every fixture through the shared method")
 struct FixtureRunTests {
 
+    /// Fixtures whose asserts need a library the evaluator doesn't read yet
+    /// (`evaluate-libraries`). A known issue, so each shows as unfinished,
+    /// and fails loudly once it starts passing.
+    static let awaitingLibraries: Set<String> = ["Language/UseInclude/Use.scad", "Language/UseInclude/Include.scad"]
+
     @Test(arguments: Fixture.allPaths)
-    func everyFixtureRuns(_ path: String) throws {
-        try FixtureRun.run(path)
+    func everyFixtureRuns(_ path: String) async throws {
+        guard Self.awaitingLibraries.contains(path) else {
+            try await FixtureRun.run(path)
+            return
+        }
+        try await withKnownIssue("its library is read by evaluate-libraries") {
+            try await FixtureRun.run(path)
+        }
     }
 
     @Test func findsEveryFixture() {
@@ -36,8 +47,8 @@ struct FixtureRunTests {
         #expect(ExpectedMessage.markers(in: "// expect: NOTE").isEmpty)
     }
 
-    @Test func theSyntaxErrorFixtureMarksItsOneError() throws {
-        let fixture = try FixtureRun.run("Errors/SyntaxError.scad")
+    @Test func theSyntaxErrorFixtureMarksItsOneError() async throws {
+        let fixture = try await FixtureRun.run("Errors/SyntaxError.scad")
         #expect(fixture.expected.map(\.kind) == [.error])
     }
 
@@ -49,14 +60,14 @@ struct FixtureRunTests {
         func check(_ fixture: Fixture, sourceLocation: SourceLocation) { seen.append(fixture.path) }
     }
 
-    @Test func runsEachExpectationOnTheFixture() throws {
+    @Test func runsEachExpectationOnTheFixture() async throws {
         let first = Recorder(), second = Recorder()
-        try FixtureRun.run("Examples/Cube.scad", expecting: [first, second])
+        try await FixtureRun.run("Examples/Cube.scad", expecting: [first, second])
         #expect(first.seen == ["Examples/Cube.scad"])
         #expect(second.seen == ["Examples/Cube.scad"])
     }
 
-    @Test func aMissingFixtureThrows() {
-        #expect(throws: (any Error).self) { try FixtureRun.run("No/Such.scad") }
+    @Test func aMissingFixtureThrows() async {
+        await #expect(throws: (any Error).self) { try await FixtureRun.run("No/Such.scad") }
     }
 }
