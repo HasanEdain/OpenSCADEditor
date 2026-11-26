@@ -55,3 +55,9 @@
   installed where these tests run; the `.csg` tests the evaluator without mesh
   booleans; one script keeps the engine's corpus and ours from drifting; and
   generated files with render timings in them would churn the history.
+- **An expected warning or error is marked on its line** with a comment,
+  `// expect: WARNING` or `// expect: ERROR`, and the fixture is listed in
+  `Golden/fixtures.txt` so `golden.sh` writes OpenSCAD's `.log`. The tests check
+  that OpenSCAD's log and our editor report exactly the marked lines; a
+  warning or error on an unmarked line is a failure. **Why:** the answer sits
+  on the line it describes, and an unexpected message can't pass unnoticed.
