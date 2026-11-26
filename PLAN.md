@@ -24,9 +24,9 @@ files in `FIXTURES.md` written, with their answers (`author-fixtures`, `0708309`
 answers into the container, `Spikes/GoldenInTests.md` (`spike-golden-in-tests`, `1108cdb`); source text and
 its positions (`parser-source-text`, `bb5c2d0`); lossless tokens (`parser-lexer`, `a541841`); the
 generic lossless tree (`parser-syntax-tree`, `658c581`); expressions
-(`parser-expressions`, `0f8535a`).
+(`parser-expressions`, `0f8535a`); statements and comprehensions
+(`parser-statements`, `7b5a999`).
 
-- [ ] `parser-statements` — statements, modules, functions, `use`/`include`, control flow, modifiers, and list comprehensions. Includes the list-comprehension asserts in `Expressions/Ranges.scad`, which `parser-expressions` skips.
 - [ ] `parser-errors` — recovery that keeps parsing after an error, reporting each on the line OpenSCAD does (`Errors/`). OpenSCAD reports an unterminated string or comment at end of file on a line past the file's last (line 4 of a one-line file); match it.
 - [ ] `fixture-run-method` — the shared fixture-run test method: every fixture parses and reprints exactly, its messages match its `// expect:` lines, and optional expectations can be passed. The assert check is a placeholder that `evaluate-values` fills in.
 - [ ] `scope-resolution` — lexical scopes, the last assignment winning for its whole scope, `$` variables scoped by call, and `use` against `include`, as OpenSCAD resolves them. Tested on *Scope*, with name-resolution expectations.
