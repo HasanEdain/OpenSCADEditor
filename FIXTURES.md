@@ -17,8 +17,8 @@ stays small, about the size of a classroom example.
 
 ### Primitives
 
-- [x] `Pyramid.scad` — a `cylinder` with `$fn=3` and a top radius of 0.
-- [ ] `Cone.scad` — a `cylinder` with `r1=` and `r2=`; the current file passes them positionally.
+- [x] `Pyramid.scad` — a `cylinder` with `$fn=3` and a top radius of 0, called with named arguments followed by a positional `true`.
+- [x] `Cone.scad` — a `cylinder` with `r1=` and `r2=`.
 
 ### Transforms
 

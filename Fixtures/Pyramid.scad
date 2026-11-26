@@ -1,6 +1,3 @@
 $fn=3;
 
-height=20;
-radius = 10;
-
-cylinder(height,radius,0,true);
+cylinder(h=20,r1=10,r2=0,true);
