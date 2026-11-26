@@ -66,11 +66,11 @@ simple second use is fine.
 
 ### Modules
 
-- [ ] `Module.scad` — a module with parameters, called.
-- [ ] `ModuleBeforeDefinition.scad` — a module called above the line that defines it.
-- [ ] `ModuleDefaults.scad` — a module with default parameter values, called with and without them.
-- [ ] `Children.scad` — a module that uses `children()`.
-- [ ] `ModuleCallsModule.scad` — a module that calls another.
+- [x] `Module.scad` — a module with parameters, called.
+- [x] `ModuleBeforeDefinition.scad` — a module called above the line that defines it.
+- [x] `ModuleDefaults.scad` — a module with default parameter values, called with and without them.
+- [x] `Children.scad` — a module that uses `children()`.
+- [x] `ModuleCallsModule.scad` — a module that calls another.
 
 ### Functions
 
