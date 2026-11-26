@@ -31,7 +31,10 @@ resolves them (`scope-bindings`, `c249cb6`); OpenSCAD's warnings about names, on
 (`scope-warnings`, `58fd90f`); expressions evaluated to OpenSCAD's values, with every
 pure built-in and the top-level asserts checked (`evaluate-expressions`, `d592982`); statements
 run as OpenSCAD runs them, so every assert is checked (`evaluate-statements`, `aa392c0`); evaluation's
-warnings in OpenSCAD's words, on its lines (`evaluate-warnings`, `315c879`).
+warnings in OpenSCAD's words, on its lines (`evaluate-warnings`, `315c879`); a TextKit 2 editor driven by the
+parser, whose rendering attributes don't redraw by themselves, `Spikes/EditorNative.md`
+(`spike-editor-native`, `ca0a6e3`); colors shown as text-storage attributes on the lines in
+view (`decide-coloring-mechanism`, `25c9c29`).
 
 - [ ] `library-parse-check` — a script and a test that fetch pinned commits of BOSL2, BOSL, NopSCADlib and MCAD (not copied into the repo: their licences differ, NopSCADlib's is GPL), parse every `.scad` file, and require no syntax errors; offline, the test skips with a message saying so, never passing silently. Its first run found 23 false errors in BOSL2 (a bodiless `echo(…)` before `:`, fixed).
 - [ ] `decide-file-access` — how the app gets read access to the files a document `use`s and `include`s, and to OpenSCAD's library folders, when opening a single file grants only that file (`Spikes/RenderCLI.md`): for example, asking once for the document's folder, a project-folder model, or a list of granted folders remembered as bookmarks.
