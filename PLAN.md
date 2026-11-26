@@ -53,7 +53,7 @@ customizer parameters have native controls. **Status:** open.
 - [ ] `compat-report` — run the fixtures through the installed OpenSCAD and save a compatibility report: a versioned JSON file (`schemaVersion`) of per-fixture results against the expected ones. It carries no personal data (no paths).
 - [ ] `compat-submit` — a report is submitted as a pull request adding its file to `Compatibility/` in the repo; contributor instructions explain how, and the app points to them.
 - [ ] `compat-table` — render every merged report into a compatibility table (OpenSCAD version × feature area, pass/fail), regenerated whenever a report lands.
-- [ ] `openscad-version-compat` — accept every version the merged reports show passing, and offer predicted-compatible versions with a warning and a prompt to run the report.
+- [ ] `openscad-version-compat` — accept every version the merged reports show passing (a list built into the app at build time), and offer predicted-compatible versions with a warning and a prompt to run the report.
 
 ## Milestone — Native preview
 

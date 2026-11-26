@@ -22,6 +22,10 @@
   other version with a message naming the one it needs. **Why:** one version
   means one set of options and one error format to parse; broader support is
   later work (`openscad-version-compat`), and this rule leaves when it lands.
+- **The supported-version list is built into the app at build time** from the
+  merged compatibility reports; the app never fetches it. **Why:** no network
+  access, and no fallback path for when a fetch fails. A newly supported version
+  reaches users with the next app release.
 - **Settings live in the app's key-value storage, never in a `.scad`
   file.** **Why:** files stay plain OpenSCAD, with nothing in them that
   only this editor understands.

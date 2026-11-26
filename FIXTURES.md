@@ -11,7 +11,7 @@ size of a classroom example.
 
 ## Your examples
 
-- [ ] `examples` — copy the eight files from `SCAD_Examples` (including the corrected `SimpleUnion` and the new `SimpleIntersection`) into `Fixtures/`.
+- [x] `examples` — the eight files from `SCAD_Examples`, copied into `Fixtures/`.
 
 ## Language
 

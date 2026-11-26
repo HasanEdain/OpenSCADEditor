@@ -11,6 +11,12 @@
     ],
   },
   "files": [
+    { "path": "ARCHITECTURE.md" },
+    { "path": "ENGINEERING_LOCAL.md" },
+    { "path": "FIXTURES.md" },
+    { "kind": "folder", "path": "Fixtures" },
+    { "path": "PLAN.md" },
+    { "path": "README.md" },
     { "kind": "folder", "path": "SCADEditor", "target-membership": [ "SCADEditor" ] },
     {
       "kind": "group",
