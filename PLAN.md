@@ -29,9 +29,9 @@ generic lossless tree (`parser-syntax-tree`, `658c581`); expressions
 fixture-run method (`fixture-run-method`, `403b95f`); names resolved as OpenSCAD
 resolves them (`scope-bindings`, `c249cb6`); OpenSCAD's warnings about names, on its lines
 (`scope-warnings`, `58fd90f`); expressions evaluated to OpenSCAD's values, with every
-pure built-in and the top-level asserts checked (`evaluate-expressions`, `d592982`).
+pure built-in and the top-level asserts checked (`evaluate-expressions`, `d592982`); statements
+run as OpenSCAD runs them, so every assert is checked (`evaluate-statements`, `aa392c0`).
 
-- [ ] `evaluate-statements` — run the statements without geometry: module calls with their arguments, `$` variables passed by call, `$children`, `$parent_modules` and `parent_module()`, `for`, `if` and `let`, so the asserts in bodies are checked too.
 - [ ] `evaluate-warnings` — OpenSCAD's warnings from evaluation (such as `undefined operation`), on its lines, checked by the fixture-run method.
 - [ ] `spike-editor-native` — TextKit 2 `NSTextView` on the fixture `Engine/Benchmark/BenchmarkComplex.scad`: coloring, bracket pairing and folding, driven by the parser. APIs confirmed: rendering attributes on `NSTextLayoutManager` (`setRenderingAttributes`, `renderingAttributesValidator`) for color and pair highlights, and `NSTextContentManagerDelegate.textContentManager(_:shouldEnumerate:options:)` to hide folded paragraphs.
 - [ ] `decide-file-access` — how the app gets read access to the files a document `use`s and `include`s, and to OpenSCAD's library folders, when opening a single file grants only that file (`Spikes/RenderCLI.md`): for example, asking once for the document's folder, a project-folder model, or a list of granted folders remembered as bookmarks.
