@@ -45,7 +45,7 @@
   what OpenSCAD does, and it lives in the file it describes.
 - **A geometry fixture's answer is OpenSCAD's own output from stock
   2026.10.31:** its flattened CSG tree (`.csg`) for the evaluator and its mesh
-  (`.stl`) for the preview. `Golden/fixtures.txt` lists which fixtures get
+  (`.stl`, or `.svg` for a 2D model) for the preview. `Golden/fixtures.txt` lists which fixtures get
   them and is committed; the answers themselves are generated into `Golden/`
   and ignored, and the geometry tests regenerate them when they are missing or
   stale. Where the pinned OpenSCAD isn't installed, a geometry test skips with
