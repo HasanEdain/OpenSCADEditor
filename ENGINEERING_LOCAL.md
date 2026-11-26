@@ -38,3 +38,8 @@
   their children). Expected results for the rest come from stock 2026.10.31
   (`spike-render-cli`, `compat-report`). **Why:** ModelBench always renders with
   the design standard's features on, and the app targets a plain install.
+- **A value-only fixture carries its answer as `assert()` lines** (e.g.
+  `assert(1 + 2 * 3 == 7);`), and ends with `cube(1);` so ModelBench renders it
+  instead of skipping it as a library. Our evaluator must pass the same
+  asserts. **Why:** OpenSCAD checks the answer itself, so it can't drift from
+  what OpenSCAD does, and it lives in the file it describes.
