@@ -14,10 +14,8 @@ Done so far: release intent decided, App Store and open source
 `800236c`); in-house parser (`decide-parser`, `800236c`); first refactorings
 chosen (`decide-refactorings`, `800236c`).
 
-- [ ] `spike-render-cli` — render a real classroom `.scad` file through the `openscad` command-line tool from a sandboxed app, both user-installed (located by the user through an open panel) and bundled as a helper. Record whether each works, and render time per backend (CGAL, Manifold).
-- [ ] `spike-render-wasm` — render the same file with OpenSCAD's WebAssembly build inside a `WKWebView`. Record whether it works sandboxed, and its render time.
-- [ ] `decide-render-engine` — command-line tool (installed or bundled) vs WebAssembly, from the two spikes.
-- [ ] `decide-licence` — our code's licence (e.g. MIT vs GPL), given whether we distribute OpenSCAD.
+- [ ] `spike-render-cli` — render a real classroom `.scad` file through the user's own OpenSCAD (located through an open panel) from a sandboxed app, including a file that uses `use`/`include`. Record what works, and render time per backend (CGAL, Manifold).
+- [ ] `decide-licence` — the licence for our code and the hand-written fixtures. We distribute no OpenSCAD, so the choice is free.
 - [ ] `spike-editor-native` — TextKit 2 `NSTextView` on the classroom file: coloring, bracket pairing, and folding. Confirm the APIs with `DocumentationSearch` first.
 
 ## Milestone — Editor
@@ -25,6 +23,7 @@ chosen (`decide-refactorings`, `800236c`).
 **Done when:** a `.scad` file opens with syntax coloring, folding and pairing,
 completion, and the refactorings, each covered by tests. **Status:** open.
 
+- [ ] `author-fixtures` — the author hand-writes the `.scad` test fixtures listed in `FIXTURES.md`.
 - [ ] `parser` — the in-house parser with scope resolution (lexical scopes, last assignment wins within a scope, `$` variables scoped by call), tested on real files.
 - [ ] `editor-document` — document-based app that opens, edits, and saves `.scad` files in a native text view.
 - [ ] `first-launch-examples` — the first launch opens a document of example models, with comments linking to the OpenSCAD cheat sheet and other resources.
@@ -43,11 +42,12 @@ completion, and the refactorings, each covered by tests. **Status:** open.
 **Done when:** editing re-renders the model, errors land on their lines, and
 customizer parameters have native controls. **Status:** open.
 
-- [ ] `openscad-locate` — a Render button; the first press asks where OpenSCAD is installed (remembered across launches) or links to its download. The editor stays fully usable without it.
+- [ ] `openscad-locate` — a Render button; the first press asks where OpenSCAD is installed (remembered across launches) or links to its download. Any version other than 2026.10.31 is refused with a message naming the required version. The editor stays fully usable without it.
 - [ ] `render-pipeline` — async, cancellable renders through the chosen engine; every failure is logged and reported.
 - [ ] `mesh-viewer` — import the rendered mesh and display it with drag-to-orbit and zoom buttons. Check Spru's `Mesh+RenderData.swift` first.
 - [ ] `error-markers` — parse OpenSCAD's error output into inline markers on their lines.
 - [ ] `customizer-controls` — native controls from `// [min:max:step]` annotations, offering only values OpenSCAD will honour.
+- [ ] `openscad-version-compat` — support OpenSCAD versions beyond 2026.10.31: detect the version, and handle the differences in options and error output.
 
 ## Milestone — Native preview
 
@@ -61,5 +61,4 @@ the preview can be diffed against OpenSCAD's render. Export stays with OpenSCAD.
 - [ ] `preview-boundary-coloring` — color every unsupported subtree, each linked to the line of its causing operation.
 - [ ] `preview-view` — show the native preview in the mesh viewer.
 - [ ] `preview-diff` — compare the native preview with OpenSCAD's render: images from fixed views, plus the volume of the geometric difference.
-- [ ] `decide-preview-setting-storage` — where a document's "use local rendering" setting lives (a magic comment in the file, an extended attribute, or app-side storage), and its default.
-- [ ] `preview-setting` — the per-document "use local rendering" setting; when off, the document skips native preview and its coloring.
+- [ ] `preview-setting` — a "use local rendering" toggle at the top of the editor, on by default, stored per file in the app's key-value storage. When off, the document skips native preview and its coloring.

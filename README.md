@@ -30,16 +30,18 @@ The first launch opens an editor holding a small set of example models, with
 comments linking to the OpenSCAD cheat sheet and other resources. Editing needs
 nothing else installed.
 
-Full rendering uses OpenSCAD. The first time you press Render, SCADEditor asks where
-OpenSCAD is installed, or links you to where to download it.
+Full rendering uses OpenSCAD 2026.10.31, installed separately. The first time
+you press Render, SCADEditor asks where OpenSCAD is installed, or links you to
+where to download it.
 
 ## Native preview
 
 SCADEditor previews the core of the language itself — basic shapes,
 transforms, extrusions, and booleans — instantly, with no OpenSCAD needed. Code
 the preview can't show is colored, and each colored line leads you to the
-operation that caused it. A per-document setting turns local rendering off for
-models that need OpenSCAD's advanced features. A diff compares the preview
+operation that caused it. For a model that needs OpenSCAD's advanced
+features, a toggle at the top of the editor turns local rendering off; SCADEditor
+remembers it for that file. A diff compares the preview
 with OpenSCAD's render, so you can see where they differ.
 
 ## Scope-aware editing

@@ -14,6 +14,17 @@
   scoped by call, not by where they are written. **Why:** rename, extract,
   inline, and scope warnings are only correct if they resolve names the way
   OpenSCAD does.
+- **OpenSCAD is the user's own install, run as a separate program** through its
+  command-line tool; never bundled, linked, or copied into the app. **Why:**
+  OpenSCAD is GPL. Distributing none of it keeps the App Store release and our
+  own licence choice clear of it.
+- **The first release supports exactly OpenSCAD 2026.10.31** and refuses any
+  other version with a message naming the one it needs. **Why:** one version
+  means one set of options and one error format to parse; broader support is
+  later work (`openscad-version-compat`), and this rule leaves when it lands.
+- **Document settings live in the app's key-value storage, never in the
+  `.scad` file.** **Why:** files stay plain OpenSCAD, with nothing in them that
+  only this editor understands.
 - **The editor is native**, built on the AppKit text system, never a web editor
   in a `WKWebView`. Folding, pairing, and completion are built here. **Why:**
   precise control, and the work stays demonstrable Swift.
