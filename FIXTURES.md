@@ -168,15 +168,15 @@ OpenSCAD's STL for each. Each one varies one thing.
 
 ### Primitive variants (`Engine/PrimitiveVariants/`)
 
-- [ ] `CubeCentered.scad` — `cube` with a scalar size and with a vector size, each with `center=true` and `center=false`.
-- [ ] `SphereDiameter.scad` — `sphere(d=…)`.
-- [ ] `SphereTinyRadius.scad` — a `sphere` with a radius below 0.000001.
-- [ ] `ConeInverted.scad` — `cylinder` with `r1=0`.
-- [ ] `PolyhedronQuads.scad` — a closed `polyhedron` with quad faces and one non-planar face.
-- [ ] `SquareCentered.scad` — `square` with a vector size and `center=true`, extruded.
-- [ ] `CircleDiameter.scad` — `circle(d=…)`, extruded.
-- [ ] `PolygonHoles.scad` — `polygon` with `paths`: an outline and one hole, extruded.
-- [ ] `PolygonNestedHoles.scad` — `polygon` with an outline, a hole, and an island inside the hole, extruded.
+- [x] `CubeCentered.scad` — `cube` with a scalar size and with a vector size, each with `center=true` and `center=false`.
+- [x] `SphereDiameter.scad` — `sphere(d=…)`.
+- [x] `SphereTinyRadius.scad` — a `sphere` with a radius below 0.000001.
+- [x] `ConeInverted.scad` — `cylinder` with `r1=0`.
+- [x] `PolyhedronQuads.scad` — a closed `polyhedron` with quad faces and one non-planar face.
+- [x] `SquareCentered.scad` — `square` with a vector size and `center=true`, extruded.
+- [x] `CircleDiameter.scad` — `circle(d=…)`, extruded.
+- [x] `PolygonHoles.scad` — `polygon` with `paths`: an outline and one hole, extruded.
+- [x] `PolygonNestedHoles.scad` — `polygon` with an outline, a hole, and an island inside the hole, extruded.
 
 ### Transform variants (`Engine/TransformVariants/`)
 

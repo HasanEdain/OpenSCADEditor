@@ -91,3 +91,14 @@ NativePreview/UnsupportedNested.scad
 # Edge cases
 EdgeCases/Empty.scad
 EdgeCases/OnlyComments.scad
+
+# Engine: primitive variants
+Engine/PrimitiveVariants/CubeCentered.scad
+Engine/PrimitiveVariants/SphereDiameter.scad
+Engine/PrimitiveVariants/SphereTinyRadius.scad
+Engine/PrimitiveVariants/ConeInverted.scad
+Engine/PrimitiveVariants/PolyhedronQuads.scad
+Engine/PrimitiveVariants/SquareCentered.scad
+Engine/PrimitiveVariants/CircleDiameter.scad
+Engine/PrimitiveVariants/PolygonHoles.scad
+Engine/PrimitiveVariants/PolygonNestedHoles.scad
