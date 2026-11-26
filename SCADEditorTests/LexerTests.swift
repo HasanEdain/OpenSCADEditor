@@ -75,9 +75,11 @@ struct LexerTests {
     // MARK: Symbols
 
     @Test func twoCharacterSymbolsWin() {
-        #expect(kinds("<= >= == != && || < > = !") == [
+        #expect(kinds("<= >= == != && || << >> < > = ! & | ~") == [
             .symbol(.lessOrEqual), .symbol(.greaterOrEqual), .symbol(.equal), .symbol(.notEqual),
-            .symbol(.and), .symbol(.or), .symbol(.less), .symbol(.greater), .symbol(.assign), .symbol(.bang),
+            .symbol(.and), .symbol(.or), .symbol(.shiftLeft), .symbol(.shiftRight),
+            .symbol(.less), .symbol(.greater), .symbol(.assign), .symbol(.bang),
+            .symbol(.bitAnd), .symbol(.bitOr), .symbol(.bitNot),
         ])
     }
 

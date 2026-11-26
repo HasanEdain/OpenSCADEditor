@@ -25,7 +25,8 @@ hosted in it. Engineering rules that bind future code are in
   spaces and comments are kept as trivia. It never fails; what it can't read
   becomes an error token (`unterminatedString`, `unterminatedComment`,
   `unknown`).
-- The rules match OpenSCAD 2026.10.31, checked by running it:
+- The rules match OpenSCAD 2026.10.31, checked by running it (the symbols
+  include the bitwise `&`, `|`, `<<`, `>>`, `~`):
   - **A number and a name are matched at the same place; the longer wins, a
     number winning a tie.** So `0xFF`, `1e3`, `1.`, `.5` are numbers, and
     `2abc`, `1e`, `0x`, `0Xff`, `1e3e` are names (OpenSCAD deprecates names
@@ -56,6 +57,30 @@ hosted in it. Engineering rules that bind future code are in
   of the root) that the parser refines.
 - `innermost(containing:)` finds the deepest node at an offset (for the
   editor); `walk` visits nodes parents first.
+
+## Parser (`SCADEditor/Language/`)
+
+- **`Parser`**: recursive descent over the lexer's tokens, building the
+  lossless tree. **Trivia rule:** a parse function starts at a significant
+  token and its caller takes the trivia before it, so a node's range starts at
+  its first real token and trailing trivia belongs to the parent. Whatever is
+  absent becomes a *missing* node and nothing is consumed, so parsing always
+  ends and stays lossless; `rest()` keeps leftover tokens in an `error` node.
+- **Expressions**, with OpenSCAD 2026.10.31's precedence, checked by running
+  it (loosest first): `?:` · `||` · `&&` · `==` `!=` · `<` `<=` `>` `>=` ·
+  `|` · `&` · `<<` `>>` · `+` `-` · `*` `/` `%` · prefix `-` `+` `!` `~` ·
+  `^` · call `f(…)`, index `v[…]`, member `v.x`. Binary operators group left
+  to right (so `1 < 2 < 3` compares a bool with a number, as OpenSCAD does);
+  `^` and `?:` group right to left. Unlike C, the bitwise operators bind
+  tighter than comparisons. `^` binds tighter than prefix operators, so
+  `-x^2` is `-(x^2)` and `~2^2` is `~(2^2)`; its right side may be prefixed
+  (`2 ^ -1`).
+- Also: vectors (trailing comma allowed), ranges `[a:b]` and `[a:step:b]`,
+  arguments (positional or `name = value`), function literals
+  `function(x, y = 2) …`, and `let(…)`, `assert(…)`, `echo(…)` before an
+  expression.
+- Typed views so far: **`BinaryExpression`** (left, operator, right) and
+  **`UnaryExpression`** (operator, operand).
 
 ## Running OpenSCAD (`SCADEditor/OpenSCAD/`)
 
@@ -88,7 +113,7 @@ Results: `Spikes/RenderCLI.md`.
 ## Planned
 
 - **Document editing** — Tool: SwiftUI document APIs and the AppKit text system (TextKit 2). Leaves: `spike-editor-native`, `editor-document`, `first-launch-examples`.
-- **Parsing and scope resolution** — Tool: in-repo code, in the app target. Leaves: `parser-expressions`, `parser-statements`, `parser-errors`, `fixture-run-method`, `scope-resolution`, `evaluate-values`.
+- **Parsing and scope resolution** — Tool: in-repo code, in the app target. Leaves: `parser-statements`, `parser-errors`, `fixture-run-method`, `scope-resolution`, `evaluate-values`.
 - **Language features** (coloring, presentation mode, folding, pairing, completion) — Tool: in-repo code. Leaves: `syntax-coloring`, `teaching-presentation`, `folding-pairing`, `autofill`.
 - **Refactoring and scope warnings** — Tool: in-repo code. Leaves: `refactor-rename`, `scope-shadow-detect`, `refactor-extract`, `refactor-inline`, `refactor-cross-file`.
 - **Rendering** — Tool: OpenSCAD, the user's own install, through its command-line tool. Leaves: `openscad-locate`, `confirm-app-review-openscad`, `render-pipeline`.
