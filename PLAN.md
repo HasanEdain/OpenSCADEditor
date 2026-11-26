@@ -12,7 +12,9 @@ settled and recorded in their homes (README, ARCHITECTURE, ENGINEERING_LOCAL).
 Done so far: release intent decided, App Store and open source
 (`decide-release-intent`, `800236c`); native editor (`decide-editor-engine`,
 `800236c`); in-house parser (`decide-parser`, `800236c`); first refactorings
-chosen (`decide-refactorings`, `800236c`).
+chosen (`decide-refactorings`, `800236c`); render through the user's own
+OpenSCAD (`decide-render-engine`, `d98b426`); local-rendering toggle stored in
+the app (`decide-preview-setting-storage`, `d98b426`).
 
 - [ ] `spike-render-cli` — render a real classroom `.scad` file through the user's own OpenSCAD (located through an open panel) from a sandboxed app, including a file that uses `use`/`include`. Record what works, and render time per backend (CGAL, Manifold).
 - [ ] `decide-licence` — the licence for our code and the hand-written fixtures. We distribute no OpenSCAD, so the choice is free.
