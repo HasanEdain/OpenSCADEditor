@@ -102,3 +102,15 @@ Engine/PrimitiveVariants/SquareCentered.scad
 Engine/PrimitiveVariants/CircleDiameter.scad
 Engine/PrimitiveVariants/PolygonHoles.scad
 Engine/PrimitiveVariants/PolygonNestedHoles.scad
+
+# Engine: transform variants
+Engine/TransformVariants/RotateAxisAngle.scad
+Engine/TransformVariants/RotateRightAngles.scad
+Engine/TransformVariants/ScaleNegative.scad
+Engine/TransformVariants/MirrorUnnormalized.scad
+Engine/TransformVariants/MultmatrixHomogeneous.scad
+
+# Engine: extrusion variants
+Engine/ExtrusionVariants/LinearExtrudeSlices.scad
+Engine/ExtrusionVariants/LinearExtrudeCentered.scad
+Engine/ExtrusionVariants/RotateExtrudePartial.scad

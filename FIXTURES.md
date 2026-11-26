@@ -180,17 +180,17 @@ OpenSCAD's STL for each. Each one varies one thing.
 
 ### Transform variants (`Engine/TransformVariants/`)
 
-- [ ] `RotateAxisAngle.scad` — `rotate(a, v)` about a non-axis vector.
-- [ ] `RotateRightAngles.scad` — `rotate` by exact multiples of 90°.
-- [ ] `ScaleNegative.scad` — `scale` with one negative factor.
-- [ ] `MirrorUnnormalized.scad` — `mirror` by a vector that isn't unit length.
-- [ ] `MultmatrixHomogeneous.scad` — `multmatrix` whose bottom-right entry isn't 1.
+- [x] `RotateAxisAngle.scad` — `rotate(a, v)` about a non-axis vector.
+- [x] `RotateRightAngles.scad` — `rotate` by exact multiples of 90°.
+- [x] `ScaleNegative.scad` — `scale` with one negative factor.
+- [x] `MirrorUnnormalized.scad` — `mirror` by a vector that isn't unit length.
+- [x] `MultmatrixHomogeneous.scad` — `multmatrix` whose bottom-right entry isn't 1.
 
 ### Extrusion variants (`Engine/ExtrusionVariants/`)
 
-- [ ] `LinearExtrudeSlices.scad` — `linear_extrude` with `twist` and explicit `slices`.
-- [ ] `LinearExtrudeCentered.scad` — `linear_extrude` with `center=true`.
-- [ ] `RotateExtrudePartial.scad` — `rotate_extrude` with `angle` less than 360.
+- [x] `LinearExtrudeSlices.scad` — `linear_extrude` with `twist` and explicit `slices`.
+- [x] `LinearExtrudeCentered.scad` — `linear_extrude` with `center=true`.
+- [x] `RotateExtrudePartial.scad` — `rotate_extrude` with `angle` less than 360.
 
 ### Robustness (`Engine/Robustness/`)
 
