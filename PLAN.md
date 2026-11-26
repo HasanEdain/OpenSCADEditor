@@ -17,7 +17,7 @@ OpenSCAD (`decide-render-engine`, `d98b426`); local-rendering toggle stored in
 the app (`decide-preview-setting-storage`, `d98b426`).
 
 - [ ] `spike-render-cli` — render a real classroom `.scad` file through the user's own OpenSCAD (located through an open panel) from a sandboxed app, including a file that uses `use`/`include`. Record what works, and render time per backend (CGAL, Manifold).
-- [ ] `decide-licence` — the licence for our code and the hand-written fixtures. We distribute no OpenSCAD, so the choice is free.
+- [ ] `decide-licence` — the licence for our code and the fixtures. We distribute no OpenSCAD, so the choice is free.
 - [ ] `spike-editor-native` — TextKit 2 `NSTextView` on the classroom file: coloring, bracket pairing, and folding. Confirm the APIs with `DocumentationSearch` first.
 
 ## Milestone — Editor
@@ -32,9 +32,9 @@ warnings and errors are marked `// expect:` on their line (`decide-message-answe
 expectation on the shared fixture-run method (`decide-name-answers`, `7a9669d`); OpenSCAD
 exports its customizer reading as JSON, `Spikes/CustomizerExport.md`
 (`spike-customizer-export`, `a49c6ae`); customizer fixtures take that
-export from `Golden/` (`decide-expected-results`, `160d3fc`).
+export from `Golden/` (`decide-expected-results`, `160d3fc`); the 115 fixture
+files in `FIXTURES.md` written, with their answers (`author-fixtures`, `0708309`).
 
-- [ ] `author-fixtures` — Claude drafts and the author reviews the `.scad` test fixtures listed in `FIXTURES.md`.
 - [ ] `spike-golden-in-tests` — confirm, with `DocumentationSearch` and a real run, which kind of test target can launch `golden.sh` (and so OpenSCAD) to regenerate `Golden/` answers: app-hosted unit tests, a host-less test bundle, or a local Swift package's tests. Record the result; it decides where the parser and evaluator code lives.
 - [ ] `parser` — the in-house parser with scope resolution (lexical scopes, last assignment wins within a scope, `$` variables scoped by call), tested on real files.
 - [ ] `editor-document` — document-based app that opens, edits, and saves `.scad` files in a native text view.
