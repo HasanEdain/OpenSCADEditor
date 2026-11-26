@@ -15,6 +15,11 @@ stays small, about the size of a classroom example.
 
 ## Language
 
+### Primitives
+
+- [x] `Pyramid.scad` — a `cylinder` with `$fn=3` and a top radius of 0.
+- [ ] `Cone.scad` — a `cylinder` with `r1=` and `r2=`; the current file passes them positionally.
+
 ### Transforms
 
 - [x] `Translate.scad` — `translate` on a primitive.
@@ -29,7 +34,6 @@ stays small, about the size of a classroom example.
 - [ ] `NamedCube.scad` — `cube(size=…, center=true)`.
 - [ ] `NamedCylinder.scad` — `cylinder(h=…, r=…)`.
 - [ ] `CylinderDiameter.scad` — `cylinder` with `d=`.
-- [ ] `Cone.scad` — `cylinder` with `r1=` and `r2=`.
 - [ ] `MixedArguments.scad` — one call mixing positional and named arguments.
 
 ### Expressions
