@@ -17,10 +17,10 @@ nonisolated struct ScopeResolver {
     let source: SourceText
     private(set) var bindings: [Binding] = []
     private(set) var uses: [NameUse] = []
-    private(set) var assignmentGroups: [SourceRange: [SourceRange]] = [:]
+    private(set) var assignmentGroups: [FileRange: [FileRange]] = [:]
     /// Each user-defined function's and module's parameters, by name, so a
     /// named argument resolves to the parameter it sets.
-    var parameters: [SourceRange: [String: SourceRange]] = [:]
+    var parameters: [FileRange: [String: FileRange]] = [:]
 
     init(source: SourceText) {
         self.source = source
@@ -34,12 +34,15 @@ nonisolated struct ScopeResolver {
 
     func text(_ token: Token) -> String { source.string(in: token.range) }
 
+    /// `token`'s place in this file: a binding's or use's identity.
+    func at(_ token: Token) -> FileRange { FileRange(file: source.file, range: token.range) }
+
     mutating func bind(_ token: Token, _ namespace: Namespace, _ kind: Binding.Kind) {
-        bindings.append(Binding(name: text(token), namespace: namespace, kind: kind, nameRange: token.range))
+        bindings.append(Binding(name: text(token), namespace: namespace, kind: kind, location: at(token)))
     }
 
     mutating func use(_ token: Token, _ namespace: Namespace, _ resolution: NameUse.Resolution) {
-        uses.append(NameUse(name: text(token), namespace: namespace, range: token.range, resolution: resolution))
+        uses.append(NameUse(name: text(token), namespace: namespace, location: at(token), resolution: resolution))
     }
 
     /// Adds an assignment to `frame`: the latest assignment wins, the first
@@ -49,12 +52,12 @@ nonisolated struct ScopeResolver {
         let name = text(token)
         if let existing = frame.variables[name] {
             var group = assignmentGroups.removeValue(forKey: existing.binding) ?? [existing.binding]
-            group.append(token.range)
-            assignmentGroups[token.range] = group
-            frame.variables[name] = ScopeFrame.Variable(binding: token.range, firstIndex: existing.firstIndex)
+            group.append(at(token))
+            assignmentGroups[at(token)] = group
+            frame.variables[name] = ScopeFrame.Variable(binding: at(token), firstIndex: existing.firstIndex)
         } else {
-            assignmentGroups[token.range] = [token.range]
-            frame.variables[name] = ScopeFrame.Variable(binding: token.range, firstIndex: index)
+            assignmentGroups[at(token)] = [at(token)]
+            frame.variables[name] = ScopeFrame.Variable(binding: at(token), firstIndex: index)
         }
     }
 
@@ -77,7 +80,7 @@ nonisolated struct ScopeResolver {
         return .unresolved
     }
 
-    func lookupFunction(_ name: String, from frame: ScopeFrame) -> SourceRange? {
+    func lookupFunction(_ name: String, from frame: ScopeFrame) -> FileRange? {
         var current: ScopeFrame? = frame
         while let scope = current {
             if let found = scope.functions[name] { return found }
@@ -86,7 +89,7 @@ nonisolated struct ScopeResolver {
         return nil
     }
 
-    func lookupModule(_ name: String, from frame: ScopeFrame) -> SourceRange? {
+    func lookupModule(_ name: String, from frame: ScopeFrame) -> FileRange? {
         var current: ScopeFrame? = frame
         while let scope = current {
             if let found = scope.modules[name] { return found }

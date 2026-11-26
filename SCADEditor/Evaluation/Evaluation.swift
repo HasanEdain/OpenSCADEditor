@@ -35,7 +35,7 @@ nonisolated struct Evaluation: Sendable {
         var diagnostics = evaluator.warnings
         if let error {
             let line = tree.source.position(of: error.range.start)?.line ?? tree.source.lineCount
-            diagnostics.append(Diagnostic(message: error.message, range: error.range, line: line))
+            diagnostics.append(Diagnostic(message: error.message, file: tree.source.file, range: error.range, line: line))
             // The message quotes the file's code, so only its line is public.
             logger.notice("Evaluation stopped on line \(line, privacy: .public)")
         }

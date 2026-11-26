@@ -11,7 +11,7 @@ nonisolated extension SyntaxTree {
         root.tokens.filter { $0.kind == .string }.flatMap { token -> [Diagnostic] in
             let count = StringLiteral.read(source.string(in: token.range)).undefinedEscapes
             guard count > 0, let line = source.position(of: token.range.start)?.line else { return [] }
-            return Array(repeating: Diagnostic(message: Self.undefinedEscape, range: token.range, line: line,
+            return Array(repeating: Diagnostic(message: Self.undefinedEscape, file: source.file, range: token.range, line: line,
                                                severity: .warning), count: count)
         }
     }

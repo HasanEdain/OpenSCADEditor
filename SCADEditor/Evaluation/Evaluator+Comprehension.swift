@@ -47,7 +47,7 @@ nonisolated extension Evaluator {
         var result: [Value] = []
         for item in iterated(source, at: binding) {
             let inner = EvaluationFrame(parent: frame)
-            if let name { inner.set(item, for: name.range, name: text(name)) }
+            if let name { inner.set(item, for: at(name), name: text(name)) }
             result += try loop(bindings.dropFirst(), body: body, in: inner)
         }
         return result
@@ -79,7 +79,7 @@ nonisolated extension Evaluator {
             let next = EvaluationFrame(parent: frame)
             for binding in sections[0] {
                 guard let name = ScopeResolver.argumentName(binding) else { continue }
-                next.set(current.value(for: name.range) ?? .undef, for: name.range, name: text(name))
+                next.set(current.value(for: at(name)) ?? .undef, for: at(name), name: text(name))
             }
             for update in updates {
                 guard let name = ScopeResolver.argumentName(update), let use = use(at: name),

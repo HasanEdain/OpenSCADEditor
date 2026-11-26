@@ -116,7 +116,7 @@ nonisolated extension Evaluator {
             } else {
                 value = .undef
             }
-            frame.set(value, for: token.range, name: name)
+            frame.set(value, for: at(token), name: name)
         }
         for argument in named where argument.name.hasPrefix("$") && !parameterNames.contains(argument.name) {
             frame.setSpecial(argument.value, name: argument.name)

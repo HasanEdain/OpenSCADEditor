@@ -11,6 +11,8 @@ nonisolated struct Binding: Hashable, Sendable {
     let name: String
     let namespace: Namespace
     let kind: Kind
-    /// The name's token: the binding's identity.
-    let nameRange: SourceRange
+    /// The name's token in its file: the binding's identity.
+    let location: FileRange
+
+    var nameRange: SourceRange { location.range }
 }

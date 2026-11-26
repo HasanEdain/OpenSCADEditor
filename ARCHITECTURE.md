@@ -14,6 +14,14 @@ hosted in it. Engineering rules that bind future code are in
   offset inside a multi-byte character, or between the halves of a surrogate
   pair, converts to `nil`. **`SourceRange`** is half-open and can't run
   backwards.
+- **A file is part of identity** (`ENGINEERING_LOCAL.md`). A `SourceText`
+  carries its **`SourceFileID`**: the standardized path, or `.unsaved` for a
+  document not yet saved; `name` is the file name OpenSCAD's messages give. A
+  **`FileRange`** is a file and a `SourceRange`: bindings (`location`), uses
+  (`location`), `NameUse.Resolution.binding`, assignment groups, the
+  resolver's and the evaluator's frames are all keyed by it, so the same
+  place in two files is two places. Every **`Diagnostic`** carries its
+  `file`, which must be given.
 - A line ends at `\n`, and a `\r` before it belongs to the line ending; a
   lone `\r` is ordinary text. Checked against OpenSCAD 2026.10.31: an error
   after a lone `\r` is reported on the same line, after `\r\n` on the next.
@@ -313,7 +321,7 @@ hosted in it. Engineering rules that bind future code are in
   `Fixtures/`; when one isn't fetched or isn't at its pin (its detached
   `HEAD`), the test is disabled and says to run the script. A failure lists
   the first 10 errors by file and line.
-- **`Fixture`** loads one file below `Fixtures/` (`allPaths` lists all 114),
+- **`Fixture`** loads one file below `Fixtures/` (`allPaths` lists all 115),
   parses it, and reads its markers as **`ExpectedMessage`**s, the same way
   `golden.sh` does.
 - **`FixtureExpectation`** is the hook for what a file can't say about
@@ -410,7 +418,7 @@ Results: `Spikes/RenderCLI.md`.
 ## Planned
 
 - **Document editing** — Tool: SwiftUI document APIs and the AppKit text system (TextKit 2). Leaves: `editor-document`, `first-launch-examples`.
-- **Parsing, scope resolution and evaluation** — Tool: in-repo code, in the app target. Leaves: `source-files`, `scope-across-files`, `library-cache`, `evaluate-libraries`, `evaluate-module-warnings`.
+- **Parsing, scope resolution and evaluation** — Tool: in-repo code, in the app target. Leaves: `scope-across-files`, `library-cache`, `evaluate-libraries`, `evaluate-module-warnings`.
 - **Language features** (coloring, presentation mode, folding, pairing, completion) — Tool: in-repo code. Leaves: `incremental-reparse`, `syntax-coloring`, `teaching-presentation`, `folding-pairing`, `autofill`.
 - **Refactoring and scope warnings** — Tool: in-repo code. Leaves: `refactor-rename`, `scope-shadow-detect`, `refactor-extract`, `refactor-inline`, `refactor-cross-file`.
 - **Rendering** — Tool: OpenSCAD, the user's own install, through its command-line tool. Leaves: `openscad-locate`, `confirm-app-review-openscad`, `render-pipeline`.

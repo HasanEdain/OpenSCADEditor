@@ -40,7 +40,7 @@ nonisolated extension ScopeResolver {
     /// a variable holding one.
     private mutating func resolveCall(_ node: SyntaxNode, in frame: ScopeFrame, cutoff: Cutoff?) {
         guard let callee = node.nodes.first else { return }
-        var calleeParameters: [String: SourceRange]?
+        var calleeParameters: [String: FileRange]?
         if callee.kind == .name, let token = callee.significantTokens.first {
             if let function = lookupFunction(text(token), from: frame) {
                 use(token, .function, .binding(function))
@@ -65,7 +65,7 @@ nonisolated extension ScopeResolver {
     /// Arguments: each value, and a named argument's name as a use of the
     /// callee's parameter when the callee is defined in this file.
     mutating func resolveArguments(_ list: SyntaxNode, in frame: ScopeFrame, cutoff: Cutoff?,
-                                   parameters: [String: SourceRange]?) {
+                                   parameters: [String: FileRange]?) {
         for argument in list.nodes where argument.kind == .argument {
             if let name = Self.argumentName(argument), let parameter = parameters?[text(name)] {
                 use(name, .variable, .binding(parameter))
@@ -82,7 +82,7 @@ nonisolated extension ScopeResolver {
             if let value = argument.nodes.first { resolveExpression(value, in: frame, cutoff: cutoff) }
             guard let name = Self.argumentName(argument) else { continue }
             bind(name, .variable, kind)
-            frame.variables[text(name)] = ScopeFrame.Variable(binding: name.range, firstIndex: -1)
+            frame.variables[text(name)] = ScopeFrame.Variable(binding: at(name), firstIndex: -1)
         }
     }
 
@@ -95,7 +95,7 @@ nonisolated extension ScopeResolver {
             guard let name = parameter.significantTokens.first else { continue }
             if let value = parameter.nodes.first { resolveExpression(value, in: frame, cutoff: cutoff) }
             bind(name, .variable, .parameter)
-            scope.variables[text(name)] = ScopeFrame.Variable(binding: name.range, firstIndex: -1)
+            scope.variables[text(name)] = ScopeFrame.Variable(binding: at(name), firstIndex: -1)
         }
         if let body = node.nodes.last, body.kind != .parameterList { resolveExpression(body, in: scope, cutoff: nil) }
     }

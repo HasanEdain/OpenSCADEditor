@@ -21,14 +21,14 @@ nonisolated extension ScopeResolver {
             guard tokens.count >= 2, tokens[1].kind == .identifier else { return }
             let isFunction = statement.kind == .functionDefinition
             bind(tokens[1], isFunction ? .function : .module, isFunction ? .function : .module)
-            if isFunction { frame.functions[text(tokens[1])] = tokens[1].range } else { frame.modules[text(tokens[1])] = tokens[1].range }
-            var named: [String: SourceRange] = [:]
+            if isFunction { frame.functions[text(tokens[1])] = at(tokens[1]) } else { frame.modules[text(tokens[1])] = at(tokens[1]) }
+            var named: [String: FileRange] = [:]
             for parameter in parameterNodes(of: statement) {
                 guard let name = parameter.significantTokens.first else { continue }
                 bind(name, .variable, .parameter)
-                named[text(name)] = name.range
+                named[text(name)] = at(name)
             }
-            parameters[tokens[1].range] = named
+            parameters[at(tokens[1])] = named
         case .modifier:
             if let inner = statement.nodes.first { declare(inner, at: index, in: frame) }
         default:
@@ -100,7 +100,7 @@ nonisolated extension ScopeResolver {
         for parameter in parameterNodes(of: definition) {
             guard let name = parameter.significantTokens.first else { continue }
             if let value = parameter.nodes.first { resolveExpression(value, in: frame, cutoff: nil) }
-            scope.variables[text(name)] = ScopeFrame.Variable(binding: name.range, firstIndex: -1)
+            scope.variables[text(name)] = ScopeFrame.Variable(binding: at(name), firstIndex: -1)
         }
         guard let body = definition.nodes.last, body.kind != .parameterList else { return }
         if definition.kind == .functionDefinition {

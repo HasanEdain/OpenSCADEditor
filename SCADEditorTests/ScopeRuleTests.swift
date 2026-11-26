@@ -18,7 +18,7 @@ struct ScopeRuleTests {
             .sorted { $0.range.start < $1.range.start }
         let found = try #require(occurrence < uses.count ? uses[occurrence] : nil, "no use \(occurrence) of \(name)")
         switch found.resolution {
-        case .binding(let range): return try #require(source.position(of: range.start)?.line)
+        case .binding(let location): return try #require(source.position(of: location.range.start)?.line)
         case .dynamic: return 0
         case .unresolved: return -1
         }
@@ -102,6 +102,6 @@ struct ScopeRuleTests {
         let resolution = ScopeResolution(Parser.parse(source))
         let groups = resolution.assignmentGroups.values.filter { $0.count > 1 }
         #expect(groups.count == 1)
-        #expect(groups.first?.compactMap { source.position(of: $0.start)?.line } == [1, 3])
+        #expect(groups.first?.compactMap { source.position(of: $0.range.start)?.line } == [1, 3])
     }
 }

@@ -8,7 +8,7 @@ nonisolated struct ScopeResolution: Sendable {
     let uses: [NameUse]
     /// For each variable binding that wins its scope (its name's last
     /// assignment there), every assignment to that name in the scope, in order.
-    let assignmentGroups: [SourceRange: [SourceRange]]
+    let assignmentGroups: [FileRange: [FileRange]]
 
     init(_ tree: SyntaxTree) {
         var resolver = ScopeResolver(source: tree.source)
@@ -18,13 +18,13 @@ nonisolated struct ScopeResolution: Sendable {
         assignmentGroups = resolver.assignmentGroups
     }
 
-    /// The definition whose name is at `range`.
-    func binding(at range: SourceRange) -> Binding? {
-        bindings.first { $0.nameRange == range }
+    /// The definition whose name is at `location`.
+    func binding(at location: FileRange) -> Binding? {
+        bindings.first { $0.location == location }
     }
 
-    /// Every use that resolves to the definition at `range`.
-    func uses(of range: SourceRange) -> [NameUse] {
-        uses.filter { $0.resolution == .binding(range) }
+    /// Every use that resolves to the definition at `location`.
+    func uses(of location: FileRange) -> [NameUse] {
+        uses.filter { $0.resolution == .binding(location) }
     }
 }

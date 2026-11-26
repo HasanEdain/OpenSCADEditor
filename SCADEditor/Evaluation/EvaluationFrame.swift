@@ -17,11 +17,11 @@ nonisolated final class EvaluationFrame {
     /// `children()` runs; `nil` for every other frame.
     let invocation: ModuleInvocation?
 
-    private(set) var values: [SourceRange: Value] = [:]
+    private(set) var values: [FileRange: Value] = [:]
     /// The `$` variables set here, by name, for callees to find.
     private(set) var specials: [String: Value] = [:]
-    private(set) var functions: [SourceRange: FunctionValue] = [:]
-    private(set) var modules: [SourceRange: ModuleValue] = [:]
+    private(set) var functions: [FileRange: FunctionValue] = [:]
+    private(set) var modules: [FileRange: ModuleValue] = [:]
 
     init(parent: EvaluationFrame?, caller: EvaluationFrame? = nil, invocation: ModuleInvocation? = nil) {
         self.parent = parent
@@ -30,7 +30,7 @@ nonisolated final class EvaluationFrame {
     }
 
     /// Sets the binding whose name is `name` at `range`.
-    func set(_ value: Value, for range: SourceRange, name: String) {
+    func set(_ value: Value, for range: FileRange, name: String) {
         values[range] = value
         if name.hasPrefix("$") { specials[name] = value }
     }
@@ -40,25 +40,25 @@ nonisolated final class EvaluationFrame {
         specials[name] = value
     }
 
-    func define(_ function: FunctionValue, for range: SourceRange) {
+    func define(_ function: FunctionValue, for range: FileRange) {
         functions[range] = function
     }
 
-    func define(_ module: ModuleValue, for range: SourceRange) {
+    func define(_ module: ModuleValue, for range: FileRange) {
         modules[range] = module
     }
 
     /// The binding at `range`, here or in an enclosing frame; `nil` if it has
     /// no value yet.
-    func value(for range: SourceRange) -> Value? {
+    func value(for range: FileRange) -> Value? {
         lexical { $0.values[range] }
     }
 
-    func function(for range: SourceRange) -> FunctionValue? {
+    func function(for range: FileRange) -> FunctionValue? {
         lexical { $0.functions[range] }
     }
 
-    func module(for range: SourceRange) -> ModuleValue? {
+    func module(for range: FileRange) -> ModuleValue? {
         lexical { $0.modules[range] }
     }
 

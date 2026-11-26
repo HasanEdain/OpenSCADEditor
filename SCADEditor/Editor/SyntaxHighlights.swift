@@ -7,7 +7,7 @@ nonisolated struct SyntaxHighlights: Sendable {
     let spans: [HighlightSpan]
 
     init(_ tree: SyntaxTree, resolution: ScopeResolution) {
-        let names = Self.nameStyles(resolution)
+        let names = Self.nameStyles(resolution, in: tree.source.file)
         spans = tree.root.tokens.compactMap { token in
             Self.style(of: token, names: names).map { HighlightSpan(range: token.range, style: $0) }
         }
@@ -38,17 +38,18 @@ nonisolated struct SyntaxHighlights: Sendable {
         }
     }
 
-    /// Each module and function name, defined or called, and each built-in.
-    private static func nameStyles(_ resolution: ScopeResolution) -> [SourceRange: HighlightStyle] {
+    /// Each module and function name in `file`, defined or called, and each
+    /// built-in.
+    private static func nameStyles(_ resolution: ScopeResolution, in file: SourceFileID) -> [SourceRange: HighlightStyle] {
         var styles: [SourceRange: HighlightStyle] = [:]
-        for binding in resolution.bindings {
+        for binding in resolution.bindings where binding.location.file == file {
             switch binding.namespace {
             case .module: styles[binding.nameRange] = .module
             case .function: styles[binding.nameRange] = .function
             case .variable: break
             }
         }
-        for use in resolution.uses {
+        for use in resolution.uses where use.location.file == file {
             switch (use.namespace, use.resolution) {
             case (.module, .binding): styles[use.range] = .module
             case (.function, .binding): styles[use.range] = .function

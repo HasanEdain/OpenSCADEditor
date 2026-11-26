@@ -52,7 +52,7 @@ struct Resolves: FixtureExpectation {
                              sourceLocation: sourceLocation)
                 return
             }
-            expected = .binding(definition.nameRange)
+            expected = .binding(definition.location)
         }
         #expect(onLine[occurrence].resolution == expected,
                 "\(fixture.path): \(name) on line \(line) resolved to \(onLine[occurrence].resolution)",

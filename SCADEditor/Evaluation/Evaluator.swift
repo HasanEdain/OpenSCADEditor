@@ -24,9 +24,9 @@ nonisolated final class Evaluator {
     let preview: Bool
     let root = EvaluationFrame(parent: nil)
     private let tree: SyntaxTree
-    private let uses: [SourceRange: NameUse]
+    private let uses: [FileRange: NameUse]
     /// For each name's first assignment in a scope, its last, whose value wins.
-    private let winners: [SourceRange: SourceRange]
+    private let winners: [FileRange: FileRange]
     var callDepth = 0
     /// The names of the user-defined modules running, outermost first, for
     /// `parent_module()`.
@@ -37,8 +37,8 @@ nonisolated final class Evaluator {
         self.tree = tree
         source = tree.source
         self.preview = preview
-        uses = Dictionary(resolution.uses.map { ($0.range, $0) }, uniquingKeysWith: { first, _ in first })
-        var winners: [SourceRange: SourceRange] = [:]
+        uses = Dictionary(resolution.uses.map { ($0.location, $0) }, uniquingKeysWith: { first, _ in first })
+        var winners: [FileRange: FileRange] = [:]
         for (winner, group) in resolution.assignmentGroups {
             if let first = group.first { winners[first] = winner }
         }
@@ -60,24 +60,24 @@ nonisolated final class Evaluator {
 
     /// Defines a scope's functions and modules, then evaluates its assignments.
     func enter(_ statements: [SyntaxNode], in frame: EvaluationFrame) throws {
-        var assignments: [SourceRange: SyntaxNode] = [:]
+        var assignments: [FileRange: SyntaxNode] = [:]
         for statement in statements {
             let tokens = statement.significantTokens
             switch statement.kind {
             case .functionDefinition:
                 guard let name = tokens[safe: 1], name.kind == .identifier else { continue }
-                frame.define(FunctionValue(node: statement, frame: frame, source: source), for: name.range)
+                frame.define(FunctionValue(node: statement, frame: frame, source: source), for: at(name))
             case .moduleDefinition:
                 guard let name = tokens[safe: 1], name.kind == .identifier else { continue }
-                frame.define(ModuleValue(node: statement, frame: frame), for: name.range)
+                frame.define(ModuleValue(node: statement, frame: frame), for: at(name))
             case .assignment:
-                if let name = tokens.first { assignments[name.range] = statement }
+                if let name = tokens.first { assignments[at(name)] = statement }
             default:
                 break
             }
         }
         for statement in statements where statement.kind == .assignment {
-            guard let name = statement.significantTokens.first, let winner = winners[name.range],
+            guard let name = statement.significantTokens.first, let winner = winners[at(name)],
                   let assignment = assignments[winner] else { continue }
             let value = try assignment.nodes.first.map { try evaluate($0, in: frame) } ?? .undef
             frame.set(value, for: winner, name: text(name))
@@ -107,12 +107,15 @@ nonisolated final class Evaluator {
 
     func text(_ token: Token) -> String { source.string(in: token.range) }
 
-    func use(at token: Token) -> NameUse? { uses[token.range] }
+    /// `token`'s place in this file: the identity its binding or use has.
+    func at(_ token: Token) -> FileRange { FileRange(file: source.file, range: token.range) }
+
+    func use(at token: Token) -> NameUse? { uses[at(token)] }
 
     /// A variable's value: its binding's, a `$` variable's from its callers,
     /// or `undef`.
     func variable(_ token: Token, in frame: EvaluationFrame) -> Value {
-        guard let use = uses[token.range] else { return .undef }
+        guard let use = uses[at(token)] else { return .undef }
         if case .binding(let range) = use.resolution { return frame.value(for: range) ?? .undef }
         return special(use.name, in: frame)
     }
@@ -127,6 +130,6 @@ nonisolated final class Evaluator {
     /// Records a warning; the warnings leaf decides which OpenSCAD gives.
     func warn(_ message: String, at range: SourceRange) {
         guard let line = source.position(of: range.start)?.line else { return }
-        warnings.append(Diagnostic(message: message, range: range, line: line, severity: .warning))
+        warnings.append(Diagnostic(message: message, file: source.file, range: range, line: line, severity: .warning))
     }
 }

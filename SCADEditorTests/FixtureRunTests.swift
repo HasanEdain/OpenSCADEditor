@@ -22,7 +22,7 @@ struct FixtureRunTests {
     }
 
     @Test func findsEveryFixture() {
-        #expect(Fixture.allPaths.count == 114)
+        #expect(Fixture.allPaths.count == 115)
         #expect(Fixture.allPaths.contains("Errors/SyntaxError.scad"))
         #expect(Fixture.allPaths.contains("Language/UseInclude/Library/Library.scad"))
     }

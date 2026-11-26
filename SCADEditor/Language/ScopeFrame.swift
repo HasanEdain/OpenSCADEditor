@@ -8,7 +8,7 @@ nonisolated final class ScopeFrame {
     /// wins for the whole scope), and the position of its first, which the
     /// order rule compares against.
     struct Variable {
-        var binding: SourceRange
+        var binding: FileRange
         let firstIndex: Int
     }
 
@@ -19,8 +19,8 @@ nonisolated final class ScopeFrame {
     let isCallScope: Bool
 
     var variables: [String: Variable] = [:]
-    var functions: [String: SourceRange] = [:]
-    var modules: [String: SourceRange] = [:]
+    var functions: [String: FileRange] = [:]
+    var modules: [String: FileRange] = [:]
 
     init(parent: ScopeFrame?, isCallScope: Bool = false) {
         self.parent = parent

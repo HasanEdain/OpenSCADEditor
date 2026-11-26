@@ -5,7 +5,7 @@ nonisolated struct NameUse: Hashable, Sendable {
 
     enum Resolution: Hashable, Sendable {
         /// The definition whose name is at this range.
-        case binding(SourceRange)
+        case binding(FileRange)
         /// A `$` variable its callers set: which definition depends on the call.
         case dynamic
         /// No definition in this file: a built-in, one a `use` or `include`
@@ -15,6 +15,9 @@ nonisolated struct NameUse: Hashable, Sendable {
 
     let name: String
     let namespace: Namespace
-    let range: SourceRange
+    /// The name's token in its file.
+    let location: FileRange
     let resolution: Resolution
+
+    var range: SourceRange { location.range }
 }

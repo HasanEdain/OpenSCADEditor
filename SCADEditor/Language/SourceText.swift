@@ -13,6 +13,8 @@ import Foundation
 nonisolated struct SourceText: Sendable {
 
     let text: String
+    /// Which file this is.
+    let file: SourceFileID
     let bytes: [UInt8]
     /// The UTF-8 offset at which each line starts; the first is 0.
     private let lineStarts: [Int]
@@ -20,8 +22,9 @@ nonisolated struct SourceText: Sendable {
     private let lineStartsUTF16: [Int]
     let utf16Count: Int
 
-    init(_ text: String) {
+    init(_ text: String, file: SourceFileID = .unsaved) {
         self.text = text
+        self.file = file
         let bytes = Array(text.utf8)
         var starts = [0], starts16 = [0], utf16 = 0, index = 0
         while index < bytes.count {

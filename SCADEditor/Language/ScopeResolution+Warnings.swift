@@ -13,7 +13,7 @@ nonisolated extension ScopeResolution {
         func diagnostic(_ message: String, at range: SourceRange,
                         _ severity: Diagnostic.Severity) -> Diagnostic? {
             source.position(of: range.start).map {
-                Diagnostic(message: message, range: range, line: $0.line, severity: severity)
+                Diagnostic(message: message, file: source.file, range: range, line: $0.line, severity: severity)
             }
         }
         var found = overwrites(in: source).compactMap { diagnostic($0.message, at: $0.range, .warning) }
@@ -25,9 +25,9 @@ nonisolated extension ScopeResolution {
     /// Each later assignment in a scope, citing the line of the first.
     private func overwrites(in source: SourceText) -> [(message: String, range: SourceRange)] {
         assignmentGroups.values.flatMap { group -> [(message: String, range: SourceRange)] in
-            guard let first = group.first, let firstLine = source.position(of: first.start)?.line,
+            guard let first = group.first, let firstLine = source.position(of: first.range.start)?.line,
                   let name = binding(at: first)?.name else { return [] }
-            return group.dropFirst().map { (Diagnostic.overwritten(name, firstLine: firstLine), $0) }
+            return group.dropFirst().map { (Diagnostic.overwritten(name, firstLine: firstLine), $0.range) }
         }
     }
 

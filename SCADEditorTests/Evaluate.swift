@@ -13,7 +13,7 @@ enum Evaluate {
         let evaluator = Evaluator(tree, resolution: ScopeResolution(tree), preview: true)
         guard evaluator.run() == nil else { return nil }
         let name = tree.root.nodes.last { $0.kind == .assignment }?.significantTokens.first
-        return name.flatMap { evaluator.root.value(for: $0.range) }
+        return name.flatMap { evaluator.root.value(for: evaluator.at($0)) }
     }
 
     /// `expression`'s value as `echo` writes it.

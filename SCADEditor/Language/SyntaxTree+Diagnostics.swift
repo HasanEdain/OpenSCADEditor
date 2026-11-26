@@ -34,7 +34,7 @@ nonisolated extension SyntaxTree {
             let anchor = next?.range.start ?? source.end
             guard found[anchor] == nil else { continue }
             let line = next.flatMap { source.position(of: $0.range.start)?.line } ?? source.lineCount + 1
-            found[anchor] = Diagnostic(message: Diagnostic.syntaxError,
+            found[anchor] = Diagnostic(message: Diagnostic.syntaxError, file: source.file,
                                        range: next?.range ?? SourceRange(emptyAt: source.end), line: line)
         }
         return found.sorted { $0.key < $1.key }.map(\.value)
@@ -65,9 +65,9 @@ nonisolated extension SyntaxTree {
     private func lexerDiagnostic(_ token: Token, afterName: Bool) -> Diagnostic {
         switch token.kind {
         case .unterminatedString:
-            return Diagnostic(message: Diagnostic.unterminatedString, range: token.range, line: source.lineCount + 2)
+            return Diagnostic(message: Diagnostic.unterminatedString, file: source.file, range: token.range, line: source.lineCount + 2)
         case .unterminatedComment:
-            return Diagnostic(message: Diagnostic.unterminatedComment, range: token.range, line: source.lineCount + 2)
+            return Diagnostic(message: Diagnostic.unterminatedComment, file: source.file, range: token.range, line: source.lineCount + 2)
         default:
             let line = source.position(of: token.range.start)?.line ?? source.lineCount
             let scalar = source.string(in: token.range).unicodeScalars.first
@@ -75,7 +75,7 @@ nonisolated extension SyntaxTree {
                 if scalar.isASCII { return Diagnostic.syntaxError }
                 return afterName ? Diagnostic.identifierCannotContain(scalar) : Diagnostic.identifierCannotStart(with: scalar)
             }
-            return Diagnostic(message: message ?? Diagnostic.syntaxError, range: token.range, line: line)
+            return Diagnostic(message: message ?? Diagnostic.syntaxError, file: source.file, range: token.range, line: line)
         }
     }
 }

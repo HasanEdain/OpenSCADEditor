@@ -137,7 +137,7 @@ nonisolated extension Evaluator {
         for argument in arguments where argument.kind == .argument {
             let value = try argument.nodes.first.map { try evaluate($0, in: frame) } ?? .undef
             guard let name = ScopeResolver.argumentName(argument) else { continue }
-            frame.set(value, for: name.range, name: text(name))
+            frame.set(value, for: at(name), name: text(name))
         }
     }
 }

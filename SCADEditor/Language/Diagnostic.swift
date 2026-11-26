@@ -14,12 +14,15 @@ nonisolated struct Diagnostic: Hashable, Sendable {
     }
 
     let message: String
+    /// The file the message is about, which may not be the document.
+    let file: SourceFileID
     let range: SourceRange
     let line: Int
     let severity: Severity
 
-    init(message: String, range: SourceRange, line: Int, severity: Severity = .error) {
+    init(message: String, file: SourceFileID, range: SourceRange, line: Int, severity: Severity = .error) {
         self.message = message
+        self.file = file
         self.range = range
         self.line = line
         self.severity = severity
