@@ -341,6 +341,35 @@ hosted in it. Engineering rules that bind future code are in
 - Logged under subsystem `com.npcdevelopment.scadeditor`, categories
   `process` and `openscad`.
 
+## Libraries (`SCADEditor/Libraries/`)
+
+- **`LibraryResolver.resolve(_:from:)`** finds the file a `use` or `include`
+  names as OpenSCAD 2026.10.31 does (checked by running it): the folder of
+  the file holding the statement (so a nested file's own `use` resolves from
+  its own folder), then **`LibrarySearchPath`**: `OPENSCADPATH`'s folders,
+  the user library `~/Documents/OpenSCAD/libraries` (in the real home, from
+  **`RealHome`**: in the sandbox `HOME` is the container), then the located
+  OpenSCAD's `Contents/Resources/libraries`. The user library's place before
+  OpenSCAD's own is the manual's; the two hold identical MCAD here, so it is
+  unverified. An absolute path is looked for only where it says.
+- The first folder holding the file wins, readable or not, since that is the
+  file OpenSCAD outside the sandbox reads. A **`LibraryLookup`** is
+  `.found(url)`, `.needsAccess(url, suggesting:)` or `.missing`. The folder
+  suggested is the one grant that covers it: for a file found from the
+  document's folder, the lowest folder holding both the document and the file
+  (`../lib/Pieces.scad` from `Stove/parts/Door.scad` suggests `Stove/`); for a
+  library file, its library folder.
+- **`FileStatus.of(_:)`** opens the file: the sandbox lets `stat` see a file
+  it may not read and fails its `open` with `EPERM`, so `.needsAccess` and
+  `.missing` (`ENOENT`) are told apart. OpenSCAD's own libraries, inside its
+  app bundle, are readable without a grant.
+- **`GrantedFolderStore`** keeps the granted folders as read-only
+  security-scoped bookmarks under `grantedFolders.v1`: added (a folder inside
+  one already granted adds nothing), listed (a stale bookmark is written
+  again, one that no longer resolves is dropped and logged) and removed.
+  **`SecurityScopedBookmark`** makes and reads the bookmarks for it and for
+  `OpenSCADBookmarkStore`.
+
 ## Editor analysis (`SCADEditor/Editor/`)
 
 - **`DocumentAnalysis`** is everything the editor reads from one version of a
@@ -389,5 +418,5 @@ Results: `Spikes/RenderCLI.md`.
 - **Mesh viewing** — Tool: RealityKit. Leaves: `mesh-viewer`.
 - **Error markers and customizer controls** — Tool: in-repo code. Leaves: `error-markers`, `customizer-controls`.
 - **Native preview and render diff** — Tool: ~Packages/MeshBooleanKit (built in `~Programming/3DBooleanRender`). Leaves: `engine-adopt`, `preview-evaluate`, `preview-boundary-coloring`, `preview-view`, `preview-diff`.
-- **Access to the files a model uses** — Tool: read-only security-scoped bookmarks and `NSOpenPanel` (Foundation, AppKit), kept in `UserDefaults`. Leaves: `library-search`, `library-access-prompt`.
+- **Access to the files a model uses** — Tool: read-only security-scoped bookmarks and `NSOpenPanel` (Foundation, AppKit), kept in `UserDefaults`. Leaves: `library-access-prompt`.
 - **App settings** — Tool: `UserDefaults`. Leaves: `preview-setting`.
