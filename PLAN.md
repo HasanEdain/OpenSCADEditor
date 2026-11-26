@@ -34,9 +34,9 @@ run as OpenSCAD runs them, so every assert is checked (`evaluate-statements`, `a
 warnings in OpenSCAD's words, on its lines (`evaluate-warnings`, `315c879`); a TextKit 2 editor driven by the
 parser, whose rendering attributes don't redraw by themselves, `Spikes/EditorNative.md`
 (`spike-editor-native`, `ca0a6e3`); colors shown as text-storage attributes on the lines in
-view (`decide-coloring-mechanism`, `25c9c29`).
+view (`decide-coloring-mechanism`, `25c9c29`); the parser checked against
+BOSL2, BOSL, NopSCADlib and MCAD at pinned commits (`library-parse-check`, `cf597e1`).
 
-- [ ] `library-parse-check` — a script and a test that fetch pinned commits of BOSL2, BOSL, NopSCADlib and MCAD (not copied into the repo: their licences differ, NopSCADlib's is GPL), parse every `.scad` file, and require no syntax errors; offline, the test skips with a message saying so, never passing silently. Its first run found 23 false errors in BOSL2 (a bodiless `echo(…)` before `:`, fixed).
 - [ ] `decide-file-access` — how the app gets read access to the files a document `use`s and `include`s, and to OpenSCAD's library folders, when opening a single file grants only that file (`Spikes/RenderCLI.md`): for example, asking once for the document's folder, a project-folder model, or a list of granted folders remembered as bookmarks.
 - [ ] `evaluate-libraries` — read the files a document `use`s and `include`s, through the access `decide-file-access` chose, so `use` brings in their functions and modules and `include` everything; the `Use` and `Include` fixtures' asserts then pass (tests read the libraries from `Fixtures/`).
 - [ ] `editor-document` — document-based app that opens, edits, and saves `.scad` files in a native text view. Typing undoes and redoes through the document's undo manager (⌘Z, ⇧⌘Z), with a typed run as one step.
