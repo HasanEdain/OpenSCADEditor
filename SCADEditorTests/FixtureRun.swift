@@ -9,7 +9,7 @@ import Testing
 /// - its errors are on exactly the lines marked `// expect: ERROR`;
 /// - its asserts pass — a placeholder that `evaluate-values` fills in;
 /// - its warnings and deprecations are on exactly their marked lines — a
-///   placeholder that `scope-resolution` and `evaluate-values` fill in, as
+///   placeholder that `scope-warnings` and `evaluate-values` fill in, as
 ///   they come to report them;
 /// - its geometry matches `Golden/` — a placeholder for `preview-evaluate`.
 enum FixtureRun {
@@ -41,6 +41,6 @@ enum FixtureRun {
     static func checkAsserts(_ fixture: Fixture, sourceLocation: SourceLocation) {}
 
     /// Placeholder: warnings and deprecations, checked against their markers
-    /// once the editor reports them (`scope-resolution`, `evaluate-values`).
+    /// once the editor reports them (`scope-warnings`, `evaluate-values`).
     static func checkWarnings(_ fixture: Fixture, sourceLocation: SourceLocation) {}
 }
