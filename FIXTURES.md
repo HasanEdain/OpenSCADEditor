@@ -58,11 +58,11 @@ simple second use is fine.
 
 ### Comments and strings
 
-- [ ] `LineComments.scad` — `//` comments on their own lines and after code.
-- [ ] `BlockComments.scad` — `/* */` comments, one spanning several lines and one inside a line of code.
-- [ ] `CommentPunctuation.scad` — comments containing braces and quotes.
-- [ ] `StringEscapes.scad` — strings with escapes (`\"`, `\\`, `\n`, `\t`).
-- [ ] `NonASCIIStrings.scad` — a string with an accented letter and one with an emoji.
+- [x] `LineComments.scad` — `//` comments on their own lines and after code.
+- [x] `BlockComments.scad` — `/* */` comments, one spanning several lines and one inside a line of code.
+- [x] `CommentPunctuation.scad` — comments containing braces and quotes.
+- [x] `StringEscapes.scad` — strings with escapes (`\"`, `\\`, `\n`, `\t`, `\r`, and `\x`, `\u`, `\U` with hex digits).
+- [x] `NonASCIIStrings.scad` — a string with an accented letter and one with an emoji.
 
 ### Modules
 
