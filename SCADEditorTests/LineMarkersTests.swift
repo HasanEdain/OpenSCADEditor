@@ -1,0 +1,92 @@
+import AppKit
+import Testing
+@testable import SCADEditor
+
+/// Line markers follow their lines through edits, group by line most severe
+/// first, and are placed after their line's text, cut at the view's edge.
+@MainActor
+@Suite("Line markers — on their lines, through edits")
+struct LineMarkersTests {
+
+    private func locations(_ markers: LineMarkers) -> [Int] { markers.markers.map(\.location) }
+
+    @Test func aMarkerAfterAnEditMovesWithItsLine() {
+        var markers = LineMarkers([LineMarker(location: 10, severity: .error, message: "e")])
+        markers.textEdited(in: NSRange(location: 2, length: 3), changeInLength: 3)   // typed 3
+        #expect(locations(markers) == [13])
+        markers.textEdited(in: NSRange(location: 0, length: 0), changeInLength: -5)  // deleted 5
+        #expect(locations(markers) == [8])
+    }
+
+    @Test func aMarkerBeforeAnEditStays() {
+        var markers = LineMarkers([LineMarker(location: 1, severity: .error, message: "e")])
+        markers.textEdited(in: NSRange(location: 4, length: 2), changeInLength: 2)
+        #expect(locations(markers) == [1])
+    }
+
+    @Test func aMarkerInsideEditedTextMovesToTheEditsStart() {
+        var markers = LineMarkers([LineMarker(location: 6, severity: .error, message: "e")])
+        markers.textEdited(in: NSRange(location: 4, length: 1), changeInLength: -4)  // replaced 4…9 by one
+        #expect(locations(markers) == [4])
+    }
+
+    @Test func markersGroupByLineMostSevereFirst() {
+        let text = "a = 1;\nb = 2;\nc = 3;" as NSString
+        let markers = LineMarkers([
+            LineMarker(location: 15, severity: .deprecated, message: "d"),
+            LineMarker(location: 8, severity: .warning, message: "w"),
+            LineMarker(location: 9, severity: .error, message: "e"),
+            LineMarker(location: 0, severity: .warning, message: "first"),
+        ])
+        let groups = markers.groups(in: text)
+        #expect(groups.map(\.lineStart) == [0, 7, 14])
+        #expect(groups.map { $0.markers.map(\.message) } == [["first"], ["e", "w"], ["d"]])
+        #expect(groups.map(\.hiddenCount) == [0, 1, 0])
+    }
+
+    @Test func aMarkerPastTheEndBelongsToTheLastLine() {
+        let groups = LineMarkers([LineMarker(location: 99, severity: .error, message: "e")]).groups(in: "a;\nb;" as NSString)
+        #expect(groups.map(\.lineStart) == [3])
+    }
+
+    @Test func noMarkersNoGroups() {
+        #expect(LineMarkers().groups(in: "" as NSString).isEmpty)
+    }
+
+    // MARK: Placement
+
+    private static let viewWidth: CGFloat = 900
+    private static let viewHeight: CGFloat = 400
+
+    @Test func aBadgeSitsAfterItsLinesTextAndWithinTheView() throws {
+        let text = "cube(1);\nsphere(2);\n" + String(repeating: "long ", count: 200)
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: Self.viewWidth, height: Self.viewHeight),
+                              styleMask: [.titled], backing: .buffered, defer: false)
+        let scroll = NSScrollView(frame: NSRect(x: 0, y: 0, width: Self.viewWidth, height: Self.viewHeight))
+        let textView = SourceNSTextView(usingTextLayoutManager: true)
+        textView.frame = scroll.bounds
+        textView.autoresizingMask = [.width]
+        scroll.documentView = textView
+        window.contentView = scroll
+        let coordinator = SourceTextCoordinator(document: SCADDocument(text: text))
+        coordinator.attach(textView)
+        coordinator.update(revision: 0, style: .standard)
+        let layout = try #require(textView.textLayoutManager)
+        layout.textViewportLayoutController.layoutViewport()
+        coordinator.setMarkers([
+            LineMarker(location: 0, severity: .error, message: "first line"),
+            LineMarker(location: 9, severity: .warning, message: "second line"),
+            LineMarker(location: 25, severity: .warning, message: "a long line, wrapped"),
+        ])
+        let badges = coordinator.markerViews
+        #expect(badges.keys.sorted() == [0, 9, 20])
+        let first = try #require(badges[0]?.frame)
+        let second = try #require(badges[9]?.frame)
+        let wrapped = try #require(badges[20]?.frame)
+        let digit = ("0" as NSString).size(withAttributes: [.font: EditorStyle.standard.font]).width
+        #expect(first.minX > textView.textContainerOrigin.x + 8 * digit)        // after "cube(1);"
+        #expect(second.minY > first.minY)                                       // on its own line
+        for frame in [first, second, wrapped] { #expect(frame.maxX <= textView.bounds.maxX) }
+        #expect(wrapped.minY > second.minY)                                     // after the last row
+    }
+}

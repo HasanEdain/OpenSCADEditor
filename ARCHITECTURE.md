@@ -534,6 +534,20 @@ hosted in it. Engineering rules that bind future code are in
   see; `column-guide-tuning` settles it); it lets clicks
   through. The x is the guide's column in digit widths, which is exact for a
   monospaced font. The text soft-wraps at the view's edge.
+- **Line markers**: a **`LineMarker`** is a message at a UTF-16 offset (its
+  line is the marker's line), a severity, and an optional **`MarkerAction`**
+  (a button's title and what it does). **`LineMarkers`**, plain logic, moves
+  them with edits (after an edit they shift; inside edited text they move to
+  its start until the next analysis replaces them) and groups them by line
+  as **`LineMarkerGroup`**s, most severe first. The coordinator
+  (`SourceTextCoordinator+Markers`, `setMarkers(_:)`) places a
+  **`LineMarkerBadge`** (SwiftUI, in an `NSHostingView` above the text and
+  below the guide's wash) after the end of each line's last row, cut short at
+  the view's right edge, for the lines in the viewport only, again after
+  edits, scrolling and resizing. The badge shows the most severe message,
+  its action, the rest on hover, and "+N" opening a **`LineMarkerList`**.
+  Severity's rank, symbol and tint are in `Diagnostic.Severity+Marker`.
+  Debug builds have **Debug › Show Sample Markers** (`SampleMarkers`).
 - **`EditorStyle`** is how the text looks: font family (`nil` for the
   system's monospaced font, which is also the fallback, logged, when a
   family isn't installed), size, weight, slant, and text, background and

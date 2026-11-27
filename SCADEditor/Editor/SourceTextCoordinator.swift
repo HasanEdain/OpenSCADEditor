@@ -1,4 +1,5 @@
 import AppKit
+import SwiftUI
 
 /// Connects a text view to its document: hands the text view the
 /// document's undo manager, so typing undoes and redoes through it (a typed
@@ -15,6 +16,10 @@ final class SourceTextCoordinator: NSObject, NSTextViewDelegate, NSTextStorageDe
     private var appliedStyle: EditorStyle?
     private var guideColumn = ColumnGuide.defaultColumn
     let guideView = ColumnGuideView()
+    /// The document's line markers, and the badge shown for each line in view.
+    var lineMarkers = LineMarkers()
+    var markerViews: [Int: NSHostingView<LineMarkerBadge>] = [:]
+    var isObservingScrolling = false
 
     init(document: SCADDocument) {
         self.document = document
@@ -32,7 +37,18 @@ final class SourceTextCoordinator: NSObject, NSTextViewDelegate, NSTextStorageDe
         textView.postsFrameChangedNotifications = true
         NotificationCenter.default.addObserver(self, selector: #selector(textViewResized(_:)),
                                                name: NSView.frameDidChangeNotification, object: textView)
+        #if DEBUG
+        NotificationCenter.default.addObserver(self, selector: #selector(showSampleMarkers(_:)),
+                                               name: SampleMarkers.notification, object: nil)
+        #endif
     }
+
+    #if DEBUG
+    @objc private func showSampleMarkers(_ notification: Notification) {
+        guard let textView else { return }
+        setMarkers(SampleMarkers.markers(for: textView.string as NSString))
+    }
+    #endif
 
     /// Shows the document's text when it was replaced from outside (not by
     /// undo: setting the text directly registers nothing), and the style and
@@ -65,6 +81,7 @@ final class SourceTextCoordinator: NSObject, NSTextViewDelegate, NSTextStorageDe
 
     @objc private func textViewResized(_ notification: Notification) {
         placeGuide()
+        placeMarkers()
     }
 
     private func apply(_ style: EditorStyle, to textView: NSTextView) {
@@ -91,5 +108,8 @@ final class SourceTextCoordinator: NSObject, NSTextViewDelegate, NSTextStorageDe
                      range editedRange: NSRange, changeInLength delta: Int) {
         guard editedMask.contains(.editedCharacters) else { return }
         document.edited(textStorage.string)
+        lineMarkers.textEdited(in: editedRange, changeInLength: delta)
+        // Layout catches up with the edit after this; place markers then.
+        Task { @MainActor in self.placeMarkers() }
     }
 }

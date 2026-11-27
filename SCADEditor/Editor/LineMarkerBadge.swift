@@ -1,0 +1,76 @@
+import SwiftUI
+
+/// The marker a line shows, at the end of its text, like Xcode's issue
+/// banners: the most severe message's icon and text in a capsule tinted by
+/// its severity, cut short to fit, the whole message on hover; its action's
+/// button, if it has one; and "+N" when the line has more, listing them all.
+struct LineMarkerBadge: View {
+
+    private static let tintOpacity = 0.25
+    private static let spacing: CGFloat = 6
+    private static let horizontalPadding: CGFloat = 8
+
+    let group: LineMarkerGroup
+    @State private var showsAll = false
+
+    var body: some View {
+        if let shown = group.shown {
+            HStack(spacing: Self.spacing) {
+                Image(systemName: shown.severity.symbolName)
+                    .foregroundStyle(Color(nsColor: shown.severity.tint))
+                Text(shown.message)
+                    .lineLimit(1)
+                    .truncationMode(.tail)
+                if let action = shown.action {
+                    Button(action.title, action: action.perform)
+                        .controlSize(.small)
+                }
+                if group.hiddenCount > 0 {
+                    moreButton
+                }
+            }
+            .padding(.horizontal, Self.horizontalPadding)
+            .background(Capsule().fill(Color(nsColor: shown.severity.tint).opacity(Self.tintOpacity)))
+            .help(group.markers.map(\.message).joined(separator: "\n"))
+        }
+    }
+
+    private var moreButton: some View {
+        Button("+\(group.hiddenCount)") { showsAll = true }
+            .buttonStyle(.borderless)
+            .popover(isPresented: $showsAll) { LineMarkerList(markers: group.markers) }
+    }
+}
+
+#Preview("An error") {
+    LineMarkerBadge(group: LineMarkerGroup(lineStart: 0, markers: [
+        LineMarker(location: 0, severity: .error, message: "syntax error"),
+    ]))
+    .padding()
+}
+
+#Preview("A warning with an action") {
+    LineMarkerBadge(group: LineMarkerGroup(lineStart: 0, markers: [
+        LineMarker(location: 0, severity: .warning, message: "Can't read BOSL2/std.scad",
+                   action: MarkerAction(title: "Grant access…") {}),
+    ]))
+    .padding()
+}
+
+#Preview("Three on one line") {
+    LineMarkerBadge(group: LineMarkerGroup(lineStart: 0, markers: [
+        LineMarker(location: 0, severity: .error, message: "Assertion 'false' failed"),
+        LineMarker(location: 4, severity: .warning, message: "Ignoring unknown variable \"u\""),
+        LineMarker(location: 8, severity: .deprecated, message: "Variable names starting with digits will be removed"),
+    ]))
+    .padding()
+}
+
+#Preview("Cut short") {
+    LineMarkerBadge(group: LineMarkerGroup(lineStart: 0, markers: [
+        LineMarker(location: 0, severity: .warning,
+                   message: "\"x\" was assigned on line 1 of \"../lib/parts.scad\" but was overwritten"),
+    ]))
+    .frame(width: 220)
+    .padding()
+}

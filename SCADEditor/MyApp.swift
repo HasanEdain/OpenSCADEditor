@@ -15,7 +15,10 @@ import SwiftUI
         }
         .commands {
             #if DEBUG
-            CommandMenu("Debug") { SpikesMenuButton() }
+            CommandMenu("Debug") {
+                SpikesMenuButton()
+                SampleMarkersMenuButton()
+            }
             #endif
         }
 
