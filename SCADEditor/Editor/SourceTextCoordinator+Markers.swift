@@ -1,10 +1,12 @@
 import AppKit
 import SwiftUI
 
-/// Line markers in the text view: each line's badge placed after the end of
-/// its last row, cut short at the view's right edge, for the lines in view
-/// only, again after edits, scrolling and resizing. Above the text, below
-/// the column guide's wash, so past the guide they are tinted with the code.
+/// Line markers in the text view. Each marked line's badge goes after the
+/// end of its last row when the whole message fits before the view's right
+/// edge; otherwise on a row of its own under the line, made by display-only
+/// paragraph spacing (never a character: `ENGINEERING_LOCAL.md`). Badges are
+/// placed for the lines in view, again after edits, scrolling and resizing;
+/// they sit above the text and below the column guide's wash.
 extension SourceTextCoordinator {
 
     /// Between the text (0) and the column guide's wash.
@@ -20,17 +22,27 @@ extension SourceTextCoordinator {
         placeMarkers()
     }
 
-    /// Lays out the badges of the lines in view and removes the rest.
+    /// Gives a row to each marker that doesn't fit after its line's text,
+    /// lays out the badges of the lines in view, and removes the rest.
     func placeMarkers() {
-        guard let textView, let layout = textView.textLayoutManager, let content = layout.textContentManager
-        else { return }
+        guard !isPlacingMarkers, let textView, let layout = textView.textLayoutManager,
+              let content = layout.textContentManager else { return }
+        isPlacingMarkers = true
+        defer { isPlacingMarkers = false }
         observeScrolling(of: textView)
+        let groups = lineMarkers.groups(in: textView.string as NSString)
+        let rows = Set(groups.filter { !fitsAfterText($0, in: textView, layout, content) }.map(\.lineStart))
+        if giveRows(to: rows, in: textView) {
+            // New spacing invalidates the viewport; lay it out again first.
+            layout.textViewportLayoutController.layoutViewport()
+        }
         let visible = visibleOffsets(layout, content)
         var placed: Set<Int> = []
-        for group in lineMarkers.groups(in: textView.string as NSString) where visible.contains(group.lineStart) {
-            guard let frame = badgeFrame(for: group, in: textView, layout, content) else { continue }
+        for group in groups where visible.contains(group.lineStart) {
+            guard let frame = badgeFrame(for: group, below: rows.contains(group.lineStart), in: textView, layout, content)
+            else { continue }
             let badge = markerViews[group.lineStart] ?? makeBadge(in: textView)
-            badge.rootView = LineMarkerBadge(group: group)
+            badge.rootView = LineMarkerBadge(group: group, height: frame.height)
             badge.frame = frame
             markerViews[group.lineStart] = badge
             placed.insert(group.lineStart)
@@ -42,7 +54,7 @@ extension SourceTextCoordinator {
     }
 
     private func makeBadge(in textView: NSTextView) -> NSHostingView<LineMarkerBadge> {
-        let badge = NSHostingView(rootView: LineMarkerBadge(group: LineMarkerGroup(lineStart: 0, markers: [])))
+        let badge = NSHostingView(rootView: LineMarkerBadge(group: LineMarkerGroup(lineStart: 0, markers: []), height: 0))
         badge.wantsLayer = true
         badge.layer?.zPosition = Self.markerLevel
         textView.addSubview(badge)
@@ -57,21 +69,43 @@ extension SourceTextCoordinator {
         return start ..< max(start, end) + 1
     }
 
-    /// After the end of the line's last row, its fitting width cut short at
-    /// the view's right edge (never narrower than its icon).
-    private func badgeFrame(for group: LineMarkerGroup, in textView: NSTextView, _ layout: NSTextLayoutManager,
-                            _ content: NSTextContentManager) -> NSRect? {
-        guard let location = content.location(content.documentRange.location, offsetBy: group.lineStart),
+    /// A line's last row, in the text view's coordinates, and where its
+    /// text starts and ends.
+    private func lastRow(of lineStart: Int, in textView: NSTextView, _ layout: NSTextLayoutManager,
+                         _ content: NSTextContentManager) -> (rect: NSRect, textStart: CGFloat)? {
+        guard let location = content.location(content.documentRange.location, offsetBy: lineStart),
               let fragment = layout.textLayoutFragment(for: location),
-              let row = fragment.textLineFragments.last else { return nil }
+              let first = fragment.textLineFragments.first, let row = fragment.textLineFragments.last else { return nil }
         let origin = textView.textContainerOrigin
-        let rowBounds = row.typographicBounds
-        let textEnd = origin.x + fragment.layoutFragmentFrame.minX + rowBounds.maxX
-        let y = origin.y + fragment.layoutFragmentFrame.minY + rowBounds.minY
-        let fitting = NSHostingView(rootView: LineMarkerBadge(group: group)).fittingSize.width
+        let frame = fragment.layoutFragmentFrame
+        let bounds = row.typographicBounds
+        let rect = NSRect(x: origin.x + frame.minX + bounds.minX, y: origin.y + frame.minY + bounds.minY,
+                          width: bounds.width, height: bounds.height)
+        return (rect, origin.x + frame.minX + first.typographicBounds.minX)
+    }
+
+    private func fittingWidth(_ group: LineMarkerGroup, height: CGFloat) -> CGFloat {
+        NSHostingView(rootView: LineMarkerBadge(group: group, height: height)).fittingSize.width
+    }
+
+    /// Whether the whole badge fits between the end of the line's text and
+    /// the view's right edge.
+    private func fitsAfterText(_ group: LineMarkerGroup, in textView: NSTextView, _ layout: NSTextLayoutManager,
+                               _ content: NSTextContentManager) -> Bool {
+        guard let row = lastRow(of: group.lineStart, in: textView, layout, content) else { return true }
+        return row.rect.maxX + Self.gap + fittingWidth(group, height: row.rect.height) <= textView.bounds.maxX
+    }
+
+    /// After the end of the line's last row, or on the row under it from
+    /// where its text starts; cut short at the view's right edge.
+    private func badgeFrame(for group: LineMarkerGroup, below: Bool, in textView: NSTextView,
+                            _ layout: NSTextLayoutManager, _ content: NSTextContentManager) -> NSRect? {
+        guard let row = lastRow(of: group.lineStart, in: textView, layout, content) else { return nil }
         let right = textView.bounds.maxX
-        let x = min(textEnd + Self.gap, right - Self.minimumWidth)
-        return NSRect(x: x, y: y, width: max(Self.minimumWidth, min(fitting, right - x)), height: rowBounds.height)
+        let x = below ? row.textStart : min(row.rect.maxX + Self.gap, right - Self.minimumWidth)
+        let y = below ? row.rect.maxY : row.rect.minY
+        let width = max(Self.minimumWidth, min(fittingWidth(group, height: row.rect.height), right - x))
+        return NSRect(x: x, y: y, width: width, height: row.rect.height)
     }
 
     private func observeScrolling(of textView: NSTextView) {

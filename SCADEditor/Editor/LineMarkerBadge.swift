@@ -11,6 +11,8 @@ struct LineMarkerBadge: View {
     private static let horizontalPadding: CGFloat = 8
 
     let group: LineMarkerGroup
+    /// A text row's height: the badge is never taller.
+    let height: CGFloat
     @State private var showsAll = false
 
     var body: some View {
@@ -29,7 +31,9 @@ struct LineMarkerBadge: View {
                     moreButton
                 }
             }
+            .font(.callout)
             .padding(.horizontal, Self.horizontalPadding)
+            .frame(height: height)
             .background(Capsule().fill(Color(nsColor: shown.severity.tint).opacity(Self.tintOpacity)))
             .help(group.markers.map(\.message).joined(separator: "\n"))
         }
@@ -42,10 +46,14 @@ struct LineMarkerBadge: View {
     }
 }
 
+private extension LineMarkerBadge {
+    static let previewHeight: CGFloat = 17
+}
+
 #Preview("An error") {
     LineMarkerBadge(group: LineMarkerGroup(lineStart: 0, markers: [
         LineMarker(location: 0, severity: .error, message: "syntax error"),
-    ]))
+    ]), height: LineMarkerBadge.previewHeight)
     .padding()
 }
 
@@ -53,7 +61,7 @@ struct LineMarkerBadge: View {
     LineMarkerBadge(group: LineMarkerGroup(lineStart: 0, markers: [
         LineMarker(location: 0, severity: .warning, message: "Can't read BOSL2/std.scad",
                    action: MarkerAction(title: "Grant access…") {}),
-    ]))
+    ]), height: LineMarkerBadge.previewHeight)
     .padding()
 }
 
@@ -62,7 +70,7 @@ struct LineMarkerBadge: View {
         LineMarker(location: 0, severity: .error, message: "Assertion 'false' failed"),
         LineMarker(location: 4, severity: .warning, message: "Ignoring unknown variable \"u\""),
         LineMarker(location: 8, severity: .deprecated, message: "Variable names starting with digits will be removed"),
-    ]))
+    ]), height: LineMarkerBadge.previewHeight)
     .padding()
 }
 
@@ -70,7 +78,7 @@ struct LineMarkerBadge: View {
     LineMarkerBadge(group: LineMarkerGroup(lineStart: 0, markers: [
         LineMarker(location: 0, severity: .warning,
                    message: "\"x\" was assigned on line 1 of \"../lib/parts.scad\" but was overwritten"),
-    ]))
+    ]), height: LineMarkerBadge.previewHeight)
     .frame(width: 220)
     .padding()
 }

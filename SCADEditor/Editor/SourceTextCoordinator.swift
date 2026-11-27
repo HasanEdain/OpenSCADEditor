@@ -20,6 +20,9 @@ final class SourceTextCoordinator: NSObject, NSTextViewDelegate, NSTextStorageDe
     var lineMarkers = LineMarkers()
     var markerViews: [Int: NSHostingView<LineMarkerBadge>] = [:]
     var isObservingScrolling = false
+    var isPlacingMarkers = false
+    /// The lines given a row under them for their marker.
+    var markerRowLines: Set<Int> = []
 
     init(document: SCADDocument) {
         self.document = document

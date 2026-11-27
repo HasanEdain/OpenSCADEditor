@@ -58,8 +58,8 @@ struct LineMarkersTests {
     private static let viewWidth: CGFloat = 900
     private static let viewHeight: CGFloat = 400
 
-    @Test func aBadgeSitsAfterItsLinesTextAndWithinTheView() throws {
-        let text = "cube(1);\nsphere(2);\n" + String(repeating: "long ", count: 200)
+    /// A text view showing `text` in a window, laid out, and its coordinator.
+    private func editor(_ text: String) throws -> (NSTextView, SourceTextCoordinator, NSWindow) {
         let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: Self.viewWidth, height: Self.viewHeight),
                               styleMask: [.titled], backing: .buffered, defer: false)
         let scroll = NSScrollView(frame: NSRect(x: 0, y: 0, width: Self.viewWidth, height: Self.viewHeight))
@@ -73,6 +73,32 @@ struct LineMarkersTests {
         coordinator.update(revision: 0, style: .standard)
         let layout = try #require(textView.textLayoutManager)
         layout.textViewportLayoutController.layoutViewport()
+        return (textView, coordinator, window)
+    }
+
+    @Test func aMarkerThatDoesntFitGetsARowUnderItsLine() throws {
+        let text = String(repeating: "x", count: 90) + ";\nnext();"
+        let (textView, coordinator, _) = try editor(text)
+        let undo = UndoManager()
+        coordinator.undoManager = undo
+        let long = String(repeating: "a message too long to fit after the line ", count: 3)
+        coordinator.setMarkers([LineMarker(location: 0, severity: .warning, message: long)])
+        let badge = try #require(coordinator.markerViews[0]?.frame)
+        let lineHeight = ceil(EditorStyle.standard.font.ascender - EditorStyle.standard.font.descender)
+        #expect(badge.minY >= textView.textContainerOrigin.y + lineHeight - 1)  // under the first row
+        #expect(badge.minX < textView.bounds.width / 2)                          // from the text's start
+        let style = textView.textStorage?.attribute(.paragraphStyle, at: 0, effectiveRange: nil) as? NSParagraphStyle
+        #expect((style?.paragraphSpacing ?? 0) > 0)
+        #expect(textView.string == text)
+        #expect(!undo.canUndo)
+        // Once it fits, the row goes.
+        coordinator.setMarkers([LineMarker(location: 0, severity: .warning, message: "short")])
+        #expect(textView.textStorage?.attribute(.paragraphStyle, at: 0, effectiveRange: nil) == nil)
+    }
+
+    @Test func aBadgeSitsAfterItsLinesTextAndWithinTheView() throws {
+        let text = "cube(1);\nsphere(2);\n" + String(repeating: "long ", count: 200)
+        let (textView, coordinator, _) = try editor(text)
         coordinator.setMarkers([
             LineMarker(location: 0, severity: .error, message: "first line"),
             LineMarker(location: 9, severity: .warning, message: "second line"),

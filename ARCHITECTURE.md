@@ -542,9 +542,14 @@ hosted in it. Engineering rules that bind future code are in
   as **`LineMarkerGroup`**s, most severe first. The coordinator
   (`SourceTextCoordinator+Markers`, `setMarkers(_:)`) places a
   **`LineMarkerBadge`** (SwiftUI, in an `NSHostingView` above the text and
-  below the guide's wash) after the end of each line's last row, cut short at
-  the view's right edge, for the lines in the viewport only, again after
-  edits, scrolling and resizing. The badge shows the most severe message,
+  below the guide's wash, a text row high) after the end of each line's last
+  row when it fits before the view's right edge; otherwise on a row under
+  the line, from where its text starts. That row is paragraph spacing a row
+  high (`SourceTextCoordinator+MarkerRows`), a display attribute in the text
+  storage, never a character or an undo step, changed only when the set of
+  such lines changes (then the viewport is laid out again). Badges are placed
+  for the lines in the viewport only, again after edits, scrolling and
+  resizing. The badge shows the most severe message,
   its action, the rest on hover, and "+N" opening a **`LineMarkerList`**.
   Severity's rank, symbol and tint are in `Diagnostic.Severity+Marker`.
   Debug builds have **Debug › Show Sample Markers** (`SampleMarkers`).
