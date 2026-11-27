@@ -6,20 +6,21 @@ import AppKit
 /// lines changes, so scrolling never relays out the text.
 extension SourceTextCoordinator {
 
-    /// Gives each line starting at an offset in `lines` a row under it, and
-    /// takes the rows away from every other line; whether anything changed.
+    /// Gives each line starting at an offset in `rows` the space under it
+    /// that its marker needs, and takes it away from every other line;
+    /// whether anything changed.
     @discardableResult
-    func giveRows(to lines: Set<Int>, in textView: NSTextView) -> Bool {
-        guard lines != markerRowLines, let storage = textView.textStorage, let font = textView.font else { return false }
-        markerRowLines = lines
+    func giveRows(to rows: [Int: CGFloat], in textView: NSTextView) -> Bool {
+        let rounded = rows.mapValues { $0.rounded(.up) }
+        guard rounded != markerRows, let storage = textView.textStorage else { return false }
+        markerRows = rounded
         let text = storage.string as NSString
         let whole = NSRange(location: 0, length: text.length)
-        let rowHeight = ceil(font.ascender - font.descender + font.leading)
         storage.beginEditing()
         storage.removeAttribute(.paragraphStyle, range: whole)
-        for lineStart in lines where lineStart <= text.length {
+        for (lineStart, height) in rounded where lineStart <= text.length {
             let style = NSMutableParagraphStyle()
-            style.paragraphSpacing = rowHeight
+            style.paragraphSpacing = height
             storage.addAttribute(.paragraphStyle, value: style,
                                  range: text.paragraphRange(for: NSRange(location: lineStart, length: 0)))
         }

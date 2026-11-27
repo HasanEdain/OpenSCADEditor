@@ -96,6 +96,50 @@ struct LineMarkersTests {
         #expect(textView.textStorage?.attribute(.paragraphStyle, at: 0, effectiveRange: nil) == nil)
     }
 
+    @Test func aBadgeThatFitsShowsItsWholeMessage() throws {
+        let (_, coordinator, _) = try editor("$fn=100;\nradius=25;")
+        coordinator.setMarkers([LineMarker(location: 0, severity: .error, message: "syntax error")])
+        let badge = try #require(coordinator.markerViews[0]?.frame)
+        let message = ("syntax error" as NSString).size(withAttributes: [.font: NSFont.preferredFont(forTextStyle: .callout)])
+        #expect(badge.width > message.width)
+    }
+
+    @Test func aLongMarkerOnItsOwnRowWrapsAndItsRowFitsIt() throws {
+        let narrow: CGFloat = 300
+        let (textView, coordinator, window) = try editor("x = 1;\ny = 2;")
+        window.setContentSize(NSSize(width: narrow, height: Self.viewHeight))
+        textView.setFrameSize(NSSize(width: narrow, height: Self.viewHeight))
+        let long = "\"x\" was assigned on line 1 of \"../lib/parts.scad\" but was overwritten"
+        coordinator.setMarkers([LineMarker(location: 0, severity: .deprecated, message: long)])
+        let badge = try #require(coordinator.markerViews[0]?.frame)
+        let rowHeight = ceil(EditorStyle.standard.font.ascender - EditorStyle.standard.font.descender)
+        #expect(badge.height > rowHeight * 1.5)                    // more than one line
+        #expect(badge.maxX <= textView.bounds.maxX)
+        let style = textView.textStorage?.attribute(.paragraphStyle, at: 0, effectiveRange: nil) as? NSParagraphStyle
+        #expect((style?.paragraphSpacing ?? 0) >= badge.height)
+    }
+
+    @Test func badgesOnNeighbouringLinesDontTouch() throws {
+        let (_, coordinator, _) = try editor("a;\nb;\nc;")
+        coordinator.setMarkers([
+            LineMarker(location: 0, severity: .error, message: "one"),
+            LineMarker(location: 3, severity: .warning, message: "two"),
+        ])
+        let first = try #require(coordinator.markerViews[0]?.frame)
+        let second = try #require(coordinator.markerViews[3]?.frame)
+        #expect(second.minY > first.maxY)
+    }
+
+    @Test func resizingTheWindowKeepsTheBadges() async throws {
+        let (textView, coordinator, _) = try editor("a;\nb;")
+        coordinator.setMarkers([LineMarker(location: 0, severity: .error, message: "one")])
+        textView.setFrameSize(NSSize(width: Self.viewWidth / 2, height: Self.viewHeight))
+        await Task.yield()
+        textView.textLayoutManager?.textViewportLayoutController.layoutViewport()
+        coordinator.placeMarkers()
+        #expect(coordinator.markerViews[0] != nil)
+    }
+
     @Test func aBadgeSitsAfterItsLinesTextAndWithinTheView() throws {
         let text = "cube(1);\nsphere(2);\n" + String(repeating: "long ", count: 200)
         let (textView, coordinator, _) = try editor(text)

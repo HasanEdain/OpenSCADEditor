@@ -2,8 +2,9 @@ import SwiftUI
 
 /// The marker a line shows, at the end of its text, like Xcode's issue
 /// banners: the most severe message's icon and text in a capsule tinted by
-/// its severity, cut short to fit, the whole message on hover; its action's
-/// button, if it has one; and "+N" when the line has more, listing them all.
+/// its severity, the whole message on hover; its action's button, if it has
+/// one; and "+N" when the line has more, listing them all. On one line it
+/// is cut short to fit; on a row of its own (`wraps`) its message wraps.
 struct LineMarkerBadge: View {
 
     private static let tintOpacity = 0.25
@@ -11,8 +12,9 @@ struct LineMarkerBadge: View {
     private static let horizontalPadding: CGFloat = 8
 
     let group: LineMarkerGroup
-    /// A text row's height: the badge is never taller.
+    /// One line's height: a single-line badge's, and a wrapping one's least.
     let height: CGFloat
+    var wraps = false
     @State private var showsAll = false
 
     var body: some View {
@@ -21,8 +23,9 @@ struct LineMarkerBadge: View {
                 Image(systemName: shown.severity.symbolName)
                     .foregroundStyle(Color(nsColor: shown.severity.tint))
                 Text(shown.message)
-                    .lineLimit(1)
+                    .lineLimit(wraps ? nil : 1)
                     .truncationMode(.tail)
+                    .fixedSize(horizontal: false, vertical: wraps)
                 if let action = shown.action {
                     Button(action.title, action: action.perform)
                         .controlSize(.small)
@@ -33,8 +36,8 @@ struct LineMarkerBadge: View {
             }
             .font(.callout)
             .padding(.horizontal, Self.horizontalPadding)
-            .frame(height: height)
-            .background(Capsule().fill(Color(nsColor: shown.severity.tint).opacity(Self.tintOpacity)))
+            .frame(minHeight: height)
+            .background(RoundedRectangle(cornerRadius: height / 2).fill(Color(nsColor: shown.severity.tint).opacity(Self.tintOpacity)))
             .help(group.markers.map(\.message).joined(separator: "\n"))
         }
     }
@@ -71,6 +74,15 @@ private extension LineMarkerBadge {
         LineMarker(location: 4, severity: .warning, message: "Ignoring unknown variable \"u\""),
         LineMarker(location: 8, severity: .deprecated, message: "Variable names starting with digits will be removed"),
     ]), height: LineMarkerBadge.previewHeight)
+    .padding()
+}
+
+#Preview("Wrapping on its own row") {
+    LineMarkerBadge(group: LineMarkerGroup(lineStart: 0, markers: [
+        LineMarker(location: 0, severity: .warning,
+                   message: "\"x\" was assigned on line 1 of \"../lib/parts.scad\" but was overwritten"),
+    ]), height: LineMarkerBadge.previewHeight, wraps: true)
+    .frame(width: 220)
     .padding()
 }
 

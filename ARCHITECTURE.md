@@ -542,12 +542,17 @@ hosted in it. Engineering rules that bind future code are in
   as **`LineMarkerGroup`**s, most severe first. The coordinator
   (`SourceTextCoordinator+Markers`, `setMarkers(_:)`) places a
   **`LineMarkerBadge`** (SwiftUI, in an `NSHostingView` above the text and
-  below the guide's wash, a text row high) after the end of each line's last
-  row when it fits before the view's right edge; otherwise on a row under
-  the line, from where its text starts. That row is paragraph spacing a row
-  high (`SourceTextCoordinator+MarkerRows`), a display attribute in the text
-  storage, never a character or an undo step, changed only when the set of
-  such lines changes (then the viewport is laid out again). Badges are placed
+  below the guide's wash, inset within a text row so neighbours don't touch)
+  after the end of each line's last row when its ideal width (measured with
+  `NSHostingController.sizeThatFits`, not `fittingSize`, which is the
+  narrowest a truncating view can be) fits before the view's right edge;
+  otherwise under the line, from where its text starts, its message wrapped
+  to the room left. The space under the line is paragraph spacing as tall as
+  the wrapped badge (`SourceTextCoordinator+MarkerRows`), a display attribute
+  in the text storage, never a character or an undo step, changed only when
+  those spaces change (then the viewport is laid out again). Each marked
+  line is laid out (`ensureLayout`) before its row is read: just after a
+  resize its fragment doesn't exist yet. Badges are placed
   for the lines in the viewport only, again after edits, scrolling and
   resizing. The badge shows the most severe message,
   its action, the rest on hover, and "+N" opening a **`LineMarkerList`**.

@@ -21,8 +21,8 @@ final class SourceTextCoordinator: NSObject, NSTextViewDelegate, NSTextStorageDe
     var markerViews: [Int: NSHostingView<LineMarkerBadge>] = [:]
     var isObservingScrolling = false
     var isPlacingMarkers = false
-    /// The lines given a row under them for their marker.
-    var markerRowLines: Set<Int> = []
+    /// The space given under lines for their markers, by line start.
+    var markerRows: [Int: CGFloat] = [:]
 
     init(document: SCADDocument) {
         self.document = document
@@ -84,7 +84,8 @@ final class SourceTextCoordinator: NSObject, NSTextViewDelegate, NSTextStorageDe
 
     @objc private func textViewResized(_ notification: Notification) {
         placeGuide()
-        placeMarkers()
+        // The text is laid out for the new width after this; place markers then.
+        Task { @MainActor in self.placeMarkers() }
     }
 
     private func apply(_ style: EditorStyle, to textView: NSTextView) {
