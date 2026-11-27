@@ -45,9 +45,9 @@ files' resolutions reused while unchanged, a warm BOSL2 include resolving in 85 
 and `include`, a BOSL2 model running without messages as in OpenSCAD (`evaluate-libraries`, `1555f63`); [feature] `.scad` files open,
 edit and save exactly in a native document window, undoing through the document (`editor-document`, `2cefb24`); each open document analysed
 off the main thread after edits, the latest text only (`editor-analysis`, `90d51f9`); [feature] a column
-guide set in Settings, code past it tinted (`column-guide`, `8331fe4`).
+guide set in Settings, code past it tinted (`column-guide`, `8331fe4`); messages shown at the end of their lines, or wrapped
+under them when they don't fit (`line-markers`, `74e5b21`).
 
-- [ ] `line-markers` — a message shown at the end of the line it is about, like Xcode's issue banners: an icon and the message in a capsule tinted by severity, after the line's text when the whole message fits before the window's edge; otherwise under the line, its message wrapping, in display-only space (never a character); tinted past the column guide, the whole message on hover. Several on one line show the most severe, with a "+N" badge that lists them all on click. View state, never in the text or undo, with an optional action button; a marker follows its line as text is edited above it. Used by `editor-diagnostics`, `library-access-prompt` and `error-markers`.
 - [ ] `editor-diagnostics` — the editor's own messages as line markers while typing: syntax errors, scope warnings and evaluation errors and warnings, each in OpenSCAD's words, for the document's own file.
 - [ ] `library-access-prompt` — a `use` or `include` the app can't read is marked on its line with what's missing and a **Grant access…** button, which opens the panel at `library-search`'s suggested folder; until granted, that file's names count as external, not unknown. Settings lists the granted folders and removes one.
 - [ ] `first-launch-examples` — the first launch opens a document of example models, with comments linking to the OpenSCAD cheat sheet and other resources.
