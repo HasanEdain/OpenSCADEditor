@@ -15,6 +15,8 @@ final class DocumentAnalyzer {
 
     /// The analysis of the latest text analysed to the end.
     private(set) var latest: EditorAnalysis?
+    /// Counts the analyses shown, so a view can tell a new one from the same.
+    private(set) var generation = 0
     private let analyse: Analyse
     /// The newest text not yet analysed.
     private var pending: SourceText?
@@ -45,6 +47,7 @@ final class DocumentAnalyzer {
             // Newer text is waiting: this result already describes old text.
             guard pending == nil else { continue }
             latest = result
+            generation += 1
             Self.log(result)
         }
         isRunning = false

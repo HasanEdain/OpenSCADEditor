@@ -21,6 +21,8 @@ final class SourceTextCoordinator: NSObject, NSTextViewDelegate, NSTextStorageDe
     var markerViews: [Int: NSHostingView<LineMarkerBadge>] = [:]
     var isObservingScrolling = false
     var isPlacingMarkers = false
+    /// Which analysis's markers are shown (`MarkerFeed.generation`).
+    var shownMarkerGeneration = MarkerFeed.none.generation
     /// The space given under lines for their markers, by line start.
     var markerRows: [Int: CGFloat] = [:]
 

@@ -561,6 +561,14 @@ hosted in it. Engineering rules that bind future code are in
   its action, the rest on hover, and "+N" opening a **`LineMarkerList`**.
   Severity's rank, symbol and tint are in `Diagnostic.Severity+Marker`.
   Debug builds have **Debug › Show Sample Markers** (`SampleMarkers`).
+- **The editor's own messages as markers**: `EditorAnalysis.documentMarkers`
+  turns an analysis's diagnostics (parser, scope, escapes, evaluation) for
+  the document's own file into markers, each at the UTF-16 offset of its
+  start in the text analysed, the same message at the same place once; a
+  message in another file isn't shown. The window passes them to the editor
+  as a **`MarkerFeed`** with the analyzer's `generation`, and the coordinator
+  replaces its markers only when the generation changes, so markers it moved
+  with edits since aren't reset on every update.
 - **`EditorStyle`** is how the text looks: font family (`nil` for the
   system's monospaced font, which is also the fallback, logged, when a
   family isn't installed), size, weight, slant, and text, background and

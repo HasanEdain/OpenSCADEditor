@@ -9,9 +9,15 @@ struct SCADDocumentView: View {
     @State private var analyzer: DocumentAnalyzer?
 
     var body: some View {
-        SourceTextView(document: document)
+        SourceTextView(document: document, markers: markerFeed)
             .onChange(of: document.text, initial: true) { analyse() }
             .onChange(of: configuration?.fileURL) { analyse() }
+    }
+
+    /// The latest analysis's messages, as markers.
+    private var markerFeed: MarkerFeed {
+        guard let analyzer, let latest = analyzer.latest else { return .none }
+        return MarkerFeed(generation: analyzer.generation, markers: latest.documentMarkers)
     }
 
     /// Analyses the current text as the file it is (`unsaved` until saved,

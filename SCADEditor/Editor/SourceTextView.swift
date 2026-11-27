@@ -8,6 +8,7 @@ import SwiftUI
 struct SourceTextView: NSViewRepresentable {
 
     let document: SCADDocument
+    var markers: MarkerFeed = .none
     @Environment(EditorAppearance.self) private var appearance
     @AppStorage(ColumnGuide.storageKey) private var guideColumn = ColumnGuide.defaultColumn
 
@@ -36,6 +37,7 @@ struct SourceTextView: NSViewRepresentable {
     func updateNSView(_ scrollView: NSScrollView, context: Context) {
         context.coordinator.undoManager = context.environment.undoManager
         context.coordinator.update(revision: document.revision, style: appearance.style, guideColumn: guideColumn)
+        context.coordinator.show(markers)
     }
 }
 
