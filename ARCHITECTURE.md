@@ -525,7 +525,8 @@ hosted in it. Engineering rules that bind future code are in
 - **The column guide** (**`ColumnGuide`**): a preference under
   `editor.columnGuide.v1` (default 80; Settings, **`EditorSettingsView`**,
   offers 20–240), read live through `@AppStorage`. **`ColumnGuideView`**, a
-  subview of the text view placed by the coordinator from the guide's x to
+  subview of the text view (**`SourceNSTextView`**, which keeps it above the
+  views TextKit 2 adds to draw text in), placed by the coordinator from the guide's x to
   the right edge, the text's full height, draws a line at the guide and a
   wash of the background color (`ColumnGuide.dimming`) past it, so whatever
   lies there reads dimmed, coloring or markers included; it lets clicks
