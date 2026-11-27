@@ -43,9 +43,9 @@ messages about missing files and cross-file overwrites (`scope-across-files`, `a
 resolves without false warnings, its warnings found in 23 ms instead of 277 (`scope-library-fixes`, `5735195`); library files parsed once and used
 files' resolutions reused while unchanged, a warm BOSL2 include resolving in 85 ms instead of 358 (`library-cache`, `316d41b`); evaluation across `use`
 and `include`, a BOSL2 model running without messages as in OpenSCAD (`evaluate-libraries`, `1555f63`); [feature] `.scad` files open,
-edit and save exactly in a native document window, undoing through the document (`editor-document`, `2cefb24`).
+edit and save exactly in a native document window, undoing through the document (`editor-document`, `2cefb24`); each open document analysed
+off the main thread after edits, the latest text only (`editor-analysis`, `90d51f9`).
 
-- [ ] `editor-analysis` — each open document is analysed off the main thread after an edit: parsed, resolved with the files it uses and includes through the granted folders (their scopes open), and evaluated, with the parse and used-file caches shared by every window. The latest edit wins: a result for older text is dropped, never shown. The window gets the document's diagnostics, references and resolution. Typing in a document including BOSL2 never waits for its analysis.
 - [ ] `line-markers` — a message shown on the line it is about, as view state (never in the text, never in undo), with an optional action button; a marker follows its line as text is edited above it. Used by `editor-diagnostics`, `library-access-prompt` and `error-markers`.
 - [ ] `editor-diagnostics` — the editor's own messages as line markers while typing: syntax errors, scope warnings and evaluation errors and warnings, each in OpenSCAD's words, for the document's own file.
 - [ ] `library-access-prompt` — a `use` or `include` the app can't read is marked on its line with what's missing and a **Grant access…** button, which opens the panel at `library-search`'s suggested folder; until granted, that file's names count as external, not unknown. Settings lists the granted folders and removes one.
