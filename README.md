@@ -22,7 +22,7 @@ are dedicated to the public domain under CC0 (`Fixtures/LICENSE`).
 | Refactoring: rename, extract into a module or function, inline a variable | Planned | | | |
 | Warnings where a name's meaning changes with scope | Planned | | | |
 | Live 3D view of the model | Planned | | | |
-| Errors shown on their lines | Planned | | | |
+| Errors show associated with their lines | Planned | | | |
 | Customizer parameters as native controls | Planned | | | |
 | Instant native preview of core shapes, no OpenSCAD needed | Planned | | | |
 
