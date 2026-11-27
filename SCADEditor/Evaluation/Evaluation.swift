@@ -22,11 +22,21 @@ nonisolated struct Evaluation: Sendable {
     /// `preview` is `$preview`.
     static func run(_ tree: SyntaxTree, preview: Bool = true, loader: (any SourceLoader)? = nil,
                     cache: UsedFileCache? = nil) async -> Evaluation {
+        await run(tree, preview: preview) { ScopeResolution(tree, loader: loader, cache: cache) }
+    }
+
+    /// Evaluates `tree` with a resolution already made for it.
+    static func run(_ tree: SyntaxTree, resolution: ScopeResolution, preview: Bool = true) async -> Evaluation {
+        await run(tree, preview: preview) { resolution }
+    }
+
+    /// Resolves (if need be) and evaluates on the evaluation thread.
+    private static func run(_ tree: SyntaxTree, preview: Bool,
+                            resolution: @escaping @Sendable () -> ScopeResolution) async -> Evaluation {
         guard tree.diagnostics.isEmpty else { return Evaluation(diagnostics: []) }
         return await withCheckedContinuation { continuation in
             let thread = Thread {
-                let resolution = ScopeResolution(tree, loader: loader, cache: cache)
-                continuation.resume(returning: evaluate(tree, resolution: resolution, preview: preview))
+                continuation.resume(returning: evaluate(tree, resolution: resolution(), preview: preview))
             }
             thread.stackSize = stackSize
             thread.start()

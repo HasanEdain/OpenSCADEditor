@@ -506,6 +506,22 @@ hosted in it. Engineering rules that bind future code are in
   SwiftUI sees the change and autosaves. It follows the text storage
   (`didProcessEditing`), not the text-did-change notification, which undo
   and redo don't send.
+- **Analysis in the editor**: **`DocumentAnalyzer`**, one per window,
+  analyses the document after each edit (`onChange` of its text or file
+  URL, from `\.documentConfiguration`). One analysis runs at a time, off
+  the main actor (`@concurrent`); edits made meanwhile collapse into one
+  more, of the latest text, and a result for text that has since changed is
+  dropped, never shown. Each result shown is logged as
+  `{"event":"analysis.done","v":1,"durationMS":…,"diagnostics":…,"files":…}`
+  (category `analysis`). **`EditorAnalysis`** is one result:
+  `DocumentAnalysis` (now with every parser, scope and escape message,
+  resolved through the libraries) and evaluation's messages, evaluation
+  reusing the analysis's resolution (`Evaluation.run(_:resolution:)`).
+- **`LibraryAccess`**, one for the app, opens the granted folders' scopes at
+  launch and keeps them open, and holds the **`LibraryContext`** every
+  window analyses with: one `FileSourceLoader` (and its parse cache) and one
+  `UsedFileCache`, searching `OPENSCADPATH` and the user library; OpenSCAD's
+  own libraries join once `openscad-locate` knows where it is.
 - **`EditorStyle`** is how the text looks: font family (`nil` for the
   system's monospaced font, which is also the fallback, logged, when a
   family isn't installed), size, weight, slant, and text, background and
