@@ -70,6 +70,8 @@ extension SourceTextCoordinator {
 
     private func makeBadge(in textView: NSTextView) -> NSHostingView<LineMarkerBadge> {
         let badge = NSHostingView(rootView: LineMarkerBadge(group: LineMarkerGroup(lineStart: 0, markers: []), height: 0))
+        // Frames are set here; the badge imposes no size of its own.
+        badge.sizingOptions = []
         badge.wantsLayer = true
         badge.layer?.zPosition = Self.markerLevel
         textView.addSubview(badge)
@@ -101,11 +103,14 @@ extension SourceTextCoordinator {
         return (rect, origin.x + frame.minX + first.typographicBounds.minX)
     }
 
-    /// The badge's ideal size: on one line, or wrapped to `width`.
+    /// The badge's ideal size, on one line or wrapped to `width`, rounded
+    /// up: the measure rounds a fractional width down (105.5 to 105), and
+    /// half a point short is enough to cut the message.
     private func badgeSize(_ group: LineMarkerGroup, height: CGFloat, wrappedTo width: CGFloat? = nil) -> CGSize {
         let badge = LineMarkerBadge(group: group, height: height, wraps: width != nil)
-        return NSHostingController(rootView: badge)
+        let size = NSHostingController(rootView: badge)
             .sizeThatFits(in: CGSize(width: width ?? .greatestFiniteMagnitude, height: .greatestFiniteMagnitude))
+        return CGSize(width: size.width.rounded(.up) + 1, height: size.height.rounded(.up))
     }
 
     /// After the end of the line's last row when it fits before the view's

@@ -10,6 +10,9 @@ struct LineMarkerBadge: View {
     private static let tintOpacity = 0.25
     private static let spacing: CGFloat = 6
     private static let horizontalPadding: CGFloat = 8
+    /// The badge's text size as a share of its line's height, so a badge
+    /// fits its text row instead of spilling into its neighbours'.
+    private static let textShareOfHeight: CGFloat = 0.8
 
     let group: LineMarkerGroup
     /// One line's height: a single-line badge's, and a wrapping one's least.
@@ -34,7 +37,8 @@ struct LineMarkerBadge: View {
                     moreButton
                 }
             }
-            .font(.callout)
+            .font(.system(size: height * Self.textShareOfHeight))
+            .imageScale(.small)
             .padding(.horizontal, Self.horizontalPadding)
             .frame(minHeight: height)
             .background(RoundedRectangle(cornerRadius: height / 2).fill(Color(nsColor: shown.severity.tint).opacity(Self.tintOpacity)))

@@ -1,4 +1,5 @@
 import AppKit
+import SwiftUI
 import Testing
 @testable import SCADEditor
 
@@ -96,12 +97,21 @@ struct LineMarkersTests {
         #expect(textView.textStorage?.attribute(.paragraphStyle, at: 0, effectiveRange: nil) == nil)
     }
 
-    @Test func aBadgeThatFitsShowsItsWholeMessage() throws {
-        let (_, coordinator, _) = try editor("$fn=100;\nradius=25;")
-        coordinator.setMarkers([LineMarker(location: 0, severity: .error, message: "syntax error")])
-        let badge = try #require(coordinator.markerViews[0]?.frame)
-        let message = ("syntax error" as NSString).size(withAttributes: [.font: NSFont.preferredFont(forTextStyle: .callout)])
-        #expect(badge.width > message.width)
+    /// The placed frame holds everything the badge's content needs, in
+    /// both directions: half a point short cut "syntax error" to "syntax err…",
+    /// and too short a row let badges spill into their neighbours'.
+    @Test func aBadgeThatFitsShowsItsWholeContentWithinItsRow() throws {
+        let (_, coordinator, _) = try editor("$fn=100;\n\nradius=25;")
+        coordinator.setMarkers([
+            LineMarker(location: 0, severity: .error, message: "syntax error"),
+            LineMarker(location: 10, severity: .warning, message: "Ignoring unknown variable \"u\""),
+        ])
+        #expect(coordinator.markerViews.count == 2)
+        for badge in coordinator.markerViews.values {
+            let needs = NSHostingView(rootView: badge.rootView).intrinsicContentSize
+            #expect(needs.width <= badge.frame.width)
+            #expect(needs.height <= badge.frame.height + 0.5)
+        }
     }
 
     @Test func aLongMarkerOnItsOwnRowWrapsAndItsRowFitsIt() throws {
@@ -111,9 +121,12 @@ struct LineMarkersTests {
         textView.setFrameSize(NSSize(width: narrow, height: Self.viewHeight))
         let long = "\"x\" was assigned on line 1 of \"../lib/parts.scad\" but was overwritten"
         coordinator.setMarkers([LineMarker(location: 0, severity: .deprecated, message: long)])
-        let badge = try #require(coordinator.markerViews[0]?.frame)
+        let view = try #require(coordinator.markerViews[0])
+        let badge = view.frame
         let rowHeight = ceil(EditorStyle.standard.font.ascender - EditorStyle.standard.font.descender)
-        #expect(badge.height > rowHeight * 1.5)                    // more than one line
+        #expect(badge.height > rowHeight)                          // wrapped onto more than one line
+        let needs = NSHostingView(rootView: view.rootView).intrinsicContentSize
+        #expect(needs.height <= badge.height + 0.5)                // and all of it shows
         #expect(badge.maxX <= textView.bounds.maxX)
         let style = textView.textStorage?.attribute(.paragraphStyle, at: 0, effectiveRange: nil) as? NSParagraphStyle
         #expect((style?.paragraphSpacing ?? 0) >= badge.height)

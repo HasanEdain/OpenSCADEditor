@@ -545,7 +545,10 @@ hosted in it. Engineering rules that bind future code are in
   below the guide's wash, inset within a text row so neighbours don't touch)
   after the end of each line's last row when its ideal width (measured with
   `NSHostingController.sizeThatFits`, not `fittingSize`, which is the
-  narrowest a truncating view can be) fits before the view's right edge;
+  narrowest a truncating view can be, and rounded up: the measure rounds a
+  fractional width down, enough to cut a message) fits before the view's
+  right edge; its text is sized to the row (`textShareOfHeight`), so it
+  never spills into a neighbour's;
   otherwise under the line, from where its text starts, its message wrapped
   to the room left. The space under the line is paragraph spacing as tall as
   the wrapped badge (`SourceTextCoordinator+MarkerRows`), a display attribute
