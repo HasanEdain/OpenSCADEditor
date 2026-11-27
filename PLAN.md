@@ -42,9 +42,9 @@ finds it, with the folder whose grant covers it (`library-search`, `90fe558`); e
 messages about missing files and cross-file overwrites (`scope-across-files`, `abc13da`); a BOSL2 include
 resolves without false warnings, its warnings found in 23 ms instead of 277 (`scope-library-fixes`, `5735195`); library files parsed once and used
 files' resolutions reused while unchanged, a warm BOSL2 include resolving in 85 ms instead of 358 (`library-cache`, `316d41b`); evaluation across `use`
-and `include`, a BOSL2 model running without messages as in OpenSCAD (`evaluate-libraries`, `1555f63`).
+and `include`, a BOSL2 model running without messages as in OpenSCAD (`evaluate-libraries`, `1555f63`); [feature] `.scad` files open,
+edit and save exactly in a native document window, undoing through the document (`editor-document`, `2cefb24`).
 
-- [ ] `editor-document` — document-based app that opens, edits, and saves `.scad` files in a native text view. Typing undoes and redoes through the document's undo manager (⌘Z, ⇧⌘Z), with a typed run as one step.
 - [ ] `library-access-prompt` — a `use` or `include` the app can't read is marked on its line with what's missing and a **Grant access…** button, which opens the panel at `library-search`'s suggested folder; until granted, that file's names count as external, not unknown. Settings lists the granted folders and removes one.
 - [ ] `first-launch-examples` — the first launch opens a document of example models, with comments linking to the OpenSCAD cheat sheet and other resources.
 - [ ] `incremental-reparse` — reparse only the top-level statements an edit touches and reuse every other subtree: nodes store their length rather than their absolute position (Roslyn's and rust-analyzer's green tree), positions worked out on demand. Comments, strings, numbers and keywords recolor at once; module, function and built-in names once scope resolution reruns. Benchmark: BOSL2's `gears.scad` from `library-parse-check` (11,244 lines; a full analysis takes 116 ms in Release) under a frame (16 ms) per keystroke.
