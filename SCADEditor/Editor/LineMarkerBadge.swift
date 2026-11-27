@@ -30,8 +30,12 @@ struct LineMarkerBadge: View {
                     .truncationMode(.tail)
                     .fixedSize(horizontal: false, vertical: wraps)
                 if let action = shown.action {
+                    // Part of the badge: its text size, its tint, no bezel. The
+                    // title's "…" is Apple's sign that it opens a panel first.
                     Button(action.title, action: action.perform)
-                        .controlSize(.small)
+                        .buttonStyle(.borderless)
+                        .font(.system(size: height * Self.textShareOfHeight, weight: .semibold))
+                        .foregroundStyle(Color(nsColor: shown.severity.tint))
                 }
                 if group.hiddenCount > 0 {
                     moreButton
