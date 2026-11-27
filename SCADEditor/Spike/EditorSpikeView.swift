@@ -1,3 +1,4 @@
+#if DEBUG
 import SwiftUI
 
 /// The editor spike's window: open a file, see it colored, put the caret by
@@ -20,3 +21,4 @@ struct EditorSpikeView: View {
     EditorSpikeView()
         .frame(width: 800, height: 500)
 }
+#endif

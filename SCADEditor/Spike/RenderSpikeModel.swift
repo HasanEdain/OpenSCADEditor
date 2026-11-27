@@ -1,3 +1,4 @@
+#if DEBUG
 import Foundation
 import Observation
 
@@ -135,3 +136,4 @@ final class RenderSpikeModel {
         return String(format: "%.3f", Double(seconds) + Double(attoseconds) / 1e18)
     }
 }
+#endif

@@ -1,3 +1,4 @@
+#if DEBUG
 import SwiftUI
 
 /// The editor spike's controls: open and scale up a file, the fold regions
@@ -35,3 +36,4 @@ struct EditorSpikeSidebar: View {
     EditorSpikeSidebar(model: EditorSpikeModel())
         .frame(width: 280, height: 480)
 }
+#endif

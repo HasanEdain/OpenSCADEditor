@@ -1,3 +1,4 @@
+#if DEBUG
 import AppKit
 import UniformTypeIdentifiers
 
@@ -36,3 +37,4 @@ enum SpikePanels {
         return panel.runModal() == .OK ? panel.url : nil
     }
 }
+#endif

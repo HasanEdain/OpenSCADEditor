@@ -32,6 +32,10 @@ The first launch opens an editor holding a small set of example models, with
 comments linking to the OpenSCAD cheat sheet and other resources. Editing needs
 nothing else installed.
 
+SCADEditor opens and saves your `.scad` files exactly as they are, nothing
+added. OpenSCAD stays the app your `.scad` files open in; choose SCADEditor
+from **Open With**, or open files from SCADEditor itself.
+
 Full rendering uses OpenSCAD 2026.10.31, installed separately. The first time
 you press Render, SCADEditor asks where OpenSCAD is installed, or links you to
 where to download it.

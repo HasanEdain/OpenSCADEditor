@@ -1,3 +1,4 @@
+#if DEBUG
 import AppKit
 
 /// The spike's colors for each highlight style: system colors, so they
@@ -23,3 +24,4 @@ enum EditorSpikeTheme {
 
     static let font = NSFont.monospacedSystemFont(ofSize: NSFont.systemFontSize, weight: .regular)
 }
+#endif

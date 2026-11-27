@@ -1,3 +1,4 @@
+#if DEBUG
 import AppKit
 import SwiftUI
 
@@ -40,3 +41,4 @@ struct EditorSpikeTextView: NSViewRepresentable {
     EditorSpikeTextView(model: EditorSpikeModel())
         .frame(width: 480, height: 320)
 }
+#endif

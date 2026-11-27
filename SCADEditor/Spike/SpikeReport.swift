@@ -1,3 +1,4 @@
+#if DEBUG
 import Foundation
 import os
 
@@ -47,3 +48,4 @@ struct SpikeReport {
         }
     }
 }
+#endif

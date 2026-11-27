@@ -480,7 +480,43 @@ hosted in it. Engineering rules that bind future code are in
   brackets into a **`FoldRegion`**: the lines between them, one region per
   opening line (the outermost).
 
-## The editor spike (`SCADEditor/Spike/`)
+## Documents and the editor (`SCADEditor/Document/`, `SCADEditor/Editor/`)
+
+- **`SCADDocument`** is the app's `Document` (macOS 27's protocol, opened
+  by `DocumentGroup`, the app's first scene): an `@Observable` class holding
+  the text, read and written whole through `FileWrapperDocumentReader` and
+  `FileWrapperDocumentWriter`. `revision` counts the times the text was
+  replaced from outside the editor (opened, reverted); typing doesn't
+  change it, so the editor replaces its text only then.
+- **`SourceFileText`** turns a file's bytes into text and back exactly:
+  UTF-8 with Swift's validating decode (Foundation's drops a byte-order
+  mark), line endings untouched. A file that isn't UTF-8 is refused with
+  `fileReadInapplicableStringEncoding`, and logged.
+- **The type** is `org.openscad.scad` (**`UTType.openSCADSource`**), declared
+  in `Info.plist` as an imported type conforming to plain text and source
+  code: no app declares one, OpenSCAD included, so the system knew `.scad`
+  only as a dynamic type. The document type's handler rank is `Alternate`, so
+  OpenSCAD stays the default app for `.scad` files. The sandbox grants
+  user-selected files read-write.
+- **`SourceTextView`** shows the text in a TextKit 2 `NSTextView` (plain
+  text, no automatic substitutions); **`SourceTextCoordinator`** connects
+  them. It hands the text view the window's undo manager (SwiftUI's, the
+  document's) through `undoManager(for:)`, so typing undoes and redoes
+  through it, a typed run as one step as the text view coalesces typing, and
+  SwiftUI sees the change and autosaves. It follows the text storage
+  (`didProcessEditing`), not the text-did-change notification, which undo
+  and redo don't send.
+- **`EditorStyle`** is how the text looks: font family (`nil` for the
+  system's monospaced font, which is also the fallback, logged, when a
+  family isn't installed), size, weight, slant, and text, background and
+  caret colors, all system colors. **`EditorAppearance`** holds the style in
+  use and is in the environment; replacing its style restyles every open
+  editor. It isn't kept in settings yet.
+
+## The spikes (`SCADEditor/Spike/`, Debug builds only)
+
+The spikes compile only in Debug builds (`#if DEBUG`), shown in the
+**Spikes** window, opened from the **Debug** menu (**`SpikesView`**).
 
 The **Editor spike** tab shows a file in a TextKit 2 `NSTextView`, colored
 through rendering attributes, the caret's bracket pair highlighted and fold
@@ -489,7 +525,7 @@ regions toggled from a list; each analysis is timed into a report
 text view for redisplay after recoloring, a diagnostic that relies on private
 views. Results: `Spikes/EditorNative.md`.
 
-## The render spike (`SCADEditor/Spike/`)
+### The render spike
 
 The **Render spike** tab: locate OpenSCAD, then render a chosen
 file (a single-file grant) or every `.scad` in a chosen folder (a folder
@@ -499,7 +535,7 @@ Results: `Spikes/RenderCLI.md`.
 
 ## Planned
 
-- **Document editing** — Tool: SwiftUI document APIs and the AppKit text system (TextKit 2). Leaves: `editor-document`, `first-launch-examples`.
+- **Document editing** — Tool: SwiftUI document APIs and the AppKit text system (TextKit 2). Leaves: `first-launch-examples`.
 - **Parsing, scope resolution and evaluation** — Tool: in-repo code, in the app target. Leaves: `evaluate-module-warnings`.
 - **Language features** (coloring, presentation mode, folding, pairing, completion) — Tool: in-repo code. Leaves: `incremental-reparse`, `syntax-coloring`, `teaching-presentation`, `folding-pairing`, `autofill`.
 - **Refactoring and scope warnings** — Tool: in-repo code. Leaves: `refactor-rename`, `scope-shadow-detect`, `refactor-extract`, `refactor-inline`, `refactor-cross-file`.

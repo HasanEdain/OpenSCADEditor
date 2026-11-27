@@ -1,3 +1,4 @@
+#if DEBUG
 import Foundation
 import Testing
 @testable import SCADEditor
@@ -30,3 +31,4 @@ struct RenderSpikeModelTests {
         #expect(RenderSpikeModel.seconds(.zero) == "0.000")
     }
 }
+#endif

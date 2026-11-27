@@ -1,3 +1,4 @@
+#if DEBUG
 import SwiftUI
 
 /// The `spike-render-cli` window: connects the spike's model to its controls.
@@ -19,3 +20,4 @@ struct RenderSpikeView: View {
 #Preview {
     RenderSpikeView()
 }
+#endif

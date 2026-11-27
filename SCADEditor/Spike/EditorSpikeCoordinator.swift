@@ -1,3 +1,4 @@
+#if DEBUG
 import AppKit
 import os
 
@@ -166,3 +167,4 @@ final class EditorSpikeCoordinator: NSObject, NSTextViewDelegate, NSTextContentM
         return NSTextRange(location: start, end: end)
     }
 }
+#endif

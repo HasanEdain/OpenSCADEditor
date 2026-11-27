@@ -1,3 +1,4 @@
+#if DEBUG
 import SwiftUI
 
 /// The render spike's buttons and its report, given the state to show and
@@ -62,3 +63,4 @@ struct RenderSpikeControls: View {
         openSCADPath: "/Applications/OpenSCAD.app", isBusy: false,
         locate: {}, renderFile: {}, renderFolder: {})
 }
+#endif
