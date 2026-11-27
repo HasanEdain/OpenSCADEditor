@@ -24,7 +24,11 @@ final class SourceTextCoordinator: NSObject, NSTextViewDelegate, NSTextStorageDe
         self.textView = textView
         textView.delegate = self
         textView.textStorage?.delegate = self
-        textView.addSubview(guideView)
+        if let sourceView = textView as? SourceNSTextView {
+            sourceView.overlay = guideView
+        } else {
+            textView.addSubview(guideView)
+        }
         textView.postsFrameChangedNotifications = true
         NotificationCenter.default.addObserver(self, selector: #selector(textViewResized(_:)),
                                                name: NSView.frameDidChangeNotification, object: textView)

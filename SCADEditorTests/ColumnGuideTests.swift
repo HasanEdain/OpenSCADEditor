@@ -46,6 +46,21 @@ struct ColumnGuideTests {
         #expect(coordinator.guideView.frame.height == textView.bounds.height)
     }
 
+    /// TextKit 2 adds the views it draws text in as it lays text out; the
+    /// wash stays above them, or text past the guide wouldn't be dimmed.
+    @Test func theWashStaysAboveTheTextAfterLayout() throws {
+        let textView = SourceNSTextView(usingTextLayoutManager: true)
+        textView.frame = NSRect(x: 0, y: 0, width: Self.viewWidth, height: Self.viewHeight)
+        let coordinator = SourceTextCoordinator(document: SCADDocument(text: String(repeating: "x = 1; ", count: 30)))
+        coordinator.attach(textView)
+        coordinator.update(revision: 0, style: .standard)
+        let layout = try #require(textView.textLayoutManager)
+        layout.ensureLayout(for: layout.documentRange)
+        textView.layoutSubtreeIfNeeded()
+        textView.addSubview(NSView())
+        #expect(textView.subviews.last === coordinator.guideView)
+    }
+
     @Test func clicksPassThroughToTheText() {
         let (_, coordinator) = editor()
         #expect(coordinator.guideView.hitTest(NSPoint(x: 1, y: 1)) == nil)
