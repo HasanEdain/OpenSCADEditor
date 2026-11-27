@@ -34,6 +34,11 @@ nonisolated struct ScopeResolver {
     /// runs when called, so it sees all of its `let`, itself included.
     var deferredBodies: [(body: SyntaxNode, scope: ScopeFrame)]?
     var references: [FileReference] = []
+    /// The file each `include` leads to, by its `<…>` token, spliced or refused.
+    var includeTargets: [FileRange: SourceFileID] = [:]
+    /// Each used file's own top-level functions and modules, by binding,
+    /// and the used file whose top-level scope defines them.
+    var usedDefinitions: [FileRange: SourceFileID] = [:]
     /// Every file's tree: the document's, and each one read.
     var trees: [SourceFileID: SyntaxTree] = [:]
     /// What each `<name>` from each file loaded as, so a file is read once.

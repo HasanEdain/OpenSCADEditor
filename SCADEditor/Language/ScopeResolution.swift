@@ -16,6 +16,11 @@ nonisolated struct ScopeResolution: Sendable {
     let references: [FileReference]
     /// The document's tree and every file read.
     let trees: [SourceFileID: SyntaxTree]
+    /// The file each `include` leads to, by its `<…>` token.
+    let includeTargets: [FileRange: SourceFileID]
+    /// Each used file's top-level functions and modules, by binding, and the
+    /// used file defining them: evaluation runs them in that file's scope.
+    let usedDefinitions: [FileRange: SourceFileID]
     /// Each binding by its location, so `binding(at:)` looks up.
     private let bindingsByLocation: [FileRange: Binding]
 
@@ -32,6 +37,8 @@ nonisolated struct ScopeResolution: Sendable {
         assignmentGroups = resolver.assignmentGroups
         references = resolver.references.uniqued()
         trees = resolver.trees
+        includeTargets = resolver.includeTargets
+        usedDefinitions = resolver.usedDefinitions
         bindingsByLocation = Dictionary(bindings.map { ($0.location, $0) }) { first, _ in first }
     }
 

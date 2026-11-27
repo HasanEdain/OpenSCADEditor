@@ -23,7 +23,7 @@ nonisolated extension Evaluator {
             guard case .binding(let range) = use.resolution else {
                 return try builtin(use.name, arguments, in: frame, at: node.range)
             }
-            guard let function = frame.function(for: range) else { return .undef }
+            guard let function = try function(for: range, in: frame) else { return .undef }
             return try invoke(function, arguments, from: frame, name: use.name, at: node.range)
         }
         let name = callee.kind == .name ? callee.significantTokens.first.map(text) : nil
@@ -46,19 +46,24 @@ nonisolated extension Evaluator {
         }
         callDepth += 1
         defer { callDepth -= 1 }
-        var frame = try bind(function.parameters, definedIn: function.frame, arguments, from: caller, at: range)
-        var calls = 1
-        while true {
-            guard let body = function.body else { return .undef }
-            switch try tail(body, in: frame, calling: function) {
-            case .value(let value):
-                return value
-            case .selfCall(let next, let argumentFrame, let callRange):
-                calls += 1
-                guard calls <= Self.maximumTailCalls else {
-                    throw EvaluationError(message: EvaluationError.recursion(name), range: callRange)
+        var frame = try bind(function.parameters, definedIn: function.frame, in: function.source, includes: [],
+                             arguments, from: caller, at: range)
+        // The body runs in its own file; a self-call's arguments are in it too.
+        return try inSource(function.source, includes: []) {
+            var calls = 1
+            while true {
+                guard let body = function.body else { return .undef }
+                switch try tail(body, in: frame, calling: function) {
+                case .value(let value):
+                    return value
+                case .selfCall(let next, let argumentFrame, let callRange):
+                    calls += 1
+                    guard calls <= Self.maximumTailCalls else {
+                        throw EvaluationError(message: EvaluationError.recursion(name), range: callRange)
+                    }
+                    frame = try bind(function.parameters, definedIn: function.frame, in: function.source, includes: [],
+                                     next, from: argumentFrame, at: callRange)
                 }
-                frame = try bind(function.parameters, definedIn: function.frame, next, from: argumentFrame, at: callRange)
             }
         }
     }
@@ -80,7 +85,7 @@ nonisolated extension Evaluator {
         case .call:
             if let function, let callee = node.nodes.first, callee.kind == .name,
                let token = callee.significantTokens.first, let use = use(at: token), use.namespace == .function,
-               case .binding(let range) = use.resolution, frame.function(for: range) == function {
+               case .binding(let range) = use.resolution, try self.function(for: range, in: frame) == function {
                 return .selfCall(arguments: node.nodes.first { $0.kind == .argumentList }, frame: frame, range: node.range)
             }
             return .value(try evaluate(node, in: frame))
@@ -91,15 +96,29 @@ nonisolated extension Evaluator {
 
     /// A frame for one call of a function or module: each parameter's value
     /// from its named argument, else its position's, else its default
-    /// (evaluated where it was defined), else `undef`; and the `$` variables
-    /// the call passes. Warns, at `range`, as OpenSCAD does about arguments
-    /// that set no parameter or one already set.
-    func bind(_ parameters: [SyntaxNode], definedIn definition: EvaluationFrame, _ list: SyntaxNode?,
+    /// (evaluated where it was defined, in `definitionSource`), else
+    /// `undef`; and the `$` variables the call passes. The arguments are
+    /// evaluated in the caller's file, where the call is. Warns, at `range`,
+    /// as OpenSCAD does about arguments that set no parameter or one already set.
+    func bind(_ parameters: [SyntaxNode], definedIn definition: EvaluationFrame, in definitionSource: SourceText,
+              includes definitionIncludes: [SourceFileID], _ list: SyntaxNode?,
               from caller: EvaluationFrame, invocation: ModuleInvocation? = nil,
               at range: SourceRange) throws -> EvaluationFrame {
         let (positional, named) = try arguments(list, in: caller)
-        warnAboutArguments(positional: positional.count, named: named.map(\.name),
-                           parameters: parameters.compactMap { $0.significantTokens.first.map(text) }, at: range)
+        let parameterNames = inSource(definitionSource, includes: definitionIncludes) {
+            parameters.compactMap { $0.significantTokens.first.map(text) }
+        }
+        warnAboutArguments(positional: positional.count, named: named.map(\.name), parameters: parameterNames, at: range)
+        return try inSource(definitionSource, includes: definitionIncludes) {
+            try parameterFrame(parameters, definedIn: definition, positional: positional, named: named,
+                               from: caller, invocation: invocation)
+        }
+    }
+
+    /// The parameters' frame, in the definition's file.
+    private func parameterFrame(_ parameters: [SyntaxNode], definedIn definition: EvaluationFrame,
+                                positional: [Value], named: [(name: String, value: Value)],
+                                from caller: EvaluationFrame, invocation: ModuleInvocation?) throws -> EvaluationFrame {
         let frame = EvaluationFrame(parent: definition, caller: caller, invocation: invocation)
         var parameterNames: Set<String> = []
         for (position, parameter) in parameters.enumerated() {

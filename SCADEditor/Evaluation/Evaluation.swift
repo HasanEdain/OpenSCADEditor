@@ -16,26 +16,32 @@ nonisolated struct Evaluation: Sendable {
     /// The error and warnings, on OpenSCAD's lines.
     let diagnostics: [Diagnostic]
 
-    /// Evaluates `tree`; nothing when it has a syntax error, since OpenSCAD
-    /// doesn't run such a file. `preview` is `$preview`.
-    static func run(_ tree: SyntaxTree, preview: Bool = true) async -> Evaluation {
+    /// Evaluates `tree`, with the files it uses and includes read through
+    /// `loader` (and used files' resolutions reused from `cache`); nothing
+    /// when it has a syntax error, since OpenSCAD doesn't run such a file.
+    /// `preview` is `$preview`.
+    static func run(_ tree: SyntaxTree, preview: Bool = true, loader: (any SourceLoader)? = nil,
+                    cache: UsedFileCache? = nil) async -> Evaluation {
         guard tree.diagnostics.isEmpty else { return Evaluation(diagnostics: []) }
         return await withCheckedContinuation { continuation in
             let thread = Thread {
-                continuation.resume(returning: evaluate(tree, preview: preview))
+                let resolution = ScopeResolution(tree, loader: loader, cache: cache)
+                continuation.resume(returning: evaluate(tree, resolution: resolution, preview: preview))
             }
             thread.stackSize = stackSize
             thread.start()
         }
     }
 
-    private static func evaluate(_ tree: SyntaxTree, preview: Bool) -> Evaluation {
-        let evaluator = Evaluator(tree, resolution: ScopeResolution(tree), preview: preview)
+    private static func evaluate(_ tree: SyntaxTree, resolution: ScopeResolution, preview: Bool) -> Evaluation {
+        let evaluator = Evaluator(tree, resolution: resolution, preview: preview)
         let error = evaluator.run()
         var diagnostics = evaluator.warnings
         if let error {
-            let line = tree.source.position(of: error.range.start)?.line ?? tree.source.lineCount
-            diagnostics.append(Diagnostic(message: error.message, file: tree.source.file, range: error.range, line: line))
+            let file = error.file ?? tree.source.file
+            let source = resolution.trees[file]?.source ?? tree.source
+            let line = source.position(of: error.range.start)?.line ?? source.lineCount
+            diagnostics.append(Diagnostic(message: error.message, file: file, range: error.range, line: line))
             // The message quotes the file's code, so only its line is public.
             logger.notice("Evaluation stopped on line \(line, privacy: .public)")
         }

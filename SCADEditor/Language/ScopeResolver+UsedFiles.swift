@@ -36,10 +36,15 @@ nonisolated extension ScopeResolver {
         var child = ScopeResolver(source: tree.source, loader: loader, cache: cache)
         child.resolving = resolving
         let root = child.resolveFile(tree)
+        var definitions = child.usedDefinitions
+        for location in Array(root.functions.values) + Array(root.modules.values) {
+            definitions[location] = tree.source.file
+        }
         let used = UsedFileResolution(
             file: tree.source.file, functions: root.functions, modules: root.modules,
             bindings: child.bindings, uses: child.uses, assignmentGroups: child.assignmentGroups,
-            parameters: child.parameters, references: child.references, trees: child.trees,
+            parameters: child.parameters, references: child.references,
+            includeTargets: child.includeTargets, usedDefinitions: definitions, trees: child.trees,
             loads: child.loadOutcomes)
         if child.isComplete {
             cache?.store(used)
@@ -61,6 +66,8 @@ nonisolated extension ScopeResolver {
         bindings += used.bindings
         uses += used.uses
         references += used.references
+        includeTargets.merge(used.includeTargets) { existing, _ in existing }
+        usedDefinitions.merge(used.usedDefinitions) { existing, _ in existing }
         assignmentGroups.merge(used.assignmentGroups) { existing, _ in existing }
         parameters.merge(used.parameters) { existing, _ in existing }
         trees.merge(used.trees) { existing, _ in existing }

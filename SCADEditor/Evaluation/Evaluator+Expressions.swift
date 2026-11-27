@@ -94,14 +94,14 @@ nonisolated extension Evaluator {
     }
 
     /// `value[index]`: a vector's element, a string's character or a range's
-    /// value, at the index's integer part; `undef` outside.
+    /// part (begin, step, end), at the index's integer part; `undef` outside.
     static func index(_ value: Value, _ index: Value) -> Value {
         guard let number = index.number, let position = Value.integer(number),
               let offset = Int(exactly: position) else { return .undef }
         switch value {
         case .vector(let elements): return elements[safe: offset] ?? .undef
         case .string(let text): return Array(text.unicodeScalars)[safe: offset].map { .string(String($0)) } ?? .undef
-        case .range(let range): return range.value(at: offset).map(Value.number) ?? .undef
+        case .range(let range): return range.parts[safe: offset].map(Value.number) ?? .undef
         default: return .undef
         }
     }

@@ -4,10 +4,14 @@ import Foundation
 /// they do here is evaluate, check asserts and call modules.
 nonisolated extension Evaluator {
 
-    /// A scope: its definitions and assignments, then each statement in order.
-    func runScope(_ statements: [SyntaxNode], in frame: EvaluationFrame) throws {
+    /// A scope: its definitions and assignments, then each statement in
+    /// order, bare blocks opened up and included files spliced in.
+    func runScope(_ nodes: [SyntaxNode], in frame: EvaluationFrame) throws {
+        let statements = expanded(nodes)
         try enter(statements, in: frame)
-        for statement in statements { try run(statement, in: frame) }
+        for statement in statements {
+            try inSource(statement) { try run(statement.node, in: frame) }
+        }
     }
 
     func run(_ statement: SyntaxNode, in frame: EvaluationFrame) throws {
@@ -46,11 +50,14 @@ nonisolated extension Evaluator {
     }
 
     /// What follows a call, `for`, `if`, `let`, `assert` or `echo`: a block
-    /// is a new scope; a single statement runs where it is.
+    /// is a new scope; an `include` is spliced in where it is; a single
+    /// statement runs where it is.
     func runChild(_ child: SyntaxNode?, in frame: EvaluationFrame) throws {
         guard let child else { return }
         if child.kind == .block {
-            try runScope(ScopeResolver.statements(in: child.nodes), in: EvaluationFrame(parent: frame))
+            try runScope(child.nodes, in: EvaluationFrame(parent: frame))
+        } else if child.kind == .includeStatement {
+            try runScope([child], in: frame)
         } else {
             try run(child, in: frame)
         }

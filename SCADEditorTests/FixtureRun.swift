@@ -17,7 +17,7 @@ enum FixtureRun {
                     sourceLocation: SourceLocation = #_sourceLocation) async throws -> Fixture {
         let fixture = try Fixture(path)
         #expect(fixture.tree.isLossless, "\(path) doesn't reprint exactly", sourceLocation: sourceLocation)
-        let evaluation = await Evaluation.run(fixture.tree)
+        let evaluation = await Evaluation.run(fixture.tree, loader: Fixture.loader)
         checkErrors(fixture, evaluation, sourceLocation: sourceLocation)
         checkWarnings(fixture, evaluation, sourceLocation: sourceLocation)
         for expectation in expectations {

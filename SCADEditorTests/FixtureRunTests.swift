@@ -5,20 +5,9 @@ import Testing
 @Suite("Fixture run — every fixture through the shared method")
 struct FixtureRunTests {
 
-    /// Fixtures whose asserts need a library the evaluator doesn't read yet
-    /// (`evaluate-libraries`). A known issue, so each shows as unfinished,
-    /// and fails loudly once it starts passing.
-    static let awaitingLibraries: Set<String> = ["Language/UseInclude/Use.scad", "Language/UseInclude/Include.scad"]
-
     @Test(arguments: Fixture.allPaths)
     func everyFixtureRuns(_ path: String) async throws {
-        guard Self.awaitingLibraries.contains(path) else {
-            try await FixtureRun.run(path)
-            return
-        }
-        try await withKnownIssue("its library is read by evaluate-libraries") {
-            try await FixtureRun.run(path)
-        }
+        try await FixtureRun.run(path)
     }
 
     @Test func findsEveryFixture() {

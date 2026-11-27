@@ -8,7 +8,7 @@ nonisolated extension Evaluator {
         guard let callee = call.significantTokens.first, let use = use(at: callee) else { return }
         let arguments = call.nodes.first { $0.kind == .argumentList }
         let child = child(of: call)
-        if case .binding(let range) = use.resolution, let module = frame.module(for: range) {
+        if case .binding(let range) = use.resolution, let module = try module(for: range, in: frame) {
             try invoke(module, named: use.name, arguments, child: child, from: frame, at: call.range)
         } else if use.name == BuiltinNames.childrenModule {
             try runChildren(arguments, in: frame, at: call.range)
@@ -41,13 +41,13 @@ nonisolated extension Evaluator {
             callDepth -= 1
             moduleStack.removeLast()
         }
-        let statements = child.map { $0.kind == .block ? ScopeResolver.statements(in: $0.nodes) : [$0] } ?? []
+        let statements = child.map { expanded($0.kind == .block ? $0.nodes : [$0]) } ?? []
         let invocation = ModuleInvocation(name: name, statements: statements, callSite: caller)
-        let frame = try bind(module.parameters, definedIn: module.frame, arguments, from: caller,
-                             invocation: invocation, at: range)
+        let frame = try bind(module.parameters, definedIn: module.frame, in: module.source, includes: module.includes,
+                             arguments, from: caller, invocation: invocation, at: range)
         frame.setSpecial(.number(Double(invocation.instantiations.count)), name: BuiltinNames.childrenVariable)
         frame.setSpecial(.number(Double(moduleStack.count)), name: BuiltinNames.parentModulesVariable)
-        try runChild(module.body, in: frame)
+        try inSource(module.source, includes: module.includes) { try runChild(module.body, in: frame) }
     }
 
     /// `children()`, `children(i)`, `children([i, j])`, `children([a : b])`:
@@ -77,7 +77,7 @@ nonisolated extension Evaluator {
                 warn("Children index (\(index)) out of bounds (\(children.count) children)", at: range)
                 continue
             }
-            try run(statement, in: scope)
+            try inSource(statement) { try run(statement.node, in: scope) }
         }
     }
 }

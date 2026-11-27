@@ -5,16 +5,18 @@ import Foundation
 /// in, which they run in.
 nonisolated struct ModuleInvocation {
     let name: String
-    /// The child statements, bare blocks opened up, assignments and `*`
-    /// statements included: the assignments run with whichever children run.
-    let statements: [SyntaxNode]
+    /// The child statements, bare blocks opened up and includes spliced in,
+    /// assignments and `*` statements included: the assignments run with
+    /// whichever children run.
+    let statements: [ScopedStatement]
     let callSite: EvaluationFrame
 
     /// The children `children()` and `$children` count: every statement
     /// that instantiates something, so not an assignment, an empty
     /// statement, or one disabled with `*`.
-    var instantiations: [SyntaxNode] {
-        statements.filter { statement in
+    var instantiations: [ScopedStatement] {
+        statements.filter { scoped in
+            let statement = scoped.node
             switch statement.kind {
             case .assignment, .emptyStatement, .functionDefinition, .moduleDefinition,
                  .useStatement, .includeStatement, .error:

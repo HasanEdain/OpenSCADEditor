@@ -20,10 +20,21 @@ nonisolated final class Evaluator {
     /// OpenSCAD's limit on a C-style `for`'s iterations.
     static let maximumLoopCount = 1_000_000
 
-    let source: SourceText
+    /// The file whose code is running, and the files included around it
+    /// (`inSource`).
+    var source: SourceText
+    var includes: [SourceFileID] = []
     let preview: Bool
     let root = EvaluationFrame(parent: nil)
     private let tree: SyntaxTree
+    /// Every file's tree, the files `include`s lead to, and the used file
+    /// defining each used function and module, from scope resolution.
+    let trees: [SourceFileID: SyntaxTree]
+    let includeTargets: [FileRange: SourceFileID]
+    let usedDefinitions: [FileRange: SourceFileID]
+    /// Each used file's top-level frame, made when one of its functions or
+    /// modules is first looked up.
+    var usedFrames: [SourceFileID: EvaluationFrame] = [:]
     private let uses: [FileRange: NameUse]
     /// For each name's first assignment in a scope, its last, whose value wins.
     private let winners: [FileRange: FileRange]
@@ -37,6 +48,9 @@ nonisolated final class Evaluator {
         self.tree = tree
         source = tree.source
         self.preview = preview
+        trees = resolution.trees
+        includeTargets = resolution.includeTargets
+        usedDefinitions = resolution.usedDefinitions
         uses = Dictionary(resolution.uses.map { ($0.location, $0) }, uniquingKeysWith: { first, _ in first })
         var winners: [FileRange: FileRange] = [:]
         for (winner, group) in resolution.assignmentGroups {
@@ -47,9 +61,8 @@ nonisolated final class Evaluator {
 
     /// Runs the file; the error that stopped it, if one did.
     func run() -> EvaluationError? {
-        let statements = ScopeResolver.statements(in: tree.root.nodes)
         do {
-            try runScope(statements, in: root)
+            try runScope(tree.root.nodes, in: root)
             return nil
         } catch let error as EvaluationError {
             return error
@@ -58,29 +71,36 @@ nonisolated final class Evaluator {
         }
     }
 
-    /// Defines a scope's functions and modules, then evaluates its assignments.
-    func enter(_ statements: [SyntaxNode], in frame: EvaluationFrame) throws {
-        var assignments: [FileRange: SyntaxNode] = [:]
+    /// Defines a scope's functions and modules, then evaluates its
+    /// assignments, each in the file it was written in.
+    func enter(_ statements: [ScopedStatement], in frame: EvaluationFrame) throws {
+        var assignments: [FileRange: ScopedStatement] = [:]
         for statement in statements {
-            let tokens = statement.significantTokens
-            switch statement.kind {
-            case .functionDefinition:
-                guard let name = tokens[safe: 1], name.kind == .identifier else { continue }
-                frame.define(FunctionValue(node: statement, frame: frame, source: source), for: at(name))
-            case .moduleDefinition:
-                guard let name = tokens[safe: 1], name.kind == .identifier else { continue }
-                frame.define(ModuleValue(node: statement, frame: frame), for: at(name))
-            case .assignment:
-                if let name = tokens.first { assignments[at(name)] = statement }
-            default:
-                break
+            try inSource(statement) {
+                let tokens = statement.node.significantTokens
+                switch statement.node.kind {
+                case .functionDefinition:
+                    guard let name = tokens[safe: 1], name.kind == .identifier else { return }
+                    frame.define(FunctionValue(node: statement.node, frame: frame, source: source), for: at(name))
+                case .moduleDefinition:
+                    guard let name = tokens[safe: 1], name.kind == .identifier else { return }
+                    let module = ModuleValue(node: statement.node, frame: frame, source: source, includes: includes)
+                    frame.define(module, for: at(name))
+                case .assignment:
+                    if let name = tokens.first { assignments[at(name)] = statement }
+                default:
+                    break
+                }
             }
         }
-        for statement in statements where statement.kind == .assignment {
-            guard let name = statement.significantTokens.first, let winner = winners[at(name)],
-                  let assignment = assignments[winner] else { continue }
-            let value = try assignment.nodes.first.map { try evaluate($0, in: frame) } ?? .undef
-            frame.set(value, for: winner, name: text(name))
+        for statement in statements where statement.node.kind == .assignment {
+            guard let first = try inSource(statement, { statement.node.significantTokens.first.map(at) }),
+                  let winner = winners[first], let assignment = assignments[winner] else { continue }
+            try inSource(assignment) {
+                guard let name = assignment.node.significantTokens.first else { return }
+                let value = try assignment.node.nodes.first.map { try evaluate($0, in: frame) } ?? .undef
+                frame.set(value, for: winner, name: text(name))
+            }
         }
     }
 

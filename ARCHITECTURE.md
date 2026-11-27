@@ -245,10 +245,11 @@ hosted in it. Engineering rules that bind future code are in
 
 ## Evaluation (`SCADEditor/Evaluation/`)
 
-- **`Evaluation.run(_:preview:)`** evaluates a tree, as OpenSCAD 2026.10.31
-  does (each rule checked by running it), on its own thread with a 1 GiB
-  stack, and returns its **`Diagnostic`**s: the error that stopped it, since
-  OpenSCAD stops at its first, and warnings. A file with a syntax error isn't
+- **`Evaluation.run(_:preview:loader:cache:)`** evaluates a tree, as
+  OpenSCAD 2026.10.31 does (each rule checked by running it), on its own
+  thread with a 1 GiB stack, after resolving it with the files it uses and
+  includes, and returns its **`Diagnostic`**s: the error that stopped it,
+  since OpenSCAD stops at its first, and warnings, each naming its file. A file with a syntax error isn't
   evaluated. `preview` is `$preview`: true for a preview or `.csg` export,
   false for a render.
 - **`Evaluator`** runs each scope as OpenSCAD does: its functions defined,
@@ -258,7 +259,18 @@ hosted in it. Engineering rules that bind future code are in
   a use's binding range keys its value in an **`EvaluationFrame`**, a
   reference type holding one running scope (lexical parent, and for a call
   its caller, which `$` lookups follow). **`FunctionValue`** is a function
-  definition or literal with the frame it was defined in.
+  definition or literal with the frame it was defined in, **`ModuleValue`**
+  a module's, each with its file.
+- **Across files** (`Evaluator+Files`), following scope resolution: code
+  runs in the file it was written in (`inSource` switches the current file,
+  and marks an error leaving it as that file's). A statement list is
+  expanded into **`ScopedStatement`**s, an `include` spliced from the file
+  resolution recorded for it (`includeTargets`), refused as resolution
+  refuses it. A call's arguments are evaluated in the caller's file, its
+  parameters, defaults and body in the callee's. A function or module a
+  `use` brings in is looked up in its used file's own top-level frame
+  (`usedDefinitions`), made the first time with the file's definitions and
+  assignments; none of a used file's statements run, so its `echo` doesn't.
 - **Statements** run without geometry (`Evaluator+Statements`,
   `Evaluator+Modules`): `for`, `if`/`else`, `let`, `assert` and `echo` run
   their children; a block child is a new scope; a statement under `*` doesn't
@@ -278,7 +290,9 @@ hosted in it. Engineering rules that bind future code are in
   15,000).
 - **`Value`**: `undef`, bool, number (`Double`), string, vector,
   **`RangeValue`** and function; objects are later work. Truth: `undef`,
-  `false`, 0, `""` and `[]` are false, `nan` true.
+  `false`, 0, `""` and `[]` are false, `nan` true. Indexing a range gives
+  its parts, not its values: `[1:2:5][1]` is the step, 2 (BOSL2's
+  `is_range` relies on it).
   - **Operators** (`Value+Operators`, `Value+Multiply`): anything on types
     an operator doesn't take is `undef`. `+`/`-` on vectors go element by
     element to the shorter; `*` between vectors is a dot product, vector by
@@ -370,8 +384,7 @@ hosted in it. Engineering rules that bind future code are in
   **`Fixture.loader`**, which finds a file beside the fixture only; only the
   fixture's own messages are compared. A later leaf adds geometry against
   `Golden/` (`preview-evaluate`).
-  The `Use` and `Include` fixtures run as known issues until
-  `evaluate-libraries` reads their library.
+  Each fixture's library files are read through `Fixture.loader`.
 - **The library parse check** (`LibraryParseTests`) parses every `.scad`
   file of BOSL2, BOSL, NopSCADlib and MCAD and requires no syntax error.
   **`PinnedLibrary`** reads the pins in `Tools/libraries.txt` (name,
@@ -384,7 +397,8 @@ hosted in it. Engineering rules that bind future code are in
   the first 10 errors by file and line.
 - **The library benchmark** (`LibraryBenchmarkTests`) resolves a document
   including BOSL2's `std.scad` (33 files, 58,731 lines) through the fetched
-  libraries, requires no warnings, and prints how long resolving took
+  libraries, requires no warnings, evaluates a BOSL2 model
+  (`cuboid(10, rounding = 1)`) requiring no messages, and prints how long resolving took
   with the caches cold and then warm, and finding the warnings. It is
   skipped, as the parse check is, when the libraries aren't fetched.
   Release, 2026-11-26: resolving 358 ms cold, 85 ms warm; warnings 22 ms.
@@ -486,7 +500,7 @@ Results: `Spikes/RenderCLI.md`.
 ## Planned
 
 - **Document editing** — Tool: SwiftUI document APIs and the AppKit text system (TextKit 2). Leaves: `editor-document`, `first-launch-examples`.
-- **Parsing, scope resolution and evaluation** — Tool: in-repo code, in the app target. Leaves: `evaluate-libraries`, `evaluate-module-warnings`.
+- **Parsing, scope resolution and evaluation** — Tool: in-repo code, in the app target. Leaves: `evaluate-module-warnings`.
 - **Language features** (coloring, presentation mode, folding, pairing, completion) — Tool: in-repo code. Leaves: `incremental-reparse`, `syntax-coloring`, `teaching-presentation`, `folding-pairing`, `autofill`.
 - **Refactoring and scope warnings** — Tool: in-repo code. Leaves: `refactor-rename`, `scope-shadow-detect`, `refactor-extract`, `refactor-inline`, `refactor-cross-file`.
 - **Rendering** — Tool: OpenSCAD, the user's own install, through its command-line tool. Leaves: `openscad-locate`, `confirm-app-review-openscad`, `render-pipeline`.

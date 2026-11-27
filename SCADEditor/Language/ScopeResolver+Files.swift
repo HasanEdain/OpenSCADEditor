@@ -8,13 +8,6 @@ import Foundation
 /// the text wouldn't be a statement list (`if (c) include <x>`).
 nonisolated extension ScopeResolver {
 
-    /// One statement to resolve, in the file it was written in.
-    struct Statement {
-        let node: SyntaxNode
-        let source: SourceText
-        let includes: [SourceFileID]
-    }
-
     enum Loaded {
         case file(LoadedFile)
         case unavailable(FileReference.Status)
@@ -33,15 +26,17 @@ nonisolated extension ScopeResolver {
     /// `include` replaced by its file's statements. A file already being
     /// included around the `include` is refused, so a file including itself
     /// is included once more, then not.
-    mutating func expanded(_ nodes: [SyntaxNode]) -> [Statement] {
-        var statements: [Statement] = []
+    mutating func expanded(_ nodes: [SyntaxNode]) -> [ScopedStatement] {
+        var statements: [ScopedStatement] = []
         for node in nodes {
             switch node.kind {
             case .block:
                 statements += expanded(node.nodes)
             case .includeStatement:
                 guard let (name, token) = importName(node) else { continue }
-                switch load(name) {
+                let loadedFile = load(name)
+                if case .file(let loaded) = loadedFile { includeTargets[at(token)] = loaded.tree.source.file }
+                switch loadedFile {
                 case .file(let loaded) where includes.contains(loaded.tree.source.file):
                     record(.include, name, token, .refused)
                 case .file(let loaded):
@@ -55,7 +50,7 @@ nonisolated extension ScopeResolver {
                     record(.include, name, token, status)
                 }
             default:
-                statements.append(Statement(node: node, source: source, includes: includes))
+                statements.append(ScopedStatement(node: node, source: source, includes: includes))
             }
         }
         return statements

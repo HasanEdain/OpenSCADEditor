@@ -1,12 +1,14 @@
 import Foundation
 
 /// A module definition and the frame it was defined in, which its body and
-/// defaults see.
+/// defaults see, with the file it is in and the files included around it.
 nonisolated struct ModuleValue {
 
     /// A `moduleDefinition` node.
     let node: SyntaxNode
     let frame: EvaluationFrame
+    let source: SourceText
+    let includes: [SourceFileID]
 
     /// The parameter nodes, in order.
     var parameters: [SyntaxNode] {

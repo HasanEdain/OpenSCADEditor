@@ -30,8 +30,7 @@ nonisolated struct RangeValue: Equatable {
         return (0 ..< count).map { begin + Double($0) * step }
     }
 
-    /// The value at `index`, or `nil` outside the range.
-    func value(at index: Int) -> Double? {
-        index >= 0 && index < count ? begin + Double(index) * step : nil
-    }
+    /// What indexing the range gives: OpenSCAD 2026.10.31 indexes its parts,
+    /// not its values, so `[1:2:5][1]` is the step, 2.
+    var parts: [Double] { [begin, step, end] }
 }
