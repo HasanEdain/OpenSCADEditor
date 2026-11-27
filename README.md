@@ -36,6 +36,11 @@ SCADEditor opens and saves your `.scad` files exactly as they are, nothing
 added. OpenSCAD stays the app your `.scad` files open in; choose SCADEditor
 from **Open With**, or open files from SCADEditor itself.
 
+A column guide marks where lines should end (80 characters unless you change
+it in Settings); code past it is dimmed, so you can see what would have to
+move. Long lines wrap at the window's edge on screen only: SCADEditor never
+adds a character you didn't type.
+
 Full rendering uses OpenSCAD 2026.10.31, installed separately. The first time
 you press Render, SCADEditor asks where OpenSCAD is installed, or links you to
 where to download it.

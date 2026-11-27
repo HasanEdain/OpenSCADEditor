@@ -19,6 +19,10 @@ import SwiftUI
             #endif
         }
 
+        Settings {
+            EditorSettingsView()
+        }
+
         #if DEBUG
         Window("Spikes", id: SpikesView.windowID) {
             SpikesView()

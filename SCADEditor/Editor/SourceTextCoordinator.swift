@@ -13,6 +13,8 @@ final class SourceTextCoordinator: NSObject, NSTextViewDelegate, NSTextStorageDe
     private(set) weak var textView: NSTextView?
     private var shownRevision: Int?
     private var appliedStyle: EditorStyle?
+    private var guideColumn = ColumnGuide.defaultColumn
+    let guideView = ColumnGuideView()
 
     init(document: SCADDocument) {
         self.document = document
@@ -22,12 +24,16 @@ final class SourceTextCoordinator: NSObject, NSTextViewDelegate, NSTextStorageDe
         self.textView = textView
         textView.delegate = self
         textView.textStorage?.delegate = self
+        textView.addSubview(guideView)
+        textView.postsFrameChangedNotifications = true
+        NotificationCenter.default.addObserver(self, selector: #selector(textViewResized(_:)),
+                                               name: NSView.frameDidChangeNotification, object: textView)
     }
 
     /// Shows the document's text when it was replaced from outside (not by
-    /// undo: setting the text directly registers nothing), and the style
-    /// when it changed.
-    func update(revision: Int, style: EditorStyle) {
+    /// undo: setting the text directly registers nothing), and the style and
+    /// column guide when they changed.
+    func update(revision: Int, style: EditorStyle, guideColumn: Int = ColumnGuide.defaultColumn) {
         guard let textView else { return }
         if revision != shownRevision {
             shownRevision = revision
@@ -37,6 +43,24 @@ final class SourceTextCoordinator: NSObject, NSTextViewDelegate, NSTextStorageDe
             appliedStyle = style
             apply(style, to: textView)
         }
+        if guideColumn != self.guideColumn {
+            self.guideColumn = guideColumn
+        }
+        placeGuide()
+    }
+
+    /// Lays the guide over the text from its column to the right edge, the
+    /// full height of the text.
+    func placeGuide() {
+        guard let textView, let font = textView.font else { return }
+        let x = ColumnGuide.x(column: guideColumn, font: font, textOriginX: textView.textContainerOrigin.x,
+                              padding: textView.textContainer?.lineFragmentPadding ?? 0)
+        let frame = NSRect(x: x, y: 0, width: max(0, textView.bounds.width - x), height: textView.bounds.height)
+        if guideView.frame != frame { guideView.frame = frame }
+    }
+
+    @objc private func textViewResized(_ notification: Notification) {
+        placeGuide()
     }
 
     private func apply(_ style: EditorStyle, to textView: NSTextView) {
@@ -46,6 +70,7 @@ final class SourceTextCoordinator: NSObject, NSTextViewDelegate, NSTextStorageDe
         textView.backgroundColor = style.backgroundColor
         textView.insertionPointColor = style.insertionPointColor
         textView.typingAttributes = [.font: font, .foregroundColor: style.textColor]
+        guideView.backgroundColor = style.backgroundColor
     }
 
     // MARK: NSTextViewDelegate

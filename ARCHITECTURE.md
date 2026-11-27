@@ -522,6 +522,15 @@ hosted in it. Engineering rules that bind future code are in
   window analyses with: one `FileSourceLoader` (and its parse cache) and one
   `UsedFileCache`, searching `OPENSCADPATH` and the user library; OpenSCAD's
   own libraries join once `openscad-locate` knows where it is.
+- **The column guide** (**`ColumnGuide`**): a preference under
+  `editor.columnGuide.v1` (default 80; Settings, **`EditorSettingsView`**,
+  offers 20–240), read live through `@AppStorage`. **`ColumnGuideView`**, a
+  subview of the text view placed by the coordinator from the guide's x to
+  the right edge, the text's full height, draws a line at the guide and a
+  wash of the background color (`ColumnGuide.dimming`) past it, so whatever
+  lies there reads dimmed, coloring or markers included; it lets clicks
+  through. The x is the guide's column in digit widths, which is exact for a
+  monospaced font. The text soft-wraps at the view's edge.
 - **`EditorStyle`** is how the text looks: font family (`nil` for the
   system's monospaced font, which is also the fallback, logged, when a
   family isn't installed), size, weight, slant, and text, background and

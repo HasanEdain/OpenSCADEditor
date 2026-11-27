@@ -2,12 +2,14 @@ import AppKit
 import SwiftUI
 
 /// A document's text in a native TextKit 2 text view: plain text, styled by
-/// the environment's `EditorAppearance`, undoing through the document's
+/// the environment's `EditorAppearance`, soft-wrapped at the view's edge,
+/// with the column guide from Settings, undoing through the document's
 /// undo manager (`SourceTextCoordinator`).
 struct SourceTextView: NSViewRepresentable {
 
     let document: SCADDocument
     @Environment(EditorAppearance.self) private var appearance
+    @AppStorage(ColumnGuide.storageKey) private var guideColumn = ColumnGuide.defaultColumn
 
     func makeCoordinator() -> SourceTextCoordinator {
         SourceTextCoordinator(document: document)
@@ -33,7 +35,7 @@ struct SourceTextView: NSViewRepresentable {
 
     func updateNSView(_ scrollView: NSScrollView, context: Context) {
         context.coordinator.undoManager = context.environment.undoManager
-        context.coordinator.update(revision: document.revision, style: appearance.style)
+        context.coordinator.update(revision: document.revision, style: appearance.style, guideColumn: guideColumn)
     }
 }
 
