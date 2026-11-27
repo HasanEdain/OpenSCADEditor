@@ -71,6 +71,10 @@
   the owner's 466 models a third of references climb to a parent folder, so a
   grant of the document's own folder covers only half, while one grant of the
   project's folder covers it (`decide-file-access`).
+- **The editor never inserts a character the user didn't type.** Wrapping
+  is soft (display only), and no feature reflows, hard-wraps or pads the
+  text to fit a column. **Why:** in a code editor a character the user
+  didn't type can change what the model renders.
 - **Settings live in the app's key-value storage, never in a `.scad`
   file.** **Why:** files stay plain OpenSCAD, with nothing in them that
   only this editor understands.
