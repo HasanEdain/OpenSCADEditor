@@ -10,8 +10,12 @@ enum ColumnGuide {
     static let defaultColumn = 80
     /// The columns Settings offers.
     static let columns = 20 ... 240
-    /// How much the wash past the guide hides what is under it.
-    static let dimming: CGFloat = 0.35
+    /// The wash past the guide: a light red for now, clearly visible, until
+    /// `column-guide-tuning` settles its color and strength against the
+    /// coloring around it.
+    static let washColor = NSColor.systemRed
+    /// How strongly the wash covers what is under it.
+    static let washStrength: CGFloat = 0.25
 
     /// The guide's x in the text view: the text's origin, the line
     /// fragment's padding, and `column` widths of a digit, the width every

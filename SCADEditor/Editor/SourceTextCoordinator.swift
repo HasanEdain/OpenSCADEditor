@@ -74,7 +74,6 @@ final class SourceTextCoordinator: NSObject, NSTextViewDelegate, NSTextStorageDe
         textView.backgroundColor = style.backgroundColor
         textView.insertionPointColor = style.insertionPointColor
         textView.typingAttributes = [.font: font, .foregroundColor: style.textColor]
-        guideView.backgroundColor = style.backgroundColor
     }
 
     // MARK: NSTextViewDelegate

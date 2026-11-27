@@ -37,7 +37,7 @@ added. OpenSCAD stays the app your `.scad` files open in; choose SCADEditor
 from **Open With**, or open files from SCADEditor itself.
 
 A column guide marks where lines should end (80 characters unless you change
-it in Settings); code past it is dimmed, so you can see what would have to
+it in Settings); code past it is tinted, so you can see what would have to
 move. Long lines wrap at the window's edge on screen only: SCADEditor never
 adds a character you didn't type.
 

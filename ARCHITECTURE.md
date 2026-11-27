@@ -528,8 +528,10 @@ hosted in it. Engineering rules that bind future code are in
   subview of the text view (**`SourceNSTextView`**, which keeps it above the
   views TextKit 2 adds to draw text in), placed by the coordinator from the guide's x to
   the right edge, the text's full height, draws a line at the guide and a
-  wash of the background color (`ColumnGuide.dimming`) past it, so whatever
-  lies there reads dimmed, coloring or markers included; it lets clicks
+  light red wash (`ColumnGuide.washColor`, `washStrength`) past it, so
+  whatever lies there stands out, coloring or markers included (a dimming
+  wash of the background was measured at 74% text brightness, too weak to
+  see; `column-guide-tuning` settles it); it lets clicks
   through. The x is the guide's column in digit widths, which is exact for a
   monospaced font. The text soft-wraps at the view's edge.
 - **`EditorStyle`** is how the text looks: font family (`nil` for the
