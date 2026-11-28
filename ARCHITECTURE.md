@@ -649,6 +649,14 @@ hosted in it. Engineering rules that bind future code are in
   comment with a line between its opening and closing lines, one
   **`FoldSpan`** per opening line, the one hiding most: the opening line's
   start, the hidden lines, the closing line's end, the hidden line count.
+  Statements spanning lines fold too (`fold-statements`):
+  **`MultilineStatements`** finds them in the analysis's tree (every
+  statement kind but blocks, `use`, `include` and `;`), and the live tokens
+  carry them (`LiveTokens.statements`), moved by edits that miss them and
+  dropped by one that touches them, until the next analysis. A statement
+  fold hides every line after its first, its last included unless code
+  follows it there; `gears.scad` then has 1,144 spans (687 from brackets
+  alone), Fold All 15 ms, a scroll step 5 ms.
   A closing line holding only its closer (and `;` or `,`) is hidden too,
   and its text goes in the badge (`let( ⋯ 5 lines )`); one shared with
   other code (`} else {`) stays shown. Lines come from `SourceText`'s own

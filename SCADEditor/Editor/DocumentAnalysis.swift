@@ -12,6 +12,8 @@ nonisolated struct DocumentAnalysis: Sendable {
     let highlights: SyntaxHighlights
     let pairs: BracketPairs
     let folds: [FoldRegion]
+    /// The statements spanning lines, which fold (`MultilineStatements`).
+    let statements: [SourceRange]
 
     /// The parser's, scope resolution's and the string escapes' messages.
     var diagnostics: [Diagnostic] { tree.diagnostics + resolution.warnings() + tree.escapeWarnings }
@@ -27,5 +29,6 @@ nonisolated struct DocumentAnalysis: Sendable {
         highlights = SyntaxHighlights(tree, resolution: resolution)
         pairs = BracketPairs(tree)
         folds = FoldRegions.regions(in: tree, pairs: pairs)
+        statements = MultilineStatements.ranges(in: tree)
     }
 }

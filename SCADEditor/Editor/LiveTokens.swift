@@ -22,19 +22,26 @@ nonisolated struct LiveTokens: Sendable {
     let names: [HighlightStyle?]
     /// The analysis's bracket pairs, while the text is the one it analysed.
     let pairs: BracketPairs?
+    /// The statements spanning lines, as the latest analysis found them:
+    /// kept and moved through edits that miss them, dropped by one that
+    /// touches them, until the next analysis (`named(by:)`).
+    let statements: [SourceRange]
 
     init(_ source: SourceText) {
         self.source = source
         tokens = Lexer.tokens(in: source)
         names = Array(repeating: nil, count: tokens.count)
         pairs = nil
+        statements = []
     }
 
-    init(source: SourceText, tokens: [Token], names: [HighlightStyle?], pairs: BracketPairs?) {
+    init(source: SourceText, tokens: [Token], names: [HighlightStyle?], pairs: BracketPairs?,
+         statements: [SourceRange] = []) {
         self.source = source
         self.tokens = tokens
         self.names = names
         self.pairs = pairs
+        self.statements = statements
     }
 
     /// The style `tokens[index]` is shown in: its kind's, or its name's.
@@ -47,7 +54,9 @@ nonisolated struct LiveTokens: Sendable {
     /// those after it kept and moved, and only those between lexed again.
     func updated(to new: SourceText) -> LiveTokens {
         let edit = TextEdit(from: source.bytes, to: new.bytes)
-        guard edit.changes else { return LiveTokens(source: new, tokens: tokens, names: names, pairs: pairs) }
+        guard edit.changes else {
+            return LiveTokens(source: new, tokens: tokens, names: names, pairs: pairs, statements: statements)
+        }
         let restart = tokenIndex(holding: max(0, edit.start - Self.lookBehind))
         let resumeAt = tokens[safe: restart]?.range.start.utf8 ?? 0
         var resync: Int?
@@ -62,7 +71,18 @@ nonisolated struct LiveTokens: Sendable {
         // Pairs are the analysis's offsets: an edit leaves them stale.
         return LiveTokens(source: new, tokens: Array(tokens[..<restart]) + lexed + kept,
                           names: Array(names[..<restart]) + Array(repeating: nil, count: lexed.count) + keptNames,
-                          pairs: nil)
+                          pairs: nil, statements: Self.moved(statements, by: edit))
+    }
+
+    /// The statements an edit misses, those after it moved; one it touches
+    /// is dropped until the next analysis finds it again.
+    static func moved(_ statements: [SourceRange], by edit: TextEdit) -> [SourceRange] {
+        statements.compactMap { range in
+            if range.end.utf8 <= edit.start { return range }
+            guard range.start.utf8 >= edit.oldEnd else { return nil }
+            return SourceRange(start: SourceOffset(utf8: range.start.utf8 + edit.delta),
+                               end: SourceOffset(utf8: range.end.utf8 + edit.delta))
+        }
     }
 
     /// The tokens overlapping `range` (UTF-8 offsets), in order.

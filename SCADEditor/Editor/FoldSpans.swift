@@ -2,7 +2,8 @@ import Foundation
 
 /// The regions that fold, from the live tokens: every bracket pair (the
 /// analysis's, or while typing the tokens' counted) and every block comment
-/// with at least one line between its opening and closing lines. One span
+/// with at least one line between its opening and closing lines, and every
+/// statement spanning lines (the analysis's, kept through edits). One span
 /// per opening line, the one hiding the most. Lines are found from the
 /// source's own line index, so a pair on one line costs two searches.
 nonisolated enum FoldSpans {
@@ -28,6 +29,20 @@ nonisolated enum FoldSpans {
             byLine[opening] = span
         }
         for pair in pairs.pairs { add(open: pair.open.start, closer: pair.close) }
+        for statement in tokens.statements {
+            let opening = source.lineIndex(of: statement.start)
+            let last = source.lineIndex(of: SourceOffset(utf8: statement.end.utf8 - 1))
+            // Its last line is its own, and hides with it, unless code follows it there.
+            let lastHidden = endsItsLine(statement, on: last, in: source) ? last : last - 1
+            guard lastHidden > opening else { continue }
+            let hiddenStart = source.utf16Start(ofLine: opening + 1)
+            let span = FoldSpan(openingLineStart: source.utf16Start(ofLine: opening),
+                                hidden: NSRange(location: hiddenStart,
+                                                length: source.utf16Start(ofLine: lastHidden + 1) - hiddenStart),
+                                end: source.utf16Start(ofLine: last + 1), closing: nil, lineCount: lastHidden - opening)
+            if let kept = byLine[opening], kept.hidden.length >= span.hidden.length { continue }
+            byLine[opening] = span
+        }
         for token in tokens.tokens where token.kind == .blockComment {
             let end = token.range.end.utf8
             guard end - token.range.start.utf8 >= 4,
@@ -35,6 +50,13 @@ nonisolated enum FoldSpans {
             add(open: token.range.start, closer: closer)
         }
         return byLine.values.sorted { $0.openingLineStart < $1.openingLineStart }
+    }
+
+    /// Whether nothing but spaces or a line comment follows `range` on its line.
+    private static func endsItsLine(_ range: SourceRange, on line: Int, in source: SourceText) -> Bool {
+        guard let whole = source.lineRange(line + 1), let after = SourceRange(start: range.end, end: whole.end) else { return true }
+        let rest = source.string(in: after).trimmingCharacters(in: .whitespaces)
+        return rest.isEmpty || rest.hasPrefix("//")
     }
 
     /// The closing line's text, trimmed, when it is the closer alone, with
