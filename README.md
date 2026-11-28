@@ -43,7 +43,8 @@ from **Open With**, or open files from SCADEditor itself.
 
 A column guide marks where lines should end (80 characters unless you change
 it in Settings); code past it is tinted, so you can see what would have to
-move. Long lines wrap at the window's edge on screen only: SCADEditor never
+move. The guide is information, never a rule: a path or string too long for
+any line is tinted like the rest. Long lines wrap at the window's edge on screen only: SCADEditor never
 adds a character you didn't type.
 
 Code is colored as you type: comments, strings, numbers and keywords at once,

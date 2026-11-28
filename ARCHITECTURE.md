@@ -632,7 +632,12 @@ hosted in it. Engineering rules that bind future code are in
   window analyses with: one `FileSourceLoader` (and its parse cache) and one
   `UsedFileCache`, searching `OPENSCADPATH` and the user library; OpenSCAD's
   own libraries join once `openscad-locate` knows where it is.
-- **The column guide** (**`ColumnGuide`**): a preference under
+- **The column guide** (**`ColumnGuide`**), information never enforced: a
+  token too long for any line (a long `use <…>` path or string) is shown
+  past it like any code, with no exemption (`decide-long-tokens`; in the
+  pinned libraries such tokens are rare: 375 strings in BOSL2, 5 paths in
+  NopSCADlib, 1 string in MCAD, against 16,500 tokens that merely cross
+  column 80). A preference under
   `editor.columnGuide.v1` (default 80; Settings, **`EditorSettingsView`**,
   offers 20–240), read live through `@AppStorage`. **`ColumnGuideView`**, a
   subview of the text view (**`SourceNSTextView`**, which keeps it above the
