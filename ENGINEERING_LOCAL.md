@@ -77,15 +77,26 @@
   the owner's 466 models a third of references climb to a parent folder, so a
   grant of the document's own folder covers only half, while one grant of the
   project's folder covers it (`decide-file-access`).
-- **The editor never inserts a character the user didn't type,** with one
-  exception: typing an opening bracket or a quote (`(`, `[`, `{`, `"`)
-  inserts its closing partner, after the caret or around a selection, and
-  undo removes both as one step. Wrapping is soft (display
+- **The editor never inserts a character the user didn't type,** with two
+  exceptions. Typing an opening bracket or a quote (`(`, `[`, `{`, `"`)
+  inserts its closing partner, after the caret or around a selection.
+  Accepting a completion inserts the name chosen and, for a module or
+  function, its parameters by position as placeholders, plain text the
+  editor tracks and draws as tokens. Undo removes either as one step.
+  Wrapping is soft (display
   only), and no feature reflows, hard-wraps or pads the text to fit a
   column. **Why:** in a code editor a character the user didn't type can
   change what the model renders; a closing bracket is the one the user
   would type anyway, placed where the parser needs it, and it never
-  outlives the bracket that brought it (decided 2026-11-28).
+  outlives the bracket that brought it; a completion is text the user
+  chose, and a placeholder left unfilled is a name OpenSCAD and the editor
+  both warn of, so it can't pass unnoticed (decided 2026-11-28).
+- **Built-in parameter names are a table of our own, checked by OpenSCAD.**
+  Each name in it passes a test that calls the built-in with it under the
+  pinned OpenSCAD, which warns `variable "…" not specified as parameter`
+  for a name it doesn't take; nothing is copied from the OpenSCAD manual.
+  **Why:** OpenSCAD publishes no signatures, the manual is CC BY-SA, and
+  OpenSCAD as the oracle keeps the table true, as it does the fixtures.
 - **Settings live in the app's key-value storage, never in a `.scad`
   file.** **Why:** files stay plain OpenSCAD, with nothing in them that
   only this editor understands.
