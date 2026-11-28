@@ -38,6 +38,7 @@ final class FoldGutterSpikeTests {
         let (scrollView, textView) = SourceTextView.makeEditor()
         scrollView.frame = NSRect(origin: .zero, size: Self.size)
         window.contentView = scrollView
+        KeptAlive.keep(window)
         let coordinator = SourceTextCoordinator(document: SCADDocument(text: text))
         coordinator.attach(textView)
         coordinator.update(revision: 0, style: .standard)

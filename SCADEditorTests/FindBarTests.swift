@@ -29,6 +29,7 @@ final class FindBarTests {
         let (scrollView, textView) = SourceTextView.makeEditor()
         scrollView.frame = NSRect(x: 0, y: 0, width: 600, height: 400)
         window.contentView = scrollView
+        KeptAlive.keep(window)
         let coordinator = SourceTextCoordinator(document: SCADDocument(text: Self.text))
         coordinator.attach(textView)
         coordinator.update(revision: 0, style: .standard)

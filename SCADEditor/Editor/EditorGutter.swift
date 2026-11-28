@@ -1,0 +1,49 @@
+import AppKit
+
+/// The gutter beside the text: the scroll view's vertical ruler, the text
+/// view its client (`Spikes/FoldGutter.md`). Always shown, so the text never
+/// shifts when the first control appears, and as wide as a control a line
+/// high plus padding, so it follows the font. It finds the lines in view
+/// from the viewport's layout fragments and hands each to `drawRow`, which
+/// what the gutter holds (folding, then line numbers) sets; on its own it
+/// draws only its background.
+final class EditorGutter: NSRulerView {
+
+    /// Space either side of a control, in points.
+    static let padding: CGFloat = 3
+
+    /// Draws one line's controls in its band, in the gutter's coordinates.
+    var drawRow: ((GutterRow) -> Void)?
+
+    /// The width for text in `font`: a control as high as a line, padded.
+    static func thickness(for font: NSFont) -> CGFloat {
+        ceil(font.ascender - font.descender + font.leading) + 2 * padding
+    }
+
+    /// The lines in view, top to bottom, in the gutter's coordinates.
+    func rowsInView() -> [GutterRow] {
+        guard let textView = clientView as? NSTextView, let layout = textView.textLayoutManager,
+              let content = layout.textContentManager,
+              let viewport = layout.textViewportLayoutController.viewportRange else { return [] }
+        let origin = textView.textContainerOrigin
+        var rows: [GutterRow] = []
+        layout.enumerateTextLayoutFragments(from: viewport.location, options: [.ensuresLayout]) { fragment in
+            guard fragment.rangeInElement.location.compare(viewport.endLocation) == .orderedAscending else { return false }
+            let band = fragment.layoutFragmentFrame.offsetBy(dx: origin.x, dy: origin.y)
+            let top = convert(NSPoint(x: 0, y: band.minY), from: textView).y
+            let bottom = convert(NSPoint(x: 0, y: band.maxY), from: textView).y
+            let first = fragment.textLineFragments.first?.typographicBounds.height ?? band.height
+            let location = content.offset(from: content.documentRange.location, to: fragment.rangeInElement.location)
+            rows.append(GutterRow(location: location,
+                                  frame: NSRect(x: 0, y: min(top, bottom), width: ruleThickness, height: abs(bottom - top)),
+                                  lineHeight: first))
+            return true
+        }
+        return rows
+    }
+
+    override func drawHashMarksAndLabels(in rect: NSRect) {
+        guard let drawRow else { return }
+        for row in rowsInView() where row.frame.intersects(rect) { drawRow(row) }
+    }
+}
