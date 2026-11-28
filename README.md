@@ -28,8 +28,10 @@ are dedicated to the public domain under CC0 (`Fixtures/LICENSE`).
 
 ## Getting started
 
-The first launch opens a set of lessons that build one printable, parametric
-storage box step by step, each lesson adding one idea of the language. Open
+The first launch opens a set of lessons that build a printable, parametric
+storage system step by step, from a single cube to containers of your own
+shape, layout, compartments, lid and pull, each lesson adding one idea of the
+language. Open
 any lesson to get your own copy, saved where you choose, to edit and print; the
 lessons themselves never change. **Help › Open Lessons** brings them back, and
 **Help › OpenSCAD Cheat Sheet** opens the language's quick reference. Editing

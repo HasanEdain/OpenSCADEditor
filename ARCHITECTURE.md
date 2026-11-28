@@ -615,8 +615,8 @@ Results: `Spikes/RenderCLI.md`.
 
 ## Planned
 
-- **Document editing** — Tool: SwiftUI document APIs and the AppKit text system (TextKit 2). Leaves: `lesson-models`, `spike-markdown-blocks`, `lessons-window`, `help-menu`, `lesson-customizer-panel`.
-- **Parsing, scope resolution and evaluation** — Tool: in-repo code, in the app target. Leaves: `evaluate-module-warnings`.
+- **Lessons** — Tool: in-repo lesson files and Markdown, Foundation's Markdown parsing (to confirm), SwiftUI. Leaves: `decide-lesson-options`, `lesson-models`, `lessons-document`, `spike-markdown-blocks`, `lessons-window`, `lesson-customizer-panel`, `help-menu`.
+- **Parsing, scope resolution and evaluation** — Tool: in-repo code, in the app target. Leaves: `echo-markers`, `evaluate-module-warnings`.
 - **Language features** (coloring, presentation mode, folding, pairing, completion) — Tool: in-repo code. Leaves: `incremental-reparse`, `syntax-coloring`, `teaching-presentation`, `folding-pairing`, `autofill`.
 - **Refactoring and scope warnings** — Tool: in-repo code. Leaves: `refactor-rename`, `scope-shadow-detect`, `refactor-extract`, `refactor-inline`, `refactor-cross-file`.
 - **Rendering** — Tool: OpenSCAD, the user's own install, through its command-line tool. Leaves: `openscad-locate`, `confirm-app-review-openscad`, `render-pipeline`.
