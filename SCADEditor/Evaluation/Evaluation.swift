@@ -2,7 +2,7 @@ import Foundation
 import os
 
 /// What evaluating a file found: the error that stopped it, as OpenSCAD
-/// stops at its first, and the warnings before it.
+/// stops at its first, the warnings before it, and what it echoed.
 nonisolated struct Evaluation: Sendable {
 
     /// The evaluation thread's stack. Evaluation recurses as deeply as the
@@ -15,6 +15,8 @@ nonisolated struct Evaluation: Sendable {
 
     /// The error and warnings, on OpenSCAD's lines.
     let diagnostics: [Diagnostic]
+    /// What each `echo` printed before evaluation ended, in OpenSCAD's order.
+    let echoes: [Echo]
 
     /// Evaluates `tree`, with the files it uses and includes read through
     /// `loader` (and used files' resolutions reused from `cache`); nothing
@@ -33,7 +35,7 @@ nonisolated struct Evaluation: Sendable {
     /// Resolves (if need be) and evaluates on the evaluation thread.
     private static func run(_ tree: SyntaxTree, preview: Bool,
                             resolution: @escaping @Sendable () -> ScopeResolution) async -> Evaluation {
-        guard tree.diagnostics.isEmpty else { return Evaluation(diagnostics: []) }
+        guard tree.diagnostics.isEmpty else { return Evaluation(diagnostics: [], echoes: []) }
         return await withCheckedContinuation { continuation in
             let thread = Thread {
                 continuation.resume(returning: evaluate(tree, resolution: resolution(), preview: preview))
@@ -55,6 +57,6 @@ nonisolated struct Evaluation: Sendable {
             // The message quotes the file's code, so only its line is public.
             logger.notice("Evaluation stopped on line \(line, privacy: .public)")
         }
-        return Evaluation(diagnostics: diagnostics)
+        return Evaluation(diagnostics: diagnostics, echoes: evaluator.echoes)
     }
 }

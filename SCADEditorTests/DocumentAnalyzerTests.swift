@@ -39,7 +39,7 @@ struct DocumentAnalyzerTests {
     private func analyzer(_ recorder: Recorder) -> DocumentAnalyzer {
         DocumentAnalyzer { @concurrent source in
             await recorder.analysing(source.text, onMainThread: Thread.isMainThread)
-            return EditorAnalysis(analysis: DocumentAnalysis(source), evaluation: [], duration: .zero)
+            return EditorAnalysis(analysis: DocumentAnalysis(source), evaluation: Evaluation(diagnostics: [], echoes: []), duration: .zero)
         }
     }
 

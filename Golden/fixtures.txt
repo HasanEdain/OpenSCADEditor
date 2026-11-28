@@ -53,6 +53,11 @@ Language/UseInclude/Library/Library.scad
 Language/UseInclude/Use.scad
 Language/UseInclude/Include.scad
 
+# Echo
+Language/Echo/EchoValues.scad
+Language/Echo/EchoArguments.scad
+Language/Echo/EchoOrder.scad
+
 # Facets
 Language/Facets/FacetCount.scad
 Language/Facets/FacetCountLow.scad

@@ -12,7 +12,7 @@ struct LineMarkersTests {
     private func locations(_ markers: LineMarkers) -> [Int] { markers.markers.map(\.location) }
 
     @Test func aMarkerAfterAnEditMovesWithItsLine() {
-        var markers = LineMarkers([LineMarker(location: 10, severity: .error, message: "e")])
+        var markers = LineMarkers([LineMarker(location: 10, kind: .error, message: "e")])
         markers.textEdited(in: NSRange(location: 2, length: 3), changeInLength: 3)   // typed 3
         #expect(locations(markers) == [13])
         markers.textEdited(in: NSRange(location: 0, length: 0), changeInLength: -5)  // deleted 5
@@ -20,13 +20,13 @@ struct LineMarkersTests {
     }
 
     @Test func aMarkerBeforeAnEditStays() {
-        var markers = LineMarkers([LineMarker(location: 1, severity: .error, message: "e")])
+        var markers = LineMarkers([LineMarker(location: 1, kind: .error, message: "e")])
         markers.textEdited(in: NSRange(location: 4, length: 2), changeInLength: 2)
         #expect(locations(markers) == [1])
     }
 
     @Test func aMarkerInsideEditedTextMovesToTheEditsStart() {
-        var markers = LineMarkers([LineMarker(location: 6, severity: .error, message: "e")])
+        var markers = LineMarkers([LineMarker(location: 6, kind: .error, message: "e")])
         markers.textEdited(in: NSRange(location: 4, length: 1), changeInLength: -4)  // replaced 4…9 by one
         #expect(locations(markers) == [4])
     }
@@ -34,10 +34,10 @@ struct LineMarkersTests {
     @Test func markersGroupByLineMostSevereFirst() {
         let text = "a = 1;\nb = 2;\nc = 3;" as NSString
         let markers = LineMarkers([
-            LineMarker(location: 15, severity: .deprecated, message: "d"),
-            LineMarker(location: 8, severity: .warning, message: "w"),
-            LineMarker(location: 9, severity: .error, message: "e"),
-            LineMarker(location: 0, severity: .warning, message: "first"),
+            LineMarker(location: 15, kind: .deprecated, message: "d"),
+            LineMarker(location: 8, kind: .warning, message: "w"),
+            LineMarker(location: 9, kind: .error, message: "e"),
+            LineMarker(location: 0, kind: .warning, message: "first"),
         ])
         let groups = markers.groups(in: text)
         #expect(groups.map(\.lineStart) == [0, 7, 14])
@@ -46,7 +46,7 @@ struct LineMarkersTests {
     }
 
     @Test func aMarkerPastTheEndBelongsToTheLastLine() {
-        let groups = LineMarkers([LineMarker(location: 99, severity: .error, message: "e")]).groups(in: "a;\nb;" as NSString)
+        let groups = LineMarkers([LineMarker(location: 99, kind: .error, message: "e")]).groups(in: "a;\nb;" as NSString)
         #expect(groups.map(\.lineStart) == [3])
     }
 
@@ -83,7 +83,7 @@ struct LineMarkersTests {
         let undo = UndoManager()
         coordinator.undoManager = undo
         let long = String(repeating: "a message too long to fit after the line ", count: 3)
-        coordinator.setMarkers([LineMarker(location: 0, severity: .warning, message: long)])
+        coordinator.setMarkers([LineMarker(location: 0, kind: .warning, message: long)])
         let badge = try #require(coordinator.markerViews[0]?.frame)
         let lineHeight = ceil(EditorStyle.standard.font.ascender - EditorStyle.standard.font.descender)
         #expect(badge.minY >= textView.textContainerOrigin.y + lineHeight - 1)  // under the first row
@@ -93,7 +93,7 @@ struct LineMarkersTests {
         #expect(textView.string == text)
         #expect(!undo.canUndo)
         // Once it fits, the row goes.
-        coordinator.setMarkers([LineMarker(location: 0, severity: .warning, message: "short")])
+        coordinator.setMarkers([LineMarker(location: 0, kind: .warning, message: "short")])
         #expect(textView.textStorage?.attribute(.paragraphStyle, at: 0, effectiveRange: nil) == nil)
     }
 
@@ -103,8 +103,8 @@ struct LineMarkersTests {
     @Test func aBadgeThatFitsShowsItsWholeContentWithinItsRow() throws {
         let (_, coordinator, _) = try editor("$fn=100;\n\nradius=25;")
         coordinator.setMarkers([
-            LineMarker(location: 0, severity: .error, message: "syntax error"),
-            LineMarker(location: 10, severity: .warning, message: "Ignoring unknown variable \"u\""),
+            LineMarker(location: 0, kind: .error, message: "syntax error"),
+            LineMarker(location: 10, kind: .warning, message: "Ignoring unknown variable \"u\""),
         ])
         #expect(coordinator.markerViews.count == 2)
         for badge in coordinator.markerViews.values {
@@ -120,7 +120,7 @@ struct LineMarkersTests {
         window.setContentSize(NSSize(width: narrow, height: Self.viewHeight))
         textView.setFrameSize(NSSize(width: narrow, height: Self.viewHeight))
         let long = "\"x\" was assigned on line 1 of \"../lib/parts.scad\" but was overwritten"
-        coordinator.setMarkers([LineMarker(location: 0, severity: .deprecated, message: long)])
+        coordinator.setMarkers([LineMarker(location: 0, kind: .deprecated, message: long)])
         let view = try #require(coordinator.markerViews[0])
         let badge = view.frame
         let rowHeight = ceil(EditorStyle.standard.font.ascender - EditorStyle.standard.font.descender)
@@ -135,8 +135,8 @@ struct LineMarkersTests {
     @Test func badgesOnNeighbouringLinesDontTouch() throws {
         let (_, coordinator, _) = try editor("a;\nb;\nc;")
         coordinator.setMarkers([
-            LineMarker(location: 0, severity: .error, message: "one"),
-            LineMarker(location: 3, severity: .warning, message: "two"),
+            LineMarker(location: 0, kind: .error, message: "one"),
+            LineMarker(location: 3, kind: .warning, message: "two"),
         ])
         let first = try #require(coordinator.markerViews[0]?.frame)
         let second = try #require(coordinator.markerViews[3]?.frame)
@@ -145,7 +145,7 @@ struct LineMarkersTests {
 
     @Test func resizingTheWindowKeepsTheBadges() async throws {
         let (textView, coordinator, _) = try editor("a;\nb;")
-        coordinator.setMarkers([LineMarker(location: 0, severity: .error, message: "one")])
+        coordinator.setMarkers([LineMarker(location: 0, kind: .error, message: "one")])
         textView.setFrameSize(NSSize(width: Self.viewWidth / 2, height: Self.viewHeight))
         await Task.yield()
         textView.textLayoutManager?.textViewportLayoutController.layoutViewport()
@@ -157,9 +157,9 @@ struct LineMarkersTests {
         let text = "cube(1);\nsphere(2);\n" + String(repeating: "long ", count: 200)
         let (textView, coordinator, _) = try editor(text)
         coordinator.setMarkers([
-            LineMarker(location: 0, severity: .error, message: "first line"),
-            LineMarker(location: 9, severity: .warning, message: "second line"),
-            LineMarker(location: 25, severity: .warning, message: "a long line, wrapped"),
+            LineMarker(location: 0, kind: .error, message: "first line"),
+            LineMarker(location: 9, kind: .warning, message: "second line"),
+            LineMarker(location: 25, kind: .warning, message: "a long line, wrapped"),
         ])
         let badges = coordinator.markerViews
         #expect(badges.keys.sorted() == [0, 9, 20])

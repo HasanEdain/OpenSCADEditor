@@ -38,7 +38,7 @@ struct LineMarkers {
         }
         return byLine.keys.sorted().map { lineStart in
             let sorted = (byLine[lineStart] ?? []).sorted {
-                ($0.severity.rank, -$0.location) > ($1.severity.rank, -$1.location)
+                ($0.kind.rank, -$0.location) > ($1.kind.rank, -$1.location)
             }
             return LineMarkerGroup(lineStart: lineStart, markers: sorted)
         }

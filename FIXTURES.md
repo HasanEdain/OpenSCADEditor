@@ -113,6 +113,14 @@ folder beside the fixtures that use it.
 - `Use.scad` — `use <Library/Library.scad>`, calling the module; the library's variable and `echo` are not brought in.
 - `Include.scad` — `include <Library/Library.scad>`, calling the module; the library's variable and `echo` are brought in.
 
+### Echo (`Language/Echo/`)
+
+Their answer is OpenSCAD's `ECHO:` lines in their `.log`, in order.
+
+- `EchoValues.scad` — how each kind of value prints: numbers (an exponent, `-0`, the infinities), strings with a quote, a tab and non-ASCII text, nested and empty vectors, `undef`, booleans, ranges, and a function literal.
+- `EchoArguments.scad` — an empty `echo()`, several arguments, named arguments, and named and positional ones mixed.
+- `EchoOrder.scad` — when echoes print: an `echo` in an assignment's value before any statement, then statements in order, a `for` once per pass, a module each time it is called, and an `echo` with a child.
+
 ### Customizer (`Language/Customizer/`)
 
 - `CustomizerRange.scad` — sliders: `// [max]`, `// [min:max]` and `// [min:step:max]`, with a negative minimum and a fractional step.

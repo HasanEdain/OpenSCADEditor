@@ -125,9 +125,7 @@ nonisolated extension Evaluator {
         case .assertExpression:
             try checkAssert(node, in: frame)
         default:
-            for argument in arguments?.nodes ?? [] where argument.kind == .argument {
-                _ = try argument.nodes.first.map { try evaluate($0, in: frame) }
-            }
+            try echo(node, in: frame)
         }
         return (body, frame)
     }

@@ -1,15 +1,16 @@
 import AppKit
 
-/// How a marker of each severity looks: its rank (most severe first), icon
-/// and tint, all named system colors and symbols.
-extension Diagnostic.Severity {
+/// How a marker of each kind looks: its rank (most severe first), icon and
+/// tint, all named system colors and symbols.
+extension LineMarker.Kind {
 
-    /// Higher is more severe.
+    /// Higher is more severe; an echo, which isn't a problem, is least.
     var rank: Int {
         switch self {
-        case .error: 2
-        case .warning: 1
-        case .deprecated: 0
+        case .error: 3
+        case .warning: 2
+        case .deprecated: 1
+        case .echo: 0
         }
     }
 
@@ -18,6 +19,7 @@ extension Diagnostic.Severity {
         case .error: "xmark.octagon.fill"
         case .warning: "exclamationmark.triangle.fill"
         case .deprecated: "clock.badge.exclamationmark"
+        case .echo: "text.bubble"
         }
     }
 
@@ -26,6 +28,7 @@ extension Diagnostic.Severity {
         case .error: .systemRed
         case .warning: .systemYellow
         case .deprecated: .systemOrange
+        case .echo: .systemGray
         }
     }
 
@@ -34,6 +37,7 @@ extension Diagnostic.Severity {
         case .error: "Error"
         case .warning: "Warning"
         case .deprecated: "Deprecated"
+        case .echo: "Echo"
         }
     }
 }

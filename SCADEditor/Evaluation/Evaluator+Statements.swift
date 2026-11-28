@@ -37,7 +37,7 @@ nonisolated extension Evaluator {
             try checkAssert(statement, in: frame)
             try runChild(child(of: statement), in: frame)
         case .echoStatement:
-            _ = try arguments(parts.first { $0.kind == .argumentList }, in: frame)
+            try echo(statement, in: frame)
             try runChild(child(of: statement), in: frame)
         case .modifier:
             guard !ModuleInvocation.isDisabled(statement), let inner = parts.first else { return }

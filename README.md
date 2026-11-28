@@ -46,6 +46,10 @@ it in Settings); code past it is tinted, so you can see what would have to
 move. Long lines wrap at the window's edge on screen only: SCADEditor never
 adds a character you didn't type.
 
+As you type, problems are marked at the end of their lines: syntax errors,
+unknown names, failed asserts. What each `echo` prints appears beside it
+too, as in OpenSCAD's console.
+
 Full rendering uses OpenSCAD 2026.10.31, installed separately. The first time
 you press Render, SCADEditor asks where OpenSCAD is installed, or links you to
 where to download it.

@@ -13,9 +13,9 @@ struct LineMarkerList: View {
         VStack(alignment: .leading) {
             ForEach(markers) { marker in
                 HStack(alignment: .firstTextBaseline) {
-                    Image(systemName: marker.severity.symbolName)
-                        .foregroundStyle(Color(nsColor: marker.severity.tint))
-                        .accessibilityLabel(marker.severity.label)
+                    Image(systemName: marker.kind.symbolName)
+                        .foregroundStyle(Color(nsColor: marker.kind.tint))
+                        .accessibilityLabel(marker.kind.label)
                     Text(marker.message)
                         .textSelection(.enabled)
                         .fixedSize(horizontal: false, vertical: true)
@@ -33,10 +33,10 @@ struct LineMarkerList: View {
 
 #Preview("Three") {
     LineMarkerList(markers: [
-        LineMarker(location: 0, severity: .error, message: "Assertion 'false' failed"),
-        LineMarker(location: 4, severity: .warning, message: "Can't read BOSL2/std.scad",
+        LineMarker(location: 0, kind: .error, message: "Assertion 'false' failed"),
+        LineMarker(location: 4, kind: .warning, message: "Can't read BOSL2/std.scad",
                    action: MarkerAction(title: "Grant access…") {}),
-        LineMarker(location: 8, severity: .deprecated, message: "Variable names starting with digits will be removed"),
+        LineMarker(location: 8, kind: .deprecated, message: "Variable names starting with digits will be removed"),
     ])
 }
 

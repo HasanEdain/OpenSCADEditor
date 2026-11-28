@@ -21,8 +21,8 @@ struct EditorDiagnosticsTests {
                 || markers.map(\.message) == ["Ignoring unknown variable \"u\"", "syntax error"])
         let unknown = markers.first { $0.message.hasPrefix("Ignoring") }
         #expect(unknown?.location == ns.range(of: "u)").location)   // after a two-byte, one-unit é
-        #expect(unknown?.severity == .warning)
-        #expect(markers.first { $0.message == "syntax error" }?.severity == .error)
+        #expect(unknown?.kind == .warning)
+        #expect(markers.first { $0.message == "syntax error" }?.kind == .error)
     }
 
     @Test func messagesInAnotherFileArentShown() async {
@@ -38,7 +38,8 @@ struct EditorDiagnosticsTests {
 
     @Test func theSameMessageAtTheSamePlaceIsOneMarker() async {
         let base = await analysis("echo(u);")
-        let twice = EditorAnalysis(analysis: base.analysis, evaluation: base.analysis.diagnostics, duration: .zero)
+        let evaluation = Evaluation(diagnostics: base.analysis.diagnostics, echoes: [])
+        let twice = EditorAnalysis(analysis: base.analysis, evaluation: evaluation, duration: .zero)
         #expect(twice.diagnostics.count == 2)
         #expect(twice.documentMarkers.count == 1)
     }
@@ -48,7 +49,7 @@ struct EditorDiagnosticsTests {
         let coordinator = SourceTextCoordinator(document: SCADDocument(text: "a;\nb;"))
         coordinator.attach(textView)
         coordinator.update(revision: 0, style: .standard)
-        let first = MarkerFeed(generation: 1, markers: [LineMarker(location: 3, severity: .error, message: "e")])
+        let first = MarkerFeed(generation: 1, markers: [LineMarker(location: 3, kind: .error, message: "e")])
         coordinator.show(first)
         coordinator.lineMarkers.textEdited(in: NSRange(location: 0, length: 2), changeInLength: 2)
         coordinator.show(first)                                   // the same analysis again: kept as moved

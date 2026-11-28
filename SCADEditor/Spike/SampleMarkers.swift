@@ -10,7 +10,7 @@ enum SampleMarkers {
     static let notification = Notification.Name("SCADEditor.showSampleMarkers")
     private static let logger = Logger(subsystem: "com.npcdevelopment.scadeditor", category: "spike")
 
-    /// One of each severity on the first lines of `text`, three on one line,
+    /// One of each kind on the first lines of `text`, three on one line,
     /// one with an action, and one on the last line.
     static func markers(for text: NSString) -> [LineMarker] {
         var lineStarts: [Int] = []
@@ -20,15 +20,17 @@ enum SampleMarkers {
         guard let first = lineStarts.first, let last = lineStarts.last else { return [] }
         let second = lineStarts.dropFirst().first ?? first
         let third = lineStarts.dropFirst(2).first ?? second
+        let fourth = lineStarts.dropFirst(3).first ?? third
         return [
-            LineMarker(location: first, severity: .error, message: "syntax error"),
-            LineMarker(location: second, severity: .warning, message: "Can't read BOSL2/std.scad",
+            LineMarker(location: first, kind: .error, message: "syntax error"),
+            LineMarker(location: second, kind: .warning, message: "Can't read BOSL2/std.scad",
                        action: MarkerAction(title: "Grant access…") { logger.notice("sample marker action pressed") }),
-            LineMarker(location: third, severity: .warning, message: "Ignoring unknown variable \"u\""),
-            LineMarker(location: third, severity: .error, message: "Assertion 'false' failed"),
-            LineMarker(location: third, severity: .deprecated,
+            LineMarker(location: third, kind: .warning, message: "Ignoring unknown variable \"u\""),
+            LineMarker(location: third, kind: .error, message: "Assertion 'false' failed"),
+            LineMarker(location: third, kind: .deprecated,
                        message: "Variable names starting with digits (\"2x\") will be removed in future releases."),
-            LineMarker(location: last, severity: .deprecated,
+            LineMarker(location: fourth, kind: .echo, message: "inner = [76, 56]"),
+            LineMarker(location: last, kind: .deprecated,
                        message: "\"x\" was assigned on line 1 of \"../lib/parts.scad\" but was overwritten"),
         ]
     }

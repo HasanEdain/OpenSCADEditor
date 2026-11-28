@@ -43,6 +43,8 @@ nonisolated final class Evaluator {
     /// `parent_module()`.
     var moduleStack: [String] = []
     private(set) var warnings: [Diagnostic] = []
+    /// What each `echo` printed, in the order OpenSCAD prints it.
+    private(set) var echoes: [Echo] = []
 
     init(_ tree: SyntaxTree, resolution: ScopeResolution, preview: Bool) {
         self.tree = tree
@@ -152,5 +154,20 @@ nonisolated final class Evaluator {
     func warn(_ message: String, at range: SourceRange) {
         guard let line = source.position(of: range.start)?.line else { return }
         warnings.append(Diagnostic(message: message, file: source.file, range: range, line: line, severity: .warning))
+    }
+
+    /// Prints an `echo` statement's or expression's arguments as OpenSCAD
+    /// does: each value as it echoes, a named one as `name = value`, joined
+    /// by commas, marked at the `echo` keyword.
+    func echo(_ node: SyntaxNode, in frame: EvaluationFrame) throws {
+        let list = node.nodes.first { $0.kind == .argumentList }
+        var parts: [String] = []
+        for argument in list?.nodes ?? [] where argument.kind == .argument {
+            let value = try argument.nodes.first.map { try evaluate($0, in: frame) } ?? .undef
+            parts.append(ScopeResolver.argumentName(argument).map { "\(text($0)) = \(value.echoed)" } ?? value.echoed)
+        }
+        let range = node.significantTokens.first?.range ?? node.range
+        guard let line = source.position(of: range.start)?.line else { return }
+        echoes.append(Echo(text: parts.joined(separator: ", "), file: source.file, range: range, line: line))
     }
 }

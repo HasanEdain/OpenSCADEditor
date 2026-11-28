@@ -2,7 +2,7 @@ import SwiftUI
 
 /// The marker a line shows, at the end of its text, like Xcode's issue
 /// banners: the most severe message's icon and text in a capsule tinted by
-/// its severity, the whole message on hover; its action's button, if it has
+/// its kind, the whole message on hover; its action's button, if it has
 /// one; and "+N" when the line has more, listing them all. On one line it
 /// is cut short to fit; on a row of its own (`wraps`) its message wraps.
 struct LineMarkerBadge: View {
@@ -23,8 +23,8 @@ struct LineMarkerBadge: View {
     var body: some View {
         if let shown = group.shown {
             HStack(spacing: Self.spacing) {
-                Image(systemName: shown.severity.symbolName)
-                    .foregroundStyle(Color(nsColor: shown.severity.tint))
+                Image(systemName: shown.kind.symbolName)
+                    .foregroundStyle(Color(nsColor: shown.kind.tint))
                 Text(shown.message)
                     .lineLimit(wraps ? nil : 1)
                     .truncationMode(.tail)
@@ -35,7 +35,7 @@ struct LineMarkerBadge: View {
                     Button(action.title, action: action.perform)
                         .buttonStyle(.borderless)
                         .font(.system(size: height * Self.textShareOfHeight, weight: .semibold))
-                        .foregroundStyle(Color(nsColor: shown.severity.tint))
+                        .foregroundStyle(Color(nsColor: shown.kind.tint))
                 }
                 if group.hiddenCount > 0 {
                     moreButton
@@ -45,7 +45,7 @@ struct LineMarkerBadge: View {
             .imageScale(.small)
             .padding(.horizontal, Self.horizontalPadding)
             .frame(minHeight: height)
-            .background(RoundedRectangle(cornerRadius: height / 2).fill(Color(nsColor: shown.severity.tint).opacity(Self.tintOpacity)))
+            .background(RoundedRectangle(cornerRadius: height / 2).fill(Color(nsColor: shown.kind.tint).opacity(Self.tintOpacity)))
             .help(group.markers.map(\.message).joined(separator: "\n"))
         }
     }
@@ -63,14 +63,21 @@ private extension LineMarkerBadge {
 
 #Preview("An error") {
     LineMarkerBadge(group: LineMarkerGroup(lineStart: 0, markers: [
-        LineMarker(location: 0, severity: .error, message: "syntax error"),
+        LineMarker(location: 0, kind: .error, message: "syntax error"),
+    ]), height: LineMarkerBadge.previewHeight)
+    .padding()
+}
+
+#Preview("An echo") {
+    LineMarkerBadge(group: LineMarkerGroup(lineStart: 0, markers: [
+        LineMarker(location: 0, kind: .echo, message: "inner = [76, 56]"),
     ]), height: LineMarkerBadge.previewHeight)
     .padding()
 }
 
 #Preview("A warning with an action") {
     LineMarkerBadge(group: LineMarkerGroup(lineStart: 0, markers: [
-        LineMarker(location: 0, severity: .warning, message: "Can't read BOSL2/std.scad",
+        LineMarker(location: 0, kind: .warning, message: "Can't read BOSL2/std.scad",
                    action: MarkerAction(title: "Grant access…") {}),
     ]), height: LineMarkerBadge.previewHeight)
     .padding()
@@ -78,16 +85,16 @@ private extension LineMarkerBadge {
 
 #Preview("Three on one line") {
     LineMarkerBadge(group: LineMarkerGroup(lineStart: 0, markers: [
-        LineMarker(location: 0, severity: .error, message: "Assertion 'false' failed"),
-        LineMarker(location: 4, severity: .warning, message: "Ignoring unknown variable \"u\""),
-        LineMarker(location: 8, severity: .deprecated, message: "Variable names starting with digits will be removed"),
+        LineMarker(location: 0, kind: .error, message: "Assertion 'false' failed"),
+        LineMarker(location: 4, kind: .warning, message: "Ignoring unknown variable \"u\""),
+        LineMarker(location: 8, kind: .deprecated, message: "Variable names starting with digits will be removed"),
     ]), height: LineMarkerBadge.previewHeight)
     .padding()
 }
 
 #Preview("Wrapping on its own row") {
     LineMarkerBadge(group: LineMarkerGroup(lineStart: 0, markers: [
-        LineMarker(location: 0, severity: .warning,
+        LineMarker(location: 0, kind: .warning,
                    message: "\"x\" was assigned on line 1 of \"../lib/parts.scad\" but was overwritten"),
     ]), height: LineMarkerBadge.previewHeight, wraps: true)
     .frame(width: 220)
@@ -96,7 +103,7 @@ private extension LineMarkerBadge {
 
 #Preview("Cut short") {
     LineMarkerBadge(group: LineMarkerGroup(lineStart: 0, markers: [
-        LineMarker(location: 0, severity: .warning,
+        LineMarker(location: 0, kind: .warning,
                    message: "\"x\" was assigned on line 1 of \"../lib/parts.scad\" but was overwritten"),
     ]), height: LineMarkerBadge.previewHeight)
     .frame(width: 220)

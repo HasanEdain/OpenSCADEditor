@@ -21,7 +21,7 @@ struct SCADDocumentView: View {
         guard let analyzer, let latest = analyzer.latest else { return .none }
         let access = libraries
         let grants = latest.accessNeeds.map { need in
-            LineMarker(location: need.location, severity: .warning, message: need.message,
+            LineMarker(location: need.location, kind: .warning, message: need.message,
                        action: MarkerAction(title: "Grant access…") { FolderGrantPanel.ask(for: need, through: access) })
         }
         return MarkerFeed(generation: analyzer.generation, markers: latest.documentMarkers + grants)

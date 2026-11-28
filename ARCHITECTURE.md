@@ -368,6 +368,15 @@ hosted in it. Engineering rules that bind future code are in
   - `Undefined escape sequence` is found when the file is read, in all code
     (`SyntaxTree.escapeWarnings`, from **`StringLiteral.read`**).
   - Built-in modules' argument checks are `evaluate-module-warnings`.
+- **Echoes** (`Evaluator.echo`): each `echo` statement or expression
+  records an **`Echo`**, what OpenSCAD prints after `ECHO: ` (each value as
+  it echoes, a named argument as `name = value`, joined by commas), its file
+  and the line of its `echo` keyword. `Evaluation.echoes` keeps them in
+  OpenSCAD's order, assignments' before statements', up to an error that
+  stops evaluation; a file with a syntax error echoes nothing. An echo isn't
+  a problem, so it isn't a `Diagnostic`. The echo fixtures and the
+  `use`/`include` ones are checked against the `ECHO:` lines of OpenSCAD's
+  own log (`EchoTests`).
 - `BuiltinNames.specialDefaults` gives each `$` variable's value when
   nothing sets it (`$fn` 0, `$fa` 12, `$fs` 2, `$t` 0, `$vpr`, `$vpt`,
   `$vpd`, `$vpf`).
@@ -405,7 +414,18 @@ hosted in it. Engineering rules that bind future code are in
   skipped, as the parse check is, when the libraries aren't fetched.
   Release, 2026-11-26: resolving 358 ms cold, 85 ms warm; warnings 22 ms.
   The same library `use`d: 338 ms cold, 54 ms warm.
-- **`Fixture`** loads one file below `Fixtures/` (`allPaths` lists all 115),
+- **`GoldenAnswers`** makes OpenSCAD's own answers in a test run
+  (`Spikes/GoldenInTests.md`): it runs `golden.sh`, from
+  `~Programming/3DBooleanRender/Tools`, with the real home folder, into a
+  corpus of its own in the container (`tmp/Golden/<name>`) for the fixtures
+  a test names. A corpus is reused while its last run finished (a stamp it
+  writes last) and every fixture's copy still matches the repo's; tests
+  asking for the same corpus at once share one run, since two runs into one
+  corpus interleave their logs. Where OpenSCAD 2026.10.31 isn't in
+  `/Applications` (its bundle version) or the script is missing, its tests
+  are disabled with a message naming why. **`GoldenLog`** reads a fixture's
+  `.log`: the `ECHO:` lines of its `== csg` run.
+- **`Fixture`** loads one file below `Fixtures/` (`allPaths` lists all 118),
   parses it, and reads its markers as **`ExpectedMessage`**s, the same way
   `golden.sh` does.
 - **`FixtureExpectation`** is the hook for what a file can't say about
@@ -552,7 +572,8 @@ hosted in it. Engineering rules that bind future code are in
   through. The x is the guide's column in digit widths, which is exact for a
   monospaced font. The text soft-wraps at the view's edge.
 - **Line markers**: a **`LineMarker`** is a message at a UTF-16 offset (its
-  line is the marker's line), a severity, and an optional **`MarkerAction`**
+  line is the marker's line), a **`LineMarker.Kind`** (error, warning,
+  deprecated, or echo), and an optional **`MarkerAction`**
   (a button's title and what it does). **`LineMarkers`**, plain logic, moves
   them with edits (after an edit they shift; inside edited text they move to
   its start until the next analysis replaces them) and groups them by line
@@ -576,13 +597,16 @@ hosted in it. Engineering rules that bind future code are in
   for the lines in the viewport only, again after edits, scrolling and
   resizing. The badge shows the most severe message,
   its action, the rest on hover, and "+N" opening a **`LineMarkerList`**.
-  Severity's rank, symbol and tint are in `Diagnostic.Severity+Marker`.
+  Each kind's rank (an echo lowest), symbol and tint are in
+  `LineMarker.Kind+Style`; an echo is gray, with a speech-bubble symbol.
   Debug builds have **Debug › Show Sample Markers** (`SampleMarkers`).
 - **The editor's own messages as markers**: `EditorAnalysis.documentMarkers`
   turns an analysis's diagnostics (parser, scope, escapes, evaluation) for
   the document's own file into markers, each at the UTF-16 offset of its
-  start in the text analysed, the same message at the same place once; a
-  message in another file isn't shown. The window passes them to the editor
+  start in the text analysed, the same message at the same place once, then
+  the document's own echoes, likewise (so a loop's identical echo is one
+  marker; `decide-repeated-warnings` revisits that); a message or echo in
+  another file isn't shown. The window passes them to the editor
   as a **`MarkerFeed`** with the analyzer's `generation`, and the coordinator
   replaces its markers only when the generation changes, so markers it moved
   with edits since aren't reset on every update.
@@ -616,7 +640,7 @@ Results: `Spikes/RenderCLI.md`.
 ## Planned
 
 - **Lessons** — Tool: in-repo lesson files and Markdown, Foundation's Markdown parsing (to confirm), SwiftUI. Leaves: `decide-lesson-options`, `lesson-models`, `lessons-document`, `spike-markdown-blocks`, `lessons-window`, `help-menu`.
-- **Parsing, scope resolution and evaluation** — Tool: in-repo code, in the app target. Leaves: `echo-markers`, `evaluate-module-warnings`.
+- **Parsing, scope resolution and evaluation** — Tool: in-repo code, in the app target. Leaves: `evaluate-module-warnings`.
 - **Language features** (coloring, presentation mode, folding, pairing, completion) — Tool: in-repo code. Leaves: `incremental-reparse`, `syntax-coloring`, `teaching-presentation`, `folding-pairing`, `autofill`.
 - **Refactoring and scope warnings** — Tool: in-repo code. Leaves: `refactor-rename`, `scope-shadow-detect`, `refactor-extract`, `refactor-inline`, `refactor-cross-file`.
 - **Rendering** — Tool: OpenSCAD, the user's own install, through its command-line tool. Leaves: `openscad-locate`, `confirm-app-review-openscad`, `render-pipeline`.
