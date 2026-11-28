@@ -218,6 +218,8 @@ final class SourceTextCoordinator: NSObject, NSTextViewDelegate, NSTextStorageDe
                      range editedRange: NSRange, changeInLength delta: Int) {
         guard editedMask.contains(.editedCharacters) else { return }
         document.edited(textStorage.string)
+        // The find bar's copy, which its background search reads: the same value.
+        (textView as? SourceNSTextView)?.findClient.textChanged(document.text)
         lineMarkers.textEdited(in: editedRange, changeInLength: delta)
         markerRowsEdited(in: editedRange, changeInLength: delta, in: textStorage)
         isFeedCurrent = false

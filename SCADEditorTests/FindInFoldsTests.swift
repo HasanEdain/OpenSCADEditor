@@ -106,6 +106,38 @@ final class FindInFoldsTests {
         #expect(coordinator.foldState.folds.count == 2)
     }
 
+    /// Searching as you type reads the text in the background: the client
+    /// hands it a copy, whole and current, without touching the text view.
+    @Test func theBackgroundSearchReadsTheWholeCurrentText() async throws {
+        let (textView, coordinator) = try folded(searching: "cube")
+        let client = textView.findClient
+        let read = await Task.detached { client.string }.value
+        #expect(read == Self.text)
+        textView.insertText("x", replacementRange: NSRange(location: 0, length: 0))
+        #expect(textView.string == "x" + Self.text)
+        let edited = await Task.detached { client.string }.value
+        #expect(edited == "x" + Self.text)
+        // The coordinator keeps the copy current; it must outlive the edit.
+        withExtendedLifetime(coordinator) {}
+    }
+
+    /// The find indicator and the search-as-you-type overlay sit where the
+    /// match is drawn: rectangles in the text view, from the layout.
+    @Test func aMatchIsReportedWhereItIsDrawn() throws {
+        let (textView, coordinator) = try folded(searching: "cube")
+        coordinator.perform(.unfoldAll)
+        let match = NSRange(location: location(of: "cube(3)"), length: 4)
+        let rects = try #require(textView.findClient.rects(forCharacterRange: match)).map(\.rectValue)
+        #expect(rects.count == 1)
+        let rect = try #require(rects.first)
+        let lineHeight = EditorStyle.standard.font.ascender - EditorStyle.standard.font.descender
+        #expect(rect.height > 0 && rect.height < 2 * lineHeight)
+        #expect(textView.bounds.contains(rect))
+        let caret = textView.firstRect(forCharacterRange: match, actualRange: nil)
+        let onScreen = textView.window?.convertToScreen(textView.convert(rect, to: nil)) ?? .zero
+        #expect(abs(onScreen.midY - caret.midY) < 1)
+    }
+
     @Test func replaceAllReachesFoldedTextInOneUndoStep() throws {
         let (textView, coordinator) = try folded(searching: "cube")
         let undo = UndoManager()

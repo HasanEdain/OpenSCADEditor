@@ -726,7 +726,11 @@ hosted in it. Engineering rules that bind future code are in
   line is then a selection like any other and opens the fold holding it;
   several selected at once (Find All) open none. The finder hears of every
   change first, from `shouldChangeText` (and of a text replaced from
-  outside, from `willProcessEditing`). Its client holds the text view
+  outside, from `willProcessEditing`). Searching as you type reads the
+  text in the background, so the client keeps a copy behind a lock, the
+  document's own value set at every change, and never reads the text view
+  off the main actor; it reports a match's rectangles from the layout's
+  text segments, in the text view. Its client holds the text view
   weakly; the text view owns both, for its life, as AppKit's delayed find
   indicator needs. ⌘F, ⌘G, ⌘E and Find and Replace come with it, and a
   replace runs through the text view, so it reaches the document and a
