@@ -615,7 +615,7 @@ Results: `Spikes/RenderCLI.md`.
 
 ## Planned
 
-- **Document editing** — Tool: SwiftUI document APIs and the AppKit text system (TextKit 2). Leaves: `first-launch-examples`.
+- **Document editing** — Tool: SwiftUI document APIs and the AppKit text system (TextKit 2). Leaves: `lesson-models`, `spike-markdown-blocks`, `lessons-window`, `help-menu`, `lesson-customizer-panel`.
 - **Parsing, scope resolution and evaluation** — Tool: in-repo code, in the app target. Leaves: `evaluate-module-warnings`.
 - **Language features** (coloring, presentation mode, folding, pairing, completion) — Tool: in-repo code. Leaves: `incremental-reparse`, `syntax-coloring`, `teaching-presentation`, `folding-pairing`, `autofill`.
 - **Refactoring and scope warnings** — Tool: in-repo code. Leaves: `refactor-rename`, `scope-shadow-detect`, `refactor-extract`, `refactor-inline`, `refactor-cross-file`.
