@@ -2,7 +2,8 @@ import AppKit
 import SwiftUI
 
 /// A document's text in a native TextKit 2 text view: plain text, styled by
-/// the environment's `EditorAppearance` and colored from its live tokens, soft-wrapped at the view's edge,
+/// the environment's `EditorAppearance` and colored from its live tokens in the
+/// theme chosen in Settings, soft-wrapped at the view's edge,
 /// with the column guide from Settings, undoing through the document's
 /// undo manager (`SourceTextCoordinator`).
 struct SourceTextView: NSViewRepresentable {
@@ -12,9 +13,13 @@ struct SourceTextView: NSViewRepresentable {
     /// The live tokens to color with, and which update they came from.
     var tokens: LiveTokens?
     var tokensGeneration = 0
+    /// Whether the text can be typed into; a read-only view still selects,
+    /// so a click shows the bracket pair.
+    var isEditable = true
     @Environment(EditorAppearance.self) private var appearance
     @AppStorage(ColumnGuide.storageKey) private var guideColumn = ColumnGuide.defaultColumn
     @AppStorage(ColumnGuide.dimStorageKey) private var guideDim = ColumnGuide.defaultDim
+    @AppStorage(ThemeOverrides.storageKey) private var themeOverrides = ThemeOverrides()
 
     func makeCoordinator() -> SourceTextCoordinator {
         SourceTextCoordinator(document: document)
@@ -24,6 +29,7 @@ struct SourceTextView: NSViewRepresentable {
         let textView = SourceNSTextView(usingTextLayoutManager: true)
         textView.isRichText = false
         textView.allowsUndo = true
+        textView.isEditable = isEditable
         textView.isAutomaticQuoteSubstitutionEnabled = false
         textView.isAutomaticDashSubstitutionEnabled = false
         textView.isAutomaticTextReplacementEnabled = false
@@ -40,7 +46,8 @@ struct SourceTextView: NSViewRepresentable {
 
     func updateNSView(_ scrollView: NSScrollView, context: Context) {
         context.coordinator.undoManager = context.environment.undoManager
-        context.coordinator.update(revision: document.revision, style: appearance.style, guideColumn: guideColumn,
+        context.coordinator.update(revision: document.revision, style: appearance.style,
+                                   theme: SyntaxTheme(overrides: themeOverrides), guideColumn: guideColumn,
                                    guideDim: guideDim)
         context.coordinator.show(markers)
         context.coordinator.show(tokens, generation: tokensGeneration)

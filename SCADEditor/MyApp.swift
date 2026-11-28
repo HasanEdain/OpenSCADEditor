@@ -24,6 +24,7 @@ import SwiftUI
 
         Settings {
             EditorSettingsView()
+                .environment(appearance)
                 .environment(libraries)
         }
 

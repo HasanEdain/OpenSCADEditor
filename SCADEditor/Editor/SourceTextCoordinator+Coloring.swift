@@ -4,7 +4,7 @@ import AppKit
 /// attributes in the text storage, on the lines in view only, and the
 /// bracket pair at the caret, with the letters past the column guide dimmed.
 /// A line is colored once per update of the tokens (an edit, a comment
-/// opened, an analysis landing), of the style, or of the guide;
+/// opened, an analysis landing), of the style, of the theme, or of the guide;
 /// scrolling colors only the lines newly in view. Attributes change neither
 /// the text nor the undo history (`ENGINEERING_LOCAL.md`).
 extension SourceTextCoordinator {
@@ -37,7 +37,7 @@ extension SourceTextCoordinator {
         }
         guard let visible = visibleOffsets(layout, content) else { return }
         let key = ColoringKey(generation: shownTokensGeneration, editCount: editCount, style: appliedStyle,
-                              guideColumn: guideColumn, guideDim: guideDim)
+                              theme: theme, guideColumn: guideColumn, guideDim: guideDim)
         if key != coloredKey {
             coloredKey = key
             coloredOffsets = IndexSet()
@@ -66,7 +66,7 @@ extension SourceTextCoordinator {
         let length = (storage.string as NSString).length
         storage.removeAttribute(.underlineStyle, range: range)
         storage.removeAttribute(.backgroundColor, range: range)
-        storage.addAttributes(SyntaxTheme.attributes(for: nil, font: font, textColor: textColor), range: range)
+        storage.addAttributes(theme.attributes(for: nil, font: font, textColor: textColor), range: range)
         let overlapping = tokens.tokens(overlapping: bytes.start.utf8 ..< bytes.end.utf8)
         for index in overlapping.indices {
             guard let style = tokens.style(at: index),
@@ -74,7 +74,7 @@ extension SourceTextCoordinator {
             // A token running in from an earlier line is colored only here.
             let shown = NSIntersectionRange(NSIntersectionRange(span, range), NSRange(location: 0, length: length))
             guard shown.length > 0 else { continue }
-            storage.addAttributes(SyntaxTheme.attributes(for: style, font: font, textColor: textColor), range: shown)
+            storage.addAttributes(theme.attributes(for: style, font: font, textColor: textColor), range: shown)
         }
         dimPastGuide(range, in: storage, textColor: textColor)
     }
@@ -107,7 +107,7 @@ extension SourceTextCoordinator {
               let (here, other) = pairs.pair(atCaret: offset, in: tokens.source) else { return }
         for range in [here, other] {
             guard let shown = tokens.source.utf16Range(of: range) else { continue }
-            storage.addAttribute(.backgroundColor, value: SyntaxTheme.bracketPairBackground, range: shown)
+            storage.addAttribute(.backgroundColor, value: theme.bracketPairBackground, range: shown)
             highlightedPair.append(shown)
         }
     }

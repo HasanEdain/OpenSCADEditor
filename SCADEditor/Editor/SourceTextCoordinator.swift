@@ -17,6 +17,8 @@ final class SourceTextCoordinator: NSObject, NSTextViewDelegate, NSTextStorageDe
     private(set) var guideColumn = ColumnGuide.defaultColumn
     /// How opaque the letters past the guide are (`ColumnGuide.dimStorageKey`).
     private(set) var guideDim = ColumnGuide.defaultDim
+    /// The syntax colors, with the user's choices (`ThemeOverrides`).
+    private(set) var theme = SyntaxTheme.standard
     let guideView = ColumnGuideView()
     /// The document's line markers, and the badge shown for each line in view.
     var lineMarkers = LineMarkers()
@@ -95,10 +97,10 @@ final class SourceTextCoordinator: NSObject, NSTextViewDelegate, NSTextStorageDe
     #endif
 
     /// Shows the document's text when it was replaced from outside (not by
-    /// undo: setting the text directly registers nothing), and the style and
-    /// column guide when they changed.
-    func update(revision: Int, style: EditorStyle, guideColumn: Int = ColumnGuide.defaultColumn,
-                guideDim: Double = ColumnGuide.defaultDim) {
+    /// undo: setting the text directly registers nothing), and the style,
+    /// theme and column guide when they changed.
+    func update(revision: Int, style: EditorStyle, theme: SyntaxTheme = .standard,
+                guideColumn: Int = ColumnGuide.defaultColumn, guideDim: Double = ColumnGuide.defaultDim) {
         guard let textView else { return }
         if revision != shownRevision {
             shownRevision = revision
@@ -108,10 +110,11 @@ final class SourceTextCoordinator: NSObject, NSTextViewDelegate, NSTextStorageDe
             appliedStyle = style
             apply(style, to: textView)
         }
-        if guideColumn != self.guideColumn || guideDim != self.guideDim {
+        if guideColumn != self.guideColumn || guideDim != self.guideDim || theme != self.theme {
             self.guideColumn = guideColumn
             self.guideDim = guideDim
-            // What lies past the guide is dimmed by coloring: color again.
+            self.theme = theme
+            // Colors, and the dimming past the guide, are set by coloring: color again.
             colorViewport()
         }
         placeGuide()
@@ -164,7 +167,7 @@ final class SourceTextCoordinator: NSObject, NSTextViewDelegate, NSTextStorageDe
     /// the live tokens color it a moment later.
     func textView(_ textView: NSTextView, shouldChangeTypingAttributes oldTypingAttributes: [String: Any] = [:],
                   toAttributes newTypingAttributes: [NSAttributedString.Key: Any] = [:]) -> [NSAttributedString.Key: Any] {
-        SyntaxTheme.attributes(for: nil, font: appliedStyle?.font ?? EditorStyle.standard.font,
+        theme.attributes(for: nil, font: appliedStyle?.font ?? EditorStyle.standard.font,
                                textColor: appliedStyle?.textColor ?? .textColor)
     }
 

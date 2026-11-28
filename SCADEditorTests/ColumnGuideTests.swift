@@ -108,17 +108,17 @@ struct ColumnGuideTests {
         let storage = try #require(textView.textStorage)
         let before = storage.attribute(.foregroundColor, at: 15, effectiveRange: nil) as? NSColor
         let past = storage.attribute(.foregroundColor, at: 25, effectiveRange: nil) as? NSColor
-        #expect(before == SyntaxTheme.color(for: .comment))
-        #expect(past == SyntaxTheme.color(for: .comment).withAlphaComponent(0.5))   // the comment's color, dimmed
+        #expect(before == SyntaxTheme.standard.color(for: .comment))
+        #expect(past == SyntaxTheme.standard.color(for: .comment).withAlphaComponent(0.5))   // the comment's color, dimmed
         #expect(storage.attribute(.backgroundColor, at: 25, effectiveRange: nil) == nil)
         // Full strength turns it off, at once.
         coordinator.update(revision: 0, style: .standard, guideColumn: 20, guideDim: 1)
-        #expect(storage.attribute(.foregroundColor, at: 25, effectiveRange: nil) as? NSColor == SyntaxTheme.color(for: .comment))
+        #expect(storage.attribute(.foregroundColor, at: 25, effectiveRange: nil) as? NSColor == SyntaxTheme.standard.color(for: .comment))
         // A new column moves it.
         coordinator.update(revision: 0, style: .standard, guideColumn: 30, guideDim: 0.5)
-        #expect(storage.attribute(.foregroundColor, at: 25, effectiveRange: nil) as? NSColor == SyntaxTheme.color(for: .comment))
+        #expect(storage.attribute(.foregroundColor, at: 25, effectiveRange: nil) as? NSColor == SyntaxTheme.standard.color(for: .comment))
         #expect(storage.attribute(.foregroundColor, at: 35, effectiveRange: nil) as? NSColor
-                == SyntaxTheme.color(for: .comment).withAlphaComponent(0.5))
+                == SyntaxTheme.standard.color(for: .comment).withAlphaComponent(0.5))
     }
 
     @Test func theGuideNoLongerWashesTheBackground() {

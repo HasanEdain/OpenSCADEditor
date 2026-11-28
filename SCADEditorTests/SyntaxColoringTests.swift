@@ -82,11 +82,30 @@ struct SyntaxColoringTests {
         let text = Self.model + "y = 1 @ 2;\n"
         let (textView, coordinator, _) = try editor(text)
         coordinator.show(named(text), generation: 1)
-        #expect(attributes(textView, at: "// a box")[.foregroundColor] as? NSColor == SyntaxTheme.color(for: .comment))
-        #expect(attributes(textView, at: "module")[.foregroundColor] as? NSColor == SyntaxTheme.color(for: .keyword))
+        #expect(attributes(textView, at: "// a box")[.foregroundColor] as? NSColor == SyntaxTheme.standard.color(for: .comment))
+        #expect(attributes(textView, at: "module")[.foregroundColor] as? NSColor == SyntaxTheme.standard.color(for: .keyword))
         #expect(attributes(textView, at: "@")[.underlineStyle] != nil)
-        #expect(attributes(textView, at: "box(2)")[.foregroundColor] as? NSColor == SyntaxTheme.color(for: .module))
+        #expect(attributes(textView, at: "box(2)")[.foregroundColor] as? NSColor == SyntaxTheme.standard.color(for: .module))
         #expect(attributes(textView, at: "y =")[.foregroundColor] as? NSColor == EditorStyle.standard.textColor)
+    }
+
+    /// Choosing a color in Settings recolors what is shown, without an edit;
+    /// restoring the standard theme brings its colors back.
+    @Test func aChosenColorRecolorsTheView() throws {
+        let (textView, coordinator, _) = try editor(Self.model)
+        coordinator.show(named(Self.model), generation: 1)
+        var overrides = ThemeOverrides()
+        let chosen = try #require(SRGBColor(red: 0.1, green: 0.5, blue: 0.2))
+        overrides[.comment, .light] = chosen
+        overrides[.comment, .dark] = chosen
+        let undo = UndoManager()
+        coordinator.undoManager = undo
+        coordinator.update(revision: 0, style: .standard, theme: SyntaxTheme(overrides: overrides))
+        let shown = try #require(attributes(textView, at: "// a box")[.foregroundColor] as? NSColor)
+        #expect(ThemeAppearance.light.resolve(shown) == chosen)
+        #expect(!undo.canUndo)
+        coordinator.update(revision: 0, style: .standard, theme: .standard)
+        #expect(attributes(textView, at: "// a box")[.foregroundColor] as? NSColor == SyntaxTheme.standard.color(for: .comment))
     }
 
     /// Tokens can arrive before the text is first laid out (a window just
@@ -97,7 +116,7 @@ struct SyntaxColoringTests {
         coordinator.attach(textView)
         coordinator.update(revision: 0, style: .standard)
         coordinator.show(named(Self.model), generation: 1)
-        #expect(attributes(textView, at: "module")[.foregroundColor] as? NSColor == SyntaxTheme.color(for: .keyword))
+        #expect(attributes(textView, at: "module")[.foregroundColor] as? NSColor == SyntaxTheme.standard.color(for: .keyword))
     }
 
     /// Lines already colored for these tokens aren't colored again (a
@@ -115,7 +134,7 @@ struct SyntaxColoringTests {
         #expect(edits == 0)                                                       // nothing to do
         coordinator.show(named(Self.model), generation: 2)
         #expect(edits == 1)                                                       // new tokens: colored again
-        #expect(attributes(textView, at: "module")[.foregroundColor] as? NSColor == SyntaxTheme.color(for: .keyword))
+        #expect(attributes(textView, at: "module")[.foregroundColor] as? NSColor == SyntaxTheme.standard.color(for: .keyword))
     }
 
     @Test func coloringChangesNeitherTheTextNorUndo() throws {
@@ -131,7 +150,7 @@ struct SyntaxColoringTests {
     @Test func tokensOfOtherTextColorNothing() throws {
         let (textView, coordinator, _) = try editor(Self.model)
         coordinator.show(named("module m() {}"), generation: 1)
-        #expect(attributes(textView, at: "module")[.foregroundColor] as? NSColor != SyntaxTheme.color(for: .keyword))
+        #expect(attributes(textView, at: "module")[.foregroundColor] as? NSColor != SyntaxTheme.standard.color(for: .keyword))
     }
 
     @Test func theBracketPairAtTheCaretIsHighlighted() throws {
@@ -139,9 +158,9 @@ struct SyntaxColoringTests {
         coordinator.show(named(Self.model), generation: 1)
         let open = (Self.model as NSString).range(of: "(2)").location
         textView.setSelectedRange(NSRange(location: open, length: 0))
-        #expect(attributes(textView, at: "(2)")[.backgroundColor] as? NSColor == SyntaxTheme.bracketPairBackground)
+        #expect(attributes(textView, at: "(2)")[.backgroundColor] as? NSColor == SyntaxTheme.standard.bracketPairBackground)
         let close = (textView.textStorage?.attributes(at: open + 2, effectiveRange: nil) ?? [:])[.backgroundColor]
-        #expect(close as? NSColor == SyntaxTheme.bracketPairBackground)
+        #expect(close as? NSColor == SyntaxTheme.standard.bracketPairBackground)
         textView.setSelectedRange(NSRange(location: 0, length: 0))
         #expect(attributes(textView, at: "(2)")[.backgroundColor] == nil)
     }

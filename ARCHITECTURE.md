@@ -555,18 +555,42 @@ hosted in it. Engineering rules that bind future code are in
   (`textView(_:shouldChangeTypingAttributes:toAttributes:)`). Main-thread
   cost (Debug, `gears.scad`): tokens shown 1.0 ms, the view colored again
   0.4 ms.
-- **`SyntaxTheme`**: each style's named color in the asset catalog
+- **`SyntaxTheme`**, a value the coordinator holds: each
+  **`ColorSlot`**'s color (the nine styles' text and the bracket pair's
+  background), the standard one named in the asset catalog
   (`Syntax/…`, light and dark values, Xcode's default themes where they have
-  the style), and, where color alone can't carry it, a cue the text system
+  the style) unless the user chose another, and, where color alone can't carry it, a cue the text system
   draws rather than sets: an error token's dotted underline (nothing else is
   underlined), so it can't be taken for the equally red string by a reader
   who can't tell red from green. Comments and strings carry their own marks
   (`//`, quotes); keywords are known words. Every style keeps the editor's
   one font: bold keywords and italic comments were tried and dropped, as a
   face can change a line's height (a proportional family's bold is taller),
-  which needed a shared line height to keep the grid. `SyntaxThemeTests` require every color, and plain text
+  which needed a shared line height to keep the grid. `SyntaxThemeTests` require every standard color, and plain text
   over the bracket pair's background, to reach 4.5:1 (WCAG AA) against the
   editor's background in light and dark.
+- **Chosen colors** (**`ThemeOverrides`**): an sRGB color
+  (**`SRGBColor`**, each component checked to 0…1) per slot per
+  **`ThemeAppearance`** (light, dark), kept under
+  `editor.theme.overrides.v1` as versioned JSON
+  (`{"schemaVersion": 1, "colors": [{slot, appearance, color}]}`, in slot
+  order so the same choices save the same text) through `RawRepresentable`,
+  so `@AppStorage` reads it live; text it can't read (another version, an
+  unknown slot, a component out of range) is logged and the standard theme
+  is used. `SyntaxTheme(overrides:)` makes each overridden slot's color once,
+  a dynamic `NSColor` giving each appearance its own (the standard one,
+  resolved, where only the other is chosen); its equality is the
+  overrides', and it is part of the `ColoringKey`, so a choice recolors the
+  view without an edit or an undo step. Settings (**`ThemeColorsSection`**)
+  shows a Light and a Dark well per slot (**`ThemeColorWell`**, opacity
+  off), each with a warning and its ratio below `SyntaxTheme.minimumContrast`
+  (4.5:1, `SRGBColor.contrast(with:)`, WCAG's formula) against the
+  background or, for the bracket pair, under plain text; the color is used
+  regardless. Restore Defaults clears every choice. **`ThemeSampleView`**
+  shows a short read-only model in `SourceTextView` (`isEditable: false`,
+  still selectable, so a click shows the bracket pair) with every style.
+  There is no theme picker until a second theme exists
+  (`teaching-presentation`).
 - **`BracketPairs`** pairs an opening and closing bracket only when they are
   direct tokens of the same node, so a bracket in a string or comment, or one
   the parser gave no partner, pairs with nothing. `pair(atCaret:in:)` takes the
@@ -754,7 +778,7 @@ Results: `Spikes/RenderCLI.md`.
 
 - **Lessons** — Tool: in-repo lesson files and Markdown, Foundation's Markdown parsing (to confirm), SwiftUI. Leaves: `decide-lesson-options`, `lesson-models`, `lessons-document`, `spike-markdown-blocks`, `lessons-window`, `help-menu`.
 - **Parsing, scope resolution and evaluation** — Tool: in-repo code, in the app target. Leaves: `evaluate-module-warnings`.
-- **Language features** (coloring, presentation mode, folding, pairing, completion) — Tool: in-repo code. Leaves: `editor-themes`, `folding-pairing`, `autofill`, `teaching-presentation`.
+- **Language features** (coloring, presentation mode, folding, pairing, completion) — Tool: in-repo code. Leaves: `folding-pairing`, `autofill`, `teaching-presentation`.
 - **Refactoring and scope warnings** — Tool: in-repo code. Leaves: `refactor-rename`, `scope-shadow-detect`, `refactor-extract`, `refactor-inline`, `refactor-cross-file`.
 - **Rendering** — Tool: OpenSCAD, the user's own install, through its command-line tool. Leaves: `openscad-locate`, `confirm-app-review-openscad`, `render-pipeline`.
 - **OpenSCAD version compatibility** — Tool: in-repo code; reports are JSON files submitted as GitHub pull requests and rendered into a table. Leaves: `compat-predict`, `compat-report`, `compat-submit`, `compat-table`, `openscad-version-compat`.
