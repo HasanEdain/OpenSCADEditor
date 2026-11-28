@@ -615,7 +615,7 @@ Results: `Spikes/RenderCLI.md`.
 
 ## Planned
 
-- **Lessons** — Tool: in-repo lesson files and Markdown, Foundation's Markdown parsing (to confirm), SwiftUI. Leaves: `decide-lesson-options`, `lesson-models`, `lessons-document`, `spike-markdown-blocks`, `lessons-window`, `lesson-customizer-panel`, `help-menu`.
+- **Lessons** — Tool: in-repo lesson files and Markdown, Foundation's Markdown parsing (to confirm), SwiftUI. Leaves: `decide-lesson-options`, `lesson-models`, `lessons-document`, `spike-markdown-blocks`, `lessons-window`, `help-menu`.
 - **Parsing, scope resolution and evaluation** — Tool: in-repo code, in the app target. Leaves: `echo-markers`, `evaluate-module-warnings`.
 - **Language features** (coloring, presentation mode, folding, pairing, completion) — Tool: in-repo code. Leaves: `incremental-reparse`, `syntax-coloring`, `teaching-presentation`, `folding-pairing`, `autofill`.
 - **Refactoring and scope warnings** — Tool: in-repo code. Leaves: `refactor-rename`, `scope-shadow-detect`, `refactor-extract`, `refactor-inline`, `refactor-cross-file`.
