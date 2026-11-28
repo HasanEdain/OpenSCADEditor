@@ -77,10 +77,14 @@
   the owner's 466 models a third of references climb to a parent folder, so a
   grant of the document's own folder covers only half, while one grant of the
   project's folder covers it (`decide-file-access`).
-- **The editor never inserts a character the user didn't type.** Wrapping
-  is soft (display only), and no feature reflows, hard-wraps or pads the
-  text to fit a column. **Why:** in a code editor a character the user
-  didn't type can change what the model renders.
+- **The editor never inserts a character the user didn't type,** with one
+  exception: typing an opening bracket inserts its closing partner after
+  the caret, and undo removes both as one step. Wrapping is soft (display
+  only), and no feature reflows, hard-wraps or pads the text to fit a
+  column. **Why:** in a code editor a character the user didn't type can
+  change what the model renders; a closing bracket is the one the user
+  would type anyway, placed where the parser needs it, and it never
+  outlives the bracket that brought it (decided 2026-11-28).
 - **Settings live in the app's key-value storage, never in a `.scad`
   file.** **Why:** files stay plain OpenSCAD, with nothing in them that
   only this editor understands.
