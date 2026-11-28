@@ -78,7 +78,7 @@ nonisolated final class Evaluator {
     func enter(_ statements: [ScopedStatement], in frame: EvaluationFrame) throws {
         var assignments: [FileRange: ScopedStatement] = [:]
         for statement in statements {
-            try inSource(statement) {
+            inSource(statement) {
                 let tokens = statement.node.significantTokens
                 switch statement.node.kind {
                 case .functionDefinition:
@@ -96,7 +96,7 @@ nonisolated final class Evaluator {
             }
         }
         for statement in statements where statement.node.kind == .assignment {
-            guard let first = try inSource(statement, { statement.node.significantTokens.first.map(at) }),
+            guard let first = inSource(statement, { statement.node.significantTokens.first.map(at) }),
                   let winner = winners[first], let assignment = assignments[winner] else { continue }
             try inSource(assignment) {
                 guard let name = assignment.node.significantTokens.first else { return }
