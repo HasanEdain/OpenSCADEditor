@@ -48,9 +48,9 @@ off the main thread after edits, the latest text only (`editor-analysis`, `90d51
 guide set in Settings, code past it tinted (`column-guide`, `8331fe4`); messages shown at the end of their lines, or wrapped
 under them when they don't fit (`line-markers`, `74e5b21`); [feature] syntax errors, scope warnings and evaluation
 messages shown on their lines while typing (`editor-diagnostics`, `4bf82dd`); [feature] a file a model can't read
-offers Grant access… on its line, and Settings lists granted folders (`library-access-prompt`, `0677d53`).
+offers Grant access… on its line, and Settings lists granted folders (`library-access-prompt`, `0677d53`); [feature] what each
+`echo` prints shown on its line, checked against OpenSCAD's own log (`echo-markers`, `b5c55e0`).
 
-- [ ] `echo-markers` — each `echo`'s output shown on its line in OpenSCAD's words (`ECHO: 76`), in the same space as errors (`line-markers`); the evaluator keeps what it echoes instead of discarding it. Checked against the `ECHO:` lines of the fixtures' OpenSCAD `.log`.
 - [ ] `incremental-reparse` — reparse only the top-level statements an edit touches and reuse every other subtree: nodes store their length rather than their absolute position (Roslyn's and rust-analyzer's green tree), positions worked out on demand. Comments, strings, numbers and keywords recolor at once; module, function and built-in names once scope resolution reruns. Benchmark: BOSL2's `gears.scad` from `library-parse-check` (11,244 lines; a full analysis takes 116 ms in Release) under a frame (16 ms) per keystroke.
 - [ ] `syntax-coloring` — coloring driven by the parser, with named theme colors, as display attributes in the text storage on the lines in view (`ENGINEERING_LOCAL.md`); the bracket pair's background is picked for contrast with the text over it, in light and dark mode.
 - [ ] `decide-long-tokens` — what the editor does with a token longer than the column guide that can't be broken (an absolute path in `use <…>`, a long string or name): shown past the guide like any code, exempt from it, or marked another way. Its answer feeds `column-guide-tuning`.
