@@ -23,6 +23,7 @@ struct SourceTextView: NSViewRepresentable {
     @AppStorage(ColumnGuide.storageKey) private var guideColumn = ColumnGuide.defaultColumn
     @AppStorage(ColumnGuide.dimStorageKey) private var guideDim = ColumnGuide.defaultDim
     @AppStorage(ThemeOverrides.storageKey) private var themeOverrides = ThemeOverrides()
+    @AppStorage(LineNumbers.storageKey) private var showsLineNumbers = LineNumbers.shownByDefault
 
     func makeCoordinator() -> SourceTextCoordinator {
         SourceTextCoordinator(document: document)
@@ -61,7 +62,7 @@ struct SourceTextView: NSViewRepresentable {
         textView.attachFinder(to: scrollView)
         let gutter = EditorGutter(scrollView: scrollView, orientation: .verticalRuler)
         gutter.clientView = textView
-        gutter.ruleThickness = EditorGutter.thickness(for: EditorStyle.standard.font)
+        gutter.size(for: EditorStyle.standard.font, numbersWidth: 0)
         scrollView.verticalRulerView = gutter
         scrollView.hasVerticalRuler = true
         scrollView.rulersVisible = true
@@ -72,7 +73,7 @@ struct SourceTextView: NSViewRepresentable {
         context.coordinator.undoManager = context.environment.undoManager
         context.coordinator.update(revision: document.revision, style: appearance.style,
                                    theme: SyntaxTheme(overrides: themeOverrides), guideColumn: guideColumn,
-                                   guideDim: guideDim)
+                                   guideDim: guideDim, showsLineNumbers: showsLineNumbers)
         context.coordinator.show(markers)
         context.coordinator.show(tokens, generation: tokensGeneration)
     }

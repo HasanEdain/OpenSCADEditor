@@ -49,9 +49,9 @@ struct EditorGutterTests {
                                 backgroundColor: .textBackgroundColor, insertionPointColor: .textColor)
         let (_, _, coordinator, gutter, _) = try editor("cube(1);\n")
         let standard = gutter.ruleThickness
-        #expect(standard == EditorGutter.thickness(for: EditorStyle.standard.font))
+        #expect(standard == gutter.numbersWidth + EditorGutter.controlWidth(for: EditorStyle.standard.font))
         coordinator.update(revision: 0, style: large)
-        #expect(gutter.ruleThickness == EditorGutter.thickness(for: large.font))
+        #expect(gutter.ruleThickness == gutter.numbersWidth + EditorGutter.controlWidth(for: large.font))
         #expect(gutter.ruleThickness > standard)
     }
 

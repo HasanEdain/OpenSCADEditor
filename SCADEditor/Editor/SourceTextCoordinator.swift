@@ -70,6 +70,12 @@ final class SourceTextCoordinator: NSObject, NSTextViewDelegate, NSTextStorageDe
     /// came from (`SourceTextCoordinator+Folding`).
     var foldState = FoldState()
     var foldSpansCache: (generation: Int, spans: [FoldSpan], byLine: [Int: FoldSpan])?
+    /// Whether the gutter numbers the lines (`LineNumbers.storageKey`), where
+    /// the lines start, found again once per edit, and the caret's line, its
+    /// number drawn apart (`SourceTextCoordinator+LineNumbers`).
+    private(set) var showsLineNumbers = LineNumbers.shownByDefault
+    var lineStartsCache: (editCount: Int, starts: LineStarts)?
+    var numberedCaretLine: Int?
 
     init(document: SCADDocument) {
         self.document = document
@@ -115,7 +121,8 @@ final class SourceTextCoordinator: NSObject, NSTextViewDelegate, NSTextStorageDe
     /// undo: setting the text directly registers nothing), and the style,
     /// theme and column guide when they changed.
     func update(revision: Int, style: EditorStyle, theme: SyntaxTheme = .standard,
-                guideColumn: Int = ColumnGuide.defaultColumn, guideDim: Double = ColumnGuide.defaultDim) {
+                guideColumn: Int = ColumnGuide.defaultColumn, guideDim: Double = ColumnGuide.defaultDim,
+                showsLineNumbers: Bool = LineNumbers.shownByDefault) {
         guard let textView else { return }
         if revision != shownRevision {
             shownRevision = revision
@@ -131,6 +138,10 @@ final class SourceTextCoordinator: NSObject, NSTextViewDelegate, NSTextStorageDe
             self.theme = theme
             // Colors, and the dimming past the guide, are set by coloring: color again.
             colorViewport()
+        }
+        if showsLineNumbers != self.showsLineNumbers {
+            self.showsLineNumbers = showsLineNumbers
+            sizeGutter()
         }
         placeGuide()
     }
@@ -158,7 +169,7 @@ final class SourceTextCoordinator: NSObject, NSTextViewDelegate, NSTextStorageDe
     private func apply(_ style: EditorStyle, to textView: NSTextView) {
         let font = style.font
         textView.font = font
-        gutter?.ruleThickness = EditorGutter.thickness(for: font)
+        sizeGutter()
         textView.textColor = style.textColor
         textView.backgroundColor = style.backgroundColor
         textView.insertionPointColor = style.insertionPointColor
@@ -182,6 +193,7 @@ final class SourceTextCoordinator: NSObject, NSTextViewDelegate, NSTextStorageDe
             if textView.selectedRanges.count == 1, foldState.reveal(textView.selectedRange()) { foldsChanged() }
         }
         caretMoved()
+        lineNumbersCaretMoved()
         colorViewport()
     }
 
@@ -225,7 +237,10 @@ final class SourceTextCoordinator: NSObject, NSTextViewDelegate, NSTextStorageDe
         isFeedCurrent = false
         lastEdit = NSMaxRange(editedRange)
         editCount += 1
-        // Layout catches up with the edit after this; place markers then.
-        Task { @MainActor in self.placeMarkers() }
+        // Layout catches up with the edit after this; place markers, and number the lines, then.
+        Task { @MainActor in
+            self.placeMarkers()
+            self.lineNumbersEdited()
+        }
     }
 }

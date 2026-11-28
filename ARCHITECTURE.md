@@ -635,14 +635,31 @@ hosted in it. Engineering rules that bind future code are in
   scroll view's vertical ruler with the text view as its client, made by
   `SourceTextView.makeEditor`, so the text view stays TextKit 2
   (`Spikes/FoldGutter.md`). It is always shown, so the text never shifts
-  when a first control appears, and is as wide as a control a line high
-  plus padding (`EditorGutter.thickness(for:)`), set again when the style
-  changes. `rowsInView()` turns the viewport's layout fragments into
-  **`GutterRow`**s (a line's start, its band in the gutter, its first row's
-  height, a wrapped line being one row); drawing hands each row in the
+  when a first control appears. It has two columns: the line numbers'
+  (`numbersWidth`, 0 when they're off), then the controls', as wide as a
+  control a line high plus padding (`EditorGutter.controlWidth(for:)`);
+  `size(for:numbersWidth:)` sets its thickness, only when it changes, as the
+  style, the setting or the last line number does. Only the controls'
+  column takes clicks. `rowsInView()` turns the viewport's layout fragments
+  into **`GutterRow`**s (a line's start, its band in the gutter, its first
+  row's height and baseline, a wrapped line being one row); the empty line
+  after a final newline, which TextKit lays out as the last paragraph's
+  last line fragment, is a row of its own. Drawing hands each row in the
   dirty band to `drawRow`, which what the gutter holds sets. The
   coordinator redraws it after each viewport layout. AppKit may draw a
   ruler more than once a display (`EditorGutterTests`).
+- **Line numbers** (`SourceTextCoordinator+LineNumbers`): each row a line
+  starts on is numbered, right-aligned in the numbers' column, on the row's
+  baseline, in **`LineNumbers`**' font (the editor's at 85%, digits one
+  width); the caret's line in the primary label color, the rest secondary.
+  **`LineStarts`** indexes the text shown in UTF-16, lines ending at `\n`
+  as `SourceText` counts them, so a row after a lone `\r` has no number;
+  it is built again at most once per edit, when first asked (4.6 ms for
+  `gears.scad`'s 11,245 lines, Debug). The column is as wide as the last
+  line number's digits, so it widens only at 10, 100, 1,000 lines; folded
+  lines aren't rows, so the numbers skip them. Shown unless Settings turns
+  them off (`editor.lineNumbers.shown.v1`) (`LineStartsTests`,
+  `LineNumbersTests`, `LineNumberEditorTests`).
 - **Folding** (`SourceTextCoordinator+Folding`): **`FoldSpans`** finds,
   from the live tokens while they are of the text shown (cached per token
   update), every bracket pair (the analysis's or the counted) and block

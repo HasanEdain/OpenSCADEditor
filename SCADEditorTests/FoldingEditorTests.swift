@@ -30,18 +30,19 @@ struct FoldingEditorTests {
         return (textView, coordinator, gutter, undo, window)
     }
 
+    /// The rows' lines; the text ends with a newline, so the last is the empty line after it.
     private func rows(_ gutter: EditorGutter) -> [Int] { gutter.rowsInView().map(\.location) }
 
     @Test func foldingAtTheCaretHidesTheBlocksLinesAndUnfoldingShowsThem() throws {
         let (textView, coordinator, gutter, undo, _) = try editor()
-        #expect(rows(gutter) == [0, 13, 24, 37, 39])
+        #expect(rows(gutter) == [0, 13, 24, 37, 39, 44])
         textView.setSelectedRange(NSRange(location: 2, length: 0))
         coordinator.perform(.fold)
-        #expect(rows(gutter) == [0, 39])                                    // lines 2 to 4 hidden, the closer's too
+        #expect(rows(gutter) == [0, 39, 44])                                // lines 2 to 4 hidden, the closer's too
         #expect(textView.string == Self.text)
         #expect(!undo.canUndo)
         coordinator.perform(.unfold)
-        #expect(rows(gutter) == [0, 13, 24, 37, 39])
+        #expect(rows(gutter) == [0, 13, 24, 37, 39, 44])
     }
 
     @Test func aFoldShowsABadgeCountingItsLinesThatUnfolds() throws {
@@ -53,7 +54,7 @@ struct FoldingEditorTests {
         #expect(badge.location == 0)
         badge.action?.perform()
         #expect(coordinator.foldState.isEmpty)
-        #expect(rows(gutter).count == 5)
+        #expect(rows(gutter).count == 6)
         #expect(!coordinator.lineMarkers.markers.contains { $0.kind == .folded })
     }
 
@@ -65,7 +66,7 @@ struct FoldingEditorTests {
         #expect(coordinator.foldState.isEmpty)
         coordinator.toggleFold(atLine: 38)                                   // "m();" doesn't fold
         #expect(coordinator.foldState.isEmpty)
-        #expect(rows(gutter).count == 5)
+        #expect(rows(gutter).count == 6)
     }
 
     @Test func foldingMovesACaretOutOfTheHiddenLines() throws {
@@ -81,7 +82,7 @@ struct FoldingEditorTests {
         coordinator.toggleFold(atLine: 0)
         textView.setSelectedRange(NSRange(location: 20, length: 0))          // as find or a jump would
         #expect(coordinator.foldState.isEmpty)
-        #expect(rows(gutter).count == 5)
+        #expect(rows(gutter).count == 6)
     }
 
     @Test func anEditBeforeAFoldMovesItAndOneInsideOpensIt() throws {
@@ -103,7 +104,7 @@ struct FoldingEditorTests {
         #expect(rows(gutter).count == 2)                                     // each module's opening line
         coordinator.perform(.unfoldAll)
         #expect(coordinator.foldState.isEmpty)
-        #expect(rows(gutter).count == 8)
+        #expect(rows(gutter).count == 9)                                     // and the empty last line
     }
 
     @Test func theMenuReachesTheEditor() throws {

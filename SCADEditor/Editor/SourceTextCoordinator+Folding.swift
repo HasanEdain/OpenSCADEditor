@@ -37,7 +37,10 @@ extension SourceTextCoordinator: NSTextContentManagerDelegate {
 
     func attachGutter() {
         guard let gutter else { return }
-        gutter.drawRow = { [weak self] row in self?.drawTriangle(for: row) }
+        gutter.drawRow = { [weak self] row in
+            self?.drawLineNumber(for: row)
+            self?.drawTriangle(for: row)
+        }
         gutter.clickRow = { [weak self] row in self?.toggleFold(atLine: row.location) }
         (textView as? SourceNSTextView)?.foldCommand = { [weak self] command in self?.perform(command) }
         (textView as? SourceNSTextView)?.revealFolds = { [weak self] range in
@@ -177,7 +180,8 @@ extension SourceTextCoordinator: NSTextContentManagerDelegate {
         guard let image = NSImage(systemSymbolName: folded ? "chevron.right" : "chevron.down",
                                   accessibilityDescription: folded ? "Unfold" : "Fold")?
             .withSymbolConfiguration(configuration) else { return }
-        let rect = NSRect(x: (row.frame.width - image.size.width) / 2,
+        let column = gutter.controlColumn(in: row)
+        let rect = NSRect(x: column.minX + (column.width - image.size.width) / 2,
                           y: row.frame.minY + (row.lineHeight - image.size.height) / 2,
                           width: image.size.width, height: image.size.height)
         image.draw(in: rect, from: .zero, operation: .sourceOver, fraction: 1, respectFlipped: true, hints: nil)

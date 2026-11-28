@@ -59,6 +59,10 @@ even while you type. Typing `(`, `[`, `{` or `"` adds its partner after the
 caret (or around a selection), unless code follows right after; typing the
 closer steps past it, and one ⌘Z takes both away.
 
+Each line's number is shown in the gutter beside it, the caret's line
+brighter than the rest; a wrapped line has one number, and folded lines are
+skipped. Settings can turn them off.
+
 Any bracketed block, list or argument list that spans lines, any `/* */`
 comment, and any statement that spans lines (a function's expression, a
 long assignment, a module without braces) folds away: click its triangle in the gutter (shown while
