@@ -14,7 +14,9 @@ final class SourceTextCoordinator: NSObject, NSTextViewDelegate, NSTextStorageDe
     private(set) weak var textView: NSTextView?
     private var shownRevision: Int?
     private(set) var appliedStyle: EditorStyle?
-    private var guideColumn = ColumnGuide.defaultColumn
+    private(set) var guideColumn = ColumnGuide.defaultColumn
+    /// How opaque the letters past the guide are (`ColumnGuide.dimStorageKey`).
+    private(set) var guideDim = ColumnGuide.defaultDim
     let guideView = ColumnGuideView()
     /// The document's line markers, and the badge shown for each line in view.
     var lineMarkers = LineMarkers()
@@ -95,7 +97,8 @@ final class SourceTextCoordinator: NSObject, NSTextViewDelegate, NSTextStorageDe
     /// Shows the document's text when it was replaced from outside (not by
     /// undo: setting the text directly registers nothing), and the style and
     /// column guide when they changed.
-    func update(revision: Int, style: EditorStyle, guideColumn: Int = ColumnGuide.defaultColumn) {
+    func update(revision: Int, style: EditorStyle, guideColumn: Int = ColumnGuide.defaultColumn,
+                guideDim: Double = ColumnGuide.defaultDim) {
         guard let textView else { return }
         if revision != shownRevision {
             shownRevision = revision
@@ -105,8 +108,11 @@ final class SourceTextCoordinator: NSObject, NSTextViewDelegate, NSTextStorageDe
             appliedStyle = style
             apply(style, to: textView)
         }
-        if guideColumn != self.guideColumn {
+        if guideColumn != self.guideColumn || guideDim != self.guideDim {
             self.guideColumn = guideColumn
+            self.guideDim = guideDim
+            // What lies past the guide is dimmed by coloring: color again.
+            colorViewport()
         }
         placeGuide()
     }

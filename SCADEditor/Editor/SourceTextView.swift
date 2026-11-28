@@ -14,6 +14,7 @@ struct SourceTextView: NSViewRepresentable {
     var tokensGeneration = 0
     @Environment(EditorAppearance.self) private var appearance
     @AppStorage(ColumnGuide.storageKey) private var guideColumn = ColumnGuide.defaultColumn
+    @AppStorage(ColumnGuide.dimStorageKey) private var guideDim = ColumnGuide.defaultDim
 
     func makeCoordinator() -> SourceTextCoordinator {
         SourceTextCoordinator(document: document)
@@ -39,13 +40,15 @@ struct SourceTextView: NSViewRepresentable {
 
     func updateNSView(_ scrollView: NSScrollView, context: Context) {
         context.coordinator.undoManager = context.environment.undoManager
-        context.coordinator.update(revision: document.revision, style: appearance.style, guideColumn: guideColumn)
+        context.coordinator.update(revision: document.revision, style: appearance.style, guideColumn: guideColumn,
+                                   guideDim: guideDim)
         context.coordinator.show(markers)
         context.coordinator.show(tokens, generation: tokensGeneration)
     }
 }
 
 private let previewModel = "// A box\nsize = 10;\nmodule box(s) cube(s);\nbox(size);\nlabel = \"lid\"; x = 1 @ 2;\n"
+    + "translate([size, 0, 0]) box(size / 2); // a line running past the column guide, dimmed from column 80 on\n"
 
 #Preview("A model, colored") {
     SourceTextView(document: SCADDocument(text: previewModel),

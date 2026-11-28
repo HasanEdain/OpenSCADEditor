@@ -2,8 +2,9 @@ import AppKit
 
 /// Syntax coloring: the live tokens' styles (`SyntaxTheme`) as display
 /// attributes in the text storage, on the lines in view only, and the
-/// bracket pair at the caret. A line is colored once per update of the
-/// tokens (an edit, a comment opened, an analysis landing) or of the style;
+/// bracket pair at the caret, with the letters past the column guide dimmed.
+/// A line is colored once per update of the tokens (an edit, a comment
+/// opened, an analysis landing), of the style, or of the guide;
 /// scrolling colors only the lines newly in view. Attributes change neither
 /// the text nor the undo history (`ENGINEERING_LOCAL.md`).
 extension SourceTextCoordinator {
@@ -35,7 +36,8 @@ extension SourceTextCoordinator {
             layout.textViewportLayoutController.layoutViewport()
         }
         guard let visible = visibleOffsets(layout, content) else { return }
-        let key = ColoringKey(generation: shownTokensGeneration, editCount: editCount, style: appliedStyle)
+        let key = ColoringKey(generation: shownTokensGeneration, editCount: editCount, style: appliedStyle,
+                              guideColumn: guideColumn, guideDim: guideDim)
         if key != coloredKey {
             coloredKey = key
             coloredOffsets = IndexSet()
@@ -73,6 +75,21 @@ extension SourceTextCoordinator {
             let shown = NSIntersectionRange(NSIntersectionRange(span, range), NSRange(location: 0, length: length))
             guard shown.length > 0 else { continue }
             storage.addAttributes(SyntaxTheme.attributes(for: style, font: font, textColor: textColor), range: shown)
+        }
+        dimPastGuide(range, in: storage, textColor: textColor)
+    }
+
+    /// Lowers the opacity of the letters in `range` past the column guide,
+    /// keeping each one's color, so the background stays untouched
+    /// (`column-guide-tuning`). At full strength nothing changes.
+    private func dimPastGuide(_ range: NSRange, in storage: NSTextStorage, textColor: NSColor) {
+        guard guideDim < ColumnGuide.dims.upperBound else { return }
+        let text = storage.string as NSString
+        for past in ColumnGuide.pastGuide(in: text, lines: range, column: guideColumn) {
+            storage.enumerateAttribute(.foregroundColor, in: past) { value, run, _ in
+                let color = (value as? NSColor) ?? textColor
+                storage.addAttribute(.foregroundColor, value: color.withAlphaComponent(guideDim), range: run)
+            }
         }
     }
 

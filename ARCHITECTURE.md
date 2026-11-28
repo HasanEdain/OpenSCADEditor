@@ -642,13 +642,18 @@ hosted in it. Engineering rules that bind future code are in
   offers 20–240), read live through `@AppStorage`. **`ColumnGuideView`**, a
   subview of the text view (**`SourceNSTextView`**, which keeps it above the
   views TextKit 2 adds to draw text in), placed by the coordinator from the guide's x to
-  the right edge, the text's full height, draws a line at the guide and a
-  light red wash (`ColumnGuide.washColor`, `washStrength`) past it, so
-  whatever lies there stands out, coloring or markers included (a dimming
-  wash of the background was measured at 74% text brightness, too weak to
-  see; `column-guide-tuning` settles it); it lets clicks
-  through. The x is the guide's column in digit widths, which is exact for a
-  monospaced font. The text soft-wraps at the view's edge.
+  the right edge, the text's full height, draws only a line at the guide
+  and lets clicks through; the background is never washed (a wash at 0.35
+  left text at 74% brightness, too weak to see). The x is the guide's
+  column in digit widths, which is exact for a monospaced font. Code past
+  the guide is dimmed by its letters instead: coloring
+  (`SourceTextCoordinator+Coloring`) sets each run's foreground color, its
+  syntax color or the text color, to the alpha `editor.columnGuide.dim.v1`
+  (default 0.5; Settings offers 20–100% in 5% steps, and 100% sets
+  nothing), on the characters `ColumnGuide.pastGuide(in:lines:column:)`
+  finds from the column on, counted in UTF-16 units (a tab is one), on the
+  lines in view; the column and the dim are part of the `ColoringKey`, so
+  changing either recolors the view. The text soft-wraps at the view's edge.
 - **Line markers**: a **`LineMarker`** is a message at a UTF-16 offset (its
   line is the marker's line), a **`LineMarker.Kind`** (error, warning,
   deprecated, or echo), and an optional **`MarkerAction`**
@@ -658,7 +663,7 @@ hosted in it. Engineering rules that bind future code are in
   as **`LineMarkerGroup`**s, most severe first. The coordinator
   (`SourceTextCoordinator+Markers`, `setMarkers(_:)`) places a
   **`LineMarkerBadge`** (SwiftUI, in an `NSHostingView` above the text and
-  below the guide's wash, inset within a text row so neighbours don't touch)
+  below the guide's line, inset within a text row so neighbours don't touch)
   after the end of each line's last row when its ideal width (measured with
   `NSHostingController.sizeThatFits`, not `fittingSize`, which is the
   narrowest a truncating view can be, and rounded up: the measure rounds a

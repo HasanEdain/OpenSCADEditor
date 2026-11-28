@@ -5,6 +5,7 @@ import SwiftUI
 struct EditorSettingsView: View {
 
     @AppStorage(ColumnGuide.storageKey) private var guideColumn = ColumnGuide.defaultColumn
+    @AppStorage(ColumnGuide.dimStorageKey) private var guideDim = ColumnGuide.defaultDim
 
     var body: some View {
         Form {
@@ -12,7 +13,10 @@ struct EditorSettingsView: View {
                 Stepper(value: $guideColumn, in: ColumnGuide.columns) {
                     LabeledContent("Column guide", value: "\(guideColumn)")
                 }
-                Text("Code past the guide is tinted. Lines wrap at the window's edge; nothing is changed to fit.")
+                Slider(value: $guideDim, in: ColumnGuide.dims, step: ColumnGuide.dimStep) {
+                    LabeledContent("Past the guide", value: guideDim.formatted(.percent.precision(.fractionLength(0))))
+                }
+                Text("Letters past the guide are dimmed (100% leaves them as they are). Lines wrap at the window's edge; nothing is changed to fit.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                     .textSelection(.enabled)

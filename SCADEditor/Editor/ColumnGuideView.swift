@@ -1,8 +1,8 @@
 import AppKit
 
-/// Laid over the text from the column guide rightward: a line at the guide,
-/// and a translucent wash past it (`ColumnGuide.washColor`), so code (and
-/// markers) past the guide stand out. Clicks pass through to the text.
+/// Laid over the text from the column guide rightward: a line at the guide.
+/// What lies past it is shown by its letters' dimming (coloring), never by a
+/// wash over the background. Clicks pass through to the text.
 ///
 /// Drawn by its layer's own properties, never by `draw(_:)`: drawn content
 /// of a subview can land in the text view's backing store, behind the text
@@ -30,7 +30,6 @@ final class ColumnGuideView: NSView {
     override var wantsUpdateLayer: Bool { true }
 
     override func updateLayer() {
-        layer?.backgroundColor = ColumnGuide.washColor.withAlphaComponent(ColumnGuide.washStrength).cgColor
         line.backgroundColor = NSColor.separatorColor.cgColor
     }
 
