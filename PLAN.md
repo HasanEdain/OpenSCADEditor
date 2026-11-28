@@ -57,7 +57,7 @@ colored as it is typed, each style with a cue besides color (`syntax-coloring`, 
 shown past the guide like any code (`decide-long-tokens`, `d832b37`); [feature] code past the guide dimmed in its own
 colors, by a Settings slider, instead of a background wash (`column-guide-tuning`, `f729e25`); [feature] each syntax color chosen in Settings, light and dark, a hard-to-read one flagged (`editor-themes`, `34eba83`).
 
-- [ ] `find-bar` — the standard Mac find bar in the editor: ⌘F, ⌘G and ⇧⌘G, ⌘E, and Find and Replace (⌥⌘F), each match shown in view. A replace, and a Replace All, is one undo step through the text view, never a write to the text storage; tested against an `UndoManager`.
+- [ ] `find-bar` — the standard Mac find bar in the editor: ⌘F, ⌘G and ⇧⌘G, ⌘E, and Find and Replace (⌥⌘F), each match shown in view. Today ⌘F shows a smaller bar from somewhere other than our code (it finds and selects, with no replace and no next/previous arrows); find where it comes from and put the full bar in its place, so there is one. A replace, and a Replace All, is one undo step through the text view, never a write to the text storage; tested against an `UndoManager`.
 - [ ] `folding-pairing` — fold ranges and bracket pairing from the parse tree; while typing, brackets pair by counting the live tokens, and the tree's pairing takes over when the analysis lands. An auto-inserted closing bracket undoes with the bracket typed; folding is view state and never enters undo.
 - [ ] `autofill` — scope-aware completion of user symbols and OpenSCAD built-ins; the word being completed comes from the live tokens, the names in scope from the latest analysis.
 The refactoring leaves below share a before-and-after test case: the owner's
