@@ -1,41 +1,51 @@
 import SwiftUI
 
-/// A short model in the editor's own view, colored with the theme as it is
-/// chosen: every style appears, and clicking a bracket shows the pair. It
-/// can't be edited, so its colors always match its text.
+/// A short model in the editor's own view, in one appearance whatever the
+/// Mac's, colored with the theme as it is chosen: every style appears, and
+/// clicking a bracket shows the pair. It can't be edited, so its colors
+/// always match its text.
 struct ThemeSampleView: View {
 
+    /// Short lines, so two samples fit side by side without wrapping.
     static let text = """
-        // Every style, in the theme's colors
+        // Every style
         $fn = 48;
         label = "lid";
         function half(x) = x / 2;
-        module box(size) cube([size, half(size), 10]);
-        if (true) box(20);
+        module box(s) cube(s);
+        if (true) box(half(20));
         oops = 1 @ 2;
 
         """
 
     private static let height: CGFloat = 140
-
-    @State private var document = SCADDocument(text: Self.text)
     private static let tokens = LiveTokens(SourceText(Self.text)).named(by: DocumentAnalysis(Self.text))
 
+    let appearance: ThemeAppearance
+    @State private var document = SCADDocument(text: Self.text)
+
     var body: some View {
-        SourceTextView(document: document, tokens: Self.tokens, tokensGeneration: 1, isEditable: false)
-            .frame(height: Self.height)
+        VStack(alignment: .leading, spacing: 4) {
+            Text(appearance.title)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            SourceTextView(document: document, tokens: Self.tokens, tokensGeneration: 1, isEditable: false,
+                           fixedAppearance: appearance)
+                .frame(height: Self.height)
+        }
     }
 }
 
 #Preview("Light") {
-    ThemeSampleView()
+    ThemeSampleView(appearance: .light)
         .environment(EditorAppearance())
-        .frame(width: 480)
+        .frame(width: 280)
+        .padding()
 }
 
-#Preview("Dark") {
-    ThemeSampleView()
+#Preview("Dark, in a light window") {
+    ThemeSampleView(appearance: .dark)
         .environment(EditorAppearance())
-        .preferredColorScheme(.dark)
-        .frame(width: 480)
+        .frame(width: 280)
+        .padding()
 }

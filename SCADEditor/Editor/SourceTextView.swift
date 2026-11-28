@@ -16,6 +16,9 @@ struct SourceTextView: NSViewRepresentable {
     /// Whether the text can be typed into; a read-only view still selects,
     /// so a click shows the bracket pair.
     var isEditable = true
+    /// Light or dark whatever the window's appearance, as Settings' samples
+    /// show each; `nil` follows the window.
+    var fixedAppearance: ThemeAppearance?
     @Environment(EditorAppearance.self) private var appearance
     @AppStorage(ColumnGuide.storageKey) private var guideColumn = ColumnGuide.defaultColumn
     @AppStorage(ColumnGuide.dimStorageKey) private var guideDim = ColumnGuide.defaultDim
@@ -27,6 +30,7 @@ struct SourceTextView: NSViewRepresentable {
 
     func makeNSView(context: Context) -> NSScrollView {
         let (scrollView, textView) = Self.makeEditor(isEditable: isEditable)
+        scrollView.appearance = fixedAppearance.flatMap { NSAppearance(named: $0.name) }
         context.coordinator.attach(textView)
         return scrollView
     }

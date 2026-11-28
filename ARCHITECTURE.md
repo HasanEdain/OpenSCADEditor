@@ -588,9 +588,14 @@ hosted in it. Engineering rules that bind future code are in
   off), each with a warning and its ratio below `SyntaxTheme.minimumContrast`
   (4.5:1, `SRGBColor.contrast(with:)`, WCAG's formula) against the
   background or, for the bracket pair, under plain text; the color is used
-  regardless. Restore Defaults clears every choice. **`ThemeSampleView`**
-  shows a short read-only model in `SourceTextView` (`isEditable: false`,
-  still selectable, so a click shows the bracket pair) with every style.
+  regardless. Restore Defaults clears every choice. Settings
+  (**`EditorSettingsView`**) is in tabs: Editor
+  (**`EditorPreferencesSection`**), Colors (**`ThemeColorsPane`**) and
+  Folders. The Colors tab pins two **`ThemeSampleView`**s above the wells,
+  Light and Dark, each a short read-only model in `SourceTextView`
+  (`isEditable: false`, still selectable, so a click shows the bracket
+  pair; `fixedAppearance` sets the scroll view's appearance) with every
+  style, so a change to either well shows whatever the Mac's appearance.
   There is no theme picker until a second theme exists
   (`teaching-presentation`).
 - **`BracketPairs`** pairs an opening and closing bracket only when they are

@@ -1,34 +1,28 @@
 import SwiftUI
 
-/// The app's Settings: the editor's preferences, kept in the app's
-/// key-value storage, never in a `.scad` file: the column guide, the theme's
-/// colors, and the folders it may read.
+/// The app's Settings, in tabs: the editor's preferences, the theme's
+/// colors, and the folders it may read. All are kept in the app's
+/// key-value storage, never in a `.scad` file.
 struct EditorSettingsView: View {
 
-    @AppStorage(ColumnGuide.storageKey) private var guideColumn = ColumnGuide.defaultColumn
-    @AppStorage(ColumnGuide.dimStorageKey) private var guideDim = ColumnGuide.defaultDim
-
-    private static let width: CGFloat = 560
+    private static let width: CGFloat = 600
+    private static let height: CGFloat = 640
 
     var body: some View {
-        Form {
-            Section("Editor") {
-                Stepper(value: $guideColumn, in: ColumnGuide.columns) {
-                    LabeledContent("Column guide", value: "\(guideColumn)")
-                }
-                Slider(value: $guideDim, in: ColumnGuide.dims, step: ColumnGuide.dimStep) {
-                    LabeledContent("Past the guide", value: guideDim.formatted(.percent.precision(.fractionLength(0))))
-                }
-                Text("Letters past the guide are dimmed (100% leaves them as they are). Lines wrap at the window's edge; nothing is changed to fit.")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                    .textSelection(.enabled)
+        TabView {
+            Tab("Editor", systemImage: "character.cursor.ibeam") {
+                Form { EditorPreferencesSection() }
+                    .formStyle(.grouped)
             }
-            ThemeColorsSection()
-            GrantedFoldersSection()
+            Tab("Colors", systemImage: "paintpalette") {
+                ThemeColorsPane()
+            }
+            Tab("Folders", systemImage: "folder") {
+                Form { GrantedFoldersSection() }
+                    .formStyle(.grouped)
+            }
         }
-        .formStyle(.grouped)
-        .frame(width: Self.width)
+        .frame(width: Self.width, height: Self.height)
     }
 }
 
