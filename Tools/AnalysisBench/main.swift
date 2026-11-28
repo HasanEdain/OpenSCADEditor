@@ -29,6 +29,14 @@ struct AnalysisBench {
             ("fold regions", best { _ = FoldRegions.regions(in: tree, pairs: pairs) }),
             ("whole analysis", best { _ = DocumentAnalysis(SourceText(text)) }),
         ]
+        // A keystroke in the middle, and the worst one: a `/*` opened near the top.
+        let live = LiveTokens(source)
+        let middle = text.index(text.startIndex, offsetBy: text.count / 2)
+        let typed = SourceText(String(text[..<middle]) + "x" + String(text[middle...]))
+        let line = text.firstIndex(of: "\n").map(text.index(after:)) ?? text.startIndex
+        let opened = SourceText(String(text[..<line]) + "/*" + String(text[line...]))
+        stages.append(("live tokens: a key", best { _ = live.updated(to: typed) }))
+        stages.append(("live tokens: /* at top", best { _ = live.updated(to: opened) }))
         stages.append(("evaluation", await bestAsync { _ = await Evaluation.run(tree, resolution: resolution) }))
         print("\(source.lineCount) lines, \(source.bytes.count) bytes; best of \(runs)")
         for (name, time) in stages {

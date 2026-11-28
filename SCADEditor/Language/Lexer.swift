@@ -8,20 +8,32 @@ import Foundation
 nonisolated struct Lexer {
 
     static func tokens(in source: SourceText) -> [Token] {
-        var lexer = Lexer(bytes: source.bytes)
-        return lexer.run()
+        var lexer = Lexer(bytes: source.bytes, start: 0, lastSignificant: nil)
+        return lexer.run { _, _ in false }
+    }
+
+    /// The tokens from `start`, a token boundary, lexed as they follow
+    /// `lastSignificant`, until `stop` says so after a token: it is given
+    /// where the next token would start and the last significant kind so
+    /// far, the lexer's whole state there. Live tokens resume here.
+    static func tokens(in source: SourceText, from start: Int, after lastSignificant: TokenKind?,
+                       until stop: (Int, TokenKind?) -> Bool) -> [Token] {
+        var lexer = Lexer(bytes: source.bytes, start: start, lastSignificant: lastSignificant)
+        return lexer.run(until: stop)
     }
 
     let bytes: [UInt8]
-    var index = 0
+    var index: Int
     /// The last token that wasn't trivia, which decides whether `<` opens a path.
     private var lastSignificant: TokenKind?
 
-    private init(bytes: [UInt8]) {
+    private init(bytes: [UInt8], start: Int, lastSignificant: TokenKind?) {
         self.bytes = bytes
+        index = start
+        self.lastSignificant = lastSignificant
     }
 
-    private mutating func run() -> [Token] {
+    private mutating func run(until stop: (Int, TokenKind?) -> Bool) -> [Token] {
         var tokens: [Token] = []
         while index < bytes.count {
             let start = index
@@ -30,6 +42,7 @@ nonisolated struct Lexer {
             guard let range = SourceRange(start: SourceOffset(utf8: start), end: SourceOffset(utf8: index)) else { break }
             tokens.append(Token(kind: kind, range: range))
             if !kind.isTrivia { lastSignificant = kind }
+            if stop(index, lastSignificant) { break }
         }
         return tokens
     }
