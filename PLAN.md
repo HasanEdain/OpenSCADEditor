@@ -71,6 +71,7 @@ Copy its before state into `Fixtures/` when the first refactoring leaf starts.
 - [ ] `refactor-inline` — inline a variable at its references, refusing where scope would change the meaning. One undo step.
 - [ ] `refactor-cross-file` — extend rename and shadow detection across `use` and `include`. A rename across files is one undo step in each file it changes.
 - [ ] `fix-duplicate-save` — an untitled duplicate (File › Duplicate) can't be saved until it is edited: Save is gray and ⌘S does nothing, since the `Document` API counts unsaved changes by undo steps and an untouched copy has none; and the title-bar popover's Where is gray. Find what the document API offers (`DocumentCreationContext` may tell a duplicate from a new document) so a duplicate is savable and movable without a made-up edit; failing that, a visible Save As… command. Test Duplicate, Save, Save As and the popover. Until then, edit the copy once, or close it, to save it.
+- [ ] `live-resize-drawing` — cleanup: while the window is being made larger, the newly exposed area stays empty until the resize ends, then draws quickly. Survey how a few text editors (Xcode, TextEdit, BBEdit, Nova) draw during a live resize and do as they do; measure first whether the wait is ours (layout, coloring and markers after each frame change) or TextKit's.
 
 ## Milestone — Render and view
 
