@@ -11,7 +11,7 @@ import os
 @Observable
 final class SCADDocument: Document {
 
-    private static let logger = Logger(subsystem: "com.npcdevelopment.scadeditor", category: "document")
+    private nonisolated static let logger = Logger(subsystem: "com.npcdevelopment.scadeditor", category: "document")
 
     static let readableContentTypes: [UTType] = [.openSCADSource]
 

@@ -3,7 +3,7 @@ import Foundation
 /// A message shown at the end of the line it is about: what it says, what
 /// kind it is, where in the text it points, and an optional action. View
 /// state, never in the text or undo.
-struct LineMarker: Identifiable {
+nonisolated struct LineMarker: Identifiable {
 
     /// OpenSCAD's three kinds of message, and what an `echo` printed.
     enum Kind: Hashable {

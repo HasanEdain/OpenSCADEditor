@@ -1,7 +1,7 @@
 import Foundation
 
 /// An analysis's messages and echoes as line markers.
-extension EditorAnalysis {
+nonisolated extension EditorAnalysis {
 
     /// The messages about the document's own file, then what its own code
     /// echoed, each at the UTF-16 offset of where it starts in the text
