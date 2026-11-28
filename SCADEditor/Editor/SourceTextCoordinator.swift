@@ -50,6 +50,8 @@ final class SourceTextCoordinator: NSObject, NSTextViewDelegate, NSTextStorageDe
     var coloredKey: ColoringKey?
     var coloredOffsets = IndexSet()
     var highlightedPair: [NSRange] = []
+    /// The live tokens' brackets counted, for the update they came from.
+    var countedPairs: (generation: Int, pairs: BracketPairs)?
     /// The space given under lines for their markers, by line start.
     var markerRows: [Int: CGFloat] = [:]
     /// One hosting controller reused to measure badges, and the sizes it
@@ -58,6 +60,10 @@ final class SourceTextCoordinator: NSObject, NSTextViewDelegate, NSTextStorageDe
     let badgeSizer = NSHostingController(rootView: LineMarkerBadge(group: LineMarkerGroup(lineStart: 0, markers: []),
                                                                   height: 0))
     var badgeSizes: [BadgeSizeKey: CGSize] = [:]
+    /// The closers typing inserted, and whether one is being inserted
+    /// (`SourceTextCoordinator+AutoClosing`).
+    var autoClosing = AutoClosing()
+    var isAutoClosing = false
 
     init(document: SCADDocument) {
         self.document = document
@@ -159,6 +165,7 @@ final class SourceTextCoordinator: NSObject, NSTextViewDelegate, NSTextStorageDe
     }
 
     func textViewDidChangeSelection(_ notification: Notification) {
+        if let textView { autoClosing.caretMoved(to: textView.selectedRange()) }
         caretMoved()
         colorViewport()
     }
@@ -181,6 +188,7 @@ final class SourceTextCoordinator: NSObject, NSTextViewDelegate, NSTextStorageDe
         guard editedMask.contains(.editedCharacters) else { return }
         document.edited(textStorage.string)
         lineMarkers.textEdited(in: editedRange, changeInLength: delta)
+        autoClosing.textEdited(in: editedRange, changeInLength: delta)
         markerRowsEdited(in: editedRange, changeInLength: delta, in: textStorage)
         isFeedCurrent = false
         lastEdit = NSMaxRange(editedRange)

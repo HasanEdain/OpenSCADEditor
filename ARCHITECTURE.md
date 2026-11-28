@@ -601,7 +601,24 @@ hosted in it. Engineering rules that bind future code are in
 - **`BracketPairs`** pairs an opening and closing bracket only when they are
   direct tokens of the same node, so a bracket in a string or comment, or one
   the parser gave no partner, pairs with nothing. `pair(atCaret:in:)` takes the
-  bracket after the caret, else the one before.
+  bracket after the caret, else the one before. While typing, before the
+  analysis lands (an edit drops its pairs), `BracketPairs(counting:)` pairs
+  the live tokens' brackets with a stack instead: strings and comments are
+  tokens of their own, and a closer matching no waiting opener pairs with
+  nothing. The coordinator counts once per token update (`countedPairs`).
+- **Auto-closing** (**`AutoClosing`**, pure logic, and
+  `SourceTextCoordinator+AutoClosing`, through
+  `textView(_:shouldChangeTextIn:replacementString:)`): typing `(`, `[`,
+  `{` or `"` inserts its closer after the caret when the next character is
+  a space, the end of the line, a closer, `;` or `,`, and never in a string
+  or comment (`LiveTokens.isInStringOrComment(at:)`, from the live tokens
+  while they are of the text shown, else the lexer run on the text now);
+  with a selection it wraps it, keeping it selected. The pairs it inserted
+  (`AutoClosing.Pair`) move with edits and are forgotten when the caret
+  leaves them; typing a closer just before an inserted one steps past it,
+  and Delete between one removes both. Each change goes through
+  `insertText(_:replacementRange:)`, so it reaches the document and undoes
+  as one step (`AutoClosingTests`, `AutoClosingEditorTests`).
 - **`FoldRegions`** turns each pair with at least one line between its
   brackets into a **`FoldRegion`**: the lines between them, one region per
   opening line (the outermost).

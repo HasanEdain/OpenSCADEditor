@@ -54,7 +54,10 @@ your own modules and functions and OpenSCAD's built-ins a moment later, once
 the file is understood. Color is never the only cue: comments and strings
 carry their own marks, and text OpenSCAD can't read has a dotted underline,
 so it can't be taken for a string even with red–green color blindness. The bracket
-beside the caret and its partner are highlighted, in light and dark mode.
+beside the caret and its partner are highlighted, in light and dark mode,
+even while you type. Typing `(`, `[`, `{` or `"` adds its partner after the
+caret (or around a selection), unless code follows right after; typing the
+closer steps past it, and one ⌘Z takes both away.
 Settings › Colors lets you choose each color, for light and dark mode
 separately, with a light and a dark sample model above the colors showing
 them as you pick; a color that would be hard to

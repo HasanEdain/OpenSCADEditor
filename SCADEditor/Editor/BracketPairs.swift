@@ -22,25 +22,50 @@ nonisolated struct BracketPairs: Sendable {
     private let partner: [SourceOffset: SourceRange]
 
     init(_ tree: SyntaxTree) {
+        var builder = Builder()
+        tree.root.walk { node in
+            builder.open.removeAll(keepingCapacity: true)
+            for child in node.children {
+                guard case .token(let token) = child else { continue }
+                builder.add(token)
+            }
+        }
+        self.init(builder)
+    }
+
+    /// Pairs by counting brackets in `tokens`, as typing needs before the
+    /// analysis lands: strings and comments are tokens of their own, so a
+    /// bracket in one isn't counted, and a closer that matches no open
+    /// bracket pairs with nothing.
+    init(counting tokens: [Token]) {
+        var builder = Builder()
+        for token in tokens { builder.add(token) }
+        self.init(builder)
+    }
+
+    private init(_ builder: Builder) {
+        pairs = builder.pairs
+        partner = builder.partner
+    }
+
+    /// Pairs brackets as tokens come: an opener waits, and a closer pairs
+    /// with the last waiting opener when it is that opener's closer.
+    private struct Builder {
         var pairs: [(open: SourceRange, close: SourceRange)] = []
         var partner: [SourceOffset: SourceRange] = [:]
         var open: [(token: Token, closer: Symbol)] = []
-        tree.root.walk { node in
-            open.removeAll(keepingCapacity: true)
-            for child in node.children {
-                guard case .token(let token) = child, case .symbol(let symbol) = token.kind else { continue }
-                if let closer = Self.closer(of: symbol) {
-                    open.append((token, closer))
-                } else if let last = open.last, last.closer == symbol {
-                    open.removeLast()
-                    pairs.append((last.token.range, token.range))
-                    partner[last.token.range.start] = token.range
-                    partner[token.range.start] = last.token.range
-                }
+
+        mutating func add(_ token: Token) {
+            guard case .symbol(let symbol) = token.kind else { return }
+            if let closer = BracketPairs.closer(of: symbol) {
+                open.append((token, closer))
+            } else if let last = open.last, last.closer == symbol {
+                open.removeLast()
+                pairs.append((last.token.range, token.range))
+                partner[last.token.range.start] = token.range
+                partner[token.range.start] = last.token.range
             }
         }
-        self.pairs = pairs
-        self.partner = partner
     }
 
     /// The bracket that pairs with the one at `offset`, if one is there.

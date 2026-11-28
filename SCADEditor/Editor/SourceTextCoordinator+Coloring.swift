@@ -93,9 +93,19 @@ extension SourceTextCoordinator {
         }
     }
 
+    /// The analysis's pairs while the text is the one it analysed; while
+    /// typing, the live tokens' brackets counted, once per update.
+    private func pairs(of tokens: LiveTokens) -> BracketPairs? {
+        if let analysed = tokens.pairs { return analysed }
+        if let counted = countedPairs, counted.generation == shownTokensGeneration { return counted.pairs }
+        let counted = BracketPairs(counting: tokens.tokens)
+        countedPairs = (shownTokensGeneration, counted)
+        return counted
+    }
+
     /// The bracket at the caret and its partner, from the analysis's pairs
-    /// while the text is the one it analysed; the previous pair's highlight
-    /// is taken away first.
+    /// while the text is the one it analysed, else the live tokens'; the
+    /// previous pair's highlight is taken away first.
     private func highlightPair(in storage: NSTextStorage, tokens: LiveTokens, textView: NSTextView) {
         let length = (storage.string as NSString).length
         for range in highlightedPair where NSMaxRange(range) <= length {
@@ -103,7 +113,7 @@ extension SourceTextCoordinator {
         }
         highlightedPair = []
         let caret = textView.selectedRange()
-        guard caret.length == 0, let pairs = tokens.pairs, let offset = tokens.source.offset(utf16: caret.location),
+        guard caret.length == 0, let pairs = pairs(of: tokens), let offset = tokens.source.offset(utf16: caret.location),
               let (here, other) = pairs.pair(atCaret: offset, in: tokens.source) else { return }
         for range in [here, other] {
             guard let shown = tokens.source.utf16Range(of: range) else { continue }
