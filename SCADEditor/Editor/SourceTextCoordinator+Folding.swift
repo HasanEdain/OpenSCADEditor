@@ -53,7 +53,7 @@ extension SourceTextCoordinator: NSTextContentManagerDelegate {
             let folded = foldSpans.filter { $0.covers(caret) && foldState.isFolded($0) }
             if let innermost = folded.min(by: { $0.end - $0.openingLineStart < $1.end - $1.openingLineStart }) {
                 foldState.unfold(innermost)
-                foldsChanged()
+                foldsChanged(keeping: innermost.openingLineStart)
             }
         case .foldAll:
             foldState.foldAll(foldSpans)
@@ -69,7 +69,7 @@ extension SourceTextCoordinator: NSTextContentManagerDelegate {
         guard let span = foldSpanIndex.byLine[location] else { return }
         if foldState.isFolded(span) {
             foldState.unfold(span)
-            foldsChanged()
+            foldsChanged(keeping: span.openingLineStart)
         } else {
             fold(span)
         }
@@ -78,17 +78,57 @@ extension SourceTextCoordinator: NSTextContentManagerDelegate {
     func fold(_ span: FoldSpan) {
         foldState.fold(span)
         moveCaretOutOfFolds()
-        foldsChanged()
+        foldsChanged(keeping: span.openingLineStart)
     }
 
     /// Lays the text out again around the folds, and redraws the gutter and
-    /// the badges.
-    func foldsChanged() {
-        guard let layout = textView?.textLayoutManager else { return }
+    /// the badges. The line at `anchor` (UTF-16; the top line in view when
+    /// `nil`) stays where it was on screen: TextKit 2 estimates the height
+    /// of what isn't laid out, so laying out again moves everything, and
+    /// the view would jump.
+    func foldsChanged(keeping anchor: Int? = nil) {
+        guard let textView, let layout = textView.textLayoutManager else { return }
+        // Where the anchor line sits below the top of the view.
+        let anchored = (anchor ?? topLineInView()).flatMap { location in
+            lineTop(location).map { (location, $0 - textView.visibleRect.minY) }
+        }
         layout.invalidateLayout(for: layout.documentRange)
         layout.textViewportLayoutController.layoutViewport()
+        // Laying out around a new scroll position revises the estimates
+        // again, so scroll until the anchor holds, a few times at most.
+        if let (location, offset) = anchored {
+            for _ in 0 ..< Self.anchorPasses {
+                guard let top = lineTop(location) else { break }
+                let shift = top - offset - textView.visibleRect.minY
+                guard abs(shift) >= Self.anchorTolerance else { break }
+                textView.scroll(NSPoint(x: textView.visibleRect.minX, y: textView.visibleRect.minY + shift))
+                layout.textViewportLayoutController.layoutViewport()
+            }
+        }
         gutter?.needsDisplay = true
         setMarkers(lineMarkers.messages)
+    }
+
+    /// How many times laying out may move the anchor before it is left.
+    private static let anchorPasses = 4
+    /// How far, in points, the anchor may sit from where it was.
+    private static let anchorTolerance: CGFloat = 0.5
+
+    /// The start of the line at the top of the view.
+    private func topLineInView() -> Int? {
+        guard let textView, let layout = textView.textLayoutManager, let content = layout.textContentManager else { return nil }
+        let point = CGPoint(x: 0, y: textView.visibleRect.minY - textView.textContainerOrigin.y)
+        guard let fragment = layout.textLayoutFragment(for: point) else { return nil }
+        return content.offset(from: content.documentRange.location, to: fragment.rangeInElement.location)
+    }
+
+    /// Where the line at `location` starts, in the text view, laying it out first.
+    private func lineTop(_ location: Int) -> CGFloat? {
+        guard let textView, let layout = textView.textLayoutManager, let content = layout.textContentManager,
+              let start = content.location(content.documentRange.location, offsetBy: location) else { return nil }
+        layout.ensureLayout(for: NSTextRange(location: start))
+        guard let fragment = layout.textLayoutFragment(for: start) else { return nil }
+        return fragment.layoutFragmentFrame.minY + textView.textContainerOrigin.y
     }
 
     /// A badge per fold, after its opening line: its hidden lines, and a
@@ -107,7 +147,7 @@ extension SourceTextCoordinator: NSTextContentManagerDelegate {
             return LineMarker(location: opening, kind: .folded, message: fold.closing.map { "\(lines)  \($0)" } ?? lines,
                               action: MarkerAction(title: "Unfold") { [weak self] in
                                   self?.foldState.unfold(hidden: hidden)
-                                  self?.foldsChanged()
+                                  self?.foldsChanged(keeping: opening)
                               })
         }
     }

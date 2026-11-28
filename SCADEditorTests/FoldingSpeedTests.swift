@@ -10,6 +10,37 @@ import Testing
        .enabled(if: PinnedLibrary.allFetched, "the pinned libraries aren't fetched"))
 struct FoldingSpeedTests {
 
+    /// Folding a region in view keeps its opening line where it is on
+    /// screen: the owner saw the view jump to the comments far above.
+    @Test func foldingInTheMiddleKeepsTheLineInPlace() throws {
+        let text = try String(contentsOf: PinnedLibrary.repo.appending(path: "Libraries/BOSL2/gears.scad"), encoding: .utf8)
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 900, height: 700), styleMask: [.titled],
+                              backing: .buffered, defer: false)
+        let (scrollView, textView) = SourceTextView.makeEditor()
+        scrollView.frame = NSRect(x: 0, y: 0, width: 900, height: 700)
+        window.contentView = scrollView
+        let coordinator = SourceTextCoordinator(document: SCADDocument(text: text))
+        coordinator.attach(textView)
+        coordinator.update(revision: 0, style: .standard)
+        coordinator.show(LiveTokens(SourceText(text)).named(by: DocumentAnalysis(text)), generation: 1)
+        let line = (text as NSString).range(of: "function _gear_skew_inputs(").location
+        textView.scrollRangeToVisible(NSRange(location: line, length: 0))
+        textView.textLayoutManager?.textViewportLayoutController.layoutViewport()
+        func onScreenY() -> CGFloat {
+            let rect = textView.firstRect(forCharacterRange: NSRange(location: line, length: 1), actualRange: nil)
+            return rect.minY
+        }
+        let before = onScreenY()
+        coordinator.toggleFold(atLine: line)
+        let after = onScreenY()
+        coordinator.toggleFold(atLine: line)
+        let unfolded = onScreenY()
+        print("SPEED anchor: the folded line moved \(after - before) pt on screen, \(unfolded - before) after unfolding")
+        #expect(coordinator.foldState.isEmpty)
+        #expect(abs(after - before) < 1)
+        #expect(abs(unfolded - before) < 1)
+    }
+
     @Test func foldAllAndScrollOnGears() throws {
         let text = try String(contentsOf: PinnedLibrary.repo.appending(path: "Libraries/BOSL2/gears.scad"), encoding: .utf8)
         let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 900, height: 700), styleMask: [.titled],

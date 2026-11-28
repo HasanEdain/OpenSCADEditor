@@ -671,6 +671,11 @@ hosted in it. Engineering rules that bind future code are in
   the content manager's delegate and skips the paragraphs of hidden lines
   (`Spikes/FoldGutter.md`), then lays out again; the text, the storage and
   undo never change. Folding moves a caret out of the hidden lines first.
+  Laying out again moves everything, as TextKit 2 re-estimates what isn't
+  laid out, so `foldsChanged(keeping:)` keeps an anchor line (the one
+  folded or unfolded, else the top line in view) where it was on screen,
+  scrolling until it holds, four passes at most: folding a function in the
+  middle of `gears.scad` moved its line 52 pt before, 0.2 pt after.
   The gutter draws a fold's triangle (SF Symbols `chevron.right` folded,
   always; `chevron.down` open, while the pointer is over it) and a click
   toggles it. **`FoldCommand`**s (View › Fold, Unfold, Fold All, Unfold
