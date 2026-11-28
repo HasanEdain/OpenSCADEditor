@@ -607,6 +607,5 @@ Results: `Spikes/RenderCLI.md`.
 - **Mesh viewing** — Tool: RealityKit. Leaves: `mesh-viewer`.
 - **Error markers and customizer controls** — Tool: in-repo code. Leaves: `error-markers`, `customizer-controls`.
 - **Native preview and render diff** — Tool: ~Packages/MeshBooleanKit (built in `~Programming/3DBooleanRender`). Leaves: `engine-adopt`, `preview-evaluate`, `preview-boundary-coloring`, `preview-view`, `preview-diff`.
-- **Editor analysis and line markers** — Tool: in-repo code (Swift concurrency for analysis off the main actor; the AppKit text system for markers). Leaves: `column-guide`, `line-markers`, `editor-diagnostics`.
 - **Access to the files a model uses** — Tool: read-only security-scoped bookmarks and `NSOpenPanel` (Foundation, AppKit), kept in `UserDefaults`. Leaves: `library-access-prompt`.
 - **App settings** — Tool: `UserDefaults`. Leaves: `preview-setting`.
