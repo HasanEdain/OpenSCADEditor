@@ -30,12 +30,21 @@ nonisolated struct SyntaxNode: Hashable, Sendable {
 
     var isMissing: Bool { children.isEmpty }
 
-    /// Every token under this node, in source order, trivia included.
+    /// Every token under this node, in source order, trivia included, in
+    /// one array (not one per level).
     var tokens: [Token] {
-        children.flatMap { child -> [Token] in
+        var tokens: [Token] = []
+        forEachToken { tokens.append($0) }
+        return tokens
+    }
+
+    /// Calls `visit` on every token under this node, in source order,
+    /// trivia included, making nothing.
+    func forEachToken(_ visit: (Token) -> Void) {
+        for child in children {
             switch child {
-            case .token(let token): [token]
-            case .node(let node): node.tokens
+            case .token(let token): visit(token)
+            case .node(let node): node.forEachToken(visit)
             }
         }
     }
@@ -63,6 +72,6 @@ nonisolated struct SyntaxNode: Hashable, Sendable {
     /// Calls `visit` on this node and every node under it, parents first.
     func walk(_ visit: (SyntaxNode) -> Void) {
         visit(self)
-        for node in nodes { node.walk(visit) }
+        for case .node(let node) in children { node.walk(visit) }
     }
 }

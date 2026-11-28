@@ -14,9 +14,9 @@ nonisolated extension Lexer {
             index += number
             return .number
         }
-        let text = String(decoding: bytes[index ..< index + name], as: UTF8.self)
+        let word = bytes[index ..< index + name]
         index += name
-        return Keyword(rawValue: text).map(TokenKind.keyword) ?? .identifier
+        return Keyword.matching(word).map(TokenKind.keyword) ?? .identifier
     }
 
     /// The length of the number starting at `start`, or 0: hexadecimal

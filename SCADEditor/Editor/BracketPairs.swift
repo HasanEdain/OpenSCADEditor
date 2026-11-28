@@ -6,8 +6,15 @@ import Foundation
 /// with nothing.
 nonisolated struct BracketPairs: Sendable {
 
-    private static let partners: [Symbol: Symbol] = [.openParen: .closeParen, .openBracket: .closeBracket,
-                                                     .openBrace: .closeBrace]
+    /// The bracket closing `symbol`, if it opens one.
+    private static func closer(of symbol: Symbol) -> Symbol? {
+        switch symbol {
+        case .openParen: .closeParen
+        case .openBracket: .closeBracket
+        case .openBrace: .closeBrace
+        default: nil
+        }
+    }
 
     /// Every pair, opening bracket first, outermost first in source order.
     let pairs: [(open: SourceRange, close: SourceRange)]
@@ -17,11 +24,12 @@ nonisolated struct BracketPairs: Sendable {
     init(_ tree: SyntaxTree) {
         var pairs: [(open: SourceRange, close: SourceRange)] = []
         var partner: [SourceOffset: SourceRange] = [:]
+        var open: [(token: Token, closer: Symbol)] = []
         tree.root.walk { node in
-            var open: [(token: Token, closer: Symbol)] = []
-            for token in node.significantTokens {
-                guard case .symbol(let symbol) = token.kind else { continue }
-                if let closer = Self.partners[symbol] {
+            open.removeAll(keepingCapacity: true)
+            for child in node.children {
+                guard case .token(let token) = child, case .symbol(let symbol) = token.kind else { continue }
+                if let closer = Self.closer(of: symbol) {
                     open.append((token, closer))
                 } else if let last = open.last, last.closer == symbol {
                     open.removeLast()

@@ -100,12 +100,18 @@ nonisolated struct Lexer {
         return .importPath
     }
 
+    /// The symbol starting here, its two-byte form tried before its
+    /// one-byte prefix, found by its first byte without making anything.
     private mutating func symbol() -> Symbol? {
-        for symbol in Symbol.allCases {
-            let text = Array(symbol.rawValue.utf8)
-            if index + text.count <= bytes.count, Array(bytes[index ..< index + text.count]) == text {
-                index += text.count
-                return symbol
+        let next = peek(1)
+        for candidate in Symbol.startingWith[Int(bytes[index])] {
+            guard let second = candidate.second else {
+                index += 1
+                return candidate.symbol
+            }
+            if next == second {
+                index += 2
+                return candidate.symbol
             }
         }
         return nil

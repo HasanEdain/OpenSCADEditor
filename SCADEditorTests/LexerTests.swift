@@ -62,6 +62,8 @@ struct LexerTests {
             #expect(kinds(keyword.rawValue) == [.keyword(keyword)])
         }
         #expect(kinds("modules echo_") == [.identifier, .identifier])
+        // A prefix, a word of a keyword's length, one longer than any, and non-ASCII.
+        #expect(kinds("mod echx functional écho") == [.identifier, .identifier, .identifier, .identifier])
     }
 
     @Test func anEmojiOutsideAStringStartsNoToken() {
@@ -78,6 +80,11 @@ struct LexerTests {
             .symbol(.less), .symbol(.greater), .symbol(.assign), .symbol(.bang),
             .symbol(.bitAnd), .symbol(.bitOr), .symbol(.bitNot),
         ])
+    }
+
+    @Test func aSymbolThatCouldStartATwoByteOneEndsTheFile() {
+        #expect(kinds("a <") == [.identifier, .symbol(.less)])
+        #expect(kinds("!") == [.symbol(.bang)])
     }
 
     @Test func everySymbolIsRead() {
