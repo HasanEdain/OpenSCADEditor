@@ -160,7 +160,7 @@ final class FoldGutterSpikeTests {
         coordinator.show(LiveTokens(SourceText(text)).named(by: DocumentAnalysis(text)), generation: 1)
         coordinator.perform(.foldAll)
         let folded = coordinator.foldState.folds.count
-        let client = WholeTextFinderClient(textView: textView)
+        let client = EditorFindClient(textView: textView)
         let finder = NSTextFinder()
         finder.client = client
         finder.findBarContainer = scrollView

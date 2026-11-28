@@ -65,8 +65,11 @@ long assignment, a module without braces) folds away: click its triangle in the 
 the pointer is over the gutter, and always on a folded block), or use
 View › Fold (⌥⌘←), Unfold (⌥⌘→), Fold All and Unfold All. A folded block
 shows how many lines it hides; click Unfold there to open it. Moving the
-caret into a fold, finding text in it, or editing it opens it, so nothing
-changes out of sight. Folds are never saved in the file.
+caret into a fold, or editing it, opens it, so nothing changes out of
+sight; Find reaches folded text too, opening only the fold that holds the
+match it lands on, while Find All selects every match and leaves folds
+closed. Folds are never saved in the file.
+
 Settings › Colors lets you choose each color, for light and dark mode
 separately, with a light and a dark sample model above the colors showing
 them as you pick; a color that would be hard to

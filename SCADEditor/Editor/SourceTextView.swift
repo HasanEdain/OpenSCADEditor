@@ -38,7 +38,9 @@ struct SourceTextView: NSViewRepresentable {
     /// The text view in its scroll view: plain text, no automatic
     /// substitutions, undoing, and searched with the standard find bar
     /// (⌘F, ⌘G, ⌘E, Find and Replace), shown above the text, matches
-    /// highlighted as you type; the gutter (`EditorGutter`) beside it. A replace goes through the text view, so
+    /// highlighted as you type, through a finder of our own that reaches
+    /// folded lines (`SourceNSTextView.finder`); the gutter (`EditorGutter`)
+    /// beside it. A replace goes through the text view, so
     /// it reaches the document and undoes as one step.
     static func makeEditor(isEditable: Bool = true) -> (NSScrollView, SourceNSTextView) {
         let textView = SourceNSTextView(usingTextLayoutManager: true)
@@ -51,13 +53,12 @@ struct SourceTextView: NSViewRepresentable {
         textView.isAutomaticSpellingCorrectionEnabled = false
         textView.isVerticallyResizable = true
         textView.autoresizingMask = [.width]
-        textView.usesFindBar = true
-        textView.isIncrementalSearchingEnabled = true
 
         let scrollView = NSScrollView()
         scrollView.hasVerticalScroller = true
         scrollView.findBarPosition = .aboveContent
         scrollView.documentView = textView
+        textView.attachFinder(to: scrollView)
         let gutter = EditorGutter(scrollView: scrollView, orientation: .verticalRuler)
         gutter.clientView = textView
         gutter.ruleThickness = EditorGutter.thickness(for: EditorStyle.standard.font)

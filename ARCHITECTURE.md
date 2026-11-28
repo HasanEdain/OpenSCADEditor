@@ -716,10 +716,22 @@ hosted in it. Engineering rules that bind future code are in
 - **`SourceTextView`** shows the text in a TextKit 2 `NSTextView` (plain
   text, no automatic substitutions), made with its scroll view by
   `SourceTextView.makeEditor(isEditable:)`, which the tests use too. It is
-  searched with AppKit's find bar (`usesFindBar`, incremental searching,
-  shown above the text): ⌘F, ⌘G, ⌘E and Find and Replace come with it,
-  and a replace runs through the text view, so it reaches the document and
-  a Replace All undoes as one step (`FindBarTests`, which put back the
+  searched with AppKit's find bar, but a finder of our own rather than the
+  text view's, whose private client skips folded lines
+  (`Spikes/FindInFolds.md`): `SourceNSTextView.finder`, an `NSTextFinder`
+  with incremental searching, shown above the text, whose client
+  **`EditorFindClient`** hands it the whole text and selects through the
+  text view (`usesFindBar` is off; the text view passes the find actions it
+  receives to its finder and asks it to validate them). A match on a hidden
+  line is then a selection like any other and opens the fold holding it;
+  several selected at once (Find All) open none. The finder hears of every
+  change first, from `shouldChangeText` (and of a text replaced from
+  outside, from `willProcessEditing`). Its client holds the text view
+  weakly; the text view owns both, for its life, as AppKit's delayed find
+  indicator needs. ⌘F, ⌘G, ⌘E and Find and Replace come with it, and a
+  replace runs through the text view, so it reaches the document and a
+  Replace All undoes as one step (`FindInFoldsTests`, which search on
+  demand: incremental Find Next moves only in a key window) (`FindBarTests`, which put back the
   system's find pasteboard after each test). SwiftUI's default Edit menu has no Find, so
   **`FindCommands`** adds only a Find submenu of **`FindCommand`**s (Find,
   Find and Replace, Find Next and Previous, Use Selection for Find, with

@@ -177,7 +177,9 @@ final class SourceTextCoordinator: NSObject, NSTextViewDelegate, NSTextStorageDe
     func textViewDidChangeSelection(_ notification: Notification) {
         if let textView {
             autoClosing.caretMoved(to: textView.selectedRange())
-            if foldState.reveal(textView.selectedRange()) { foldsChanged() }
+            // One selection opens the folds it reaches into, as a find match
+            // does; several (Find All) open none.
+            if textView.selectedRanges.count == 1, foldState.reveal(textView.selectedRange()) { foldsChanged() }
         }
         caretMoved()
         colorViewport()
@@ -199,6 +201,9 @@ final class SourceTextCoordinator: NSObject, NSTextViewDelegate, NSTextStorageDe
     func textStorage(_ textStorage: NSTextStorage, willProcessEditing editedMask: NSTextStorageEditActions,
                      range editedRange: NSRange, changeInLength delta: Int) {
         guard editedMask.contains(.editedCharacters) else { return }
+        // The finder hears of changes through the text view before them; a
+        // text replaced from outside (opened, reverted) is heard of here.
+        (textView as? SourceNSTextView)?.finder.noteClientStringWillChange()
         autoClosing.textEdited(in: editedRange, changeInLength: delta)
         if foldState.textEdited(in: editedRange, changeInLength: delta) {
             // Not inside the storage's editing: lay out again after it.

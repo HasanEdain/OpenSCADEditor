@@ -13,6 +13,39 @@ final class SourceNSTextView: NSTextView {
     var viewportLaidOut: (() -> Void)?
     /// Folds as the View menu's commands ask (`FoldCommand`).
     var foldCommand: ((FoldCommand) -> Void)?
+    /// The find bar, our own rather than the text view's, which searches
+    /// through a private client that skips folded lines
+    /// (`Spikes/FindInFolds.md`); it and its client live as long as the view.
+    let finder = NSTextFinder()
+    private(set) lazy var findClient = EditorFindClient(textView: self)
+
+    /// Sets up the find bar in `container`, the scroll view around the text.
+    func attachFinder(to container: NSScrollView) {
+        finder.client = findClient
+        finder.findBarContainer = container
+        finder.isIncrementalSearchingEnabled = true
+    }
+
+    /// Every change through the text view (typing, undo, a replacement)
+    /// asks here first: the finder hears before the text changes, as its
+    /// background search needs.
+    override func shouldChangeText(inRanges affectedRanges: [NSValue], replacementStrings: [String]?) -> Bool {
+        finder.noteClientStringWillChange()
+        return super.shouldChangeText(inRanges: affectedRanges, replacementStrings: replacementStrings)
+    }
+
+    override func performTextFinderAction(_ sender: Any?) {
+        guard let tag = (sender as? NSValidatedUserInterfaceItem)?.tag,
+              let action = NSTextFinder.Action(rawValue: tag) else { return }
+        finder.performAction(action)
+    }
+
+    override func validateUserInterfaceItem(_ item: any NSValidatedUserInterfaceItem) -> Bool {
+        if item.action == #selector(performTextFinderAction(_:)), let action = NSTextFinder.Action(rawValue: item.tag) {
+            return finder.validateAction(action)
+        }
+        return super.validateUserInterfaceItem(item)
+    }
 
     @objc func performFoldCommand(_ sender: Any?) {
         guard let tag = (sender as? NSMenuItem)?.tag, let command = FoldCommand(rawValue: tag) else { return }

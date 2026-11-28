@@ -47,10 +47,14 @@ final class FindBarTests {
         textView.performTextFinderAction(item)
     }
 
-    @Test func theEditorUsesTheFindBarAboveTheText() {
+    /// Our own finder, not the text view's (`Spikes/FindInFolds.md`).
+    @Test func theEditorUsesItsOwnFindBarAboveTheText() throws {
         let (scrollView, textView, _, _, _) = editor(search: "box")
-        #expect(textView.usesFindBar)
-        #expect(textView.isIncrementalSearchingEnabled)
+        let editor = try #require(textView as? SourceNSTextView)
+        #expect(!textView.usesFindBar)
+        #expect(editor.finder.isIncrementalSearchingEnabled)
+        #expect(editor.finder.client === editor.findClient)
+        #expect(editor.finder.findBarContainer === scrollView)
         #expect(scrollView.findBarPosition == .aboveContent)
         perform(.showFindInterface, in: textView)
         #expect(scrollView.isFindBarVisible)
@@ -78,9 +82,9 @@ final class FindBarTests {
         #expect(!FindCommand.findNext.perform(to: NSObject()))
     }
 
-    @Test func aReadOnlyViewStillFinds() {
+    @Test func aReadOnlyViewStillFinds() throws {
         let (_, textView) = SourceTextView.makeEditor(isEditable: false)
-        #expect(textView.usesFindBar)
+        #expect(textView.finder.client === textView.findClient)
         #expect(!textView.isEditable)
     }
 
