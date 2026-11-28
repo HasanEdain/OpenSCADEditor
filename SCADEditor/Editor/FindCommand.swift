@@ -1,5 +1,4 @@
 import AppKit
-import os
 import SwiftUI
 
 /// A command of the Edit menu's Find submenu: its title, its key, and the
@@ -13,8 +12,6 @@ enum FindCommand: CaseIterable {
     case findNext
     case findPrevious
     case useSelectionForFind
-
-    private static let logger = Logger(subsystem: "com.npcdevelopment.scadeditor", category: "editor")
 
     var title: String {
         switch self {
@@ -53,24 +50,9 @@ enum FindCommand: CaseIterable {
     }
 
     /// Asks `target`, or the focused responder when `nil`, to perform the
-    /// action, as a menu item tagged with it would; `false`, logged, when
-    /// nothing takes it (no text view has focus). Who takes it is found
-    /// first: sent to an explicit target that can't take it, `sendAction`
-    /// raises rather than returning `false`.
+    /// action (`MenuAction`); `false`, logged, when no text view has focus.
     @MainActor @discardableResult
     func perform(to target: AnyObject? = nil) -> Bool {
-        let selector = #selector(NSResponder.performTextFinderAction(_:))
-        let sender = NSMenuItem()
-        sender.tag = action.rawValue
-        let receiver: Any? = if let target {
-            target.responds(to: selector) ? target : nil
-        } else {
-            NSApp.target(forAction: selector, to: nil, from: sender)
-        }
-        guard let receiver else {
-            Self.logger.notice("\(title, privacy: .public) found nothing to search: no text view has focus")
-            return false
-        }
-        return NSApp.sendAction(selector, to: receiver, from: sender)
+        MenuAction.send(#selector(NSResponder.performTextFinderAction(_:)), tag: action.rawValue, to: target, title: title)
     }
 }

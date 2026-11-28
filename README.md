@@ -17,7 +17,7 @@ are dedicated to the public domain under CC0 (`Fixtures/LICENSE`).
 | Feature | Introduced | Changed | State a shot captures | Reached by |
 | --- | --- | --- | --- | --- |
 | Syntax coloring, with a projector-friendly presentation mode for classes | Planned | | | |
-| Code folding and bracket pairing | Planned | | | |
+| Code folding and bracket pairing | Next | | | |
 | Completion that knows your variables, modules, and the built-ins | Planned | | | |
 | Refactoring: rename, extract into a module or function, inline a variable | Planned | | | |
 | Warnings where a name's meaning changes with scope | Planned | | | |
@@ -58,6 +58,14 @@ beside the caret and its partner are highlighted, in light and dark mode,
 even while you type. Typing `(`, `[`, `{` or `"` adds its partner after the
 caret (or around a selection), unless code follows right after; typing the
 closer steps past it, and one ⌘Z takes both away.
+
+Any bracketed block, list or argument list that spans lines, and any
+`/* */` comment, folds away: click its triangle in the gutter (shown while
+the pointer is over the gutter, and always on a folded block), or use
+View › Fold (⌥⌘←), Unfold (⌥⌘→), Fold All and Unfold All. A folded block
+shows how many lines it hides; click Unfold there to open it. Moving the
+caret into a fold, finding text in it, or editing it opens it, so nothing
+changes out of sight. Folds are never saved in the file.
 Settings › Colors lets you choose each color, for light and dark mode
 separately, with a light and a dark sample model above the colors showing
 them as you pick; a color that would be hard to

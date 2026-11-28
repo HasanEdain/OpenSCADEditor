@@ -10,6 +10,9 @@ struct LineMarkers {
         self.markers = markers
     }
 
+    /// The messages, without the folds' badges.
+    var messages: [LineMarker] { markers.filter { $0.kind != .folded } }
+
     /// The text changed over `editedRange` (its new extent) by `delta`
     /// characters: a marker after the edit moves with its line; one inside
     /// the edited text moves to the edit's start, until the next analysis

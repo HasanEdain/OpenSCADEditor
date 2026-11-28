@@ -616,7 +616,11 @@ hosted in it. Engineering rules that bind future code are in
   with a selection it wraps it, keeping it selected. The pairs it inserted
   (`AutoClosing.Pair`) move with edits and are forgotten when the caret
   leaves them; typing a closer just before an inserted one steps past it,
-  and Delete between one removes both. Each change goes through
+  and Delete between one removes both. Inserted pairs, like folds, move
+  with the exact edit from `textStorage(_:willProcessEditing:…)`: by
+  `didProcessEditing` the storage has widened the edited range to the end
+  of the paragraph as it fixes attributes (typing at 6 reports `{6, 8}`).
+  Each change goes through
   `insertText(_:replacementRange:)`, so it reaches the document and undoes
   as one step (`AutoClosingTests`, `AutoClosingEditorTests`).
 - **The gutter** (**`EditorGutter`**, an `NSRulerView` subclass), the
@@ -631,6 +635,27 @@ hosted in it. Engineering rules that bind future code are in
   dirty band to `drawRow`, which what the gutter holds sets. The
   coordinator redraws it after each viewport layout. AppKit may draw a
   ruler more than once a display (`EditorGutterTests`).
+- **Folding** (`SourceTextCoordinator+Folding`): **`FoldSpans`** finds,
+  from the live tokens while they are of the text shown (cached per token
+  update), every bracket pair (the analysis's or the counted) and block
+  comment with a line between its opening and closing lines, one
+  **`FoldSpan`** per opening line, the one hiding most: the opening line's
+  start, the hidden lines, the closing line's end. **`FoldState`** holds
+  the folds as the ranges they hide and their line counts, moved by edits
+  before them and opened by an edit that touches one (the opening line's
+  newline included) or a selection reaching into one. The coordinator is
+  the content manager's delegate and skips the paragraphs of hidden lines
+  (`Spikes/FoldGutter.md`), then lays out again; the text, the storage and
+  undo never change. Folding moves a caret out of the hidden lines first.
+  The gutter draws a fold's triangle (SF Symbols `chevron.right` folded,
+  always; `chevron.down` open, while the pointer is over it) and a click
+  toggles it. **`FoldCommand`**s (View › Fold, Unfold, Fold All, Unfold
+  All) reach the focused editor through `SourceNSTextView.performFoldCommand(_:)`,
+  sent by **`MenuAction`**, which the Find commands share. A fold's badge
+  is a **`LineMarker`** of kind `.folded` (ranked below an echo, neutral),
+  added to the messages in `setMarkers`, with an Unfold action; settling
+  reads only the messages (`LineMarkers.messages`). Tested by
+  `FoldLogicTests` and `FoldingEditorTests`.
 - **`FoldRegions`** turns each pair with at least one line between its
   brackets into a **`FoldRegion`**: the lines between them, one region per
   opening line (the outermost).

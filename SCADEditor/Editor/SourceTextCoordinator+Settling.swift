@@ -10,7 +10,7 @@ extension SourceTextCoordinator {
         guard feed.generation != shownMarkerGeneration else { return }
         shownMarkerGeneration = feed.generation
         self.feed = feed
-        shownBeforeFeed = lineMarkers.markers
+        shownBeforeFeed = lineMarkers.messages
         isFeedCurrent = true
         setMarkers(settled())
     }
@@ -22,7 +22,7 @@ extension SourceTextCoordinator {
         guard isFeedCurrent else { return }
         let markers = settled()
         // Most moves change nothing; badges are placed again only when they do.
-        guard markers.map(\.id) != lineMarkers.markers.map(\.id) else { return }
+        guard markers.map(\.id) != lineMarkers.messages.map(\.id) else { return }
         setMarkers(markers)
     }
 

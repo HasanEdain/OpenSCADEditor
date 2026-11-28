@@ -11,6 +11,13 @@ final class SourceNSTextView: NSTextView {
     /// Called after each layout of the viewport: the first, scrolling,
     /// resizing and edits.
     var viewportLaidOut: (() -> Void)?
+    /// Folds as the View menu's commands ask (`FoldCommand`).
+    var foldCommand: ((FoldCommand) -> Void)?
+
+    @objc func performFoldCommand(_ sender: Any?) {
+        guard let tag = (sender as? NSMenuItem)?.tag, let command = FoldCommand(rawValue: tag) else { return }
+        foldCommand?(command)
+    }
 
     override func textViewportLayoutControllerDidLayout(_ controller: NSTextViewportLayoutController) {
         super.textViewportLayoutControllerDidLayout(controller)

@@ -14,6 +14,10 @@ final class EditorGutter: NSRulerView {
 
     /// Draws one line's controls in its band, in the gutter's coordinates.
     var drawRow: ((GutterRow) -> Void)?
+    /// A click on a line's band.
+    var clickRow: ((GutterRow) -> Void)?
+    /// Whether the pointer is over the gutter, for controls shown only then.
+    private(set) var isHovering = false
 
     /// The width for text in `font`: a control as high as a line, padded.
     static func thickness(for font: NSFont) -> CGFloat {
@@ -40,6 +44,29 @@ final class EditorGutter: NSRulerView {
             return true
         }
         return rows
+    }
+
+    override func updateTrackingAreas() {
+        super.updateTrackingAreas()
+        trackingAreas.forEach(removeTrackingArea)
+        addTrackingArea(NSTrackingArea(rect: bounds, options: [.mouseEnteredAndExited, .activeInKeyWindow, .inVisibleRect],
+                                       owner: self))
+    }
+
+    override func mouseEntered(with event: NSEvent) { setHovering(true) }
+
+    override func mouseExited(with event: NSEvent) { setHovering(false) }
+
+    func setHovering(_ hovering: Bool) {
+        guard hovering != isHovering else { return }
+        isHovering = hovering
+        needsDisplay = true
+    }
+
+    override func mouseDown(with event: NSEvent) {
+        let point = convert(event.locationInWindow, from: nil)
+        guard let row = rowsInView().first(where: { $0.frame.minY <= point.y && point.y < $0.frame.maxY }) else { return }
+        clickRow?(row)
     }
 
     override func drawHashMarksAndLabels(in rect: NSRect) {

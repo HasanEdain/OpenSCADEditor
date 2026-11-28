@@ -44,6 +44,15 @@ struct AutoClosingEditorTests {
         #expect(textView.string == "cube(10);")
     }
 
+    /// On a line with more after it, the storage widens its edited range to
+    /// the paragraph's end; the inserted closer is tracked from the exact edit.
+    @Test func aPairOnAnInnerLineIsSteppedPast() {
+        let (textView, _, _, _) = editor("\nnext();\n")
+        textView.setSelectedRange(NSRange(location: 0, length: 0))
+        type("cube(10);", in: textView)
+        #expect(textView.string == "cube(10);\nnext();\n")
+    }
+
     @Test func nestedPairsCloseAndStepOutInTurn() {
         let (textView, _, _, _) = editor("")
         type("a = [[1]];", in: textView)

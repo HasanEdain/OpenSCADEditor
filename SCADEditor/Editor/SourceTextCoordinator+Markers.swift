@@ -25,9 +25,10 @@ extension SourceTextCoordinator {
         let wraps: Bool
     }
 
-    /// Shows `markers` in place of those shown before.
+    /// Shows `markers` in place of the messages shown before, beside the
+    /// folds' badges.
     func setMarkers(_ markers: [LineMarker]) {
-        lineMarkers = LineMarkers(markers)
+        lineMarkers = LineMarkers(markers.filter { $0.kind != .folded } + foldBadges())
         placeMarkers()
     }
 

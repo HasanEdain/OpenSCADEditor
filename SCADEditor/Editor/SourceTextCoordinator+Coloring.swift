@@ -20,6 +20,8 @@ extension SourceTextCoordinator {
         let matches = tokens?.source.text == document.text
         tokensMatchEditCount = matches ? editCount : nil
         colorViewport()
+        // The spans that fold come from these tokens.
+        gutter?.needsDisplay = true
     }
 
     /// Colors the lines in view not yet colored for these tokens and this

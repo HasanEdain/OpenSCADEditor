@@ -66,6 +66,10 @@ final class SourceTextCoordinator: NSObject, NSTextViewDelegate, NSTextStorageDe
     /// (`SourceTextCoordinator+AutoClosing`).
     var autoClosing = AutoClosing()
     var isAutoClosing = false
+    /// What is folded, and the spans that can fold for the token update they
+    /// came from (`SourceTextCoordinator+Folding`).
+    var foldState = FoldState()
+    var foldSpansCache: (generation: Int, spans: [FoldSpan])?
 
     init(document: SCADDocument) {
         self.document = document
@@ -75,6 +79,8 @@ final class SourceTextCoordinator: NSObject, NSTextViewDelegate, NSTextStorageDe
         self.textView = textView
         textView.delegate = self
         textView.textStorage?.delegate = self
+        textView.textLayoutManager?.textContentManager?.delegate = self
+        attachGutter()
         if let sourceView = textView as? SourceNSTextView {
             sourceView.overlay = guideView
             sourceView.viewportLaidOut = { [weak self] in
@@ -169,7 +175,10 @@ final class SourceTextCoordinator: NSObject, NSTextViewDelegate, NSTextStorageDe
     }
 
     func textViewDidChangeSelection(_ notification: Notification) {
-        if let textView { autoClosing.caretMoved(to: textView.selectedRange()) }
+        if let textView {
+            autoClosing.caretMoved(to: textView.selectedRange())
+            if foldState.reveal(textView.selectedRange()) { foldsChanged() }
+        }
         caretMoved()
         colorViewport()
     }
@@ -184,6 +193,19 @@ final class SourceTextCoordinator: NSObject, NSTextViewDelegate, NSTextStorageDe
 
     // MARK: NSTextStorageDelegate
 
+    /// The exact characters changed, before the storage widens the edited
+    /// range to whole paragraphs as it fixes attributes: what tracks
+    /// positions closely (inserted closers, folds) moves with this.
+    func textStorage(_ textStorage: NSTextStorage, willProcessEditing editedMask: NSTextStorageEditActions,
+                     range editedRange: NSRange, changeInLength delta: Int) {
+        guard editedMask.contains(.editedCharacters) else { return }
+        autoClosing.textEdited(in: editedRange, changeInLength: delta)
+        if foldState.textEdited(in: editedRange, changeInLength: delta) {
+            // Not inside the storage's editing: lay out again after it.
+            Task { @MainActor in self.foldsChanged() }
+        }
+    }
+
     /// Every change to the characters reaches the document: typing, and undo
     /// and redo too, which change the storage without a text-did-change
     /// notification.
@@ -192,7 +214,6 @@ final class SourceTextCoordinator: NSObject, NSTextViewDelegate, NSTextStorageDe
         guard editedMask.contains(.editedCharacters) else { return }
         document.edited(textStorage.string)
         lineMarkers.textEdited(in: editedRange, changeInLength: delta)
-        autoClosing.textEdited(in: editedRange, changeInLength: delta)
         markerRowsEdited(in: editedRange, changeInLength: delta, in: textStorage)
         isFeedCurrent = false
         lastEdit = NSMaxRange(editedRange)
