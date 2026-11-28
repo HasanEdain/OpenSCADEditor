@@ -47,24 +47,29 @@ extension SourceTextCoordinator {
         let lines = text.lineRange(for: NSRange(location: visible.lowerBound, length: end - visible.lowerBound))
         var uncolored = IndexSet(integersIn: lines.location ..< NSMaxRange(lines))
         uncolored.subtract(coloredOffsets)
+        // Each style's attributes once: the style's fonts come from the font manager.
+        let editor = appliedStyle ?? .standard
+        let plain = SyntaxTheme.attributes(for: nil, in: editor)
+        let styled = Dictionary(uniqueKeysWithValues: HighlightStyle.allCases.map { ($0, SyntaxTheme.attributes(for: $0, in: editor)) })
         storage.beginEditing()
         for stretch in uncolored.rangeView {
-            color(NSRange(location: stretch.lowerBound, length: stretch.count), in: storage, tokens: tokens)
+            color(NSRange(location: stretch.lowerBound, length: stretch.count), in: storage, tokens: tokens,
+                  plain: plain, styled: styled)
         }
         coloredOffsets.formUnion(uncolored)
         highlightPair(in: storage, tokens: tokens, textView: textView)
         storage.endEditing()
     }
 
-    /// Colors `range` (UTF-16, whole lines) from `tokens`.
-    private func color(_ range: NSRange, in storage: NSTextStorage, tokens: LiveTokens) {
+    /// Colors `range` (UTF-16, whole lines) from `tokens`, with `plain` for
+    /// unstyled text and `styled` for each style.
+    private func color(_ range: NSRange, in storage: NSTextStorage, tokens: LiveTokens,
+                       plain: [NSAttributedString.Key: Any], styled: [HighlightStyle: [NSAttributedString.Key: Any]]) {
         guard let bytes = tokens.source.range(utf16: range) else { return }
-        let font = appliedStyle?.font ?? EditorStyle.standard.font
-        let textColor = appliedStyle?.textColor ?? .textColor
         let length = (storage.string as NSString).length
         storage.removeAttribute(.underlineStyle, range: range)
         storage.removeAttribute(.backgroundColor, range: range)
-        storage.addAttributes(SyntaxTheme.attributes(for: nil, font: font, textColor: textColor), range: range)
+        storage.addAttributes(plain, range: range)
         let overlapping = tokens.tokens(overlapping: bytes.start.utf8 ..< bytes.end.utf8)
         for index in overlapping.indices {
             guard let style = tokens.style(at: index),
@@ -72,7 +77,7 @@ extension SourceTextCoordinator {
             // A token running in from an earlier line is colored only here.
             let shown = NSIntersectionRange(NSIntersectionRange(span, range), NSRange(location: 0, length: length))
             guard shown.length > 0 else { continue }
-            storage.addAttributes(SyntaxTheme.attributes(for: style, font: font, textColor: textColor), range: shown)
+            storage.addAttributes(styled[style] ?? plain, range: shown)
         }
     }
 

@@ -164,6 +164,27 @@ struct SyntaxColoringTests {
         print("gears.scad: tokens shown and view colored in \(first), view colored again in \(again)")
     }
 
+    /// With a family whose bold face is taller, a line with a bold keyword
+    /// is as tall as one without: every line takes the shared height.
+    @Test func everyLineIsTheSameHeightWhateverItsFaces() throws {
+        let text = "module m() cube(1);\nx = 1;\n// note\ny = 2;"
+        let (textView, coordinator, _) = try editor(text)
+        let style = EditorStyle(family: "Helvetica Neue", size: 13, weight: .regular, isItalic: false,
+                                textColor: .textColor, backgroundColor: .textBackgroundColor, insertionPointColor: .textColor)
+        coordinator.update(revision: 0, style: style)
+        coordinator.show(named(text), generation: 1)
+        let layout = try #require(textView.textLayoutManager)
+        layout.ensureLayout(for: layout.documentRange)
+        var heights: [CGFloat] = []
+        layout.enumerateTextLayoutFragments(from: layout.documentRange.location, options: []) { fragment in
+            if fragment.rangeInElement.isEmpty == false { heights.append(fragment.layoutFragmentFrame.height) }
+            return true
+        }
+        #expect(heights.count >= 4)
+        #expect(Set(heights.map { $0.rounded() }).count == 1, "\(heights)")
+        #expect(heights.first.map { abs($0 - style.lineHeight) < 1 } == true)
+    }
+
     @Test func typedTextStartsPlain() throws {
         let (textView, coordinator, _) = try editor(Self.model)
         coordinator.show(named(Self.model), generation: 1)

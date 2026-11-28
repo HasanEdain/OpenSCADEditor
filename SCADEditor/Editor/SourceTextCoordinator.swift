@@ -100,6 +100,7 @@ final class SourceTextCoordinator: NSObject, NSTextViewDelegate, NSTextStorageDe
         if revision != shownRevision {
             shownRevision = revision
             textView.string = document.text
+            if let storage = textView.textStorage { applyLineHeight(to: storage) }
         }
         if style != appliedStyle {
             appliedStyle = style
@@ -137,7 +138,10 @@ final class SourceTextCoordinator: NSObject, NSTextViewDelegate, NSTextStorageDe
         textView.textColor = style.textColor
         textView.backgroundColor = style.backgroundColor
         textView.insertionPointColor = style.insertionPointColor
-        textView.typingAttributes = [.font: font, .foregroundColor: style.textColor]
+        textView.defaultParagraphStyle = style.paragraphStyle()
+        textView.typingAttributes = [.font: font, .foregroundColor: style.textColor,
+                                     .paragraphStyle: style.paragraphStyle()]
+        if let storage = textView.textStorage { applyLineHeight(to: storage) }
         // Setting the font restyles the whole text; color what is in view again.
         coloredKey = nil
         colorViewport()
@@ -158,8 +162,9 @@ final class SourceTextCoordinator: NSObject, NSTextViewDelegate, NSTextStorageDe
     /// the live tokens color it a moment later.
     func textView(_ textView: NSTextView, shouldChangeTypingAttributes oldTypingAttributes: [String: Any] = [:],
                   toAttributes newTypingAttributes: [NSAttributedString.Key: Any] = [:]) -> [NSAttributedString.Key: Any] {
-        SyntaxTheme.attributes(for: nil, font: appliedStyle?.font ?? EditorStyle.standard.font,
-                               textColor: appliedStyle?.textColor ?? .textColor)
+        var plain = SyntaxTheme.attributes(for: nil, in: appliedStyle ?? .standard)
+        plain[.paragraphStyle] = (appliedStyle ?? .standard).paragraphStyle()
+        return plain
     }
 
     // MARK: NSTextStorageDelegate

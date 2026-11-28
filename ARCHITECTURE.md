@@ -560,8 +560,17 @@ hosted in it. Engineering rules that bind future code are in
   the style), and a cue besides color: keywords bold, comments italic, an
   error token bold with a dotted underline (nothing else is underlined), so
   a red string and a red error, or a green-gray comment beside them, differ
-  for a reader who can't tell red from green. No cue changes a glyph's width
-  or a line's height. `SyntaxThemeTests` require every color, and plain text
+  for a reader who can't tell red from green. No cue changes a glyph's
+  width in a monospaced family, and every line has one height
+  (`EditorStyle+LineHeight`): the tallest of the style's regular, bold,
+  italic and bold italic faces, as the paragraph style's minimum and maximum
+  line height, which marker rows keep (their spacing is added to it). Every
+  installed monospaced family's faces are one height; a proportional family
+  such as Helvetica Neue has a taller bold (16 against 15 pt at 13 pt), and
+  a line holding it stays as tall as the rest. Faces aren't raised to the
+  middle: a baseline offset makes the text system grow the line past its
+  height, so a shorter face sits up to half the difference low (about
+  0.4 pt for Helvetica Neue). `SyntaxThemeTests` require every color, and plain text
   over the bracket pair's background, to reach 4.5:1 (WCAG AA) against the
   editor's background in light and dark.
 - **`BracketPairs`** pairs an opening and closing bracket only when they are
