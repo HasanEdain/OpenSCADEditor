@@ -6,9 +6,19 @@ import Testing
 /// replacements reach the document through the text view, one undo step each.
 @MainActor
 @Suite("Find bar — the standard one, replacing through undo", .serialized)
-struct FindBarTests {
+final class FindBarTests {
 
     private static let text = "box(1);\nbox(2);\nbox(3);\n"
+
+    /// The find pasteboard is the whole system's (what ⌘G finds in every
+    /// app); what it held before each test is put back after.
+    private let findBefore = NSPasteboard(name: .find).string(forType: .string)
+
+    deinit {
+        let find = NSPasteboard(name: .find)
+        find.clearContents()
+        if let findBefore { find.setString(findBefore, forType: .string) }
+    }
 
     /// The editor as `SourceTextView` makes it, in a window, with `search`
     /// on the find pasteboard, which the find bar searches for.

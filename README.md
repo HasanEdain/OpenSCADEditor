@@ -45,7 +45,8 @@ A column guide marks where lines should end (80 characters unless you change
 it in Settings); code past it is dimmed, keeping its colors, so you can see
 what would have to move (Settings sets how much, or turns it off). The guide
 is information, never a rule: a path or string too long for any line is
-dimmed like the rest. Long lines wrap at the window's edge on screen only: SCADEditor never
+dimmed like the rest. ⌘F finds in the file, and Find and Replace (⌥⌘F)
+replaces, one match or all of them, each undone in one step. Long lines wrap at the window's edge on screen only: SCADEditor never
 adds a character you didn't type.
 
 Code is colored as you type: comments, strings, numbers and keywords at once,

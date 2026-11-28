@@ -620,7 +620,13 @@ hosted in it. Engineering rules that bind future code are in
   OpenSCAD stays the default app for `.scad` files. The sandbox grants
   user-selected files read-write.
 - **`SourceTextView`** shows the text in a TextKit 2 `NSTextView` (plain
-  text, no automatic substitutions); **`SourceTextCoordinator`** connects
+  text, no automatic substitutions), made with its scroll view by
+  `SourceTextView.makeEditor(isEditable:)`, which the tests use too. It is
+  searched with AppKit's find bar (`usesFindBar`, incremental searching,
+  shown above the text): ⌘F, ⌘G, ⌘E and Find and Replace come with it,
+  and a replace runs through the text view, so it reaches the document and
+  a Replace All undoes as one step (`FindBarTests`, which put back the
+  system's find pasteboard after each test). **`SourceTextCoordinator`** connects
   them. It hands the text view the window's undo manager (SwiftUI's, the
   document's) through `undoManager(for:)`, so typing undoes and redoes
   through it, a typed run as one step as the text view coalesces typing, and
@@ -781,7 +787,6 @@ Results: `Spikes/RenderCLI.md`.
 - **Lessons** — Tool: in-repo lesson files and Markdown, Foundation's Markdown parsing (to confirm), SwiftUI. Leaves: `decide-lesson-options`, `lesson-models`, `lessons-document`, `spike-markdown-blocks`, `lessons-window`, `help-menu`.
 - **Parsing, scope resolution and evaluation** — Tool: in-repo code, in the app target. Leaves: `evaluate-module-warnings`.
 - **Language features** (coloring, presentation mode, folding, pairing, completion) — Tool: in-repo code. Leaves: `folding-pairing`, `autofill`, `teaching-presentation`.
-- **Find and replace** — Tool: AppKit's text-view find bar (`NSTextFinder`). Leaves: `find-bar`.
 - **Navigation** (symbol menu, jump to definition) — Tool: in-repo code, reading the parse tree and scope resolution. Leaves: `symbol-menu`, `jump-to-definition`, `jump-to-definition-cross-file`.
 - **Refactoring and scope warnings** — Tool: in-repo code. Leaves: `refactor-rename`, `scope-shadow-detect`, `refactor-extract`, `refactor-inline`, `refactor-cross-file`.
 - **Rendering** — Tool: OpenSCAD, the user's own install, through its command-line tool. Leaves: `openscad-locate`, `confirm-app-review-openscad`, `render-pipeline`.

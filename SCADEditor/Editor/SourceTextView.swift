@@ -4,7 +4,7 @@ import SwiftUI
 /// A document's text in a native TextKit 2 text view: plain text, styled by
 /// the environment's `EditorAppearance` and colored from its live tokens in the
 /// theme chosen in Settings, soft-wrapped at the view's edge,
-/// with the column guide from Settings, undoing through the document's
+/// with the column guide from Settings and the standard find bar, undoing through the document's
 /// undo manager (`SourceTextCoordinator`).
 struct SourceTextView: NSViewRepresentable {
 
@@ -26,6 +26,17 @@ struct SourceTextView: NSViewRepresentable {
     }
 
     func makeNSView(context: Context) -> NSScrollView {
+        let (scrollView, textView) = Self.makeEditor(isEditable: isEditable)
+        context.coordinator.attach(textView)
+        return scrollView
+    }
+
+    /// The text view in its scroll view: plain text, no automatic
+    /// substitutions, undoing, and searched with the standard find bar
+    /// (⌘F, ⌘G, ⌘E, Find and Replace), shown above the text, matches
+    /// highlighted as you type. A replace goes through the text view, so
+    /// it reaches the document and undoes as one step.
+    static func makeEditor(isEditable: Bool = true) -> (NSScrollView, SourceNSTextView) {
         let textView = SourceNSTextView(usingTextLayoutManager: true)
         textView.isRichText = false
         textView.allowsUndo = true
@@ -36,12 +47,14 @@ struct SourceTextView: NSViewRepresentable {
         textView.isAutomaticSpellingCorrectionEnabled = false
         textView.isVerticallyResizable = true
         textView.autoresizingMask = [.width]
-        context.coordinator.attach(textView)
+        textView.usesFindBar = true
+        textView.isIncrementalSearchingEnabled = true
 
         let scrollView = NSScrollView()
         scrollView.hasVerticalScroller = true
+        scrollView.findBarPosition = .aboveContent
         scrollView.documentView = textView
-        return scrollView
+        return (scrollView, textView)
     }
 
     func updateNSView(_ scrollView: NSScrollView, context: Context) {
