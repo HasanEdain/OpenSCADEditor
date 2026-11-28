@@ -53,6 +53,20 @@ Searching for `positional` (76 matches, 70 on hidden lines):
   indicator update crashed the test host once the client was freed
   (`KeptAlive` keeps them in tests; the editor owns them for the window's life).
 
+## Searching as you type (measured 2026-11-28, after `find-in-folds`)
+
+In the app the finder searches as you type, and there Find Next **doesn't
+select**: it only scrolls the client to the match (`scrollRangeToVisible`)
+and draws the indicator over its rectangles. Opening folds on the selection
+alone left a match on a hidden line shown on nothing, so Find Next seemed
+stuck. Folds now open when the finder scrolls to a match; Find All still
+only selects, so it still opens none.
+
+- **Tests of it must yield, not spin:** the background search reports on
+  the main queue, which a nested run loop inside a main-actor test never
+  drains; a `Task.sleep` does. A key window isn't needed. The earlier
+  probes searched on demand for this reason, and missed the difference.
+
 ## What follows
 
 `find-in-folds` replaces the text view's find bar with this finder: the text

@@ -41,8 +41,14 @@ nonisolated final class EditorFindClient: NSObject, NSTextFinderClient, @uncheck
         set { MainActor.assumeIsolated { textView?.selectedRanges = newValue } }
     }
 
+    /// The finder shows a match by scrolling to it; searching as you type,
+    /// Find Next shows the match without selecting it, so this, not the
+    /// selection, opens the folds holding it (`Spikes/FindInFolds.md`).
     func scrollRangeToVisible(_ range: NSRange) {
-        MainActor.assumeIsolated { textView?.scrollRangeToVisible(range) }
+        MainActor.assumeIsolated {
+            (textView as? SourceNSTextView)?.revealFolds?(range)
+            textView?.scrollRangeToVisible(range)
+        }
     }
 
     var visibleCharacterRanges: [NSValue] {

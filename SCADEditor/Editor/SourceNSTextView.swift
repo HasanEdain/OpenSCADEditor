@@ -13,6 +13,8 @@ final class SourceNSTextView: NSTextView {
     var viewportLaidOut: (() -> Void)?
     /// Folds as the View menu's commands ask (`FoldCommand`).
     var foldCommand: ((FoldCommand) -> Void)?
+    /// Opens the folds holding a range about to be shown (`EditorFindClient`).
+    var revealFolds: ((NSRange) -> Void)?
     /// The find bar, our own rather than the text view's, which searches
     /// through a private client that skips folded lines
     /// (`Spikes/FindInFolds.md`); it and its client live as long as the view.

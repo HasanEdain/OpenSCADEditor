@@ -722,9 +722,12 @@ hosted in it. Engineering rules that bind future code are in
   with incremental searching, shown above the text, whose client
   **`EditorFindClient`** hands it the whole text and selects through the
   text view (`usesFindBar` is off; the text view passes the find actions it
-  receives to its finder and asks it to validate them). A match on a hidden
-  line is then a selection like any other and opens the fold holding it;
-  several selected at once (Find All) open none. The finder hears of every
+  receives to its finder and asks it to validate them). Searching as you
+  type, the finder shows a match (typed, or by Find Next) by scrolling the
+  client to it without selecting it, so the client's
+  `scrollRangeToVisible` opens the folds holding the match
+  (`SourceNSTextView.revealFolds`) before it scrolls; a single selection
+  opens them too, and several selected at once (Find All) open none. The finder hears of every
   change first, from `shouldChangeText` (and of a text replaced from
   outside, from `willProcessEditing`). Searching as you type reads the
   text in the background, so the client keeps a copy behind a lock, the
@@ -734,8 +737,8 @@ hosted in it. Engineering rules that bind future code are in
   weakly; the text view owns both, for its life, as AppKit's delayed find
   indicator needs. ⌘F, ⌘G, ⌘E and Find and Replace come with it, and a
   replace runs through the text view, so it reaches the document and a
-  Replace All undoes as one step (`FindInFoldsTests`, which search on
-  demand: incremental Find Next moves only in a key window) (`FindBarTests`, which put back the
+  Replace All undoes as one step (`FindInFoldsTests`, which type into the
+  bar and yield while the background search reports) (`FindBarTests`, which put back the
   system's find pasteboard after each test). SwiftUI's default Edit menu has no Find, so
   **`FindCommands`** adds only a Find submenu of **`FindCommand`**s (Find,
   Find and Replace, Find Next and Previous, Use Selection for Find, with
