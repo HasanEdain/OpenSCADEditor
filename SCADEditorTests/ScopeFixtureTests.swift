@@ -42,18 +42,18 @@ struct ScopeFixtureTests {
 
     /// The expectation can fail: a wrong answer, and a use or definition that
     /// isn't there, each record an issue.
-    @Test func aWrongOrDanglingExpectationFails() async throws {
-        try await withKnownIssue {
+    @Test func aWrongOrDanglingExpectationFails() async {
+        await withKnownIssue {
             try await FixtureRun.run("Scope/ShadowParameter.scad", expecting: [
                 Resolves("width", line: 7, to: .definition(line: 4)),
             ])
         }
-        try await withKnownIssue {
+        await withKnownIssue {
             try await FixtureRun.run("Scope/ShadowParameter.scad", expecting: [
                 Resolves("width", line: 3, to: .definition(line: 4)),
             ])
         }
-        try await withKnownIssue {
+        await withKnownIssue {
             try await FixtureRun.run("Scope/ShadowParameter.scad", expecting: [
                 Resolves("width", line: 7, to: .definition(line: 5)),
             ])

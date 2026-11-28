@@ -37,9 +37,14 @@ struct LiveTokenizerTests {
     private static let waitStep = Duration.milliseconds(5)
     private static let waitSteps = 2_000
 
+    /// Whether the caller runs on the main thread. `Thread.isMainThread` is
+    /// unavailable from async code, so the update reads it through this
+    /// synchronous call.
+    private nonisolated static func isOnMainThread() -> Bool { Thread.isMainThread }
+
     private func tokenizer(_ recorder: Recorder) -> LiveTokenizer {
         LiveTokenizer { @concurrent base, source in
-            await recorder.updating(from: base?.source.text, to: source.text, onMainThread: Thread.isMainThread)
+            await recorder.updating(from: base?.source.text, to: source.text, onMainThread: Self.isOnMainThread())
             return base?.updated(to: source) ?? LiveTokens(source)
         }
     }

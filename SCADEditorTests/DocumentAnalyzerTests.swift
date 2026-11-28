@@ -36,9 +36,14 @@ struct DocumentAnalyzerTests {
     private static let waitStep = Duration.milliseconds(5)
     private static let waitSteps = 2_000
 
+    /// Whether the caller runs on the main thread. `Thread.isMainThread` is
+    /// unavailable in async code, so the analysis reads it through this
+    /// synchronous call, which runs on the analysis's own thread.
+    private nonisolated static func isOnMainThread() -> Bool { Thread.isMainThread }
+
     private func analyzer(_ recorder: Recorder) -> DocumentAnalyzer {
         DocumentAnalyzer { @concurrent source in
-            await recorder.analysing(source.text, onMainThread: Thread.isMainThread)
+            await recorder.analysing(source.text, onMainThread: Self.isOnMainThread())
             return EditorAnalysis(analysis: DocumentAnalysis(source), evaluation: Evaluation(diagnostics: [], echoes: []), duration: .zero)
         }
     }
