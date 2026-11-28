@@ -87,9 +87,11 @@ the largest files of four popular libraries (2026-11-26, best of 5):
 | MCAD `involute_gears.scad` | 848 | 28 KB | 35 ms | 5.0 ms | 3.6 ms |
 
 - Release is about 7 times faster than Debug. Files up to about 2,500 lines
-  reanalyse within a frame (16 ms); BOSL2's largest don't, and constant-factor
-  tuning won't close a 7× gap, so the work itself must shrink
-  (`incremental-reparse`).
+  reanalyse within a frame (16 ms); BOSL2's largest don't. Timed by stage
+  later (2026-11-27), lexing was 63 ms of `gears.scad`'s 85 ms parse, a
+  constant cost of its own (`analysis-speed`); what must follow each
+  keystroke needs only the tokens, lexed again from the edited line off the
+  main thread (`live-tokens`), so no incremental tree is needed.
 - About half of `gears.scad`'s lines are comments (BOSL2's documentation).
 - **Parsing every file of the four libraries (527) found 23 false syntax errors**,
   21 in BOSL2 and 2 in BOSL's `compat.scad`, all one pattern: a bodiless `echo(…)` or `assert(…)` before
