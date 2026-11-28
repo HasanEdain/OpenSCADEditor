@@ -35,7 +35,7 @@ nonisolated extension SyntaxTree {
             guard found[anchor] == nil else { continue }
             let line = next.flatMap { source.position(of: $0.range.start)?.line } ?? source.lineCount + 1
             found[anchor] = Diagnostic(message: Diagnostic.syntaxError, file: source.file,
-                                       range: next?.range ?? SourceRange(emptyAt: source.end), line: line)
+                                       range: next?.range ?? SourceRange(emptyAt: source.end), line: line, cause: failure)
         }
         return found.sorted { $0.key < $1.key }.map(\.value)
     }

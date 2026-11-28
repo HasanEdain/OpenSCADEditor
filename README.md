@@ -48,7 +48,9 @@ adds a character you didn't type.
 
 As you type, problems are marked at the end of their lines: syntax errors,
 unknown names, failed asserts. What each `echo` prints appears beside it
-too, as in OpenSCAD's console.
+too, as in OpenSCAD's console. A statement you're still typing isn't flagged
+until you finish it with its `;` or `}`, or move on; fix a finished line and
+its mark goes at once.
 
 Full rendering uses OpenSCAD 2026.10.31, installed separately. The first time
 you press Render, SCADEditor asks where OpenSCAD is installed, or links you to

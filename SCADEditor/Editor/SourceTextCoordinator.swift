@@ -23,6 +23,15 @@ final class SourceTextCoordinator: NSObject, NSTextViewDelegate, NSTextStorageDe
     var isPlacingMarkers = false
     /// Which analysis's markers are shown (`MarkerFeed.generation`).
     var shownMarkerGeneration = MarkerFeed.none.generation
+    /// The analysis's markers shown, the markers on screen when they came,
+    /// and whether the text is still the one analysed: settling them again
+    /// as the caret moves (`SourceTextCoordinator+Settling`).
+    var feed = MarkerFeed.none
+    var shownBeforeFeed: [LineMarker] = []
+    var isFeedCurrent = true
+    /// Where the last edit ended (UTF-16), so settling knows what is being
+    /// typed; `nil` before the first.
+    var lastEdit: Int?
     /// The space given under lines for their markers, by line start.
     var markerRows: [Int: CGFloat] = [:]
 
@@ -105,6 +114,10 @@ final class SourceTextCoordinator: NSObject, NSTextViewDelegate, NSTextStorageDe
         undoManager
     }
 
+    func textViewDidChangeSelection(_ notification: Notification) {
+        caretMoved()
+    }
+
     // MARK: NSTextStorageDelegate
 
     /// Every change to the characters reaches the document: typing, and undo
@@ -115,6 +128,8 @@ final class SourceTextCoordinator: NSObject, NSTextViewDelegate, NSTextStorageDe
         guard editedMask.contains(.editedCharacters) else { return }
         document.edited(textStorage.string)
         lineMarkers.textEdited(in: editedRange, changeInLength: delta)
+        isFeedCurrent = false
+        lastEdit = NSMaxRange(editedRange)
         // Layout catches up with the edit after this; place markers then.
         Task { @MainActor in self.placeMarkers() }
     }

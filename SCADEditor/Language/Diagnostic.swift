@@ -19,13 +19,18 @@ nonisolated struct Diagnostic: Hashable, Sendable {
     let range: SourceRange
     let line: Int
     let severity: Severity
+    /// Where the problem is, when that isn't where it is reported: a syntax
+    /// error is reported at the token after the failure (`SyntaxTree`).
+    let cause: SourceOffset?
 
-    init(message: String, file: SourceFileID, range: SourceRange, line: Int, severity: Severity = .error) {
+    init(message: String, file: SourceFileID, range: SourceRange, line: Int, severity: Severity = .error,
+         cause: SourceOffset? = nil) {
         self.message = message
         self.file = file
         self.range = range
         self.line = line
         self.severity = severity
+        self.cause = cause
     }
 
     static let syntaxError = "syntax error"

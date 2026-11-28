@@ -30,13 +30,6 @@ extension SourceTextCoordinator {
         placeMarkers()
     }
 
-    /// Shows a feed's markers if they come from an analysis not shown yet.
-    func show(_ feed: MarkerFeed) {
-        guard feed.generation != shownMarkerGeneration else { return }
-        shownMarkerGeneration = feed.generation
-        setMarkers(feed.markers)
-    }
-
     /// Places every marked line's badge, giving rows to those that wrap,
     /// shows those in view, and removes the rest. The viewport is laid out
     /// first if it isn't (just after a resize); badges are never removed

@@ -24,7 +24,8 @@ struct SCADDocumentView: View {
             LineMarker(location: need.location, kind: .warning, message: need.message,
                        action: MarkerAction(title: "Grant access…") { FolderGrantPanel.ask(for: need, through: access) })
         }
-        return MarkerFeed(generation: analyzer.generation, markers: latest.documentMarkers + grants)
+        return MarkerFeed(generation: analyzer.generation, markers: latest.documentMarkers + grants,
+                          settling: latest.settling)
     }
 
     /// Analyses the current text as the file it is (`unsaved` until saved,

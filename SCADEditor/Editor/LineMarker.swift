@@ -18,6 +18,12 @@ nonisolated struct LineMarker: Identifiable {
         }
     }
 
+    /// Which part of the analysis found it: evaluation runs only when the
+    /// file has no syntax error.
+    enum Stage: Hashable {
+        case analysis, evaluation
+    }
+
     let id = UUID()
     /// The UTF-16 offset in the text the message is about; its line is the
     /// marker's line. It moves as text is edited before it.
@@ -25,11 +31,18 @@ nonisolated struct LineMarker: Identifiable {
     let kind: Kind
     let message: String
     let action: MarkerAction?
+    /// The UTF-16 offset of what caused it, in the text analysed: where it
+    /// is, except for a syntax error, shown at the token after its cause.
+    let cause: Int
+    let stage: Stage
 
-    init(location: Int, kind: Kind, message: String, action: MarkerAction? = nil) {
+    init(location: Int, kind: Kind, message: String, action: MarkerAction? = nil,
+         cause: Int? = nil, stage: Stage = .analysis) {
         self.location = location
         self.kind = kind
         self.message = message
         self.action = action
+        self.cause = cause ?? location
+        self.stage = stage
     }
 }

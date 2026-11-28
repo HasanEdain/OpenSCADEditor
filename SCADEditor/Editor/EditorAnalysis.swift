@@ -9,6 +9,16 @@ nonisolated struct EditorAnalysis: Sendable {
     let evaluation: Evaluation
     /// How long it took, for the log.
     let duration: Duration
+    /// Its open statements and syntax errors' causes, for `MarkerSettling`,
+    /// worked out with it rather than on the main actor.
+    let settling: MarkerSettling.Context
+
+    init(analysis: DocumentAnalysis, evaluation: Evaluation, duration: Duration) {
+        self.analysis = analysis
+        self.evaluation = evaluation
+        self.duration = duration
+        settling = Self.settling(of: analysis)
+    }
 
     /// The parser's, scope resolution's, the string escapes' and
     /// evaluation's messages, in every file they name.

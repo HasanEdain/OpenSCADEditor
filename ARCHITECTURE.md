@@ -644,7 +644,27 @@ hosted in it. Engineering rules that bind future code are in
   another file isn't shown. The window passes them to the editor
   as a **`MarkerFeed`** with the analyzer's `generation`, and the coordinator
   replaces its markers only when the generation changes, so markers it moved
-  with edits since aren't reset on every update.
+  with edits since aren't reset on every update. Each marker carries its
+  `cause` (where the problem is: a syntax error is shown at the token after
+  it, so `Diagnostic.cause` keeps the failure's place) and its `stage`
+  (analysis or evaluation).
+- **Settled messages** (`MarkerSettling`, plain logic; the coordinator's
+  `+Settling`): a statement is closed when it ends with its own terminator
+  (`SyntaxNode.isClosed`: its `;`, its block's `}`, or for `for`, `if`,
+  `else`, modifiers and brace-less module bodies, the statement it ends in;
+  `use` and `include` need none; a terminator the parser supplied doesn't
+  count). The analysis lists every open statement and every unreadable
+  stretch (an `error` node), and each syntax error's cause
+  (`EditorAnalysis.settling`, worked out with it). The statement being
+  typed is the innermost open one holding both the caret and the last
+  edit's end: messages caused in it are held, and the markers shown in it
+  before stay. While every syntax error is caused in it, evaluation can't
+  run, so the last evaluation's markers (echoes, its messages) stay too.
+  Everything else shows as each analysis lands, so a fixed error goes at
+  once. Moving the caret settles the same analysis again, so leaving the
+  statement shows what it held; a statement merely holding the caret (a
+  file just opened, a click) isn't being typed. Once the text has changed
+  since the analysis, a new one is coming and the caret is left to it.
 - **`EditorStyle`** is how the text looks: font family (`nil` for the
   system's monospaced font, which is also the fallback, logged, when a
   family isn't installed), size, weight, slant, and text, background and
@@ -676,7 +696,7 @@ Results: `Spikes/RenderCLI.md`.
 
 - **Lessons** — Tool: in-repo lesson files and Markdown, Foundation's Markdown parsing (to confirm), SwiftUI. Leaves: `decide-lesson-options`, `lesson-models`, `lessons-document`, `spike-markdown-blocks`, `lessons-window`, `help-menu`.
 - **Parsing, scope resolution and evaluation** — Tool: in-repo code, in the app target. Leaves: `evaluate-module-warnings`.
-- **Language features** (coloring, presentation mode, folding, pairing, completion) — Tool: in-repo code. Leaves: `settled-messages`, `syntax-coloring`, `teaching-presentation`, `folding-pairing`, `autofill`.
+- **Language features** (coloring, presentation mode, folding, pairing, completion) — Tool: in-repo code. Leaves: `syntax-coloring`, `teaching-presentation`, `folding-pairing`, `autofill`.
 - **Refactoring and scope warnings** — Tool: in-repo code. Leaves: `refactor-rename`, `scope-shadow-detect`, `refactor-extract`, `refactor-inline`, `refactor-cross-file`.
 - **Rendering** — Tool: OpenSCAD, the user's own install, through its command-line tool. Leaves: `openscad-locate`, `confirm-app-review-openscad`, `render-pipeline`.
 - **OpenSCAD version compatibility** — Tool: in-repo code; reports are JSON files submitted as GitHub pull requests and rendered into a table. Leaves: `compat-predict`, `compat-report`, `compat-submit`, `compat-table`, `openscad-version-compat`.
