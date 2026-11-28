@@ -41,9 +41,11 @@ final class SourceTextCoordinator: NSObject, NSTextViewDelegate, NSTextStorageDe
     /// coloring on scroll never compares the whole text.
     var editCount = 0
     var tokensMatchEditCount: Int?
-    /// What the view was last colored for, so a layout of the viewport the
-    /// coloring itself caused doesn't color it again.
-    var coloredState: ColoringState?
+    /// What the colored lines were colored for, the offsets colored, and the
+    /// bracket pair highlighted (`SourceTextCoordinator+Coloring`).
+    var coloredKey: ColoringKey?
+    var coloredOffsets = IndexSet()
+    var highlightedPair: [NSRange] = []
     /// The space given under lines for their markers, by line start.
     var markerRows: [Int: CGFloat] = [:]
     /// One hosting controller reused to measure badges, and the sizes it
@@ -137,7 +139,7 @@ final class SourceTextCoordinator: NSObject, NSTextViewDelegate, NSTextStorageDe
         textView.insertionPointColor = style.insertionPointColor
         textView.typingAttributes = [.font: font, .foregroundColor: style.textColor]
         // Setting the font restyles the whole text; color what is in view again.
-        coloredState = nil
+        coloredKey = nil
         colorViewport()
     }
 

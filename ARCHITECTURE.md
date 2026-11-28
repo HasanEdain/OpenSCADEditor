@@ -538,21 +538,23 @@ hosted in it. Engineering rules that bind future code are in
   built-in, or an error token. Plain names and punctuation get no span.
   `spans(overlapping:)` finds a stretch's spans by binary search.
 - **Syntax coloring** (`SourceTextCoordinator+Coloring`): the live tokens'
-  styles as display attributes in the text storage over the offsets in
-  view, and the caret's bracket pair's background from their `pairs`. A
-  coloring is skipped when what it is for (`ColoringState`: the offsets in
-  view, the tokens' update, the edit count, the caret) is what was last
-  colored, since the coloring itself makes TextKit lay the viewport out
-  again. It runs when new tokens are shown, when the style changes, when
-  the caret moves, and after each layout of the viewport (`SourceNSTextView`
-  overrides `textViewportLayoutControllerDidLayout`, the moment what is in
-  view is known: the first layout, scrolling, resizing), just after that
-  layout pass, never inside it. Tokens are checked against the text once
-  per update, against the document's own string (which they were made
-  from, so usually a pointer check), then by an edit count. Typed text
-  starts plain (`textView(_:shouldChangeTypingAttributes:toAttributes:)`).
-  Main-thread cost (Debug, `gears.scad`): tokens shown 1.0 ms, the view
-  colored again 0.4 ms.
+  styles as display attributes in the text storage, whole lines in view at
+  a time, and the caret's bracket pair's background from their `pairs`. A
+  line is colored once per `ColoringKey` (the tokens' update, the edit
+  count, the style): scrolling colors only the lines newly in view, since
+  changing a paragraph's attributes makes TextKit lay it out again; new
+  tokens or a new style color them afresh. The pair's highlight is taken
+  away and set on its own as the caret moves. It runs when new tokens are
+  shown, when the style changes, when the caret moves, and after each layout
+  of the viewport (`SourceNSTextView` overrides
+  `textViewportLayoutControllerDidLayout`, the moment what is in view is
+  known: the first layout, scrolling, resizing), just after that layout
+  pass, never inside it. Tokens are checked against the text once per
+  update, against the document's own string (which they were made from, so
+  usually a pointer check), then by an edit count. Typed text starts plain
+  (`textView(_:shouldChangeTypingAttributes:toAttributes:)`). Main-thread
+  cost (Debug, `gears.scad`): tokens shown 1.0 ms, the view colored again
+  0.4 ms.
 - **`SyntaxTheme`**: each style's named color in the asset catalog
   (`Syntax/…`, light and dark values, Xcode's default themes where they have
   the style), and a cue besides color: keywords bold, comments italic, an

@@ -104,6 +104,24 @@ struct SyntaxColoringTests {
         #expect(traits(attributes(textView, at: "module")).contains(.boldFontMask))
     }
 
+    /// Lines already colored for these tokens aren't colored again (a
+    /// change of a paragraph's attributes makes TextKit lay it out again);
+    /// new tokens color them afresh.
+    @Test func coloredLinesArentColoredAgainWithoutAReason() throws {
+        let (textView, coordinator, _) = try editor(Self.model)
+        coordinator.show(named(Self.model), generation: 1)
+        let storage = try #require(textView.textStorage)
+        var edits = 0
+        let observer = NotificationCenter.default.addObserver(forName: NSTextStorage.didProcessEditingNotification,
+                                                              object: storage, queue: nil) { _ in edits += 1 }
+        defer { NotificationCenter.default.removeObserver(observer) }
+        coordinator.colorViewport()
+        #expect(edits == 0)                                                       // nothing to do
+        coordinator.show(named(Self.model), generation: 2)
+        #expect(edits == 1)                                                       // new tokens: colored again
+        #expect(traits(attributes(textView, at: "module")).contains(.boldFontMask))
+    }
+
     @Test func coloringChangesNeitherTheTextNorUndo() throws {
         let (textView, coordinator, _) = try editor(Self.model)
         let undo = UndoManager()
