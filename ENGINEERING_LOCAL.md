@@ -11,7 +11,10 @@
   to `internal` leaves extraction into a package open for later.
 - **One parser drives every language feature.** Coloring, folding, pairing,
   completion, refactoring, and scope warnings all read the same parse tree and
-  scope resolution; none keeps its own lexer or regular expressions. **Why:** two
+  scope resolution; none keeps its own lexer or regular expressions. A
+  feature may keep a local tool for its own job, such as the live tokens that
+  color and pair while typing, if it reads the same lexer's tokens or the same
+  tree; it never keeps a lexer or patterns of its own. **Why:** two
   readings of the language drift apart, and a refactoring tool that disagrees
   with the colorer is wrong in one of them.
 - **The parser builds a lossless tree:** every character of the source,
