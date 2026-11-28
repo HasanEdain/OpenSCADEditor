@@ -226,7 +226,9 @@ hosted in it. Engineering rules that bind future code are in
     and size), or why there is none. The app's **`FileSourceLoader`** finds
     them through `LibraryResolver` and keeps each tree in a **`ParseCache`**
     (by path, thread-safe through a `Mutex`) until its version changes, so
-    an unchanged library costs a `stat`; the tests' **`MemoryLoader`** holds
+    an unchanged library costs a `stat`. A file found readable whose date or
+    size can't be read (a cloud file not downloaded yet) is read anyway,
+    uncached, never reported missing; the tests' **`MemoryLoader`** holds
     them in memory. Each **`LoadKey`** (a `<name>` from a file) is loaded
     once per resolution, and every load's **`LoadOutcome`** is recorded.
   - **A used file is resolved by a resolver of its own**

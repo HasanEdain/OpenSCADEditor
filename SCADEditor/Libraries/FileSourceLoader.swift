@@ -10,10 +10,14 @@ nonisolated struct FileSourceLoader: SourceLoader {
 
     let resolver: LibraryResolver
     let cache: ParseCache
+    /// How a file's version is found; `version(of:)` but for tests.
+    let versionOf: @Sendable (URL) -> FileVersion?
 
-    init(resolver: LibraryResolver, cache: ParseCache = ParseCache()) {
+    init(resolver: LibraryResolver, cache: ParseCache = ParseCache(),
+         versionOf: @escaping @Sendable (URL) -> FileVersion? = FileSourceLoader.version(of:)) {
         self.resolver = resolver
         self.cache = cache
+        self.versionOf = versionOf
     }
 
     func load(_ name: String, from file: SourceFileID) -> LoadedSource {
@@ -29,24 +33,41 @@ nonisolated struct FileSourceLoader: SourceLoader {
 
     /// The file at `url`, from the cache while its version is the one
     /// parsed. The version is read first, so a file changed while it is
-    /// being read is parsed again next time.
+    /// being read is parsed again next time. A file whose version can't be
+    /// read (a cloud file not downloaded yet has no size) is read and parsed
+    /// anyway, uncached: it exists, so it is never reported missing.
     private func read(_ url: URL) -> LoadedSource {
         let path = url.path(percentEncoded: false)
         do {
-            let values = try url.resourceValues(forKeys: [.contentModificationDateKey, .fileSizeKey])
-            guard let modified = values.contentModificationDate, let size = values.fileSize else {
-                Self.logger.error("a library has no modification date or size")
-                return .missing
-            }
-            let version = FileVersion(modified: modified, size: size)
-            if let cached = cache.file(at: path, version: version) { return .loaded(cached) }
+            let version = versionOf(url)
+            if let version, let cached = cache.file(at: path, version: version) { return .loaded(cached) }
             let text = try String(contentsOf: url, encoding: .utf8)
-            let file = LoadedFile(tree: Parser.parse(SourceText(text, file: SourceFileID(url))), version: version)
+            let tree = Parser.parse(SourceText(text, file: SourceFileID(url)))
+            guard let version else {
+                Self.logger.notice("a library's version is unknown; read without caching")
+                return .loaded(LoadedFile(tree: tree, version: Self.unknownVersion(text)))
+            }
+            let file = LoadedFile(tree: tree, version: version)
             cache.store(file, at: path)
             return .loaded(file)
         } catch {
             Self.logger.error("couldn't read a library: \(error.localizedDescription, privacy: .public)")
             return .missing
         }
+    }
+
+    /// The file's modification date and size; `nil` when either is unknown.
+    static func version(of url: URL) -> FileVersion? {
+        guard let values = try? url.resourceValues(forKeys: [.contentModificationDateKey, .fileSizeKey]),
+              let modified = values.contentModificationDate, let size = values.fileSize else { return nil }
+        return FileVersion(modified: modified, size: size)
+    }
+
+    /// A version for a file read without one: never equal to a real one
+    /// (its size is negative), and the same only while the text's length
+    /// is, so a cached resolution that read it is rechecked once a real
+    /// version is known or the length changes.
+    static func unknownVersion(_ text: String) -> FileVersion {
+        FileVersion(modified: .distantPast, size: -text.utf8.count - 1)
     }
 }

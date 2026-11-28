@@ -53,6 +53,19 @@ struct LibraryCacheTests {
         }
     }
 
+    /// A file whose date or size can't be read (a cloud file not yet
+    /// downloaded) exists, so it is read, just not cached.
+    @Test func aFileWithoutAVersionIsReadUncached() throws {
+        try withFolder { folder in
+            try "x = 1;".write(to: folder.appending(path: "lib.scad"), atomically: true, encoding: .utf8)
+            let cache = ParseCache()
+            let loader = FileSourceLoader(resolver: LibraryResolver(searchPath: LibrarySearchPath(folders: [])),
+                                          cache: cache, versionOf: { _ in nil })
+            #expect(text(loader.load("lib.scad", from: SourceFileID(folder.appending(path: "doc.scad")))) == "x = 1;")
+            #expect(cache.parses == 0)
+        }
+    }
+
     @Test func aMissingFileIsMissing() throws {
         try withFolder { folder in
             let cache = ParseCache()
