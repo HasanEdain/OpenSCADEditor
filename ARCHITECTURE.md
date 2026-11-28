@@ -680,7 +680,9 @@ hosted in it. Engineering rules that bind future code are in
   always; `chevron.down` open, while the pointer is over it) and a click
   toggles it. **`FoldCommand`**s (View › Fold, Unfold, Fold All, Unfold
   All) reach the focused editor through `SourceNSTextView.performFoldCommand(_:)`,
-  sent by **`MenuAction`**, which the Find commands share. A fold's badge
+  sent by **`MenuAction`**, which the Find commands share; when nothing
+  focused takes a fold command (the find bar's field has focus, outside the
+  text view's responder chain), it goes to the key window's editor. A fold's badge
   is a **`LineMarker`** of kind `.folded` (ranked below an echo, neutral),
   added to the messages in `setMarkers`, with an Unfold action; settling
   reads only the messages (`LineMarkers.messages`). Markers on hidden lines

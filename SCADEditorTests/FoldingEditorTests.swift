@@ -114,6 +114,18 @@ struct FoldingEditorTests {
         #expect(!FoldCommand.fold.perform(to: NSObject()))
     }
 
+    /// With focus elsewhere in the window (the find bar's field), the
+    /// command still reaches the window's editor.
+    @Test func theMenuReachesTheEditorWhateverHasFocus() throws {
+        let (textView, coordinator, _, _, window) = try editor()
+        let field = NSTextField(frame: NSRect(x: 0, y: 0, width: 100, height: 20))
+        window.contentView?.addSubview(field)
+        window.makeFirstResponder(field)
+        textView.setSelectedRange(NSRange(location: 2, length: 0))
+        #expect(FoldCommand.foldAll.perform(inWindow: window))
+        #expect(!coordinator.foldState.isEmpty)
+    }
+
     @Test func theFoldCommandsKeepDistinctKeys() {
         let keys = FoldCommand.allCases.map { "\($0.modifiers.rawValue)-\($0.key.character)" }
         #expect(Set(keys).count == keys.count)

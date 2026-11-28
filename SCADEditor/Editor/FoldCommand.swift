@@ -32,10 +32,13 @@ enum FoldCommand: Int, CaseIterable {
         }
     }
 
-    /// Asks `target`, or the focused editor when `nil`, to fold; `false`,
-    /// logged, when no editor has focus.
+    /// Asks `target`, or when `nil` the focused editor, else the editor in
+    /// `window` (the key window's by default: folding is for the window's
+    /// text, whatever has focus, such as the find bar's field); `false`,
+    /// logged, when there is none.
     @MainActor @discardableResult
-    func perform(to target: AnyObject? = nil) -> Bool {
-        MenuAction.send(#selector(SourceNSTextView.performFoldCommand(_:)), tag: rawValue, to: target, title: title)
+    func perform(to target: AnyObject? = nil, inWindow window: NSWindow? = NSApp.keyWindow) -> Bool {
+        MenuAction.send(#selector(SourceNSTextView.performFoldCommand(_:)), tag: rawValue, to: target, title: title,
+                        inWindow: window)
     }
 }
