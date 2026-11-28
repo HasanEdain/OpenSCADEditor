@@ -94,14 +94,16 @@ extension SourceTextCoordinator {
     }
 
     /// A line's last row, in the text view's coordinates, and where its
-    /// text starts.
+    /// text starts. The last line, ended by a return, also holds TextKit's
+    /// empty extra row for the caret below it, which isn't one of its rows.
     private func lastRow(of lineStart: Int, in textView: NSTextView, _ layout: NSTextLayoutManager,
                          _ content: NSTextContentManager) -> (rect: NSRect, textStart: CGFloat)? {
         guard let location = content.location(content.documentRange.location, offsetBy: lineStart) else { return nil }
         // After a resize the line may not be laid out for the new width yet.
         layout.ensureLayout(for: NSTextRange(location: location))
         guard let fragment = layout.textLayoutFragment(for: location),
-              let first = fragment.textLineFragments.first, let row = fragment.textLineFragments.last else { return nil }
+              let first = fragment.textLineFragments.first else { return nil }
+        let row = fragment.textLineFragments.last { $0.characterRange.length > 0 } ?? first
         let origin = textView.textContainerOrigin
         let frame = fragment.layoutFragmentFrame
         let bounds = row.typographicBounds

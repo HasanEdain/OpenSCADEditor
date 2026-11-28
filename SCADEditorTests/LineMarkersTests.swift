@@ -143,6 +143,20 @@ struct LineMarkersTests {
         #expect(second.minY > first.maxY)
     }
 
+    /// A return at the end of the last line leaves TextKit's empty extra
+    /// row, for the caret, in that line's fragment; it isn't the line's row.
+    @Test func aBadgeStaysOnTheLastLineAfterItsReturn() throws {
+        let (_, coordinator, _) = try editor("a;\necho(1);\n")
+        coordinator.setMarkers([
+            LineMarker(location: 0, kind: .error, message: "one"),
+            LineMarker(location: 3, kind: .echo, message: "1"),
+        ])
+        let first = try #require(coordinator.markerViews[0]?.frame)
+        let last = try #require(coordinator.markerViews[3]?.frame)
+        let rowHeight = ceil(EditorStyle.standard.font.ascender - EditorStyle.standard.font.descender)
+        #expect(abs(last.minY - first.minY - rowHeight) < 1)                   // the next row, not the one after
+    }
+
     @Test func resizingTheWindowKeepsTheBadges() async throws {
         let (textView, coordinator, _) = try editor("a;\nb;")
         coordinator.setMarkers([LineMarker(location: 0, kind: .error, message: "one")])
