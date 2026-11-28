@@ -2,11 +2,12 @@ import AppKit
 import os
 
 /// How each kind of source looks: a named color from the asset catalog
-/// (`Syntax/…`, with light and dark values), and a cue besides color for
-/// what color alone can't carry (a reader who can't tell red from green):
-/// keywords bold, comments italic, an error token bold with a dotted
-/// underline. The cues change no glyph's width or line's height, so the
-/// text stays on its monospaced grid.
+/// (`Syntax/…`, with light and dark values), and, where color alone can't
+/// carry it (a reader who can't tell red from green), a cue the text system
+/// draws rather than sets: an error token's dotted underline, beside the
+/// string's equally red. Every style keeps the editor's one font, so no cue
+/// changes a glyph's width or a line's height. Comments and strings carry
+/// their own marks (`//`, quotes); keywords are known words.
 nonisolated enum SyntaxTheme {
 
     private static let logger = Logger(subsystem: "com.npcdevelopment.scadeditor", category: "editor")
@@ -40,26 +41,15 @@ nonisolated enum SyntaxTheme {
 
     static var bracketPairBackground: NSColor { color(named: bracketPairColorName) }
 
-    /// The font traits each style adds to the editor's font.
-    static func traits(for style: HighlightStyle) -> NSFontTraitMask {
-        switch style {
-        case .keyword, .error: .boldFontMask
-        case .comment: .italicFontMask
-        default: []
-        }
-    }
-
-    /// Whether the style is underlined, its cue besides color and weight.
+    /// Whether the style is underlined, its cue besides color.
     static func isUnderlined(_ style: HighlightStyle) -> Bool { style == .error }
 
-    /// The display attributes for `style` over text in `font`; plain text's
-    /// for `nil`.
+    /// The display attributes for `style` over text in `font`, which every
+    /// style keeps; plain text's for `nil`.
     static func attributes(for style: HighlightStyle?, font: NSFont,
                            textColor: NSColor) -> [NSAttributedString.Key: Any] {
         guard let style else { return [.foregroundColor: textColor, .font: font] }
-        var attributes: [NSAttributedString.Key: Any] = [.foregroundColor: color(for: style)]
-        let traits = traits(for: style)
-        attributes[.font] = traits.isEmpty ? font : NSFontManager.shared.convert(font, toHaveTrait: traits)
+        var attributes: [NSAttributedString.Key: Any] = [.foregroundColor: color(for: style), .font: font]
         if isUnderlined(style) {
             attributes[.underlineStyle] = NSUnderlineStyle.single.union(.patternDot).rawValue
         }

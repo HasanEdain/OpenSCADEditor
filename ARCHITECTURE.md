@@ -557,11 +557,14 @@ hosted in it. Engineering rules that bind future code are in
   0.4 ms.
 - **`SyntaxTheme`**: each style's named color in the asset catalog
   (`Syntax/…`, light and dark values, Xcode's default themes where they have
-  the style), and a cue besides color: keywords bold, comments italic, an
-  error token bold with a dotted underline (nothing else is underlined), so
-  a red string and a red error, or a green-gray comment beside them, differ
-  for a reader who can't tell red from green. No cue changes a glyph's width
-  or a line's height. `SyntaxThemeTests` require every color, and plain text
+  the style), and, where color alone can't carry it, a cue the text system
+  draws rather than sets: an error token's dotted underline (nothing else is
+  underlined), so it can't be taken for the equally red string by a reader
+  who can't tell red from green. Comments and strings carry their own marks
+  (`//`, quotes); keywords are known words. Every style keeps the editor's
+  one font: bold keywords and italic comments were tried and dropped, as a
+  face can change a line's height (a proportional family's bold is taller),
+  which needed a shared line height to keep the grid. `SyntaxThemeTests` require every color, and plain text
   over the bracket pair's background, to reach 4.5:1 (WCAG AA) against the
   editor's background in light and dark.
 - **`BracketPairs`** pairs an opening and closing bracket only when they are

@@ -48,9 +48,9 @@ adds a character you didn't type.
 
 Code is colored as you type: comments, strings, numbers and keywords at once,
 your own modules and functions and OpenSCAD's built-ins a moment later, once
-the file is understood. Color is never the only cue: keywords are bold,
-comments italic, and text OpenSCAD can't read is bold with a dotted
-underline, so the colors work for red–green color blindness too. The bracket
+the file is understood. Color is never the only cue: comments and strings
+carry their own marks, and text OpenSCAD can't read has a dotted underline,
+so it can't be taken for a string even with red–green color blindness. The bracket
 beside the caret and its partner are highlighted, in light and dark mode.
 
 As you type, problems are marked at the end of their lines: syntax errors,

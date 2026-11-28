@@ -54,16 +54,18 @@ struct SyntaxThemeTests {
         }
     }
 
-    /// An error token and a string are both red; a comment is green-gray
-    /// beside them. Each that a red–green reader could confuse has its own
-    /// non-color cue.
+    /// An error token and a string are both red: the error alone is
+    /// underlined, and nothing else is, so it can't be taken for a string.
     @Test func whatRedOrGreenCouldConfuseHasAnotherCue() {
-        #expect(SyntaxTheme.isUnderlined(.error) && SyntaxTheme.traits(for: .error).contains(.boldFontMask))
-        #expect(!SyntaxTheme.isUnderlined(.string) && SyntaxTheme.traits(for: .string).isEmpty)
-        #expect(SyntaxTheme.traits(for: .comment) == .italicFontMask)
-        #expect(SyntaxTheme.traits(for: .keyword) == .boldFontMask)
         let underlined = HighlightStyle.allCases.filter(SyntaxTheme.isUnderlined)
-        #expect(underlined == [.error])                                    // nothing else looks like one
+        #expect(underlined == [.error])
+    }
+
+    /// No style changes the font, so no line changes height and no glyph width.
+    @Test(arguments: HighlightStyle.allCases)
+    func everyStyleKeepsTheEditorsFont(_ style: HighlightStyle) {
+        let font = EditorStyle.standard.font
+        #expect(SyntaxTheme.attributes(for: style, font: font, textColor: .textColor)[.font] as? NSFont == font)
     }
 
     @Test func plainTextHasTheEditorsFontAndColor() {
@@ -72,7 +74,6 @@ struct SyntaxThemeTests {
         #expect(plain[.font] as? NSFont == font)
         #expect(plain[.underlineStyle] == nil)
         let error = SyntaxTheme.attributes(for: .error, font: font, textColor: .textColor)
-        #expect((error[.font] as? NSFont).map { NSFontManager.shared.traits(of: $0).contains(.boldFontMask) } == true)
         #expect(error[.underlineStyle] as? Int == NSUnderlineStyle.single.union(.patternDot).rawValue)
     }
 }

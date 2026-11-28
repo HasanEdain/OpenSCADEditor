@@ -78,16 +78,12 @@ struct SyntaxColoringTests {
         return textView.textStorage?.attributes(at: location, effectiveRange: nil) ?? [:]
     }
 
-    private func traits(_ attributes: [NSAttributedString.Key: Any]) -> NSFontTraitMask {
-        (attributes[.font] as? NSFont).map { NSFontManager.shared.traits(of: $0) } ?? []
-    }
-
     @Test func theLinesInViewAreColoredWithTheirCues() throws {
         let text = Self.model + "y = 1 @ 2;\n"
         let (textView, coordinator, _) = try editor(text)
         coordinator.show(named(text), generation: 1)
-        #expect(traits(attributes(textView, at: "// a box")).contains(.italicFontMask))
-        #expect(traits(attributes(textView, at: "module")).contains(.boldFontMask))
+        #expect(attributes(textView, at: "// a box")[.foregroundColor] as? NSColor == SyntaxTheme.color(for: .comment))
+        #expect(attributes(textView, at: "module")[.foregroundColor] as? NSColor == SyntaxTheme.color(for: .keyword))
         #expect(attributes(textView, at: "@")[.underlineStyle] != nil)
         #expect(attributes(textView, at: "box(2)")[.foregroundColor] as? NSColor == SyntaxTheme.color(for: .module))
         #expect(attributes(textView, at: "y =")[.foregroundColor] as? NSColor == EditorStyle.standard.textColor)
@@ -101,7 +97,7 @@ struct SyntaxColoringTests {
         coordinator.attach(textView)
         coordinator.update(revision: 0, style: .standard)
         coordinator.show(named(Self.model), generation: 1)
-        #expect(traits(attributes(textView, at: "module")).contains(.boldFontMask))
+        #expect(attributes(textView, at: "module")[.foregroundColor] as? NSColor == SyntaxTheme.color(for: .keyword))
     }
 
     /// Lines already colored for these tokens aren't colored again (a
@@ -119,7 +115,7 @@ struct SyntaxColoringTests {
         #expect(edits == 0)                                                       // nothing to do
         coordinator.show(named(Self.model), generation: 2)
         #expect(edits == 1)                                                       // new tokens: colored again
-        #expect(traits(attributes(textView, at: "module")).contains(.boldFontMask))
+        #expect(attributes(textView, at: "module")[.foregroundColor] as? NSColor == SyntaxTheme.color(for: .keyword))
     }
 
     @Test func coloringChangesNeitherTheTextNorUndo() throws {
@@ -135,7 +131,7 @@ struct SyntaxColoringTests {
     @Test func tokensOfOtherTextColorNothing() throws {
         let (textView, coordinator, _) = try editor(Self.model)
         coordinator.show(named("module m() {}"), generation: 1)
-        #expect(!traits(attributes(textView, at: "module")).contains(.boldFontMask))
+        #expect(attributes(textView, at: "module")[.foregroundColor] as? NSColor != SyntaxTheme.color(for: .keyword))
     }
 
     @Test func theBracketPairAtTheCaretIsHighlighted() throws {
@@ -169,7 +165,6 @@ struct SyntaxColoringTests {
         coordinator.show(named(Self.model), generation: 1)
         let typing = coordinator.textView(textView, shouldChangeTypingAttributes: [:],
                                           toAttributes: attributes(textView, at: "module"))
-        #expect(!traits(typing).contains(.boldFontMask))
         #expect(typing[.foregroundColor] as? NSColor == EditorStyle.standard.textColor)
     }
 }
