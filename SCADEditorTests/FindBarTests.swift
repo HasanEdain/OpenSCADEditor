@@ -1,0 +1,93 @@
+import AppKit
+import Testing
+@testable import SCADEditor
+
+/// The editor's find bar: the standard one, above the text, and its
+/// replacements reach the document through the text view, one undo step each.
+@MainActor
+@Suite("Find bar — the standard one, replacing through undo", .serialized)
+struct FindBarTests {
+
+    private static let text = "box(1);\nbox(2);\nbox(3);\n"
+
+    /// The editor as `SourceTextView` makes it, in a window, with `search`
+    /// on the find pasteboard, which the find bar searches for.
+    private func editor(search: String) -> (NSScrollView, NSTextView, SourceTextCoordinator, UndoManager, NSWindow) {
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 600, height: 400),
+                              styleMask: [.titled], backing: .buffered, defer: false)
+        let (scrollView, textView) = SourceTextView.makeEditor()
+        scrollView.frame = NSRect(x: 0, y: 0, width: 600, height: 400)
+        window.contentView = scrollView
+        let coordinator = SourceTextCoordinator(document: SCADDocument(text: Self.text))
+        coordinator.attach(textView)
+        coordinator.update(revision: 0, style: .standard)
+        let undo = UndoManager()
+        coordinator.undoManager = undo
+        let find = NSPasteboard(name: .find)
+        find.clearContents()
+        find.setString(search, forType: .string)
+        return (scrollView, textView, coordinator, undo, window)
+    }
+
+    private func perform(_ action: NSTextFinder.Action, in textView: NSTextView) {
+        let item = NSMenuItem()
+        item.tag = action.rawValue
+        textView.performTextFinderAction(item)
+    }
+
+    @Test func theEditorUsesTheFindBarAboveTheText() {
+        let (scrollView, textView, _, _, _) = editor(search: "box")
+        #expect(textView.usesFindBar)
+        #expect(textView.isIncrementalSearchingEnabled)
+        #expect(scrollView.findBarPosition == .aboveContent)
+        perform(.showFindInterface, in: textView)
+        #expect(scrollView.isFindBarVisible)
+        #expect(scrollView.findBarView != nil)
+    }
+
+    @Test func aReadOnlyViewStillFinds() {
+        let (_, textView) = SourceTextView.makeEditor(isEditable: false)
+        #expect(textView.usesFindBar)
+        #expect(!textView.isEditable)
+    }
+
+    @Test func selectAllSelectsEveryMatch() {
+        let (_, textView, _, _, _) = editor(search: "box")
+        perform(.showFindInterface, in: textView)
+        perform(.selectAll, in: textView)
+        #expect(textView.selectedRanges.map(\.rangeValue) == [NSRange(location: 0, length: 3),
+                                                             NSRange(location: 8, length: 3),
+                                                             NSRange(location: 16, length: 3)])
+    }
+
+    @Test func useSelectionForFindPutsItOnTheFindPasteboard() {
+        let (_, textView, _, _, _) = editor(search: "")
+        textView.setSelectedRange(NSRange(location: 4, length: 1))
+        perform(.setSearchString, in: textView)
+        #expect(NSPasteboard(name: .find).string(forType: .string) == "1")
+    }
+
+    /// The bar's replace field can't be set from code, so this replaces
+    /// with what it starts with: nothing. What it proves is the path: every
+    /// match changes, the document follows, and one undo brings all back.
+    @Test func replaceAllIsOneUndoStepThatReachesTheDocument() {
+        let (_, textView, coordinator, undo, _) = editor(search: "box")
+        perform(.showFindInterface, in: textView)
+        perform(.replaceAll, in: textView)
+        #expect(textView.string == "(1);\n(2);\n(3);\n")
+        #expect(coordinator.document.text == textView.string)
+        #expect(undo.canUndo)
+        undo.undo()
+        #expect(textView.string == Self.text)
+        #expect(coordinator.document.text == Self.text)
+        #expect(!undo.canUndo)
+    }
+
+    @Test func aSearchWithNoMatchChangesNothing() {
+        let (_, textView, coordinator, _, _) = editor(search: "sphere")
+        perform(.showFindInterface, in: textView)
+        perform(.replaceAll, in: textView)
+        #expect(textView.string == Self.text)
+        #expect(coordinator.document.text == Self.text)
+    }
+}

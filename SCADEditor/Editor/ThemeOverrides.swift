@@ -20,6 +20,10 @@ nonisolated struct ThemeOverrides: Equatable, Sendable {
 
     var isEmpty: Bool { colors.isEmpty }
 
+    /// By the colors, never by `rawValue`: the standard library's `==` for
+    /// a `RawRepresentable` type would otherwise compare the saved text.
+    static func == (lhs: ThemeOverrides, rhs: ThemeOverrides) -> Bool { lhs.colors == rhs.colors }
+
     /// The chosen color for `slot` in `appearance`; setting `nil` restores
     /// the standard one.
     subscript(slot: ColorSlot, appearance: ThemeAppearance) -> SRGBColor? {
@@ -65,8 +69,8 @@ extension ThemeOverrides: RawRepresentable {
         }
     }
 
-    /// Ordered by slot, then appearance, so the same colors always save the
-    /// same text.
+    /// Ordered by slot, then appearance, with sorted keys, so the same
+    /// colors always save the same text.
     var rawValue: String {
         let entries = ColorSlot.allCases.flatMap { slot in
             ThemeAppearance.allCases.compactMap { appearance in
@@ -74,7 +78,9 @@ extension ThemeOverrides: RawRepresentable {
             }
         }
         do {
-            let data = try JSONEncoder().encode(Stored(schemaVersion: Self.schemaVersion, colors: entries))
+            let encoder = JSONEncoder()
+            encoder.outputFormatting = .sortedKeys
+            let data = try encoder.encode(Stored(schemaVersion: Self.schemaVersion, colors: entries))
             return String(decoding: data, as: UTF8.self)
         } catch {
             Self.logger.error("couldn't save the theme colors (\(error.localizedDescription, privacy: .public))")

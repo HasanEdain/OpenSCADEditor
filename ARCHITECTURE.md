@@ -574,8 +574,10 @@ hosted in it. Engineering rules that bind future code are in
   **`ThemeAppearance`** (light, dark), kept under
   `editor.theme.overrides.v1` as versioned JSON
   (`{"schemaVersion": 1, "colors": [{slot, appearance, color}]}`, in slot
-  order so the same choices save the same text) through `RawRepresentable`,
-  so `@AppStorage` reads it live; text it can't read (another version, an
+  order with sorted keys so the same choices save the same text) through
+  `RawRepresentable`, so `@AppStorage` reads it live; it defines its own
+  `==`, by the colors, as the standard library's for a `RawRepresentable`
+  type compares `rawValue`, which made equal choices unequal; text it can't read (another version, an
   unknown slot, a component out of range) is logged and the standard theme
   is used. `SyntaxTheme(overrides:)` makes each overridden slot's color once,
   a dynamic `NSColor` giving each appearance its own (the standard one,

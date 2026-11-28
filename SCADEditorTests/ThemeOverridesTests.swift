@@ -38,6 +38,19 @@ struct ThemeOverridesTests {
         #expect(first.rawValue.contains("\"schemaVersion\":1"))
     }
 
+    /// Equal colors are equal however they were saved, and the saved text
+    /// is the same each time it is made.
+    @Test func equalityIsByColorsNotBySavedText() throws {
+        var overrides = ThemeOverrides()
+        overrides[.comment, .light] = try color(1, 1, 1)
+        overrides[.string, .dark] = try color(0, 1, 0)
+        let texts = Set((0 ..< 20).map { _ in overrides.rawValue })
+        #expect(texts.count == 1)
+        let copies = (0 ..< 20).compactMap { _ in ThemeOverrides(rawValue: overrides.rawValue) }
+        #expect(copies.count == 20 && copies.allSatisfy { $0 == overrides })
+        #expect(SyntaxTheme(overrides: overrides) == SyntaxTheme(overrides: overrides))
+    }
+
     @Test func settingNilRestoresTheStandardColor() throws {
         var overrides = ThemeOverrides()
         overrides[.keyword, .light] = try color(0, 0, 0)
