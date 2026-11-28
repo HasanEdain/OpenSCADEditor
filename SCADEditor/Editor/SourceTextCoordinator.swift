@@ -20,6 +20,8 @@ final class SourceTextCoordinator: NSObject, NSTextViewDelegate, NSTextStorageDe
     /// The syntax colors, with the user's choices (`ThemeOverrides`).
     private(set) var theme = SyntaxTheme.standard
     let guideView = ColumnGuideView()
+    /// The gutter beside the text, when the text view has one.
+    var gutter: EditorGutter? { textView?.enclosingScrollView?.verticalRulerView as? EditorGutter }
     /// The document's line markers, and the badge shown for each line in view.
     var lineMarkers = LineMarkers()
     var markerViews: [Int: NSHostingView<LineMarkerBadge>] = [:]
@@ -81,6 +83,7 @@ final class SourceTextCoordinator: NSObject, NSTextViewDelegate, NSTextStorageDe
                 Task { @MainActor in
                     self?.placeMarkers()
                     self?.colorViewport()
+                    self?.gutter?.needsDisplay = true
                 }
             }
         } else {
@@ -149,6 +152,7 @@ final class SourceTextCoordinator: NSObject, NSTextViewDelegate, NSTextStorageDe
     private func apply(_ style: EditorStyle, to textView: NSTextView) {
         let font = style.font
         textView.font = font
+        gutter?.ruleThickness = EditorGutter.thickness(for: font)
         textView.textColor = style.textColor
         textView.backgroundColor = style.backgroundColor
         textView.insertionPointColor = style.insertionPointColor

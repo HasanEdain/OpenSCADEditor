@@ -619,6 +619,18 @@ hosted in it. Engineering rules that bind future code are in
   and Delete between one removes both. Each change goes through
   `insertText(_:replacementRange:)`, so it reaches the document and undoes
   as one step (`AutoClosingTests`, `AutoClosingEditorTests`).
+- **The gutter** (**`EditorGutter`**, an `NSRulerView` subclass), the
+  scroll view's vertical ruler with the text view as its client, made by
+  `SourceTextView.makeEditor`, so the text view stays TextKit 2
+  (`Spikes/FoldGutter.md`). It is always shown, so the text never shifts
+  when a first control appears, and is as wide as a control a line high
+  plus padding (`EditorGutter.thickness(for:)`), set again when the style
+  changes. `rowsInView()` turns the viewport's layout fragments into
+  **`GutterRow`**s (a line's start, its band in the gutter, its first row's
+  height, a wrapped line being one row); drawing hands each row in the
+  dirty band to `drawRow`, which what the gutter holds sets. The
+  coordinator redraws it after each viewport layout. AppKit may draw a
+  ruler more than once a display (`EditorGutterTests`).
 - **`FoldRegions`** turns each pair with at least one line between its
   brackets into a **`FoldRegion`**: the lines between them, one region per
   opening line (the outermost).
@@ -815,7 +827,7 @@ Results: `Spikes/RenderCLI.md`.
 
 - **Lessons** — Tool: in-repo lesson files and Markdown, Foundation's Markdown parsing (to confirm), SwiftUI. Leaves: `decide-lesson-options`, `lesson-models`, `lessons-document`, `spike-markdown-blocks`, `lessons-window`, `help-menu`.
 - **Parsing, scope resolution and evaluation** — Tool: in-repo code, in the app target. Leaves: `evaluate-module-warnings`.
-- **Language features** (coloring, presentation mode, folding, pairing, completion) — Tool: in-repo code. Leaves: `editor-gutter`, `folding`, `autofill`, `teaching-presentation`.
+- **Language features** (coloring, presentation mode, folding, pairing, completion) — Tool: in-repo code. Leaves: `folding`, `line-numbers`, `autofill`, `teaching-presentation`.
 - **Navigation** (symbol menu, jump to definition) — Tool: in-repo code, reading the parse tree and scope resolution. Leaves: `symbol-menu`, `jump-to-definition`, `jump-to-definition-cross-file`.
 - **Refactoring and scope warnings** — Tool: in-repo code. Leaves: `refactor-rename`, `scope-shadow-detect`, `refactor-extract`, `refactor-inline`, `refactor-cross-file`.
 - **Rendering** — Tool: OpenSCAD, the user's own install, through its command-line tool. Leaves: `openscad-locate`, `confirm-app-review-openscad`, `render-pipeline`.

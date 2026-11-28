@@ -95,6 +95,10 @@ struct EditorGutterTests {
         gutter.drawRow = { drawn.append($0.location) }
         let bitmap = try #require(gutter.bitmapImageRepForCachingDisplay(in: gutter.bounds))
         gutter.cacheDisplay(in: gutter.bounds, to: bitmap)
-        #expect(drawn == gutter.rowsInView().map(\.location))
+        // AppKit may draw a ruler more than once a display; each pass draws every row in view.
+        let rows = gutter.rowsInView().map(\.location)
+        #expect(!drawn.isEmpty && drawn.count.isMultiple(of: rows.count))
+        #expect(Array(drawn.prefix(rows.count)) == rows)
+        #expect(Set(drawn) == Set(rows))
     }
 }
