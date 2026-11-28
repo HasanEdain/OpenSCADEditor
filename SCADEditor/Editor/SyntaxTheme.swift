@@ -52,17 +52,15 @@ nonisolated enum SyntaxTheme {
     /// Whether the style is underlined, its cue besides color and weight.
     static func isUnderlined(_ style: HighlightStyle) -> Bool { style == .error }
 
-    /// The display attributes for `style` in the editor's `editor` style;
-    /// plain text's for `nil`. Every line has one height, holding each face
-    /// (`EditorStyle+LineHeight`).
-    static func attributes(for style: HighlightStyle?, in editor: EditorStyle) -> [NSAttributedString.Key: Any] {
-        let traits = style.map(traits(for:)) ?? []
-        let face = traits.isEmpty ? editor.font : NSFontManager.shared.convert(editor.font, toHaveTrait: traits)
-        var attributes: [NSAttributedString.Key: Any] = [
-            .foregroundColor: style.map(color(for:)) ?? editor.textColor,
-            .font: face,
-        ]
-        if let style, isUnderlined(style) {
+    /// The display attributes for `style` over text in `font`; plain text's
+    /// for `nil`.
+    static func attributes(for style: HighlightStyle?, font: NSFont,
+                           textColor: NSColor) -> [NSAttributedString.Key: Any] {
+        guard let style else { return [.foregroundColor: textColor, .font: font] }
+        var attributes: [NSAttributedString.Key: Any] = [.foregroundColor: color(for: style)]
+        let traits = traits(for: style)
+        attributes[.font] = traits.isEmpty ? font : NSFontManager.shared.convert(font, toHaveTrait: traits)
+        if isUnderlined(style) {
             attributes[.underlineStyle] = NSUnderlineStyle.single.union(.patternDot).rawValue
         }
         return attributes

@@ -94,8 +94,7 @@ struct LineMarkersTests {
         #expect(!undo.canUndo)
         // Once it fits, the row goes.
         coordinator.setMarkers([LineMarker(location: 0, kind: .warning, message: "short")])
-        let after = textView.textStorage?.attribute(.paragraphStyle, at: 0, effectiveRange: nil) as? NSParagraphStyle
-        #expect(after?.paragraphSpacing == 0)                                    // the line height stays
+        #expect(textView.textStorage?.attribute(.paragraphStyle, at: 0, effectiveRange: nil) == nil)
     }
 
     /// The placed frame holds everything the badge's content needs, in

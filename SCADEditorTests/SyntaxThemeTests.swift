@@ -67,47 +67,12 @@ struct SyntaxThemeTests {
     }
 
     @Test func plainTextHasTheEditorsFontAndColor() {
-        let plain = SyntaxTheme.attributes(for: nil, in: .standard)
-        #expect(plain[.font] as? NSFont == EditorStyle.standard.font)
+        let font = EditorStyle.standard.font
+        let plain = SyntaxTheme.attributes(for: nil, font: font, textColor: .textColor)
+        #expect(plain[.font] as? NSFont == font)
         #expect(plain[.underlineStyle] == nil)
-        let error = SyntaxTheme.attributes(for: .error, in: .standard)
+        let error = SyntaxTheme.attributes(for: .error, font: font, textColor: .textColor)
         #expect((error[.font] as? NSFont).map { NSFontManager.shared.traits(of: $0).contains(.boldFontMask) } == true)
         #expect(error[.underlineStyle] as? Int == NSUnderlineStyle.single.union(.patternDot).rawValue)
-    }
-
-    // MARK: One line height
-
-    /// A proportional family whose bold face is taller than its regular
-    /// (Helvetica Neue at 13 pt: 16 against 15); monospaced families have
-    /// equal faces.
-    private static let unevenStyle = EditorStyle(family: "Helvetica Neue", size: 13, weight: .regular, isItalic: false,
-                                                 textColor: .textColor, backgroundColor: .textBackgroundColor,
-                                                 insertionPointColor: .textColor)
-
-    @Test(arguments: [EditorStyle.standard, unevenStyle])
-    func theLineHeightHoldsEveryFace(_ style: EditorStyle) {
-        for face in style.faces {
-            #expect(EditorStyle.height(of: face) <= style.lineHeight, "\(face.fontName)")
-        }
-        let paragraph = style.paragraphStyle(spacing: 4)
-        #expect(paragraph.minimumLineHeight == style.lineHeight && paragraph.maximumLineHeight == style.lineHeight)
-        #expect(paragraph.paragraphSpacing == 4)
-    }
-
-    /// The line holds the tallest face: Helvetica Neue's bold.
-    @Test func aTallerBoldSetsTheLineHeight() {
-        let style = Self.unevenStyle
-        let heights = style.faces.map(EditorStyle.height(of:))
-        guard let lowest = heights.min(), let tallest = heights.max(), tallest > lowest else {
-            Issue.record("Helvetica Neue's faces have equal heights here; pick another uneven family")
-            return
-        }
-        #expect(style.lineHeight == tallest.rounded(.up))
-    }
-
-    /// The standard font's faces are all one height, so it gains nothing.
-    @Test func theStandardFacesAreOneHeight() {
-        let heights = EditorStyle.standard.faces.map(EditorStyle.height(of:))
-        #expect(Set(heights).count == 1)
     }
 }

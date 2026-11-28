@@ -1,8 +1,7 @@
 import AppKit
 
 /// The rows under lines whose markers don't fit after their text: display
-/// attributes in the text storage (paragraph spacing the height of a row, on
-/// the style's shared line height, `EditorStyle+LineHeight`),
+/// attributes in the text storage (paragraph spacing the height of a row),
 /// never characters, and never in undo. Changed only when the set of such
 /// lines changes, so scrolling never relays out the text.
 extension SourceTextCoordinator {
@@ -17,14 +16,13 @@ extension SourceTextCoordinator {
         guard rounded != markerRows, let storage = textView.textStorage else { return false }
         let text = storage.string as NSString
         storage.beginEditing()
-        let editor = appliedStyle ?? .standard
-        let base = editor.paragraphStyle()
         for lineStart in markerRows.keys where rounded[lineStart] == nil && lineStart <= text.length {
-            storage.addAttribute(.paragraphStyle, value: base,
-                                 range: text.paragraphRange(for: NSRange(location: lineStart, length: 0)))
+            storage.removeAttribute(.paragraphStyle, range: text.paragraphRange(for: NSRange(location: lineStart, length: 0)))
         }
         for (lineStart, height) in rounded where markerRows[lineStart] != height && lineStart <= text.length {
-            storage.addAttribute(.paragraphStyle, value: editor.paragraphStyle(spacing: height),
+            let style = NSMutableParagraphStyle()
+            style.paragraphSpacing = height
+            storage.addAttribute(.paragraphStyle, value: style,
                                  range: text.paragraphRange(for: NSRange(location: lineStart, length: 0)))
         }
         storage.endEditing()
@@ -51,16 +49,7 @@ extension SourceTextCoordinator {
                 moved[lineStart] = height
             }
         }
-        if editedHadRow { storage.addAttribute(.paragraphStyle, value: (appliedStyle ?? .standard).paragraphStyle(), range: edited) }
+        if editedHadRow { storage.removeAttribute(.paragraphStyle, range: edited) }
         markerRows = moved
-    }
-
-    /// Gives every line the style's line height, taking marker rows away:
-    /// for a new style or a text replaced from outside. Rows are given again
-    /// as markers are placed.
-    func applyLineHeight(to storage: NSTextStorage) {
-        let whole = NSRange(location: 0, length: (storage.string as NSString).length)
-        storage.addAttribute(.paragraphStyle, value: (appliedStyle ?? .standard).paragraphStyle(), range: whole)
-        markerRows = [:]
     }
 }
