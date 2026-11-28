@@ -54,9 +54,9 @@ offers Grant access… on its line, and Settings lists granted folders (`library
 0.8 ms a keystroke on `gears.scad` (`live-tokens`, `513cf08`); [feature] a statement being typed
 isn't flagged until it is closed, and a fixed line's mark goes at once (`settled-messages`, `49bb1b5`); [feature] code
 colored as it is typed, each style with a cue besides color (`syntax-coloring`, `5f9fb8c`); a token too long for any line is
-shown past the guide like any code (`decide-long-tokens`, `d832b37`).
+shown past the guide like any code (`decide-long-tokens`, `d832b37`); [feature] code past the guide dimmed in its own
+colors, by a Settings slider, instead of a background wash (`column-guide-tuning`, `f729e25`).
 
-- [ ] `column-guide-tuning` — show code past the column guide by its letters' intensity, not a wash: lower the intensity of the characters from the guide's column on, on the lines in view, so the background stays untouched, merged with syntax coloring. For now a light red wash past the guide tints the background there too; a wash of the background at 0.35 left text at 74% brightness, too weak to see. Possibly a Settings control for the strength. Every token is treated alike, a long `use <…>` path or string included.
 - [ ] `teaching-presentation` — a projector-friendly theme and a large-font presentation mode for classes.
 - [ ] `editor-themes` — choose a theme in Settings (Standard, Presentation) and set each style's color with a color well, saved in the app's key-value storage; each style keeps its cue besides color, and a chosen color is warned about below 4.5:1 against the background.
 - [ ] `folding-pairing` — fold ranges and bracket pairing from the parse tree; while typing, brackets pair by counting the live tokens, and the tree's pairing takes over when the analysis lands. An auto-inserted closing bracket undoes with the bracket typed; folding is view state and never enters undo.
