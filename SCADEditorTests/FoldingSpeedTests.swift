@@ -25,6 +25,7 @@ struct FoldingSpeedTests {
         let clock = ContinuousClock()
         let spans = clock.measure { _ = coordinator.foldSpans }
         let foldAll = clock.measure { coordinator.perform(.foldAll) }
+        let folded = coordinator.foldState.folds.count
         let height = textView.frame.height
         var steps: [Duration] = []
         for step in 1 ... 10 {
@@ -36,6 +37,35 @@ struct FoldingSpeedTests {
                 _ = coordinator.gutter?.rowsInView()
             })
         }
+        // Folds hold through scrolling: none open, and no row in view is a hidden line.
+        let afterScroll = coordinator.foldState.folds.count
+        let hiddenRows = (coordinator.gutter?.rowsInView() ?? []).filter { coordinator.foldState.hides(lineStartingAt: $0.location) }
+        print("SPEED folds: \(folded) after Fold All, \(afterScroll) after scrolling; hidden lines among rows in view: \(hiddenRows.count); caret \(textView.selectedRange())")
+        #expect(folded == coordinator.foldSpans.count)
+        #expect(afterScroll == folded)
+        #expect(hiddenRows.isEmpty)
+        // What is drawn: a hidden line in the view's offsets must have no layout fragment on screen.
+        let layout = try #require(textView.textLayoutManager)
+        let content = try #require(layout.textContentManager)
+        let shown = try #require(coordinator.visibleOffsets(layout, content))
+        let shownText = textView.string as NSString
+        var drawnHidden = 0, checked = 0
+        var location = shown.lowerBound
+        while location < min(shown.upperBound, shownText.length) {
+            let line = shownText.lineRange(for: NSRange(location: location, length: 0))
+            if coordinator.foldState.hides(lineStartingAt: line.location),
+               let start = content.location(content.documentRange.location, offsetBy: line.location),
+               let fragment = layout.textLayoutFragment(for: start),
+               fragment.rangeInElement.location.compare(start) == .orderedSame {
+                checked += 1
+                if fragment.layoutFragmentFrame.intersects(textView.visibleRect) { drawnHidden += 1 }
+            } else if coordinator.foldState.hides(lineStartingAt: line.location) {
+                checked += 1
+            }
+            location = NSMaxRange(line)
+        }
+        print("SPEED drawn: \(checked) hidden lines in the view's offsets, \(drawnHidden) of them laid out on screen")
+        #expect(drawnHidden == 0)
         var parts: [String: Duration] = [:]
         for step in 1 ... 5 {
             textView.scroll(NSPoint(x: 0, y: height * CGFloat(step) / 7))
@@ -50,7 +80,7 @@ struct FoldingSpeedTests {
         let caret = clock.measure { textView.setSelectedRange(NSRange(location: 100, length: 0)) }
         let unfoldAll = clock.measure { coordinator.perform(.unfoldAll) }
         print("SPEED gears: \(coordinator.foldSpans.count) spans in \(spans); fold all \(foldAll) "
-              + "(\(coordinator.foldState.folds.count) folds before unfolding); scroll step mean "
+              + "(\(folded) folds); scroll step mean "
               + "\(steps.reduce(.zero, +) / steps.count), longest \(steps.max() ?? .zero); caret move \(caret); unfold all \(unfoldAll)")
     }
 }
