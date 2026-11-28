@@ -30,10 +30,21 @@ struct LineMarkers {
     /// severe first (then in text order), the groups in text order. A marker
     /// past the end of the text belongs to the last line.
     func groups(in text: NSString) -> [LineMarkerGroup] {
+        groups(in: text, lines: 0 ..< Int.max)
+    }
+
+    /// The groups of the lines starting in `lines` (UTF-16 offsets) only,
+    /// the line holding `lines`' start included: the lines in view, so a
+    /// file with thousands of markers groups a few.
+    func groups(in text: NSString, lines: Range<Int>) -> [LineMarkerGroup] {
+        let first = text.lineRange(for: NSRange(location: min(max(0, lines.lowerBound), text.length), length: 0)).location
         var byLine: [Int: [LineMarker]] = [:]
         for marker in markers {
             let location = min(max(0, marker.location), text.length)
+            // A marker past the end belongs to the last line, which starts before it.
+            guard location >= first, location < lines.upperBound || location == text.length else { continue }
             let lineStart = text.lineRange(for: NSRange(location: location, length: 0)).location
+            guard lineStart < lines.upperBound else { continue }
             byLine[lineStart, default: []].append(marker)
         }
         return byLine.keys.sorted().map { lineStart in

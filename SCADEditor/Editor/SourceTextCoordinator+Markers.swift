@@ -5,8 +5,9 @@ import SwiftUI
 /// end of its last row when the whole message fits before the view's right
 /// edge; otherwise under the line, its message wrapping, in rows made by
 /// display-only paragraph spacing (never a character: `ENGINEERING_LOCAL.md`).
-/// Badges are placed for the lines in view, again after edits, scrolling and
-/// resizing; they sit above the text and below the column guide's wash.
+/// Badges are placed for the lines in view only, again after each layout of
+/// the viewport (edits, scrolling, resizing), so they follow TextKit's real
+/// line positions; they sit above the text and below the column guide's wash.
 extension SourceTextCoordinator {
 
     /// Between the text (0) and the column guide's wash.
@@ -30,31 +31,39 @@ extension SourceTextCoordinator {
         placeMarkers()
     }
 
-    /// Places every marked line's badge, giving rows to those that wrap,
-    /// shows those in view, and removes the rest. The viewport is laid out
-    /// first if it isn't (just after a resize); badges are never removed
-    /// for want of one.
+    /// Places the badges of the marked lines in view, giving rows to those
+    /// that wrap, and removes the rest. Only the lines in view are measured
+    /// and laid out: a file can have thousands of marked lines. The viewport
+    /// is laid out first if it isn't (just after a resize); badges are never
+    /// removed for want of one.
     func placeMarkers() {
         guard !isPlacingMarkers, let textView, let layout = textView.textLayoutManager,
               let content = layout.textContentManager else { return }
         isPlacingMarkers = true
         defer { isPlacingMarkers = false }
         observeScrolling(of: textView)
-        let groups = lineMarkers.groups(in: textView.string as NSString)
-        let placements = groups.reduce(into: [Int: Placement]()) { placements, group in
+        if layout.textViewportLayoutController.viewportRange == nil {
+            layout.textViewportLayoutController.layoutViewport()
+        }
+        guard let shown = visibleOffsets(layout, content) else { return }
+        let text = textView.string as NSString
+        let inView = lineMarkers.groups(in: text, lines: shown)
+        let placements = inView.reduce(into: [Int: Placement]()) { placements, group in
             placements[group.lineStart] = placement(for: group, in: textView, layout, content)
         }
-        let rows = placements.compactMapValues { $0.wraps ? $0.frame.height + 2 * Self.inset : nil }
+        // Rows for the lines in view; those out of view keep theirs, so lines
+        // above don't move as they scroll away.
+        var rows = markerRows.filter { !shown.contains($0.key) }
+        for (lineStart, placement) in placements where placement.wraps {
+            rows[lineStart] = placement.frame.height + 2 * Self.inset
+        }
         if giveRows(to: rows, in: textView) {
             // New spacing invalidates the viewport; lay it out again first.
             layout.textViewportLayoutController.layoutViewport()
         }
-        if layout.textViewportLayoutController.viewportRange == nil {
-            layout.textViewportLayoutController.layoutViewport()
-        }
         guard let visible = visibleOffsets(layout, content) else { return }
         var placed: Set<Int> = []
-        for group in groups where visible.contains(group.lineStart) {
+        for group in lineMarkers.groups(in: text, lines: visible) {
             guard let placement = placement(for: group, in: textView, layout, content) else { continue }
             let badge = markerViews[group.lineStart] ?? makeBadge(in: textView)
             badge.rootView = LineMarkerBadge(group: group, height: placement.frame.height, wraps: placement.wraps)
@@ -108,12 +117,21 @@ extension SourceTextCoordinator {
     /// The badge's ideal size, on one line or wrapped to `width`, rounded
     /// up: the measure rounds a fractional width down (105.5 to 105), and
     /// half a point short is enough to cut the message.
+    /// Measured once per look, through one reused hosting controller.
     private func badgeSize(_ group: LineMarkerGroup, height: CGFloat, wrappedTo width: CGFloat? = nil) -> CGSize {
-        let badge = LineMarkerBadge(group: group, height: height, wraps: width != nil)
-        let size = NSHostingController(rootView: badge)
-            .sizeThatFits(in: CGSize(width: width ?? .greatestFiniteMagnitude, height: .greatestFiniteMagnitude))
-        return CGSize(width: size.width.rounded(.up) + 1, height: size.height.rounded(.up))
+        let key = BadgeSizeKey(group, height: height, wrapWidth: width)
+        if let known = badgeSizes[key] { return known }
+        badgeSizer.rootView = LineMarkerBadge(group: group, height: height, wraps: width != nil)
+        let size = badgeSizer.sizeThatFits(in: CGSize(width: width ?? .greatestFiniteMagnitude,
+                                                      height: .greatestFiniteMagnitude))
+        let rounded = CGSize(width: size.width.rounded(.up) + 1, height: size.height.rounded(.up))
+        if badgeSizes.count >= Self.badgeSizeLimit { badgeSizes.removeAll(keepingCapacity: true) }
+        badgeSizes[key] = rounded
+        return rounded
     }
+
+    /// How many measured sizes are kept before the cache starts again.
+    private static let badgeSizeLimit = 2_000
 
     /// After the end of the line's last row when it fits before the view's
     /// right edge; otherwise under the line from where its text starts, its

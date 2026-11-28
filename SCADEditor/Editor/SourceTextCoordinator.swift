@@ -46,6 +46,12 @@ final class SourceTextCoordinator: NSObject, NSTextViewDelegate, NSTextStorageDe
     var coloredState: ColoringState?
     /// The space given under lines for their markers, by line start.
     var markerRows: [Int: CGFloat] = [:]
+    /// One hosting controller reused to measure badges, and the sizes it
+    /// measured, by what a badge shows: making one per badge per scroll
+    /// exhausted SwiftUI's graph in a file with thousands of markers.
+    let badgeSizer = NSHostingController(rootView: LineMarkerBadge(group: LineMarkerGroup(lineStart: 0, markers: []),
+                                                                  height: 0))
+    var badgeSizes: [BadgeSizeKey: CGSize] = [:]
 
     init(document: SCADDocument) {
         self.document = document
@@ -58,8 +64,12 @@ final class SourceTextCoordinator: NSObject, NSTextViewDelegate, NSTextStorageDe
         if let sourceView = textView as? SourceNSTextView {
             sourceView.overlay = guideView
             sourceView.viewportLaidOut = { [weak self] in
-                // After the layout pass, never inside it.
-                Task { @MainActor in self?.colorViewport() }
+                // After the layout pass, never inside it: badges follow the
+                // lines' real positions, and the lines in view are colored.
+                Task { @MainActor in
+                    self?.placeMarkers()
+                    self?.colorViewport()
+                }
             }
         } else {
             textView.addSubview(guideView)
@@ -160,6 +170,7 @@ final class SourceTextCoordinator: NSObject, NSTextViewDelegate, NSTextStorageDe
         guard editedMask.contains(.editedCharacters) else { return }
         document.edited(textStorage.string)
         lineMarkers.textEdited(in: editedRange, changeInLength: delta)
+        markerRowsEdited(in: editedRange, changeInLength: delta, in: textStorage)
         isFeedCurrent = false
         lastEdit = NSMaxRange(editedRange)
         editCount += 1

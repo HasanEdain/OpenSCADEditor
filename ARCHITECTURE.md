@@ -658,12 +658,22 @@ hosted in it. Engineering rules that bind future code are in
   otherwise under the line, from where its text starts, its message wrapped
   to the room left. The space under the line is paragraph spacing as tall as
   the wrapped badge (`SourceTextCoordinator+MarkerRows`), a display attribute
-  in the text storage, never a character or an undo step, changed only when
-  those spaces change (then the viewport is laid out again). Each marked
-  line is laid out (`ensureLayout`) before its row is read: just after a
-  resize its fragment doesn't exist yet. Badges are placed
-  for the lines in the viewport only, again after edits, scrolling and
-  resizing. The badge shows the most severe message,
+  in the text storage, never a character or an undo step; only the lines
+  whose spacing changes are touched (changing a paragraph's style makes
+  TextKit lay it out again), and the spacing moves with edits (a row in the
+  edited paragraph goes until markers are placed again). Only the marked
+  lines in view are measured, laid out (`ensureLayout`; just after a resize
+  a line's fragment may not exist yet) and given rows: a file can have
+  thousands of marked lines (`gears.scad` copied out of BOSL2: 1,381 markers
+  on 1,057 lines), and measuring each with its own `NSHostingController`
+  on every scroll exhausted SwiftUI's attribute graph and aborted. Badges
+  are measured through one reused controller (`badgeSizer`) and cached by
+  what they show (`BadgeSizeKey`). They are placed again after each layout
+  of the viewport, as coloring is, so they follow TextKit's real line
+  positions rather than its estimates. `LargeFileScrollingTests` times
+  scrolling and resizing `gears.scad` (Debug, 1,381 markers: a scroll step
+  6.4 ms on average, 13.7 ms at most; a resize 14 ms) and checks every badge
+  in view sits on its own line. The badge shows the most severe message,
   its action, the rest on hover, and "+N" opening a **`LineMarkerList`**.
   Each kind's rank (an echo lowest), symbol and tint are in
   `LineMarker.Kind+Style`; an echo is gray, with a speech-bubble symbol.
