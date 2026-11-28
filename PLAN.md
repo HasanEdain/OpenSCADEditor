@@ -49,9 +49,9 @@ guide set in Settings, code past it tinted (`column-guide`, `8331fe4`); messages
 under them when they don't fit (`line-markers`, `74e5b21`); [feature] syntax errors, scope warnings and evaluation
 messages shown on their lines while typing (`editor-diagnostics`, `4bf82dd`); [feature] a file a model can't read
 offers Grant access… on its line, and Settings lists granted folders (`library-access-prompt`, `0677d53`); [feature] what each
-`echo` prints shown on its line, checked against OpenSCAD's own log (`echo-markers`, `b5c55e0`).
+`echo` prints shown on its line, checked against OpenSCAD's own log (`echo-markers`, `b5c55e0`); the analysis's constant costs cut, `gears.scad`
+150 ms to 60 in Release, timed by `Tools/analysis-bench.sh` (`analysis-speed`, `2192064`).
 
-- [ ] `analysis-speed` — cut the constant costs in the analysis stages over 10 ms, measured on BOSL2's `gears.scad` in Release, best of 5 (2026-11-27: lexing 63 ms of an 85 ms parse; bracket pairs and folds 13 ms; string-escape warnings 12 ms; the whole analysis 133 ms): the lexer's per-symbol arrays and per-name strings first. Report each stage before and after.
 - [ ] `live-tokens` — after each edit, lex again off the main thread from the edited line, line by line, until a line starts in the same state as before (ordinary code, inside `/* */`, inside a string, and the last keyword for `use <…>`); keep only the latest result and drop a stale one. Its tokens feed lexical coloring, bracket pairing while typing, and the word being completed; the tree's pairing takes over when the analysis lands. The main thread only applies the result to the lines in view.
 - [ ] `settled-messages` — messages show per statement: a closed statement (its `;`, or its block's `}`) shows each analysis's messages as soon as it lands, so a fixed error goes at once; the unclosed statement holding the caret gets no new syntax error until it is closed or the caret leaves it.
 - [ ] `syntax-coloring` — coloring driven by the parser, with named theme colors, as display attributes in the text storage on the lines in view (`ENGINEERING_LOCAL.md`); the bracket pair's background is picked for contrast with the text over it, in light and dark mode.

@@ -48,6 +48,11 @@ hosted in it. Engineering rules that bind future code are in
     ones. Block comments don't nest; a comment separates tokens (`1/**/2` is
     two numbers).
   - After `use` or `include`, `<…>` on one line is a single `importPath`.
+- It makes nothing per token: a symbol is found by its first byte
+  (`Symbol.startingWith`, two-byte forms first) and a keyword straight from
+  the name's bytes (`Keyword.matching`), never through a string. Making an
+  array per symbol tried and a string per name had cost 71 of its 75 ms on
+  BOSL2's `gears.scad`; it takes 4 ms (`analysis-speed`).
 
 ## Syntax tree (`SCADEditor/Language/`)
 
@@ -484,6 +489,19 @@ hosted in it. Engineering rules that bind future code are in
 
 ## Editor analysis (`SCADEditor/Editor/`)
 
+- **How long it takes**: `Tools/analysis-bench.sh [file]` builds
+  `Tools/AnalysisBench` with `-O` from the app's language, evaluation,
+  library and analysis sources (into the ignored `build/`) and prints each
+  stage's best of 5; with no file it times BOSL2's `gears.scad` (11,245
+  lines, 731 KB). 2026-11-27, Release: lexing 4.2 ms, parsing (with
+  lexing) 28 ms, scope resolution 23 ms, scope warnings 8 ms, escape
+  warnings 1.7 ms, highlights 2.7 ms, bracket pairs 2.8 ms, folds 1.8 ms;
+  the whole analysis 60 ms (150 before `analysis-speed`); evaluation 10 ms.
+  What's left is spread through the parser and scope resolution. A
+  `SyntaxNode` makes its `nodes` when asked and `tokens` in one pass;
+  `walk` and `forEachToken` visit without making arrays. Keeping `nodes` in
+  each node was tried and made parsing slower (28 to 38 ms) than it saved.
+
 - **`DocumentAnalysis`** is everything the editor reads from one version of a
   document, from one parse: the `SyntaxTree`, `ScopeResolution`,
   **`SyntaxHighlights`**, **`BracketPairs`** and fold regions. A `Sendable`
@@ -641,7 +659,7 @@ Results: `Spikes/RenderCLI.md`.
 
 - **Lessons** — Tool: in-repo lesson files and Markdown, Foundation's Markdown parsing (to confirm), SwiftUI. Leaves: `decide-lesson-options`, `lesson-models`, `lessons-document`, `spike-markdown-blocks`, `lessons-window`, `help-menu`.
 - **Parsing, scope resolution and evaluation** — Tool: in-repo code, in the app target. Leaves: `evaluate-module-warnings`.
-- **Language features** (coloring, presentation mode, folding, pairing, completion) — Tool: in-repo code. Leaves: `analysis-speed`, `live-tokens`, `settled-messages`, `syntax-coloring`, `teaching-presentation`, `folding-pairing`, `autofill`.
+- **Language features** (coloring, presentation mode, folding, pairing, completion) — Tool: in-repo code. Leaves: `live-tokens`, `settled-messages`, `syntax-coloring`, `teaching-presentation`, `folding-pairing`, `autofill`.
 - **Refactoring and scope warnings** — Tool: in-repo code. Leaves: `refactor-rename`, `scope-shadow-detect`, `refactor-extract`, `refactor-inline`, `refactor-cross-file`.
 - **Rendering** — Tool: OpenSCAD, the user's own install, through its command-line tool. Leaves: `openscad-locate`, `confirm-app-review-openscad`, `render-pipeline`.
 - **OpenSCAD version compatibility** — Tool: in-repo code; reports are JSON files submitted as GitHub pull requests and rendered into a table. Leaves: `compat-predict`, `compat-report`, `compat-submit`, `compat-table`, `openscad-version-compat`.
