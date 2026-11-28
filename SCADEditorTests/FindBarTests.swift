@@ -1,11 +1,12 @@
 import AppKit
+import SwiftUI
 import Testing
 @testable import SCADEditor
 
 /// The editor's find bar: the standard one, above the text, and its
 /// replacements reach the document through the text view, one undo step each.
 @MainActor
-@Suite("Find bar — the standard one, replacing through undo", .serialized)
+@Suite("Find bar — the standard one, replacing through undo", .serialized, .timeLimit(.minutes(1)))
 final class FindBarTests {
 
     private static let text = "box(1);\nbox(2);\nbox(3);\n"
@@ -53,6 +54,27 @@ final class FindBarTests {
         perform(.showFindInterface, in: textView)
         #expect(scrollView.isFindBarVisible)
         #expect(scrollView.findBarView != nil)
+    }
+
+    /// The Find menu reaches the text view's find bar, as ⌘F does.
+    @Test func theFindMenuShowsTheBar() {
+        let (scrollView, textView, _, _, _) = editor(search: "box")
+        #expect(FindCommand.find.perform(to: textView))
+        #expect(scrollView.isFindBarVisible)
+    }
+
+    /// Every command has its own key, and they are the Mac's usual ones.
+    @Test func theFindCommandsKeepTheMacsKeys() {
+        let keys = FindCommand.allCases.map { "\($0.modifiers.rawValue)-\($0.key.character)" }
+        #expect(Set(keys).count == keys.count)
+        #expect(FindCommand.find.key == "f" && FindCommand.find.modifiers == .command)
+        #expect(FindCommand.findAndReplace.modifiers == [.command, .option])
+        #expect(FindCommand.findPrevious.modifiers == [.command, .shift])
+        #expect(FindCommand.useSelectionForFind.key == "e")
+    }
+
+    @Test func aCommandWithNothingToSearchSaysSo() {
+        #expect(!FindCommand.findNext.perform(to: NSObject()))
     }
 
     @Test func aReadOnlyViewStillFinds() {

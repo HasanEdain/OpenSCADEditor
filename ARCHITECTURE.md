@@ -626,7 +626,14 @@ hosted in it. Engineering rules that bind future code are in
   shown above the text): ⌘F, ⌘G, ⌘E and Find and Replace come with it,
   and a replace runs through the text view, so it reaches the document and
   a Replace All undoes as one step (`FindBarTests`, which put back the
-  system's find pasteboard after each test). **`SourceTextCoordinator`** connects
+  system's find pasteboard after each test). SwiftUI's default Edit menu has no Find, so
+  **`FindCommands`** adds only a Find submenu of **`FindCommand`**s (Find,
+  Find and Replace, Find Next and Previous, Use Selection for Find, with
+  the Mac's keys), not `TextEditingCommands`, whose Substitutions could
+  make the editor insert characters the user didn't type. Each sends
+  `performTextFinderAction:` to the focused text view, found first:
+  `sendAction` to a target that can't take it raises, so with no taker it
+  logs and does nothing. **`SourceTextCoordinator`** connects
   them. It hands the text view the window's undo manager (SwiftUI's, the
   document's) through `undoManager(for:)`, so typing undoes and redoes
   through it, a typed run as one step as the text view coalesces typing, and

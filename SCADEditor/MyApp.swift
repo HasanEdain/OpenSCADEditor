@@ -14,6 +14,7 @@ import SwiftUI
             SCADDocument()
         }
         .commands {
+            FindCommands()
             #if DEBUG
             CommandMenu("Debug") {
                 SpikesMenuButton()
