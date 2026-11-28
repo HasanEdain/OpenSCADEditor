@@ -120,6 +120,91 @@ final class FoldGutterSpikeTests {
               + "\(inHidden) of them on hidden lines")
     }
 
+    /// `spike-find-in-folds`: what text the find bar is given to search
+    /// with folds closed. The text view is the finder's client, though Swift
+    /// doesn't see it declare `NSTextFinderClient`; asked at run time.
+    @Test func whatTheFinderSearchesWhileFolded() throws {
+        let editor = try editor()
+        let lines = allFolded(editor.folds)
+        _ = hide(lines, in: editor)
+        let view: NSObject = editor.textView
+        let full = (editor.textView.string as NSString).length
+        let conforms = view.conforms(to: NSTextFinderClient.self)
+        let lengthSelector = NSSelectorFromString("stringLength")
+        let stringSelector = NSSelectorFromString("string")
+        let length = view.responds(to: lengthSelector) ? (view.value(forKey: "stringLength") as? Int) : nil
+        let clientString = view.responds(to: stringSelector) ? (view.value(forKey: "string") as? String) : nil
+        let piecewise = view.responds(to: NSSelectorFromString("stringAtIndex:effectiveRange:endsWithSearchBoundary:"))
+        let visible = (view.value(forKey: "visibleCharacterRanges") as? [NSValue])?.map { $0.rangeValue } ?? []
+        let visibleLength = visible.reduce(0) { $0 + $1.length }
+        print("SPIKE finder client: conforms \(conforms); text \(full); string \(clientString.map { ($0 as NSString).length }.map(String.init) ?? "none"); "
+              + "stringLength \(length.map(String.init) ?? "none"); piecewise \(piecewise); "
+              + "visible ranges \(visible.count) covering \(visibleLength); \(lines.count) lines hidden")
+    }
+
+    /// `spike-find-in-folds`: a finder of our own, with a client handing it
+    /// the whole text, run against the real editor (its fold handling, not
+    /// the spike's `HiddenLines`): does Find Next reach a hidden line, and
+    /// does Select All select without opening folds?
+    @Test func aFinderOfOurOwnReachesFoldedText() throws {
+        let text = try String(contentsOf: PinnedLibrary.repo.appending(path: "Libraries/BOSL2/gears.scad"), encoding: .utf8)
+        let window = NSWindow(contentRect: NSRect(origin: .zero, size: Self.size), styleMask: [.titled],
+                              backing: .buffered, defer: false)
+        KeptAlive.keep(window)
+        let (scrollView, textView) = SourceTextView.makeEditor()
+        scrollView.frame = NSRect(origin: .zero, size: Self.size)
+        window.contentView = scrollView
+        let coordinator = SourceTextCoordinator(document: SCADDocument(text: text))
+        coordinator.attach(textView)
+        coordinator.update(revision: 0, style: .standard)
+        coordinator.show(LiveTokens(SourceText(text)).named(by: DocumentAnalysis(text)), generation: 1)
+        coordinator.perform(.foldAll)
+        let folded = coordinator.foldState.folds.count
+        let client = WholeTextFinderClient(textView: textView)
+        let finder = NSTextFinder()
+        finder.client = client
+        finder.findBarContainer = scrollView
+        KeptAlive.keep(finder)
+        KeptAlive.keep(client)
+        let find = NSPasteboard(name: .find)
+        find.clearContents()
+        find.setString("positional", forType: .string)
+        textView.setSelectedRange(NSRange(location: 0, length: 0))
+        finder.performAction(.showFindInterface)
+        // Every match, and those on hidden lines.
+        let all = (text as NSString)
+        var matches: [Int] = [], at = 0
+        while true {
+            let found = all.range(of: "positional", range: NSRange(location: at, length: all.length - at))
+            guard found.location != NSNotFound else { break }
+            matches.append(found.location)
+            at = NSMaxRange(found)
+        }
+        let hiddenMatches = matches.filter { coordinator.foldState.hides(lineStartingAt: all.lineRange(for: NSRange(location: $0, length: 0)).location) }
+        finder.performAction(.nextMatch)
+        let first = textView.selectedRange()
+        var steps: [String] = []
+        for _ in 0 ..< 4 {
+            let before = coordinator.foldState.folds.count
+            finder.performAction(.nextMatch)
+            let landed = textView.selectedRange()
+            let wasHidden = hiddenMatches.contains(landed.location)
+            let onScreen = textView.firstRect(forCharacterRange: landed, actualRange: nil).height > 0
+            steps.append("\(landed.location)\(wasHidden ? " (hidden)" : ""): opened \(before - coordinator.foldState.folds.count), shown \(onScreen)")
+        }
+        print("SPIKE own finder steps: " + steps.joined(separator: "; "))
+        let openedByNext = folded - coordinator.foldState.folds.count
+        coordinator.perform(.foldAll)
+        textView.setSelectedRange(NSRange(location: 0, length: 0))
+        let foldedAgain = coordinator.foldState.folds.count
+        finder.performAction(.selectAll)
+        let selectedAll = textView.selectedRanges.count
+        let openedBySelectAll = foldedAgain - coordinator.foldState.folds.count
+        print("SPIKE own finder: \(matches.count) matches of \"positional\", \(hiddenMatches.count) on hidden lines; "
+              + "Find Next selected \(first) (first match \(matches.first ?? -1)), opening \(openedByNext) of \(folded) folds; "
+              + "Select All selected \(selectedAll), opening \(openedBySelectAll) folds")
+    }
+
     @Test func scrollingWhileFolded() throws {
         let editor = try editor()
         _ = hide(allFolded(editor.folds), in: editor)
