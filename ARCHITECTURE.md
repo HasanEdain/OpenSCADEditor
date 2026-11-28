@@ -518,17 +518,50 @@ hosted in it. Engineering rules that bind future code are in
   moved. A `/*` opened runs to the next `*/`. Tests require equality with a
   full lex, on hand-picked edits and seeded random ones (GameplayKit) across
   every fixture. Release, `gears.scad`: 0.8 ms a keystroke.
+  The tokens also carry each identifier's name style (`names`, parallel to
+  `tokens`) and the analysis's `pairs`: `named(by:)` stamps them from an
+  analysis of the very same text; an edit keeps the names of the tokens it
+  keeps (the few lexed again are plain until the next analysis), and drops
+  the pairs, whose offsets it made stale. `style(at:)` is a token's style:
+  its kind's (`HighlightStyle(lexical:)`, shared with `SyntaxHighlights`)
+  or its name's.
   **`LiveTokenizer`** keeps one window's live tokens current off the main
-  actor, one update at a time toward the latest text; a result for changed
-  text isn't shown but is the next update's base. Nothing reads it yet:
-  `syntax-coloring`, `folding-pairing` and `autofill` do. Its loop is
-  `DocumentAnalyzer`'s; the two are left apart until a third needs it.
+  actor: text first, one update at a time toward the latest; then the
+  latest analysis names them (`analysed(_:)`), the comparison of the two
+  texts off the main actor too; it publishes once nothing newer waits. The
+  window keeps one beside its `DocumentAnalyzer`, whose loop it shares the
+  shape of; they're left apart until a third needs it.
 - **`SyntaxHighlights`** gives each token its **`HighlightStyle`** from the
   tree and scope resolution, never from a pattern of its own: comment, string
   (an import path included), number, keyword, `$` variable, a module or
   function the file defines (where it is defined and where it is used), a
   built-in, or an error token. Plain names and punctuation get no span.
   `spans(overlapping:)` finds a stretch's spans by binary search.
+- **Syntax coloring** (`SourceTextCoordinator+Coloring`): the live tokens'
+  styles as display attributes in the text storage over the offsets in
+  view, and the caret's bracket pair's background from their `pairs`. A
+  coloring is skipped when what it is for (`ColoringState`: the offsets in
+  view, the tokens' update, the edit count, the caret) is what was last
+  colored, since the coloring itself makes TextKit lay the viewport out
+  again. It runs when new tokens are shown, when the style changes, when
+  the caret moves, and after each layout of the viewport (`SourceNSTextView`
+  overrides `textViewportLayoutControllerDidLayout`, the moment what is in
+  view is known: the first layout, scrolling, resizing), just after that
+  layout pass, never inside it. Tokens are checked against the text once
+  per update, against the document's own string (which they were made
+  from, so usually a pointer check), then by an edit count. Typed text
+  starts plain (`textView(_:shouldChangeTypingAttributes:toAttributes:)`).
+  Main-thread cost (Debug, `gears.scad`): tokens shown 1.0 ms, the view
+  colored again 0.4 ms.
+- **`SyntaxTheme`**: each style's named color in the asset catalog
+  (`Syntax/…`, light and dark values, Xcode's default themes where they have
+  the style), and a cue besides color: keywords bold, comments italic, an
+  error token bold with a dotted underline (nothing else is underlined), so
+  a red string and a red error, or a green-gray comment beside them, differ
+  for a reader who can't tell red from green. No cue changes a glyph's width
+  or a line's height. `SyntaxThemeTests` require every color, and plain text
+  over the bracket pair's background, to reach 4.5:1 (WCAG AA) against the
+  editor's background in light and dark.
 - **`BracketPairs`** pairs an opening and closing bracket only when they are
   direct tokens of the same node, so a bracket in a string or comment, or one
   the parser gave no partner, pairs with nothing. `pair(atCaret:in:)` takes the
@@ -696,7 +729,7 @@ Results: `Spikes/RenderCLI.md`.
 
 - **Lessons** — Tool: in-repo lesson files and Markdown, Foundation's Markdown parsing (to confirm), SwiftUI. Leaves: `decide-lesson-options`, `lesson-models`, `lessons-document`, `spike-markdown-blocks`, `lessons-window`, `help-menu`.
 - **Parsing, scope resolution and evaluation** — Tool: in-repo code, in the app target. Leaves: `evaluate-module-warnings`.
-- **Language features** (coloring, presentation mode, folding, pairing, completion) — Tool: in-repo code. Leaves: `syntax-coloring`, `teaching-presentation`, `folding-pairing`, `autofill`.
+- **Language features** (coloring, presentation mode, folding, pairing, completion) — Tool: in-repo code. Leaves: `teaching-presentation`, `editor-themes`, `folding-pairing`, `autofill`.
 - **Refactoring and scope warnings** — Tool: in-repo code. Leaves: `refactor-rename`, `scope-shadow-detect`, `refactor-extract`, `refactor-inline`, `refactor-cross-file`.
 - **Rendering** — Tool: OpenSCAD, the user's own install, through its command-line tool. Leaves: `openscad-locate`, `confirm-app-review-openscad`, `render-pipeline`.
 - **OpenSCAD version compatibility** — Tool: in-repo code; reports are JSON files submitted as GitHub pull requests and rendered into a table. Leaves: `compat-predict`, `compat-report`, `compat-submit`, `compat-table`, `openscad-version-compat`.

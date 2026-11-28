@@ -1,16 +1,22 @@
 import SwiftUI
 
-/// The window of one open `.scad` file: its text, analysed after each edit.
+/// The window of one open `.scad` file: its text, lexed and analysed after
+/// each edit, off the main actor; each analysis names the live tokens.
 struct SCADDocumentView: View {
 
     let document: SCADDocument
     @Environment(LibraryAccess.self) private var libraries
     @Environment(\.documentConfiguration) private var configuration
     @State private var analyzer: DocumentAnalyzer?
+    @State private var tokenizer = LiveTokenizer()
 
     var body: some View {
-        SourceTextView(document: document, markers: markerFeed)
+        SourceTextView(document: document, markers: markerFeed, tokens: tokenizer.latest,
+                       tokensGeneration: tokenizer.generation)
             .onChange(of: document.text, initial: true) { analyse() }
+            .onChange(of: analyzer?.generation) {
+                if let latest = analyzer?.latest { tokenizer.analysed(latest.analysis) }
+            }
             .onChange(of: configuration?.fileURL) { analyse() }
             .onChange(of: libraries.grantsVersion) { analyse() }
     }
@@ -34,7 +40,9 @@ struct SCADDocumentView: View {
         let analyzer = analyzer ?? DocumentAnalyzer(libraries: libraries.context)
         self.analyzer = analyzer
         let file = configuration?.fileURL.map(SourceFileID.init) ?? .unsaved
-        analyzer.textChanged(SourceText(document.text, file: file))
+        let source = SourceText(document.text, file: file)
+        tokenizer.textChanged(source)
+        analyzer.textChanged(source)
     }
 }
 

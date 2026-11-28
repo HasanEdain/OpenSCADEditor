@@ -15,22 +15,39 @@ nonisolated struct LiveTokens: Sendable {
 
     let source: SourceText
     let tokens: [Token]
+    /// Each token's name style (module, function, built-in) as the latest
+    /// analysis of this text, or of an earlier one, gave it: kept for the
+    /// tokens an edit keeps, `nil` for those lexed again until the next
+    /// analysis names them (`named(by:)`). Parallel to `tokens`.
+    let names: [HighlightStyle?]
+    /// The analysis's bracket pairs, while the text is the one it analysed.
+    let pairs: BracketPairs?
 
     init(_ source: SourceText) {
         self.source = source
         tokens = Lexer.tokens(in: source)
+        names = Array(repeating: nil, count: tokens.count)
+        pairs = nil
     }
 
-    private init(source: SourceText, tokens: [Token]) {
+    init(source: SourceText, tokens: [Token], names: [HighlightStyle?], pairs: BracketPairs?) {
         self.source = source
         self.tokens = tokens
+        self.names = names
+        self.pairs = pairs
+    }
+
+    /// The style `tokens[index]` is shown in: its kind's, or its name's.
+    func style(at index: Int) -> HighlightStyle? {
+        guard let token = tokens[safe: index] else { return nil }
+        return token.kind == .identifier ? names[safe: index] ?? nil : HighlightStyle(lexical: token.kind)
     }
 
     /// The tokens of `new`, this text edited: those before the edit kept,
     /// those after it kept and moved, and only those between lexed again.
     func updated(to new: SourceText) -> LiveTokens {
         let edit = TextEdit(from: source.bytes, to: new.bytes)
-        guard edit.changes else { return LiveTokens(source: new, tokens: tokens) }
+        guard edit.changes else { return LiveTokens(source: new, tokens: tokens, names: names, pairs: pairs) }
         let restart = tokenIndex(holding: max(0, edit.start - Self.lookBehind))
         let resumeAt = tokens[safe: restart]?.range.start.utf8 ?? 0
         var resync: Int?
@@ -41,7 +58,11 @@ nonisolated struct LiveTokens: Sendable {
             return true
         }
         let kept = resync.map { tokens[$0...].map { $0.moved(by: edit.delta) } } ?? []
-        return LiveTokens(source: new, tokens: Array(tokens[..<restart]) + lexed + kept)
+        let keptNames = resync.map { Array(names[$0...]) } ?? []
+        // Pairs are the analysis's offsets: an edit leaves them stale.
+        return LiveTokens(source: new, tokens: Array(tokens[..<restart]) + lexed + kept,
+                          names: Array(names[..<restart]) + Array(repeating: nil, count: lexed.count) + keptNames,
+                          pairs: nil)
     }
 
     /// The tokens overlapping `range` (UTF-8 offsets), in order.

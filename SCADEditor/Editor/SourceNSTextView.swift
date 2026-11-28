@@ -3,8 +3,19 @@ import AppKit
 /// The editor's `NSTextView`: keeps `overlay` (the column guide's wash)
 /// above everything else in it. TextKit 2 draws text in views of its own,
 /// which it adds as the text is laid out, after the overlay; left alone they
-/// would cover the wash, and text past the guide wouldn't be dimmed.
+/// would cover the wash, and text past the guide wouldn't be dimmed. And
+/// says when TextKit has laid out the viewport, the moment what is in view
+/// is known (`viewportLaidOut`).
 final class SourceNSTextView: NSTextView {
+
+    /// Called after each layout of the viewport: the first, scrolling,
+    /// resizing and edits.
+    var viewportLaidOut: (() -> Void)?
+
+    override func textViewportLayoutControllerDidLayout(_ controller: NSTextViewportLayoutController) {
+        super.textViewportLayoutControllerDidLayout(controller)
+        viewportLaidOut?()
+    }
 
     var overlay: NSView? {
         didSet {

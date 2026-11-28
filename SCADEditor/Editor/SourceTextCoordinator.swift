@@ -13,7 +13,7 @@ final class SourceTextCoordinator: NSObject, NSTextViewDelegate, NSTextStorageDe
     var undoManager: UndoManager?
     private(set) weak var textView: NSTextView?
     private var shownRevision: Int?
-    private var appliedStyle: EditorStyle?
+    private(set) var appliedStyle: EditorStyle?
     private var guideColumn = ColumnGuide.defaultColumn
     let guideView = ColumnGuideView()
     /// The document's line markers, and the badge shown for each line in view.
@@ -32,6 +32,18 @@ final class SourceTextCoordinator: NSObject, NSTextViewDelegate, NSTextStorageDe
     /// Where the last edit ended (UTF-16), so settling knows what is being
     /// typed; `nil` before the first.
     var lastEdit: Int?
+    /// The live tokens colored, and which update they came from
+    /// (`SourceTextCoordinator+Coloring`).
+    var liveTokens: LiveTokens?
+    var shownTokensGeneration = 0
+    /// Counts edits to the characters, and the count at which the live
+    /// tokens were found to be of the text shown: an integer check, so
+    /// coloring on scroll never compares the whole text.
+    var editCount = 0
+    var tokensMatchEditCount: Int?
+    /// What the view was last colored for, so a layout of the viewport the
+    /// coloring itself caused doesn't color it again.
+    var coloredState: ColoringState?
     /// The space given under lines for their markers, by line start.
     var markerRows: [Int: CGFloat] = [:]
 
@@ -45,6 +57,10 @@ final class SourceTextCoordinator: NSObject, NSTextViewDelegate, NSTextStorageDe
         textView.textStorage?.delegate = self
         if let sourceView = textView as? SourceNSTextView {
             sourceView.overlay = guideView
+            sourceView.viewportLaidOut = { [weak self] in
+                // After the layout pass, never inside it.
+                Task { @MainActor in self?.colorViewport() }
+            }
         } else {
             textView.addSubview(guideView)
         }
@@ -95,8 +111,12 @@ final class SourceTextCoordinator: NSObject, NSTextViewDelegate, NSTextStorageDe
 
     @objc private func textViewResized(_ notification: Notification) {
         placeGuide()
-        // The text is laid out for the new width after this; place markers then.
-        Task { @MainActor in self.placeMarkers() }
+        // The text is laid out for the new width after this; place markers and
+        // color the view then (the first sizing is when a viewport first exists).
+        Task { @MainActor in
+            self.placeMarkers()
+            self.colorViewport()
+        }
     }
 
     private func apply(_ style: EditorStyle, to textView: NSTextView) {
@@ -106,6 +126,9 @@ final class SourceTextCoordinator: NSObject, NSTextViewDelegate, NSTextStorageDe
         textView.backgroundColor = style.backgroundColor
         textView.insertionPointColor = style.insertionPointColor
         textView.typingAttributes = [.font: font, .foregroundColor: style.textColor]
+        // Setting the font restyles the whole text; color what is in view again.
+        coloredState = nil
+        colorViewport()
     }
 
     // MARK: NSTextViewDelegate
@@ -116,6 +139,15 @@ final class SourceTextCoordinator: NSObject, NSTextViewDelegate, NSTextStorageDe
 
     func textViewDidChangeSelection(_ notification: Notification) {
         caretMoved()
+        colorViewport()
+    }
+
+    /// Typed text starts plain, never in the style of the token beside it;
+    /// the live tokens color it a moment later.
+    func textView(_ textView: NSTextView, shouldChangeTypingAttributes oldTypingAttributes: [String: Any] = [:],
+                  toAttributes newTypingAttributes: [NSAttributedString.Key: Any] = [:]) -> [NSAttributedString.Key: Any] {
+        SyntaxTheme.attributes(for: nil, font: appliedStyle?.font ?? EditorStyle.standard.font,
+                               textColor: appliedStyle?.textColor ?? .textColor)
     }
 
     // MARK: NSTextStorageDelegate
@@ -130,6 +162,7 @@ final class SourceTextCoordinator: NSObject, NSTextViewDelegate, NSTextStorageDe
         lineMarkers.textEdited(in: editedRange, changeInLength: delta)
         isFeedCurrent = false
         lastEdit = NSMaxRange(editedRange)
+        editCount += 1
         // Layout catches up with the edit after this; place markers then.
         Task { @MainActor in self.placeMarkers() }
     }

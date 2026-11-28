@@ -79,7 +79,7 @@ extension SourceTextCoordinator {
     }
 
     /// The UTF-16 offsets the viewport shows; `nil` while it isn't laid out.
-    private func visibleOffsets(_ layout: NSTextLayoutManager, _ content: NSTextContentManager) -> Range<Int>? {
+    func visibleOffsets(_ layout: NSTextLayoutManager, _ content: NSTextContentManager) -> Range<Int>? {
         guard let viewport = layout.textViewportLayoutController.viewportRange else { return nil }
         let start = content.offset(from: content.documentRange.location, to: viewport.location)
         let end = content.offset(from: content.documentRange.location, to: viewport.endLocation)
@@ -145,5 +145,6 @@ extension SourceTextCoordinator {
 
     @objc func viewportMoved(_ notification: Notification) {
         placeMarkers()
+        colorViewport()
     }
 }

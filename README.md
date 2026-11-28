@@ -46,6 +46,13 @@ it in Settings); code past it is tinted, so you can see what would have to
 move. Long lines wrap at the window's edge on screen only: SCADEditor never
 adds a character you didn't type.
 
+Code is colored as you type: comments, strings, numbers and keywords at once,
+your own modules and functions and OpenSCAD's built-ins a moment later, once
+the file is understood. Color is never the only cue: keywords are bold,
+comments italic, and text OpenSCAD can't read is bold with a dotted
+underline, so the colors work for red–green color blindness too. The bracket
+beside the caret and its partner are highlighted, in light and dark mode.
+
 As you type, problems are marked at the end of their lines: syntax errors,
 unknown names, failed asserts. What each `echo` prints appears beside it
 too, as in OpenSCAD's console. A statement you're still typing isn't flagged

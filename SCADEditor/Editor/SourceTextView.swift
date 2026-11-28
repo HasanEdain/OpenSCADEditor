@@ -2,13 +2,16 @@ import AppKit
 import SwiftUI
 
 /// A document's text in a native TextKit 2 text view: plain text, styled by
-/// the environment's `EditorAppearance`, soft-wrapped at the view's edge,
+/// the environment's `EditorAppearance` and colored from its live tokens, soft-wrapped at the view's edge,
 /// with the column guide from Settings, undoing through the document's
 /// undo manager (`SourceTextCoordinator`).
 struct SourceTextView: NSViewRepresentable {
 
     let document: SCADDocument
     var markers: MarkerFeed = .none
+    /// The live tokens to color with, and which update they came from.
+    var tokens: LiveTokens?
+    var tokensGeneration = 0
     @Environment(EditorAppearance.self) private var appearance
     @AppStorage(ColumnGuide.storageKey) private var guideColumn = ColumnGuide.defaultColumn
 
@@ -38,12 +41,26 @@ struct SourceTextView: NSViewRepresentable {
         context.coordinator.undoManager = context.environment.undoManager
         context.coordinator.update(revision: document.revision, style: appearance.style, guideColumn: guideColumn)
         context.coordinator.show(markers)
+        context.coordinator.show(tokens, generation: tokensGeneration)
     }
 }
 
-#Preview("A model") {
-    SourceTextView(document: SCADDocument(text: "// A box\nsize = 10;\ncube(size);\n"))
+private let previewModel = "// A box\nsize = 10;\nmodule box(s) cube(s);\nbox(size);\nlabel = \"lid\"; x = 1 @ 2;\n"
+
+#Preview("A model, colored") {
+    SourceTextView(document: SCADDocument(text: previewModel),
+                   tokens: LiveTokens(SourceText(previewModel)).named(by: DocumentAnalysis(previewModel)),
+                   tokensGeneration: 1)
         .environment(EditorAppearance())
+        .frame(width: 480, height: 320)
+}
+
+#Preview("A model, dark") {
+    SourceTextView(document: SCADDocument(text: previewModel),
+                   tokens: LiveTokens(SourceText(previewModel)).named(by: DocumentAnalysis(previewModel)),
+                   tokensGeneration: 1)
+        .environment(EditorAppearance())
+        .preferredColorScheme(.dark)
         .frame(width: 480, height: 320)
 }
 

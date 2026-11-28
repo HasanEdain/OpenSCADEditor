@@ -26,16 +26,7 @@ nonisolated struct SyntaxHighlights: Sendable {
     }
 
     private static func style(of token: Token, names: [SourceRange: HighlightStyle]) -> HighlightStyle? {
-        switch token.kind {
-        case .lineComment, .blockComment, .unterminatedComment: .comment
-        case .string, .unterminatedString, .importPath: .string
-        case .number: .number
-        case .keyword: .keyword
-        case .specialVariable: .specialVariable
-        case .identifier: names[token.range]
-        case .unknown: .error
-        default: nil
-        }
+        token.kind == .identifier ? names[token.range] : HighlightStyle(lexical: token.kind)
     }
 
     /// Each module and function name in `file`, defined or called, and each
