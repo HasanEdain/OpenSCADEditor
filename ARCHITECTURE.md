@@ -506,6 +506,23 @@ hosted in it. Engineering rules that bind future code are in
   document, from one parse: the `SyntaxTree`, `ScopeResolution`,
   **`SyntaxHighlights`**, **`BracketPairs`** and fold regions. A `Sendable`
   value, so it can be worked out off the main actor.
+- **`LiveTokens`** is a text's tokens kept current through edits without
+  lexing it all again. For a new text, **`TextEdit`** finds the changed span
+  in UTF-8 (the bytes both texts share at the start and the end; several
+  edits read as one span). The same `Lexer` resumes at the token holding the
+  byte `lookBehind` (3) bytes before the span, since a token can be decided
+  by up to two bytes past its end (`1e` then `+3`), knowing the last
+  significant token, and stops at the first token boundary past the span
+  where an old token starts with the same last significant token before it:
+  the lexer's whole state, so everything after lexes as before and is kept,
+  moved. A `/*` opened runs to the next `*/`. Tests require equality with a
+  full lex, on hand-picked edits and seeded random ones (GameplayKit) across
+  every fixture. Release, `gears.scad`: 0.8 ms a keystroke.
+  **`LiveTokenizer`** keeps one window's live tokens current off the main
+  actor, one update at a time toward the latest text; a result for changed
+  text isn't shown but is the next update's base. Nothing reads it yet:
+  `syntax-coloring`, `folding-pairing` and `autofill` do. Its loop is
+  `DocumentAnalyzer`'s; the two are left apart until a third needs it.
 - **`SyntaxHighlights`** gives each token its **`HighlightStyle`** from the
   tree and scope resolution, never from a pattern of its own: comment, string
   (an import path included), number, keyword, `$` variable, a module or
@@ -659,7 +676,7 @@ Results: `Spikes/RenderCLI.md`.
 
 - **Lessons** — Tool: in-repo lesson files and Markdown, Foundation's Markdown parsing (to confirm), SwiftUI. Leaves: `decide-lesson-options`, `lesson-models`, `lessons-document`, `spike-markdown-blocks`, `lessons-window`, `help-menu`.
 - **Parsing, scope resolution and evaluation** — Tool: in-repo code, in the app target. Leaves: `evaluate-module-warnings`.
-- **Language features** (coloring, presentation mode, folding, pairing, completion) — Tool: in-repo code. Leaves: `live-tokens`, `settled-messages`, `syntax-coloring`, `teaching-presentation`, `folding-pairing`, `autofill`.
+- **Language features** (coloring, presentation mode, folding, pairing, completion) — Tool: in-repo code. Leaves: `settled-messages`, `syntax-coloring`, `teaching-presentation`, `folding-pairing`, `autofill`.
 - **Refactoring and scope warnings** — Tool: in-repo code. Leaves: `refactor-rename`, `scope-shadow-detect`, `refactor-extract`, `refactor-inline`, `refactor-cross-file`.
 - **Rendering** — Tool: OpenSCAD, the user's own install, through its command-line tool. Leaves: `openscad-locate`, `confirm-app-review-openscad`, `render-pipeline`.
 - **OpenSCAD version compatibility** — Tool: in-repo code; reports are JSON files submitted as GitHub pull requests and rendered into a table. Leaves: `compat-predict`, `compat-report`, `compat-submit`, `compat-table`, `openscad-version-compat`.
