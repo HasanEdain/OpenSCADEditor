@@ -2,7 +2,8 @@
 
 The `.scad` test fixtures for the parser, scope resolution, refactorings,
 errors, and native preview. They are internal correctness checks, not
-examples for users (those are `first-launch-examples` in `PLAN.md`): each is a
+examples for users (those are the lessons in `Fixtures/Lessons/`, from
+`lesson-models` in `PLAN.md`, which are checked as fixtures too): each is a
 minimal input with one clear correct answer. They live in `Fixtures/` at the
 repo root and are dedicated to the public domain under CC0
 (`Fixtures/LICENSE`), unlike the code, which is MIT. How each kind records its
