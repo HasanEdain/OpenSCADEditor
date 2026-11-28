@@ -49,6 +49,17 @@ nonisolated struct SourceText: Sendable {
     var end: SourceOffset { SourceOffset(utf8: bytes.count) }
     var lineCount: Int { lineStarts.count }
 
+    /// The line (from 0) holding `offset`.
+    func lineIndex(of offset: SourceOffset) -> Int {
+        Self.lastIndex(in: lineStarts, notAfter: offset.utf8)
+    }
+
+    /// Where line `index` (from 0) starts, in UTF-16; past the last line,
+    /// the text's end.
+    func utf16Start(ofLine index: Int) -> Int {
+        index < lineStartsUTF16.count ? lineStartsUTF16[max(0, index)] : utf16Count
+    }
+
     /// Whether `offset` lies within the text and between two characters, not
     /// inside a multi-byte one.
     func isBoundary(_ offset: SourceOffset) -> Bool {

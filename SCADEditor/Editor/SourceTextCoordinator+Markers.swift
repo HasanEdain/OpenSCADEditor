@@ -48,7 +48,9 @@ extension SourceTextCoordinator {
         }
         guard let shown = visibleOffsets(layout, content) else { return }
         let text = textView.string as NSString
-        let inView = lineMarkers.groups(in: text, lines: shown)
+        // A folded line has no row to place a badge on; with folds closed the
+        // view's offsets reach across many hidden lines.
+        let inView = lineMarkers.groups(in: text, lines: shown).filter { !foldState.hides(lineStartingAt: $0.lineStart) }
         let placements = inView.reduce(into: [Int: Placement]()) { placements, group in
             placements[group.lineStart] = placement(for: group, in: textView, layout, content)
         }
@@ -64,7 +66,7 @@ extension SourceTextCoordinator {
         }
         guard let visible = visibleOffsets(layout, content) else { return }
         var placed: Set<Int> = []
-        for group in lineMarkers.groups(in: text, lines: visible) {
+        for group in lineMarkers.groups(in: text, lines: visible) where !foldState.hides(lineStartingAt: group.lineStart) {
             guard let placement = placement(for: group, in: textView, layout, content) else { continue }
             let badge = markerViews[group.lineStart] ?? makeBadge(in: textView)
             badge.rootView = LineMarkerBadge(group: group, height: placement.frame.height, wraps: placement.wraps)

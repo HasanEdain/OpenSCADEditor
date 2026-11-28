@@ -69,7 +69,7 @@ final class SourceTextCoordinator: NSObject, NSTextViewDelegate, NSTextStorageDe
     /// What is folded, and the spans that can fold for the token update they
     /// came from (`SourceTextCoordinator+Folding`).
     var foldState = FoldState()
-    var foldSpansCache: (generation: Int, spans: [FoldSpan])?
+    var foldSpansCache: (generation: Int, spans: [FoldSpan], byLine: [Int: FoldSpan])?
 
     init(document: SCADDocument) {
         self.document = document

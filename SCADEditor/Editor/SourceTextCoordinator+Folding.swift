@@ -22,13 +22,17 @@ extension SourceTextCoordinator: NSTextContentManagerDelegate {
 
     /// The spans that can fold, while the live tokens are of the text shown;
     /// none while they are a keystroke behind, when their offsets don't hold.
-    var foldSpans: [FoldSpan] {
-        guard let tokens = liveTokens, tokensMatchEditCount == editCount else { return [] }
-        if let cached = foldSpansCache, cached.generation == shownTokensGeneration { return cached.spans }
+    var foldSpans: [FoldSpan] { foldSpanIndex.spans }
+
+    /// The spans, and each by its opening line's start, for the gutter's rows.
+    var foldSpanIndex: (spans: [FoldSpan], byLine: [Int: FoldSpan]) {
+        guard let tokens = liveTokens, tokensMatchEditCount == editCount else { return ([], [:]) }
+        if let cached = foldSpansCache, cached.generation == shownTokensGeneration { return (cached.spans, cached.byLine) }
         let pairs = tokens.pairs ?? BracketPairs(counting: tokens.tokens)
         let spans = FoldSpans.spans(tokens: tokens, pairs: pairs)
-        foldSpansCache = (shownTokensGeneration, spans)
-        return spans
+        let byLine = Dictionary(spans.map { ($0.openingLineStart, $0) }, uniquingKeysWith: { first, _ in first })
+        foldSpansCache = (shownTokensGeneration, spans, byLine)
+        return (spans, byLine)
     }
 
     func attachGutter() {
@@ -52,7 +56,7 @@ extension SourceTextCoordinator: NSTextContentManagerDelegate {
                 foldsChanged()
             }
         case .foldAll:
-            for span in foldSpans { foldState.fold(span, lineCount: lineCount(of: span)) }
+            foldState.foldAll(foldSpans)
             moveCaretOutOfFolds()
             foldsChanged()
         case .unfoldAll:
@@ -62,7 +66,7 @@ extension SourceTextCoordinator: NSTextContentManagerDelegate {
     }
 
     func toggleFold(atLine location: Int) {
-        guard let span = foldSpans.first(where: { $0.openingLineStart == location }) else { return }
+        guard let span = foldSpanIndex.byLine[location] else { return }
         if foldState.isFolded(span) {
             foldState.unfold(span)
             foldsChanged()
@@ -72,7 +76,7 @@ extension SourceTextCoordinator: NSTextContentManagerDelegate {
     }
 
     func fold(_ span: FoldSpan) {
-        foldState.fold(span, lineCount: lineCount(of: span))
+        foldState.fold(span)
         moveCaretOutOfFolds()
         foldsChanged()
     }
@@ -99,7 +103,8 @@ extension SourceTextCoordinator: NSTextContentManagerDelegate {
             let opening = text.lineRange(for: NSRange(location: fold.hidden.location - 1, length: 0)).location
             let lines = fold.lineCount == 1 ? "1 line" : "\(fold.lineCount) lines"
             let hidden = fold.hidden
-            return LineMarker(location: opening, kind: .folded, message: "⋯ \(lines)",
+            // The badge's icon is the ellipsis; the closer follows, as the fold hides it.
+            return LineMarker(location: opening, kind: .folded, message: fold.closing.map { "\(lines)  \($0)" } ?? lines,
                               action: MarkerAction(title: "Unfold") { [weak self] in
                                   self?.foldState.unfold(hidden: hidden)
                                   self?.foldsChanged()
@@ -116,19 +121,10 @@ extension SourceTextCoordinator: NSTextContentManagerDelegate {
         textView.setSelectedRange(NSRange(location: max(0, fold.hidden.location - 1), length: 0))
     }
 
-    private func lineCount(of span: FoldSpan) -> Int {
-        guard let textView else { return 0 }
-        var count = 0
-        (textView.string as NSString).enumerateSubstrings(in: span.hidden, options: [.byLines, .substringNotRequired]) { _, _, _, _ in
-            count += 1
-        }
-        return count
-    }
-
     /// A folded span's triangle, pointing right; an open one's, pointing
     /// down, while the pointer is over the gutter.
     private func drawTriangle(for row: GutterRow) {
-        guard let gutter, let span = foldSpans.first(where: { $0.openingLineStart == row.location }) else { return }
+        guard let gutter, let span = foldSpanIndex.byLine[row.location] else { return }
         let folded = foldState.isFolded(span)
         guard folded || gutter.isHovering else { return }
         let size = row.lineHeight * Self.triangleShare

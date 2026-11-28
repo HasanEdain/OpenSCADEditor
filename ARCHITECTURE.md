@@ -640,8 +640,16 @@ hosted in it. Engineering rules that bind future code are in
   update), every bracket pair (the analysis's or the counted) and block
   comment with a line between its opening and closing lines, one
   **`FoldSpan`** per opening line, the one hiding most: the opening line's
-  start, the hidden lines, the closing line's end. **`FoldState`** holds
-  the folds as the ranges they hide and their line counts, moved by edits
+  start, the hidden lines, the closing line's end, the hidden line count.
+  A closing line holding only its closer (and `;` or `,`) is hidden too,
+  and its text goes in the badge (`let( ⋯ 5 lines )`); one shared with
+  other code (`} else {`) stays shown. Lines come from `SourceText`'s own
+  line index (`lineIndex(of:)`, `utf16Start(ofLine:)`), not by bridging the
+  text to `NSString`: 11 ms for `gears.scad`'s 687 spans, where `lineRange`
+  on the bridged string took 117 ms on every token update. **`FoldState`**
+  holds the folds by where they start, with their line counts and closers,
+  and a merged, sorted index of what they hide, so `hides(lineStartingAt:)`
+  is a binary search (1 µs, against 21 µs scanning 687 folds); moved by edits
   before them and opened by an edit that touches one (the opening line's
   newline included) or a selection reaching into one. The coordinator is
   the content manager's delegate and skips the paragraphs of hidden lines
@@ -654,7 +662,11 @@ hosted in it. Engineering rules that bind future code are in
   sent by **`MenuAction`**, which the Find commands share. A fold's badge
   is a **`LineMarker`** of kind `.folded` (ranked below an echo, neutral),
   added to the messages in `setMarkers`, with an Unfold action; settling
-  reads only the messages (`LineMarkers.messages`). Tested by
+  reads only the messages (`LineMarkers.messages`). Markers on hidden lines
+  aren't placed: with folds closed the offsets in view reach across many
+  hidden lines, and laying out a row for each took 424 ms a scroll step on
+  `gears.scad` with everything folded. Fold All there takes 12 ms and a
+  scroll step 3.5 ms (`FoldingSpeedTests`, which prints them). Tested by
   `FoldLogicTests` and `FoldingEditorTests`.
 - **`FoldRegions`** turns each pair with at least one line between its
   brackets into a **`FoldRegion`**: the lines between them, one region per

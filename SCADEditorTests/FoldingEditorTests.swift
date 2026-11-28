@@ -37,7 +37,7 @@ struct FoldingEditorTests {
         #expect(rows(gutter) == [0, 13, 24, 37, 39])
         textView.setSelectedRange(NSRange(location: 2, length: 0))
         coordinator.perform(.fold)
-        #expect(rows(gutter) == [0, 37, 39])                            // lines 2 and 3 hidden
+        #expect(rows(gutter) == [0, 39])                                    // lines 2 to 4 hidden, the closer's too
         #expect(textView.string == Self.text)
         #expect(!undo.canUndo)
         coordinator.perform(.unfold)
@@ -49,7 +49,7 @@ struct FoldingEditorTests {
         textView.setSelectedRange(NSRange(location: 2, length: 0))
         coordinator.perform(.fold)
         let badge = try #require(coordinator.lineMarkers.markers.first { $0.kind == .folded })
-        #expect(badge.message == "⋯ 2 lines")
+        #expect(badge.message == "3 lines  }")
         #expect(badge.location == 0)
         badge.action?.perform()
         #expect(coordinator.foldState.isEmpty)
@@ -100,7 +100,7 @@ struct FoldingEditorTests {
         let (_, coordinator, gutter, _, _) = try editor(text)
         coordinator.perform(.foldAll)
         #expect(coordinator.foldState.folds.count == 2)                      // the comment's lines are adjacent: no fold
-        #expect(rows(gutter).count == 4)                                     // each module's opening and closing lines
+        #expect(rows(gutter).count == 2)                                     // each module's opening line
         coordinator.perform(.unfoldAll)
         #expect(coordinator.foldState.isEmpty)
         #expect(rows(gutter).count == 8)
