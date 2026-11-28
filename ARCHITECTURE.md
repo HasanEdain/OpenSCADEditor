@@ -517,8 +517,20 @@ hosted in it. Engineering rules that bind future code are in
   `DocumentAnalysis` (now with every parser, scope and escape message,
   resolved through the libraries) and evaluation's messages, evaluation
   reusing the analysis's resolution (`Evaluation.run(_:resolution:)`).
-- **`LibraryAccess`**, one for the app, opens the granted folders' scopes at
-  launch and keeps them open, and holds the **`LibraryContext`** every
+- **Asking for access**: `EditorAnalysis.accessNeeds` lists each `use` and
+  `include` in the document's own file whose file needs a grant
+  (**`AccessNeed`**: where its `<…>` is, the file, the folder suggested). The
+  window adds a warning marker for each, "Can't read `<name>` without access
+  to “`<folder>`”", with **Grant access…**, which opens
+  **`FolderGrantPanel`**: the open panel at the suggested folder. A chosen
+  folder that doesn't hold the file is refused with an alert; otherwise
+  `LibraryAccess.grant(_:)` saves its bookmark and opens it, and every open
+  document analyses again (`grantsVersion`). Settings
+  (**`GrantedFoldersSection`**) lists every granted folder with **Remove**
+  (`revoke(_:)`), which closes it and has documents analyse again.
+- **`LibraryAccess`**, one for the app, opens the granted folders' scopes,
+  through their saved bookmarks, at launch and when granted, and keeps them
+  open, and holds the **`LibraryContext`** every
   window analyses with: one `FileSourceLoader` (and its parse cache) and one
   `UsedFileCache`, searching `OPENSCADPATH` and the user library; OpenSCAD's
   own libraries join once `openscad-locate` knows where it is.
@@ -607,5 +619,4 @@ Results: `Spikes/RenderCLI.md`.
 - **Mesh viewing** — Tool: RealityKit. Leaves: `mesh-viewer`.
 - **Error markers and customizer controls** — Tool: in-repo code. Leaves: `error-markers`, `customizer-controls`.
 - **Native preview and render diff** — Tool: ~Packages/MeshBooleanKit (built in `~Programming/3DBooleanRender`). Leaves: `engine-adopt`, `preview-evaluate`, `preview-boundary-coloring`, `preview-view`, `preview-diff`.
-- **Access to the files a model uses** — Tool: read-only security-scoped bookmarks and `NSOpenPanel` (Foundation, AppKit), kept in `UserDefaults`. Leaves: `library-access-prompt`.
 - **App settings** — Tool: `UserDefaults`. Leaves: `preview-setting`.

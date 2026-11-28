@@ -12,12 +12,19 @@ struct SCADDocumentView: View {
         SourceTextView(document: document, markers: markerFeed)
             .onChange(of: document.text, initial: true) { analyse() }
             .onChange(of: configuration?.fileURL) { analyse() }
+            .onChange(of: libraries.grantsVersion) { analyse() }
     }
 
-    /// The latest analysis's messages, as markers.
+    /// The latest analysis's messages, and a marker with a **Grant access…**
+    /// button for each file it couldn't read.
     private var markerFeed: MarkerFeed {
         guard let analyzer, let latest = analyzer.latest else { return .none }
-        return MarkerFeed(generation: analyzer.generation, markers: latest.documentMarkers)
+        let access = libraries
+        let grants = latest.accessNeeds.map { need in
+            LineMarker(location: need.location, severity: .warning, message: need.message,
+                       action: MarkerAction(title: "Grant access…") { FolderGrantPanel.ask(for: need, through: access) })
+        }
+        return MarkerFeed(generation: analyzer.generation, markers: latest.documentMarkers + grants)
     }
 
     /// Analyses the current text as the file it is (`unsaved` until saved,
