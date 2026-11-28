@@ -62,11 +62,14 @@
   folding never enters undo. Each such leaf tests its undo against an
   `UndoManager`. **Why:** a rename that takes ten ⌘Zs, or an edit undo can't
   reach, breaks the user's trust in every other edit.
-- **The app reads other files only through folders the user grants**, each
-  remembered as a read-only security-scoped bookmark. It asks when a `use` or
-  `include` can't be read, starting the open panel at the lowest folder that
-  holds both the document and the file; it never asks for broad access (the
-  home or Documents folder) up front. **Why:** the sandbox grants only what
+- **The app asks for other files only through folders the user grants**,
+  each remembered as a read-only security-scoped bookmark. It asks when a
+  `use` or `include` can't be read, starting the open panel at the lowest
+  folder that holds both the document and the file; it never asks for broad
+  access (the home or Documents folder) up front. What macOS already lets it
+  read (a folder once chosen in a panel) it reads without asking, and
+  removing a grant only forgets it: macOS keeps the access a panel gave at
+  least until the app quits, and the app can't take it back. **Why:** the sandbox grants only what
   the user opens, and OpenSCAD, running as the app's child, inherits that; in
   the owner's 466 models a third of references climb to a parent folder, so a
   grant of the document's own folder covers only half, while one grant of the

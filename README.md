@@ -55,7 +55,8 @@ for a file it can't read, the line is marked with what's missing and a
 and that file, so one grant usually covers the whole project. Your OpenSCAD
 library folder is asked for the same way, the first time a model uses it.
 Granted folders are remembered, and Settings lists them so you can remove
-one.
+one. Removing a folder makes SCADEditor forget it; macOS itself may still let
+SCADEditor read a folder you once chose, at least until you quit.
 
 Have a different OpenSCAD version? SCADEditor can test it and produce a
 compatibility report. Submit it as a pull request on GitHub; once merged, it

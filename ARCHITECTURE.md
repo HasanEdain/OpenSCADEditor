@@ -529,7 +529,10 @@ hosted in it. Engineering rules that bind future code are in
   `LibraryAccess.grant(_:)` saves its bookmark and opens it, and every open
   document analyses again (`grantsVersion`). Settings
   (**`GrantedFoldersSection`**) lists every granted folder with **Remove**
-  (`revoke(_:)`), which closes it and has documents analyse again.
+  (`revoke(_:)`), which forgets it, closes its bookmark's scope and has
+  documents analyse again. macOS keeps the access the open panel itself
+  gave, at least until the app quits, so a removed folder may stay readable
+  (checked 2026-11-27); Settings says so.
 - **`LibraryAccess`**, one for the app, opens the granted folders' scopes,
   through their saved bookmarks, at launch and when granted, and keeps them
   open, and holds the **`LibraryContext`** every

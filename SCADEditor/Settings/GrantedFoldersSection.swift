@@ -13,6 +13,12 @@ struct GrantedFoldersSection: View {
                     .foregroundStyle(.secondary)
                     .textSelection(.enabled)
             }
+            if !access.grantedFolders.isEmpty {
+                Text("Removing a folder makes SCADEditor forget it. macOS may still let SCADEditor read a folder you once chose, at least until you quit.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .textSelection(.enabled)
+            }
             ForEach(access.grantedFolders, id: \.self) { folder in
                 LabeledContent {
                     Button("Remove") { access.revoke(folder) }
