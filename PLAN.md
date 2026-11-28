@@ -47,9 +47,9 @@ edit and save exactly in a native document window, undoing through the document 
 off the main thread after edits, the latest text only (`editor-analysis`, `90d51f9`); [feature] a column
 guide set in Settings, code past it tinted (`column-guide`, `8331fe4`); messages shown at the end of their lines, or wrapped
 under them when they don't fit (`line-markers`, `74e5b21`); [feature] syntax errors, scope warnings and evaluation
-messages shown on their lines while typing (`editor-diagnostics`, `4bf82dd`).
+messages shown on their lines while typing (`editor-diagnostics`, `4bf82dd`); [feature] a file a model can't read
+offers Grant access… on its line, and Settings lists granted folders (`library-access-prompt`, `0677d53`).
 
-- [ ] `library-access-prompt` — a `use` or `include` the app can't read is marked on its line with what's missing and a **Grant access…** button, which opens the panel at `library-search`'s suggested folder; until granted, that file's names count as external, not unknown. Settings lists the granted folders and removes one.
 - [ ] `first-launch-examples` — the first launch opens a document of example models, with comments linking to the OpenSCAD cheat sheet and other resources.
 - [ ] `incremental-reparse` — reparse only the top-level statements an edit touches and reuse every other subtree: nodes store their length rather than their absolute position (Roslyn's and rust-analyzer's green tree), positions worked out on demand. Comments, strings, numbers and keywords recolor at once; module, function and built-in names once scope resolution reruns. Benchmark: BOSL2's `gears.scad` from `library-parse-check` (11,244 lines; a full analysis takes 116 ms in Release) under a frame (16 ms) per keystroke.
 - [ ] `syntax-coloring` — coloring driven by the parser, with named theme colors, as display attributes in the text storage on the lines in view (`ENGINEERING_LOCAL.md`); the bracket pair's background is picked for contrast with the text over it, in light and dark mode.
