@@ -122,3 +122,9 @@ the preview can be diffed against OpenSCAD's render. Export stays with OpenSCAD.
 - [ ] `spike-markdown-blocks` — confirm on a real lessons document that Foundation's full-syntax Markdown parse keeps its blocks (headings, paragraphs, code blocks, lists) as presentation intents a native view can draw; record it in `Spikes/`.
 - [ ] `lessons-window` — a read-only window drawing the lessons Markdown with the block renderer `spike-markdown-blocks` confirms. Each lesson has an Open button: it asks where to put your copy, copies the lessons there and opens that lesson's copy, so every `use` resolves; the lessons shipped in the app are never written.
 - [ ] `help-menu` — the lessons window opens on the first launch only (a versioned key in the app's key-value storage); Help › Open Lessons reopens it; Help › OpenSCAD Cheat Sheet opens openscad.org/cheatsheet in the browser.
+
+## Milestone — Version 2
+
+**Done when:** each exploration below is decided, and what it decides is built or recorded as not wanted. Not part of the first release. **Status:** open.
+
+- [ ] `explore-proportional-fonts` — whether the editor should offer proportional fonts. Their bold and italic faces differ in width (Times New Roman at 13 pt: "m" 10.1 regular, 10.8 bold, 9.4 italic), so the cues' faces shift text along a line, and the column guide and alignment, measured in digit widths, no longer line up; a taller bold (Helvetica Neue) sits off center by up to half the difference. Explore what other editors do, and what a proportional font would need (cues by color and underline only; the guide by a measured width); until then, the font setting offers monospaced families.
