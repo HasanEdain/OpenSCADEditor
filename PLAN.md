@@ -51,9 +51,9 @@ messages shown on their lines while typing (`editor-diagnostics`, `4bf82dd`); [f
 offers Grant access… on its line, and Settings lists granted folders (`library-access-prompt`, `0677d53`); [feature] what each
 `echo` prints shown on its line, checked against OpenSCAD's own log (`echo-markers`, `b5c55e0`); the analysis's constant costs cut, `gears.scad`
 150 ms to 60 in Release, timed by `Tools/analysis-bench.sh` (`analysis-speed`, `2192064`); live tokens kept current off the main thread,
-0.8 ms a keystroke on `gears.scad` (`live-tokens`, `513cf08`).
+0.8 ms a keystroke on `gears.scad` (`live-tokens`, `513cf08`); [feature] a statement being typed
+isn't flagged until it is closed, and a fixed line's mark goes at once (`settled-messages`, `49bb1b5`).
 
-- [ ] `settled-messages` — messages show per statement: a closed statement (its `;`, or its block's `}`) shows each analysis's messages as soon as it lands, so a fixed error goes at once; the unclosed statement holding the caret gets no new syntax error until it is closed or the caret leaves it.
 - [ ] `syntax-coloring` — coloring driven by the parser, with named theme colors: comments, strings, numbers and keywords from the live tokens at once (the window keeps a `LiveTokenizer` beside its analyzer), names once the analysis lands; as display attributes in the text storage on the lines in view (`ENGINEERING_LOCAL.md`); the bracket pair's background is picked for contrast with the text over it, in light and dark mode.
 - [ ] `decide-long-tokens` — what the editor does with a token longer than the column guide that can't be broken (an absolute path in `use <…>`, a long string or name): shown past the guide like any code, exempt from it, or marked another way. Its answer feeds `column-guide-tuning`.
 - [ ] `column-guide-tuning` — show code past the column guide by its letters' intensity, not a wash: lower the intensity of the characters from the guide's column on, on the lines in view, so the background stays untouched, merged with syntax coloring. For now a light red wash past the guide tints the background there too; a wash of the background at 0.35 left text at 74% brightness, too weak to see. Possibly a Settings control for the strength.
