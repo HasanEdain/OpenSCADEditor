@@ -4,7 +4,7 @@ import Testing
 
 /// Line numbers in the editor's gutter: each line in view numbered on its
 /// first row, the caret's apart, skipping folded lines; the column follows
-/// the last line number and the setting, and doesn't take clicks.
+/// the last line number and the setting, and a click or drag on it selects lines.
 @MainActor
 @Suite("Line numbers — in the editor's gutter", .timeLimit(.minutes(1)))
 struct LineNumberEditorTests {
@@ -106,20 +106,71 @@ struct LineNumberEditorTests {
         #expect(abs(baselineOnScreen - (glyph.minY - font.descender)) < 1.5)
     }
 
-    @Test func aClickOnTheNumbersFoldsNothingAndOnTheControlsFolds() throws {
-        let text = "module m() {\n  cube(1);\n  cube(2);\n}\n"
-        let (_, coordinator, gutter, window) = try editor(text)
-        let row = try #require(gutter.rowsInView().first)
-        func click(atX x: CGFloat) throws {
-            let point = gutter.convert(NSPoint(x: x, y: row.frame.midY), to: nil)
-            let event = try #require(NSEvent.mouseEvent(with: .leftMouseDown, location: point, modifierFlags: [],
-                                                        timestamp: 0, windowNumber: window.windowNumber, context: nil,
-                                                        eventNumber: 0, clickCount: 1, pressure: 1))
-            gutter.mouseDown(with: event)
+    private func press(_ type: NSEvent.EventType, row: GutterRow, atX x: CGFloat, shift: Bool = false,
+                       in gutter: EditorGutter, _ window: NSWindow) throws {
+        let point = gutter.convert(NSPoint(x: x, y: row.frame.midY), to: nil)
+        let event = try #require(NSEvent.mouseEvent(with: type, location: point, modifierFlags: shift ? [.shift] : [],
+                                                    timestamp: 0, windowNumber: window.windowNumber, context: nil,
+                                                    eventNumber: 0, clickCount: 1, pressure: 1))
+        switch type {
+        case .leftMouseDown: gutter.mouseDown(with: event)
+        case .leftMouseDragged: gutter.mouseDragged(with: event)
+        default: gutter.mouseUp(with: event)
         }
-        try click(atX: gutter.numbersWidth / 2)
-        #expect(coordinator.foldState.isEmpty)
-        try click(atX: gutter.numbersWidth + 2)
+    }
+
+    private func range(of line: String, in textView: NSTextView) -> NSRange {
+        (textView.string as NSString).range(of: line)
+    }
+
+    @Test func aClickOnANumberSelectsItsLineNewlineIncluded() throws {
+        let (textView, _, gutter, window) = try editor("a = 1;\nb = 2;\nc = 3;")
+        let rows = gutter.rowsInView()
+        try press(.leftMouseDown, row: rows[1], atX: 2, in: gutter, window)
+        try press(.leftMouseUp, row: rows[1], atX: 2, in: gutter, window)
+        #expect(textView.selectedRange() == range(of: "b = 2;\n", in: textView))
+        try press(.leftMouseDown, row: rows[2], atX: 2, in: gutter, window)       // the last line has no newline
+        #expect(textView.selectedRange() == range(of: "c = 3;", in: textView))
+    }
+
+    @Test func aDragSelectsEveryLineItCrossesEitherWay() throws {
+        let (textView, _, gutter, window) = try editor(lines(5))
+        let rows = gutter.rowsInView()
+        try press(.leftMouseDown, row: rows[1], atX: 2, in: gutter, window)
+        try press(.leftMouseDragged, row: rows[3], atX: 2, in: gutter, window)
+        #expect(textView.selectedRange() == NSRange(location: rows[1].location, length: rows[4].location - rows[1].location))
+        try press(.leftMouseDragged, row: rows[0], atX: 2, in: gutter, window)     // back up past where it began
+        #expect(textView.selectedRange() == NSRange(location: 0, length: rows[2].location))
+        try press(.leftMouseUp, row: rows[0], atX: 2, in: gutter, window)
+        try press(.leftMouseDragged, row: rows[4], atX: 2, in: gutter, window)     // after the release, nothing
+        #expect(textView.selectedRange() == NSRange(location: 0, length: rows[2].location))
+    }
+
+    @Test func aShiftClickJoinsTheLineToTheSelection() throws {
+        let (textView, _, gutter, window) = try editor(lines(5))
+        let rows = gutter.rowsInView()
+        textView.setSelectedRange(NSRange(location: rows[0].location + 1, length: 0))
+        try press(.leftMouseDown, row: rows[2], atX: 2, shift: true, in: gutter, window)
+        #expect(textView.selectedRange() == NSRange(location: rows[0].location + 1, length: rows[3].location - 1))
+    }
+
+    @Test func aFoldedBlocksNumberSelectsTheWholeBlockAndLeavesItFolded() throws {
+        let text = "module m() {\n  cube(1);\n  cube(2);\n}\nsphere(1);\n"
+        let (textView, coordinator, gutter, window) = try editor(text)
+        coordinator.perform(.foldAll)
+        let first = try #require(gutter.rowsInView().first)
+        try press(.leftMouseDown, row: first, atX: 2, in: gutter, window)
+        #expect(textView.selectedRange() == range(of: "module m() {\n  cube(1);\n  cube(2);\n}\n", in: textView))
         #expect(coordinator.foldState.folds.count == 1)
+    }
+
+    @Test func aClickOnTheControlsStillFoldsAndSelectsNothing() throws {
+        let text = "module m() {\n  cube(1);\n  cube(2);\n}\n"
+        let (textView, coordinator, gutter, window) = try editor(text)
+        textView.setSelectedRange(NSRange(location: 0, length: 0))
+        let row = try #require(gutter.rowsInView().first)
+        try press(.leftMouseDown, row: row, atX: gutter.numbersWidth + 2, in: gutter, window)
+        #expect(coordinator.foldState.folds.count == 1)
+        #expect(textView.selectedRange().length == 0)
     }
 }

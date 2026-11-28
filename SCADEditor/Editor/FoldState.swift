@@ -31,12 +31,23 @@ nonisolated struct FoldState: Sendable {
 
     /// Whether the line starting at `location` is hidden: a binary search.
     func hides(lineStartingAt location: Int) -> Bool {
+        endOfHidden(holding: location) != nil
+    }
+
+    /// The first run ending after `location`: the one holding it, if any holds it.
+    private func runIndex(holding location: Int) -> Int {
         var low = 0, high = hiddenRuns.count
         while low < high {
             let middle = (low + high) / 2
             if NSMaxRange(hiddenRuns[middle]) <= location { low = middle + 1 } else { high = middle }
         }
-        return low < hiddenRuns.count && NSLocationInRange(location, hiddenRuns[low])
+        return low
+    }
+
+    /// Where the hidden text holding `location` ends (the merged run's end); `nil` when nothing hides it.
+    func endOfHidden(holding location: Int) -> Int? {
+        let index = runIndex(holding: location)
+        return index < hiddenRuns.count && NSLocationInRange(location, hiddenRuns[index]) ? NSMaxRange(hiddenRuns[index]) : nil
     }
 
     mutating func fold(_ span: FoldSpan) { foldAll([span]) }

@@ -76,6 +76,8 @@ final class SourceTextCoordinator: NSObject, NSTextViewDelegate, NSTextStorageDe
     private(set) var showsLineNumbers = LineNumbers.shownByDefault
     var lineStartsCache: (editCount: Int, starts: LineStarts)?
     var numberedCaretLine: Int?
+    /// Whether the gutter is selecting lines, which may cover folds and opens none.
+    var isSelectingLines = false
 
     init(document: SCADDocument) {
         self.document = document
@@ -190,7 +192,9 @@ final class SourceTextCoordinator: NSObject, NSTextViewDelegate, NSTextStorageDe
             autoClosing.caretMoved(to: textView.selectedRange())
             // One selection opens the folds it reaches into, as a find match
             // does; several (Find All) open none.
-            if textView.selectedRanges.count == 1, foldState.reveal(textView.selectedRange()) { foldsChanged() }
+            if !isSelectingLines, textView.selectedRanges.count == 1, foldState.reveal(textView.selectedRange()) {
+                foldsChanged()
+            }
         }
         caretMoved()
         lineNumbersCaretMoved()

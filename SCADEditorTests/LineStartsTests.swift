@@ -38,6 +38,15 @@ struct LineStartsTests {
         #expect(starts.number(ofLineStartingAt: 7) == 2)
     }
 
+    @Test func aLineEndsAfterItsNewlineAndTheLastAtTheTextsEnd() {
+        let starts = LineStarts("a\nbc\nd")
+        #expect(starts.end(ofLineHolding: 0) == 2)
+        #expect(starts.end(ofLineHolding: 3) == 5)
+        #expect(starts.end(ofLineHolding: 5) == 6)
+        #expect(LineStarts("").end(ofLineHolding: 0) == 0)
+        #expect(LineStarts("a\n").end(ofLineHolding: 2) == 2)             // the empty last line
+    }
+
     @Test func offsetsAreUTF16() {
         let starts = LineStarts("é😀\nx")                               // 1 + 2 + 1 units
         #expect(starts.number(ofLineStartingAt: 4) == 2)

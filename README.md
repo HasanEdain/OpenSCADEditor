@@ -61,7 +61,10 @@ closer steps past it, and one ⌘Z takes both away.
 
 Each line's number is shown in the gutter beside it, the caret's line
 brighter than the rest; a wrapped line has one number, and folded lines are
-skipped. Settings can turn them off.
+skipped. Click a number to select its line, drag down the numbers to select
+several, or shift-click to extend the selection; a folded block's number
+selects the whole block and leaves it folded. Settings can turn the numbers
+off.
 
 Any bracketed block, list or argument list that spans lines, any `/* */`
 comment, and any statement that spans lines (a function's expression, a

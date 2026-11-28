@@ -639,8 +639,11 @@ hosted in it. Engineering rules that bind future code are in
   (`numbersWidth`, 0 when they're off), then the controls', as wide as a
   control a line high plus padding (`EditorGutter.controlWidth(for:)`);
   `size(for:numbersWidth:)` sets its thickness, only when it changes, as the
-  style, the setting or the last line number does. Only the controls'
-  column takes clicks. `rowsInView()` turns the viewport's layout fragments
+  style, the setting or the last line number does. A click in the
+  controls' column goes to `clickRow`; a press in the numbers' column, and
+  a drag from it (the text autoscrolling past the edges), goes to
+  `selectRows` with the row pressed, the row under the pointer, and, with
+  shift, the selection the press began with. `rowsInView()` turns the viewport's layout fragments
   into **`GutterRow`**s (a line's start, its band in the gutter, its first
   row's height and baseline, a wrapped line being one row); the empty line
   after a final newline, which TextKit lays out as the last paragraph's
@@ -658,8 +661,12 @@ hosted in it. Engineering rules that bind future code are in
   `gears.scad`'s 11,245 lines, Debug). The column is as wide as the last
   line number's digits, so it widens only at 10, 100, 1,000 lines; folded
   lines aren't rows, so the numbers skip them. Shown unless Settings turns
-  them off (`editor.lineNumbers.shown.v1`) (`LineStartsTests`,
-  `LineNumbersTests`, `LineNumberEditorTests`).
+  them off (`editor.lineNumbers.shown.v1`). Clicking numbers selects whole
+  lines (`SourceTextCoordinator+LineSelection`): a row's range is its line,
+  newline included (`LineStarts.end(ofLineHolding:)`), through any folded
+  text after it (`FoldState.endOfHidden(holding:)`), so a folded block's row
+  selects the block; that selection opens no fold (`isSelectingLines`)
+  (`LineStartsTests`, `LineNumbersTests`, `LineNumberEditorTests`).
 - **Folding** (`SourceTextCoordinator+Folding`): **`FoldSpans`** finds,
   from the live tokens while they are of the text shown (cached per token
   update), every bracket pair (the analysis's or the counted) and block

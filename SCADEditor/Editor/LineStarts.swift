@@ -9,6 +9,8 @@ nonisolated struct LineStarts: Sendable, Equatable {
 
     /// The first is 0.
     private let starts: [Int]
+    /// The text's length.
+    let length: Int
 
     init(_ text: String) {
         var starts = [0], offset = 0
@@ -17,6 +19,7 @@ nonisolated struct LineStarts: Sendable, Equatable {
             if unit == Self.newline { starts.append(offset) }
         }
         self.starts = starts
+        length = offset
     }
 
     private static let newline = UInt16(UInt8(ascii: "\n"))
@@ -33,6 +36,13 @@ nonisolated struct LineStarts: Sendable, Equatable {
     /// The 1-based number of the line holding `location`; past the end, the last line's.
     func number(ofLineHolding location: Int) -> Int {
         lastIndex(notAfter: location) + 1
+    }
+
+    /// Where the line holding `location` ends, its newline included: the
+    /// next line's start, or the text's end.
+    func end(ofLineHolding location: Int) -> Int {
+        let next = lastIndex(notAfter: location) + 1
+        return next < starts.count ? starts[next] : length
     }
 
     /// A binary search: the last start at or before `location`, the first for one before it.

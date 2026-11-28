@@ -42,6 +42,7 @@ extension SourceTextCoordinator: NSTextContentManagerDelegate {
             self?.drawTriangle(for: row)
         }
         gutter.clickRow = { [weak self] row in self?.toggleFold(atLine: row.location) }
+        attachLineSelection()
         (textView as? SourceNSTextView)?.foldCommand = { [weak self] command in self?.perform(command) }
         (textView as? SourceNSTextView)?.revealFolds = { [weak self] range in
             guard let self, foldState.reveal(range) else { return }

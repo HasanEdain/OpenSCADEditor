@@ -8,7 +8,9 @@ import AppKit
 /// follows the font. It finds the lines in view from the viewport's layout
 /// fragments and hands each to `drawRow`, which what the gutter holds
 /// (folding, line numbers) sets; on its own it draws only its background.
-/// Only the controls' column takes clicks.
+/// A click in the controls' column goes to `clickRow`; one in the numbers'
+/// column selects lines through `selectRows`, a drag selecting every line it
+/// crosses.
 final class EditorGutter: NSRulerView {
 
     /// Space either side of a control, in points.
@@ -16,8 +18,14 @@ final class EditorGutter: NSRulerView {
 
     /// Draws one line's controls in its band, in the gutter's coordinates.
     var drawRow: ((GutterRow) -> Void)?
-    /// A click on a line's band.
+    /// A click on a line's band, in the controls' column.
     var clickRow: ((GutterRow) -> Void)?
+    /// A click or drag in the numbers' column: select the lines from the
+    /// row pressed to the row now under the pointer, joined to `base`, the
+    /// selection when the press began, when shift was held.
+    var selectRows: ((_ from: GutterRow, _ to: GutterRow, _ base: NSRange?) -> Void)?
+    /// The row a drag in the numbers' column started on, and the selection it extends.
+    private var drag: (anchor: GutterRow, base: NSRange?)?
     /// Whether the pointer is over the gutter, for controls shown only then.
     private(set) var isHovering = false
 
@@ -103,9 +111,33 @@ final class EditorGutter: NSRulerView {
 
     override func mouseDown(with event: NSEvent) {
         let point = convert(event.locationInWindow, from: nil)
-        guard point.x >= numbersWidth,
-              let row = rowsInView().first(where: { $0.frame.minY <= point.y && point.y < $0.frame.maxY }) else { return }
-        clickRow?(row)
+        guard let row = row(atY: point.y) else { return }
+        guard point.x < numbersWidth else {
+            if row.frame.minY <= point.y && point.y < row.frame.maxY { clickRow?(row) }
+            return
+        }
+        let base = event.modifierFlags.contains(.shift) ? (clientView as? NSTextView)?.selectedRange() : nil
+        drag = (row, base)
+        selectRows?(row, row, base)
+    }
+
+    override func mouseDragged(with event: NSEvent) {
+        guard let drag else { return }
+        // Past the top or bottom, the text scrolls, and the drag reaches the row at the edge.
+        _ = (clientView as? NSTextView)?.autoscroll(with: event)
+        let point = convert(event.locationInWindow, from: nil)
+        guard let row = row(atY: point.y) else { return }
+        selectRows?(drag.anchor, row, drag.base)
+    }
+
+    override func mouseUp(with event: NSEvent) {
+        drag = nil
+    }
+
+    /// The row in view at `y`; above the first, the first; below the last, the last.
+    private func row(atY y: CGFloat) -> GutterRow? {
+        let rows = rowsInView()
+        return rows.first { y < $0.frame.maxY } ?? rows.last
     }
 
     override func drawHashMarksAndLabels(in rect: NSRect) {
