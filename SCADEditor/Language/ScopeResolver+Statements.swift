@@ -127,7 +127,7 @@ nonisolated extension ScopeResolver {
     mutating func resolveChild(_ child: SyntaxNode, in frame: ScopeFrame) {
         if child.kind == .block {
             resolveStatements(child.nodes, in: ScopeFrame(parent: frame))
-        } else if child.kind == .includeStatement {
+        } else if child.runsAsScope {
             resolveStatements([child], in: frame)
         } else {
             resolve(child, at: 0, in: frame)

@@ -79,6 +79,14 @@ hosted in it. Engineering rules that bind future code are in
   its first real token and trailing trivia belongs to the parent. Whatever is
   absent becomes a *missing* node and nothing is consumed, so parsing always
   ends and stays lossless; `rest()` keeps leftover tokens in an `error` node.
+- **A module's body**, as OpenSCAD 2026.10.31 has it (probed): any
+  statement but `use`, so `module m() x = 1;` and `module a() module b()
+  cube(1);` are definitions, where an `if`'s or a call's child is only a
+  call or a block; and at the very end of the file the body may be left
+  off, an empty module (`module m()`, but not `{ module m() }`). A body that
+  is an assignment, a definition or an `include` runs as a scope of one in
+  the module's frame (`SyntaxNode.runsAsScope`), in scope resolution and
+  evaluation alike (`ModuleWithoutBody.scad`, `ModuleBodyDefinition.scad`).
 - **Expressions**, with OpenSCAD 2026.10.31's precedence, checked by running
   it (loosest first): `?:` · `||` · `&&` · `==` `!=` · `<` `<=` `>` `>=` ·
   `|` · `&` · `<<` `>>` · `+` `-` · `*` `/` `%` · prefix `-` `+` `!` `~` ·

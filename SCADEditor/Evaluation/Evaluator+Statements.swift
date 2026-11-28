@@ -56,7 +56,7 @@ nonisolated extension Evaluator {
         guard let child else { return }
         if child.kind == .block {
             try runScope(child.nodes, in: EvaluationFrame(parent: frame))
-        } else if child.kind == .includeStatement {
+        } else if child.runsAsScope {
             try runScope([child], in: frame)
         } else {
             try run(child, in: frame)

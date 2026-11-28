@@ -45,6 +45,30 @@ struct StatementParserTests {
         #expect(shape("module outer() { module inner() cube(1); inner(); }").contains("(moduleDefinition module inner"))
     }
 
+    /// As OpenSCAD 2026.10.31: a module definition may end the file without
+    /// a body; nothing else may, and a module inside braces may not.
+    @Test(arguments: [
+        ("module m()", true), ("module m( x = 10)", true), ("module m() // note\n", true),
+        ("cube(1);\nmodule m()\n", true), ("module a() module b()", true),
+        ("{ module m() }", false), ("if (true)", false), ("translate([1, 0, 0])", false),
+        ("function f() =", false), ("module a() if (true) module b()", false),
+    ])
+    func onlyAModuleMayEndTheFileWithoutABody(_ text: String, _ accepted: Bool) {
+        #expect(parse(text).diagnostics.isEmpty == accepted, "\(text.debugDescription)")
+    }
+
+    /// As OpenSCAD 2026.10.31: a module's body is any statement but `use`;
+    /// an `if`'s or a call's child is only a call or a block.
+    @Test(arguments: [
+        ("module a() x = 1;", true), ("module a() function f() = 1;", true),
+        ("module a() module b() cube(1);", true), ("module a() include <x.scad>", true), ("module a() ;", true),
+        ("module a() use <x.scad>", false), ("if (true) x = 1;", false),
+        ("translate([1, 0, 0]) module b() cube(1);", false),
+    ])
+    func aModulesBodyIsAnyStatementButUse(_ text: String, _ accepted: Bool) {
+        #expect(parse(text).diagnostics.isEmpty == accepted, "\(text.debugDescription)")
+    }
+
     @Test func readsUseAndIncludeWithOrWithoutASemicolon() {
         #expect(shape("use <a.scad>") == "(useStatement use <a.scad>)")
         #expect(shape("include <a.scad>;") == "(includeStatement include <a.scad>) (emptyStatement ;)")

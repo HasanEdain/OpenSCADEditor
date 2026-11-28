@@ -84,6 +84,10 @@ Errors/SyntaxError.scad
 Errors/UndefinedModule.scad
 Errors/UndefinedVariable.scad
 
+# What OpenSCAD accepts without a message
+Language/Modules/ModuleWithoutBody.scad
+Language/Modules/ModuleBodyDefinition.scad
+
 # Native preview boundary
 NativePreview/UnsupportedMinkowski.scad
 NativePreview/UnsupportedHull.scad

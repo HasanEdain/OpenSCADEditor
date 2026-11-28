@@ -83,14 +83,20 @@ nonisolated extension Parser {
         return node(.assignment, children + expect(.semicolon))
     }
 
-    /// `module name(parameters) body`.
+    /// `module name(parameters) body`. As in OpenSCAD 2026.10.31, the body is
+    /// any statement but `use` (an assignment or another definition too,
+    /// where an `if`'s or a call's child may only be a call or a block), and
+    /// at the end of the file it may be left off, an empty module
+    /// (`ModuleWithoutBody.scad`): nothing else may end without its body
+    /// (`if (x)`, `function f() =`), nor a module inside braces, where a `}`
+    /// follows.
     mutating func moduleDefinition() -> SyntaxElement {
         var children = bump()
         children += peek() == .identifier ? bump() : [.node(SyntaxNode(missing: .error, at: offset))]
         children += trivia()
         children.append(parameterList())
         children += trivia()
-        children.append(child())
+        if peek() != nil { children.append(statement()) }
         return node(.moduleDefinition, children)
     }
 
