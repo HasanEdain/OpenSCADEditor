@@ -14,7 +14,7 @@ sources=(
     "$app"/Language/*.swift
     "$app"/Evaluation/*.swift
     ${(f)"$(ls "$app"/Libraries/*.swift | grep -v FolderGrantPanel)"}
-    "$app"/Editor/{BracketPairs,DocumentAnalysis,FoldRegion,FoldRegions,HighlightSpan,HighlightStyle,LiveTokens,SyntaxHighlights,TextEdit}.swift
+    "$app"/Editor/{BracketPairs,DocumentAnalysis,FoldRegion,FoldRegions,MultilineStatements,HighlightSpan,HighlightStyle,HighlightStyle+Lexical,LiveTokens,SyntaxHighlights,TextEdit}.swift
 )
 swiftc -O -suppress-warnings -parse-as-library -swift-version 5 -default-isolation MainActor \
     -o "$out" "$repo/Tools/AnalysisBench/main.swift" $sources

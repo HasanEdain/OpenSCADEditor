@@ -40,6 +40,28 @@ struct ScopeFixtureTests {
         ])
     }
 
+    /// The editor's own notes: each variable hiding an outer one, on its
+    /// line, but none whose value is made from the name it hides.
+    @Test func shadowsAreNotedOnTheirLines() async throws {
+        try await FixtureRun.run("Scope/ShadowParameter.scad", expecting: [ShadowNotes(["width": 6])])
+        try await FixtureRun.run("Scope/IfScope.scad", expecting: [ShadowNotes(["x": 6])])
+        try await FixtureRun.run("Scope/ForScope.scad", expecting: [ShadowNotes(["x": 6])])
+        try await FixtureRun.run("Scope/ModuleScope.scad", expecting: [ShadowNotes(["x": 6])])
+        // The `let` before the outer `a` is assigned sees no `a` to hide.
+        try await FixtureRun.run("Language/Functions/Let.scad", expecting: [ShadowNotes(["a": 13])])
+        try await FixtureRun.run("Scope/ShadowFromOuter.scad", expecting: [ShadowNotes([String: Int]())])
+        try await FixtureRun.run("Scope/DollarOverride.scad", expecting: [ShadowNotes([String: Int]())])
+    }
+
+    @Test func aWrongShadowNoteFails() async {
+        await withKnownIssue {
+            try await FixtureRun.run("Scope/ShadowParameter.scad", expecting: [ShadowNotes(["width": 4])])
+        }
+        await withKnownIssue {
+            try await FixtureRun.run("Scope/ShadowParameter.scad", expecting: [ShadowNotes([String: Int]())])
+        }
+    }
+
     /// The expectation can fail: a wrong answer, and a use or definition that
     /// isn't there, each record an issue.
     @Test func aWrongOrDanglingExpectationFails() async {

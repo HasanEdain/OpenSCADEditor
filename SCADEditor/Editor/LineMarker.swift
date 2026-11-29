@@ -5,10 +5,11 @@ import Foundation
 /// state, never in the text or undo.
 nonisolated struct LineMarker: Identifiable {
 
-    /// OpenSCAD's three kinds of message, what an `echo` printed, and a
-    /// folded region's lines, shown on its opening line.
+    /// OpenSCAD's three kinds of message, the editor's own note (a
+    /// shadowed variable, which OpenSCAD doesn't mention), what an `echo`
+    /// printed, and a folded region's lines, shown on its opening line.
     enum Kind: Hashable {
-        case error, warning, deprecated, echo, folded
+        case error, warning, deprecated, note, echo, folded
 
         init(_ severity: Diagnostic.Severity) {
             switch severity {

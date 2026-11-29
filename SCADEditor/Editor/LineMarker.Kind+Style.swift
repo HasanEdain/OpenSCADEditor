@@ -4,13 +4,15 @@ import AppKit
 /// tint, all named system colors and symbols.
 extension LineMarker.Kind {
 
-    /// Higher is more severe; an echo, which isn't a problem, is less, and
-    /// a fold, which says nothing about the code, least.
+    /// Higher is more severe; the editor's own note, below every message
+    /// OpenSCAD gives; an echo, which isn't a problem, less, and a fold,
+    /// which says nothing about the code, least.
     var rank: Int {
         switch self {
-        case .error: 3
-        case .warning: 2
-        case .deprecated: 1
+        case .error: 4
+        case .warning: 3
+        case .deprecated: 2
+        case .note: 1
         case .echo: 0
         case .folded: -1
         }
@@ -21,6 +23,7 @@ extension LineMarker.Kind {
         case .error: "xmark.octagon.fill"
         case .warning: "exclamationmark.triangle.fill"
         case .deprecated: "clock.badge.exclamationmark"
+        case .note: "info.circle"
         case .echo: "text.bubble"
         case .folded: "ellipsis"
         }
@@ -31,6 +34,7 @@ extension LineMarker.Kind {
         case .error: .systemRed
         case .warning: .systemYellow
         case .deprecated: .systemOrange
+        case .note: .systemTeal
         case .echo: .systemGray
         case .folded: .secondaryLabelColor
         }
@@ -41,6 +45,7 @@ extension LineMarker.Kind {
         case .error: "Error"
         case .warning: "Warning"
         case .deprecated: "Deprecated"
+        case .note: "Note"
         case .echo: "Echo"
         case .folded: "Folded"
         }

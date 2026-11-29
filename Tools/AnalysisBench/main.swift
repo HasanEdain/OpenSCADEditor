@@ -23,6 +23,7 @@ struct AnalysisBench {
             ("parse (with lexing)", best { _ = Parser.parse(source) }),
             ("scope resolution", best { _ = ScopeResolution(tree, loader: nil, cache: nil) }),
             ("scope warnings", best { _ = resolution.warnings() }),
+            ("shadow notes", best { _ = resolution.notedShadows() }),
             ("escape warnings", best { _ = tree.escapeWarnings }),
             ("highlights", best { _ = SyntaxHighlights(tree, resolution: resolution) }),
             ("bracket pairs", best { _ = BracketPairs(tree) }),

@@ -144,6 +144,7 @@ Their answer is OpenSCAD's `ECHO:` lines in their `.log`, in order.
 - `IfScope.scad` — a variable assigned inside `if`, with a same-named variable outside.
 - `ForScope.scad` — a variable assigned inside `for`, with a same-named variable outside.
 - `ModuleScope.scad` — a variable assigned inside a module body, with a same-named variable outside.
+- `ShadowFromOuter.scad` — a name hiding another, its own value made from the one it hides: a `let`'s argument, a parameter's default, and an assignment in a body reading the parameter it hides. The editor gives none of them a shadow note.
 
 ## Refactoring (`Refactoring/`)
 

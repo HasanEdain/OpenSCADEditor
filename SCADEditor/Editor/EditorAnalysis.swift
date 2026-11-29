@@ -12,12 +12,16 @@ nonisolated struct EditorAnalysis: Sendable {
     /// Its open statements and syntax errors' causes, for `MarkerSettling`,
     /// worked out with it rather than on the main actor.
     let settling: MarkerSettling.Context
+    /// The variables hiding outer ones that the editor notes, worked out
+    /// with it (`ScopeResolution.notedShadows()`).
+    let shadows: [Shadow]
 
     init(analysis: DocumentAnalysis, evaluation: Evaluation, duration: Duration) {
         self.analysis = analysis
         self.evaluation = evaluation
         self.duration = duration
         settling = Self.settling(of: analysis)
+        shadows = analysis.resolution.notedShadows()
     }
 
     /// The parser's, scope resolution's, the string escapes' and

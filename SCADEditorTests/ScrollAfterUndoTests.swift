@@ -53,12 +53,19 @@ final class ScrollAfterUndoTests {
         try await expectEvenStepsToTheTop()
     }
 
-    /// The caret on the last call, and the view scrolled to it.
+    /// The caret on the last call, and the view scrolled to it and settled:
+    /// laying out the end moves the view a little after the scroll, more
+    /// slowly when the machine is busy, and a step taken first measures that.
     private func scrollToTheEnd() async throws {
         let last = (editor.textView.string as NSString).range(of: "FooBar(\(Self.lineCount - 1))")
         editor.textView.setSelectedRange(NSRange(location: last.location, length: 0))
         editor.textView.scrollRangeToVisible(last)
-        try await Task.sleep(for: Self.settle)
+        let clip = try #require(editor.textView.enclosingScrollView?.contentView)
+        var previous = CGFloat.nan
+        for _ in 0 ..< Self.stepLimit where clip.bounds.minY != previous {
+            previous = clip.bounds.minY
+            try await Task.sleep(for: Self.settle)
+        }
     }
 
     private func expectEvenStepsToTheTop() async throws {

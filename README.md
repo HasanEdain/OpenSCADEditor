@@ -160,7 +160,14 @@ pass into the modules you call. SCADEditor follows these rules:
 
 - **Rename** changes a variable and only the uses that really refer to it.
 - **Scope warnings** point out where a name's meaning changes, and offer to
-  rename one of them so the code says what you meant.
+  rename one of them so the code says what you meant. A variable that hides
+  another of the same name (a module's parameter named like a variable
+  outside it, or a `let` or loop variable reusing an outer name) gets a quiet
+  note of its own, apart from OpenSCAD's warnings: what it hides and where,
+  and **Rename…** to give it a name of its own. Where the new value is made
+  from the one it hides, as in `let(size = size + 1)`, nothing is noted:
+  that is on purpose. `$` variables such as `$fn` are never noted; setting
+  one inside is how you change it for what you call.
 - **Extract** and **inline** refuse a change that would alter what your model
   means.
 

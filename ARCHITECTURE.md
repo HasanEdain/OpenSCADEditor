@@ -203,7 +203,26 @@ hosted in it. Engineering rules that bind future code are in
   name's start. Used files' modules and functions are there; their
   variables aren't. `VisibleNamesTests` checks each rule, and, for every
   use in every fixture, that what is visible where it is written holds the
-  definition it resolves to.
+  definition it resolves to. `names(at:from:)` starts from a given scope
+  instead of the innermost, and `variable(named:at:from:)` looks for one
+  variable by the same rules (one shared check, `sees`) without listing the
+  rest.
+- **Shadows** (`ScopeResolution+Shadows`): `shadows()` gives each
+  **`Shadow`**, a variable of an inner scope (parameter, assignment, `let`
+  or loop variable; never a `$` one) with the name of one visible just
+  outside it, by `variable(named:at:from:)` from the scope around it, and
+  `readsOuter`: whether a use of the outer one lies between the inner name
+  and its scope's end, which covers a `let`'s argument, an assignment's
+  value (by the order rule) and a parameter's default (written before the
+  body, and evaluated outside, as OpenSCAD echoes). `notedShadows()` drops
+  those that read the outer, and `note(for:)` words the editor's note:
+  `"width" hides the variable on line 4`, the hidden one's kind (parameter,
+  loop variable, `let` variable) and, for another file, `on line 2 of
+  "lib.scad"`. The rule is `Spikes/ShadowCount.md`'s, which counted them with
+  `Tools/shadow-count.sh`. On `gears.scad` they take 7 ms in Release
+  (`Tools/analysis-bench.sh`; 374 ms while each looked through every visible
+  name). `ShadowTests` covers each kind; the Scope fixtures carry theirs as
+  the `ShadowNotes` expectation, `ShadowFromOuter.scad` the excused kinds.
 - **OpenSCAD 2026.10.31's rules**, checked by running it:
   - **Scopes**: a module body, a function, `let`, `for`, and the braces of
     `if`/`else` or of a module call's children each make one. **A bare
@@ -995,7 +1014,7 @@ hosted in it. Engineering rules that bind future code are in
   changing either recolors the view. The text soft-wraps at the view's edge.
 - **Line markers**: a **`LineMarker`** is a message at a UTF-16 offset (its
   line is the marker's line), a **`LineMarker.Kind`** (error, warning,
-  deprecated, or echo), and an optional **`MarkerAction`**
+  deprecated, the editor's own note, or echo), and an optional **`MarkerAction`**
   (a button's title and what it does). **`LineMarkers`**, plain logic, moves
   them with edits (after an edit they shift; inside edited text they move to
   its start until the next analysis replaces them) and groups them by line
@@ -1030,7 +1049,9 @@ hosted in it. Engineering rules that bind future code are in
   in view sits on its own line. The badge shows the most severe message,
   its action, the rest on hover, and "+N" opening a **`LineMarkerList`**.
   Each kind's rank (an echo lowest), symbol and tint are in
-  `LineMarker.Kind+Style`; an echo is gray, with a speech-bubble symbol.
+  `LineMarker.Kind+Style`; an echo is gray, with a speech-bubble symbol; a
+  note, ranked below every OpenSCAD message and above an echo, is teal, with
+  an info symbol.
   Debug builds have **Debug › Show Sample Markers** (`SampleMarkers`).
 - **The editor's own messages as markers**: `EditorAnalysis.documentMarkers`
   turns an analysis's diagnostics (parser, scope, escapes, evaluation) for
@@ -1045,6 +1066,15 @@ hosted in it. Engineering rules that bind future code are in
   `cause` (where the problem is: a syntax error is shown at the token after
   it, so `Diagnostic.cause` keeps the failure's place) and its `stage`
   (analysis or evaluation).
+- **The editor's own notes** (`EditorAnalysis+Notes`): an analysis keeps its
+  `ScopeResolution.notedShadows()`, worked out with it off the main actor,
+  and `shadowMarkers(rename:)` makes each a `.note` at its inner name, saying
+  `note(for:)`, with **Rename…**. They are apart from `documentMarkers`, so
+  nothing compared with OpenSCAD's log sees them (`ENGINEERING_LOCAL.md`); the
+  window adds them to its `MarkerFeed`, and **Rename…** reaches the editor
+  through `EditorNavigator.rename`, which the coordinator answers with
+  `showRename(at:)` on the inner binding: the existing rename, which keeps
+  the file's meaning and refuses while the analysis lags. `ShadowNoteTests`.
 - **Settled messages** (`MarkerSettling`, plain logic; the coordinator's
   `+Settling`): a statement is closed when it ends with its own terminator
   (`SyntaxNode.isClosed`: its `;`, its block's `}`, or for `for`, `if`,

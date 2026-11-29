@@ -83,10 +83,9 @@ nonisolated struct VisibleScopes: Sendable {
         var pastCall = false, pastLiteral = false, seesWhole = false
         while true {
             let region = regions[current]
-            for (name, variable) in region.variables {
-                if name.hasPrefix("$"), pastCall { continue }
-                if let cutoff, cutoff.region == current, !pastLiteral, variable.firstIndex >= cutoff.index { continue }
-                if let from = variable.visibleFrom, from > offset, !seesWhole { continue }
+            for (name, variable) in region.variables where Self.sees(name, variable, in: current, at: offset, cutoff: cutoff,
+                                                                     pastCall: pastCall, pastLiteral: pastLiteral,
+                                                                     seesWhole: seesWhole) {
                 add(name, .variable, variable.binding)
             }
             for (name, binding) in region.functions { add(name, .function, binding) }
@@ -100,6 +99,42 @@ nonisolated struct VisibleScopes: Sendable {
             current = parent
         }
         return names
+    }
+
+    /// The variable `name` means at `offset`, looked for from `region` out,
+    /// by the rules `names(at:from:)` uses; `nil` if none is visible. One
+    /// name, without listing the rest: a file's every inner variable asks
+    /// this once (`ScopeResolution.shadows()`).
+    func variable(named name: String, at offset: SourceOffset, from region: Int) -> FileRange? {
+        guard regions.indices.contains(region) else { return nil }
+        let cutoff = innermostCutoff(holding: offset)
+        var current = region
+        var pastCall = false, pastLiteral = false, seesWhole = false
+        while true {
+            let scope = regions[current]
+            if let variable = scope.variables[name],
+               Self.sees(name, variable, in: current, at: offset, cutoff: cutoff,
+                         pastCall: pastCall, pastLiteral: pastLiteral, seesWhole: seesWhole) {
+                return variable.binding
+            }
+            pastCall = pastCall || scope.isCallScope
+            pastLiteral = pastLiteral || scope.clearsCutoff
+            seesWhole = scope.seesWholeParent
+            guard let parent = scope.parent else { return nil }
+            current = parent
+        }
+    }
+
+    /// Whether `variable`, named `name` in the scope at index `region`, is
+    /// seen at `offset`: a `$` variable only up to the nearest call's scope,
+    /// an assignment's value only the variables assigned before it, and a
+    /// `let` or loop variable only after its own argument.
+    private static func sees(_ name: String, _ variable: Variable, in region: Int, at offset: SourceOffset,
+                             cutoff: Cutoff?, pastCall: Bool, pastLiteral: Bool, seesWhole: Bool) -> Bool {
+        if name.hasPrefix("$"), pastCall { return false }
+        if let cutoff, cutoff.region == region, !pastLiteral, variable.firstIndex >= cutoff.index { return false }
+        if let from = variable.visibleFrom, from > offset, !seesWhole { return false }
+        return true
     }
 
     /// The smallest scope holding `offset`; of equal ones, the inner, made
