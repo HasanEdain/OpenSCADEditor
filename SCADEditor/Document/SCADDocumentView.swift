@@ -9,10 +9,15 @@ struct SCADDocumentView: View {
     @Environment(\.documentConfiguration) private var configuration
     @State private var analyzer: DocumentAnalyzer?
     @State private var tokenizer = LiveTokenizer()
+    @State private var navigator = EditorNavigator()
 
     var body: some View {
         SourceTextView(document: document, markers: markerFeed, tokens: tokenizer.latest,
-                       tokensGeneration: tokenizer.generation, analysis: analyzer?.latest?.analysis)
+                       tokensGeneration: tokenizer.generation, analysis: analyzer?.latest?.analysis,
+                       analysisGeneration: analyzer?.generation ?? 0, navigator: navigator)
+            .toolbar {
+                ToolbarItem(placement: .navigation) { SymbolMenuButton(navigator: navigator) }
+            }
             .onChange(of: document.text, initial: true) { analyse() }
             .onChange(of: analyzer?.generation) {
                 if let latest = analyzer?.latest { tokenizer.analysed(latest.analysis) }

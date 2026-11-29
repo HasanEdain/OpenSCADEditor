@@ -17,6 +17,8 @@ final class SourceNSTextView: NSTextView {
     var revealFolds: ((NSRange) -> Void)?
     /// Opens the completion list: ⌥Esc and F5 send `complete:`.
     var requestCompletion: (() -> Void)?
+    /// Lists the file's definitions at the caret (`NavigateCommands`).
+    var showDefinitionsMenu: (() -> Void)?
     /// The find bar, our own rather than the text view's, which searches
     /// through a private client that skips folded lines
     /// (`Spikes/FindInFolds.md`); it and its client live as long as the view.
@@ -54,6 +56,10 @@ final class SourceNSTextView: NSTextView {
     /// Our completion list, never AppKit's word list.
     override func complete(_ sender: Any?) {
         requestCompletion?()
+    }
+
+    @objc func showDefinitions(_ sender: Any?) {
+        showDefinitionsMenu?()
     }
 
     @objc func performFoldCommand(_ sender: Any?) {

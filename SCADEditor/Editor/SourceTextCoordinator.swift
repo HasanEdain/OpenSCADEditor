@@ -81,6 +81,7 @@ final class SourceTextCoordinator: NSObject, NSTextViewDelegate, NSTextStorageDe
     /// The latest analysis, and the completion list: open, waiting to open,
     /// or inserting (`SourceTextCoordinator+Completion`).
     var analysis: DocumentAnalysis?
+    var shownAnalysisGeneration = 0
     var completion: CompletionSession?
     var completionRequest: CompletionRequest?
     var completionWait: Task<Void, Never>?
@@ -89,6 +90,9 @@ final class SourceTextCoordinator: NSObject, NSTextViewDelegate, NSTextStorageDe
     /// A completed call's placeholders, and their tokens (`SourceTextCoordinator+Placeholders`).
     var placeholders: Placeholders?
     lazy var placeholderTokens = PlaceholderTokensView()
+    /// The file's definitions, and the window's symbol menu (`SourceTextCoordinator+Symbols`).
+    var symbols: [DocumentSymbol] = []
+    weak var navigator: EditorNavigator?
 
     init(document: SCADDocument) {
         self.document = document
@@ -213,6 +217,7 @@ final class SourceTextCoordinator: NSObject, NSTextViewDelegate, NSTextStorageDe
         lineNumbersCaretMoved()
         completionCaretMoved()
         placeholdersCaretMoved()
+        symbolCaretMoved()
         colorViewport()
     }
 

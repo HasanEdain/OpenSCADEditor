@@ -739,6 +739,21 @@ hosted in it. Engineering rules that bind future code are in
   storage, `didChangeText`), after `breakUndoCoalescing`, so it undoes
   alone (`CompletionCandidatesTests`, `CompletionEditorTests`, which group
   each simulated action for undo as a key event is grouped).
+- **The symbol menu** (`SourceTextCoordinator+Symbols`):
+  **`DocumentSymbols`** lists a tree's own definitions as
+  **`DocumentSymbol`**s in file order: top-level modules, functions and
+  variables, and the modules and functions inside a module one level
+  deeper; bare `{ }` blocks are opened up, and nothing from `use` or
+  `include` is listed. `innermost(at:in:)` gives the one a place is in.
+  Each analysis is shown once (`show(_:generation:)`, by the analyzer's
+  generation); its symbols go to the window's **`EditorNavigator`**
+  (observable, set after SwiftUI's update, never during it) with the one
+  the caret is in, which **`SymbolMenuButton`**, a toolbar menu, shows.
+  Choosing one, there or in the `NSMenu` ⌃6 opens at the caret
+  (**`NavigateCommands`**, through `SourceNSTextView.showDefinitions(_:)`),
+  selects its name, opening a fold holding it, while the text before it is
+  still the text analysed (`DocumentAnalysis.isCurrent(upTo:in:)`, which
+  completion shares) (`DocumentSymbolsTests`, `SymbolNavigationTests`).
 - **Placeholders** (`SourceTextCoordinator+Placeholders`): accepting a
   module or function inserts **`CompletionInsertion`**: its name and, unless
   a `(` already follows, its call, its leading arguments as placeholders

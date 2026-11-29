@@ -10,6 +10,7 @@ final class CompletionHarness {
     let coordinator: SourceTextCoordinator
     let window: NSWindow
     private var generation = 1
+    private var analysisGeneration = 0
 
     init() {
         window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 600, height: 400), styleMask: [.titled],
@@ -29,7 +30,8 @@ final class CompletionHarness {
     /// Starts with `text`, analysed, the caret at its end.
     func start(_ text: String) {
         if !text.isEmpty { textView.insertText(text, replacementRange: NSRange(location: 0, length: 0)) }
-        coordinator.show(DocumentAnalysis(text))
+        analysisGeneration += 1
+        coordinator.show(DocumentAnalysis(text), generation: analysisGeneration)
         catchUp()
         coordinator.closeCompletion()
     }

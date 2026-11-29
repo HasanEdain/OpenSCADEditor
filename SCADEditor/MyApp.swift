@@ -16,6 +16,7 @@ import SwiftUI
         .commands {
             FindCommands()
             FoldCommands()
+            NavigateCommands()
             #if DEBUG
             CommandMenu("Debug") {
                 SpikesMenuButton()

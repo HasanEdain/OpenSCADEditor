@@ -77,6 +77,11 @@ fill in: `cube([x, y, z])`, `cylinder(h, r1, r2)`, or your own module's
 parameters. The first is selected; type over it, and Tab (or Shift-Tab)
 moves to the next. One ⌘Z takes back the whole call.
 
+The toolbar's definitions menu names the module, function or variable the
+caret is in, and lists the file's own definitions in order, those inside a
+module indented under it; choose one to go to it. Navigate › Show
+Definitions (⌃6) opens the same list at the caret, and typing picks one.
+
 Any bracketed block, list or argument list that spans lines, any `/* */`
 comment, and any statement that spans lines (a function's expression, a
 long assignment, a module without braces) folds away: click its triangle in the gutter (shown while

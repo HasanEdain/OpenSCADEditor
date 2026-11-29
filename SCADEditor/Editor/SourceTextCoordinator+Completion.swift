@@ -15,10 +15,13 @@ extension SourceTextCoordinator {
     /// How much of a name opens the list by itself.
     static let completionMinimumWord = 2
 
-    /// The latest analysis, for the names in scope.
-    func show(_ analysis: DocumentAnalysis?) {
+    /// The latest analysis, for the names in scope and the file's definitions, once per update.
+    func show(_ analysis: DocumentAnalysis?, generation: Int) {
+        guard generation != shownAnalysisGeneration else { return }
+        shownAnalysisGeneration = generation
         self.analysis = analysis
         refreshCompletion()
+        symbolsAnalysed()
     }
 
     /// After an edit: typing (not deleting) waits for a pause to open the list.

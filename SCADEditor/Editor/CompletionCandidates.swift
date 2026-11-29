@@ -26,11 +26,7 @@ nonisolated enum CompletionCandidates {
     /// while the text up to there is still the text analysed; `nil` once
     /// an edit before it makes the analysis's offsets wrong.
     static func visibleNames(at offset: SourceOffset, in analysis: DocumentAnalysis, current: SourceText) -> [VisibleName]? {
-        let analysed = analysis.source.bytes, now = current.bytes
-        let limit = min(analysed.count, now.count)
-        var same = 0
-        while same < limit, analysed[same] == now[same] { same += 1 }
-        guard offset.utf8 <= same else { return nil }
+        guard analysis.isCurrent(upTo: offset, in: current) else { return nil }
         return analysis.resolution.visibility.names(at: offset)
     }
 
