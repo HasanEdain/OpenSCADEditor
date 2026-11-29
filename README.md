@@ -176,6 +176,17 @@ pass into the modules you call. SCADEditor follows these rules:
   mean the earlier value again. Since that changes what your model does,
   the popover says which lines change and which value they'll use, and the
   button reads **Rename and Change Meaning**. One ⌘Z undoes it.
+- **Extract.** Select whole statements, or one whole expression, and choose
+  Refactor › Extract… (⌥⌘E, or Extract… when you right-click a selection).
+  Statements become a module and an expression becomes a function, defined
+  at the top of the file just before the code it came from, and the
+  selection is replaced by a call to it. Variables the new definition
+  couldn't otherwise see are passed by name (`part(depth = depth, r = r)`);
+  one set to a plain value, like `depth = 5;`, also becomes the parameter's
+  default. The popover suggests `part` or `value` and shows the definition
+  it will make, or why it can't: a selection that cuts a statement in half,
+  that defines a module, that uses `children()`, or that sets a variable
+  used later. One ⌘Z undoes it.
 - **Extract** and **inline** refuse a change that would alter what your model
   means.
 

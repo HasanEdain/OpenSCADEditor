@@ -75,31 +75,22 @@ extension SourceTextCoordinator: NSPopoverDelegate {
     /// nothing if the text changed since `source` was analysed.
     @discardableResult
     func apply(_ plan: RenamePlan, from source: SourceText) -> Bool {
-        guard let textView, source.text == document.text else {
+        guard source.text == document.text else {
             RenameLog.refused("the file changed since the rename was worked out")
             return false
         }
         let ranges = plan.ranges.compactMap { source.utf16Range(of: $0) }
         guard ranges.count == plan.ranges.count else { return false }
-        let selection = textView.selectedRange()
-        textView.breakUndoCoalescing()
-        // Registered before the text's own undo, so undoing runs it after: the selection comes back where it was.
-        textView.undoManager?.registerUndo(withTarget: textView) { $0.setSelectedRange(selection) }
-        textView.undoManager?.setActionName(Self.renameActionName)
-        guard textView.shouldChangeText(inRanges: ranges.map { NSValue(range: $0) },
-                                        replacementStrings: ranges.map { _ in plan.newName }) else { return false }
-        textView.textStorage?.beginEditing()
-        for range in ranges.reversed() { textView.textStorage?.replaceCharacters(in: range, with: plan.newName) }
-        textView.textStorage?.endEditing()
-        textView.didChangeText()
-        textView.setSelectedRange(Self.moved(selection, past: ranges, by: (plan.newName as NSString).length))
-        return true
+        let length = (plan.newName as NSString).length
+        return replace(ranges, with: ranges.map { _ in plan.newName }, actionName: Self.renameActionName) { selection in
+            Self.moved(selection, past: ranges, by: length)
+        }
     }
 
     static let renameActionName = "Rename"
 
     /// The text view's own context menu, with Rename… first, for the name
-    /// clicked. Added through AppKit's delegate hook for changing the menu
+    /// clicked, and Extract… for a selection. Added through AppKit's delegate hook for changing the menu
     /// it has built, which also hands over the character clicked.
     func textView(_ view: NSTextView, menu: NSMenu, for event: NSEvent, at charIndex: Int) -> NSMenu? {
         guard view.isEditable else { return menu }
@@ -108,12 +99,22 @@ extension SourceTextCoordinator: NSPopoverDelegate {
         rename.target = view
         rename.representedObject = charIndex
         menu.insertItem(rename, at: 0)
-        menu.insertItem(.separator(), at: 1)
+        var next = 1
+        // Extract… for a selection: what it would become is the popover's to say.
+        if view.selectedRange().length > 0 {
+            let extract = NSMenuItem(title: RefactorCommands.extractTitle,
+                                     action: #selector(SourceNSTextView.extractSelection(_:)), keyEquivalent: "")
+            extract.target = view
+            menu.insertItem(extract, at: next)
+            next += 1
+        }
+        menu.insertItem(.separator(), at: next)
         return menu
     }
 
     func popoverDidShow(_ notification: Notification) {
         renameModel?.hasShown = true
+        extractModel?.hasShown = true
     }
 
     /// Where `selection` is once each of `ranges` holds a name `length` long.

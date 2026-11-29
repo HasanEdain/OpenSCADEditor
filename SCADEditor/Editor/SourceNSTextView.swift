@@ -28,6 +28,8 @@ final class SourceNSTextView: NSTextView {
     /// Opens the rename popover (`RefactorCommands`), for the name at a
     /// location (UTF-16), or at the caret for `nil`.
     var renameCommand: ((Int?) -> Void)?
+    /// Opens the extract popover for the selection (`RefactorCommands`).
+    var extractCommand: (() -> Void)?
     /// The find bar, our own rather than the text view's, which searches
     /// through a private client that skips folded lines
     /// (`Spikes/FindInFolds.md`); it and its client live as long as the view.
@@ -82,6 +84,10 @@ final class SourceNSTextView: NSTextView {
     @objc func renameSymbol(_ sender: Any?) {
         // From the context menu, the name clicked; from the Refactor menu, the caret's.
         renameCommand?((sender as? NSMenuItem)?.representedObject as? Int)
+    }
+
+    @objc func extractSelection(_ sender: Any?) {
+        extractCommand?()
     }
 
     /// ⌘-click on a name jumps from it; elsewhere it is the text view's own.

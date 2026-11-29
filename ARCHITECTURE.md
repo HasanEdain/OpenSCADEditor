@@ -216,6 +216,17 @@ hosted in it. Engineering rules that bind future code are in
   new definition, passing each parameter its variable. A missing
   definition or parameter is a refusal (`ExtractPlanTests` breaks a plan
   both ways), and the echoes of an extracted file match the original's.
+- **Extract in the editor** (`SourceTextCoordinator+Extract`): Refactor ›
+  Extract… (⌥⌘E, `SourceNSTextView.extractSelection(_:)`), or Extract… in
+  the context menu while text is selected, opens **`ExtractView`** in a
+  popover for the selection, only while the analysis is of the text shown.
+  Its **`ExtractModel`** holds the name, suggested `part` or `value` by what
+  the selection is (`_1`, `_2` when taken), and works the plan out as it is
+  typed: the status names the definition it will make, or the refusal, and
+  Extract is disabled while refused. Applied through the shared
+  `replace(_:with:actionName:selecting:)` (`SourceTextCoordinator+Refactoring`,
+  which rename uses too): both edits as one undo step called Extract, the
+  call selected after, the selection back on undo (`ExtractEditorTests`).
 - **Built-in signatures** (**`BuiltinSignatures`**, one
   **`BuiltinSignature`** per name in `BuiltinNames`): what completing a
   built-in inserts after its name, its leading arguments by position, each

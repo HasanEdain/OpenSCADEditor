@@ -1,10 +1,11 @@
 import AppKit
 import SwiftUI
 
-/// The Refactor menu, sent to the focused editor: Rename… (⌃⌘R).
+/// The Refactor menu, sent to the focused editor: Rename… (⌃⌘R) and Extract… (⌥⌘E).
 struct RefactorCommands: Commands {
 
     static let renameTitle = "Rename…"
+    static let extractTitle = "Extract…"
 
     var body: some Commands {
         CommandMenu("Refactor") {
@@ -13,6 +14,11 @@ struct RefactorCommands: Commands {
                                 inWindow: NSApp.keyWindow)
             }
             .keyboardShortcut("r", modifiers: [.control, .command])
+            Button(Self.extractTitle) {
+                MenuAction.send(#selector(SourceNSTextView.extractSelection(_:)), tag: 0, to: nil, title: Self.extractTitle,
+                                inWindow: NSApp.keyWindow)
+            }
+            .keyboardShortcut("e", modifiers: [.option, .command])
         }
     }
 }
