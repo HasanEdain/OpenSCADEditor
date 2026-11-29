@@ -66,8 +66,7 @@ extension SourceTextCoordinator: NSPopoverDelegate {
         model.cancel = { [weak popover] in popover?.close() }
         renameModel = model
         popover.contentViewController = NSHostingController(rootView: RenameView(model: model))
-        let anchor = textView.segmentRects(for: textView.selectedRange()).first
-            ?? textView.firstRect(forCharacterRange: textView.selectedRange(), actualRange: nil)
+        let anchor = textView.popoverAnchor(for: textView.selectedRange())
         if textView.window != nil { popover.show(relativeTo: anchor, of: textView, preferredEdge: .maxY) }
     }
 

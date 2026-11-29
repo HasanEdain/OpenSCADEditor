@@ -256,7 +256,11 @@ hosted in it. Engineering rules that bind future code are in
   analysis is of the text shown, through the shared `replace`: one undo step
   called Inline, the first pasted value selected after, the selection back
   on undo. A refusal shows its message in the note popover jumps use
-  (`showDefinitionNote`) (`InlineEditorTests`).
+  (`showDefinitionNote`), at the caret. Every popover points through
+  `NSTextView.popoverAnchor(for:)`, in the view's own coordinates (for the
+  caret, a sliver on its line): `firstRect(forCharacterRange:)` is on
+  screen, and a popover given it pointed at the whole view, as the first
+  inline notes did (`InlineEditorTests`).
 - **Extract in the editor** (`SourceTextCoordinator+Extract`): Refactor ›
   Extract… (⌥⌘E, `SourceNSTextView.extractSelection(_:)`), or Extract… in
   the context menu while text is selected, opens **`ExtractView`** in a

@@ -46,6 +46,22 @@ final class InlineEditorTests {
         #expect(editor.coordinator.definitionNote == InlineRefusal.reassigned(name: "w", lines: [1, 2]).message)
     }
 
+    /// The note sits at the caret: anchored on the caret's line in the text
+    /// view, not at a screen position taken for a view one.
+    @Test func theNoteIsAnchoredAtTheCaret() throws {
+        editor.window.makeKeyAndOrderFront(nil)
+        defer { editor.window.orderOut(nil) }
+        editor.start("w = 1;\nw = 2;\n\n\n\ncube(w);\n")
+        caret(on: "w)")
+        editor.coordinator.inline()
+        let popover = try #require(editor.coordinator.definitionPopover)
+        let line = try #require(editor.textView.segmentRects(for: NSRange(location: editor.textView.selectedRange().location,
+                                                                          length: 1)).first)
+        #expect(editor.textView.bounds.contains(popover.positioningRect), "\(popover.positioningRect)")
+        #expect(abs(popover.positioningRect.midY - line.midY) < line.height, "\(popover.positioningRect) vs line \(line)")
+        popover.close()
+    }
+
     @Test func nothingHappensWhileTheAnalysisLags() {
         editor.start(Self.text)
         editor.textView.insertText(" ", replacementRange: NSRange(location: 0, length: 0))

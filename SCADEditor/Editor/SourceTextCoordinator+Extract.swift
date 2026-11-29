@@ -34,8 +34,7 @@ extension SourceTextCoordinator {
         model.cancel = { [weak popover] in popover?.close() }
         extractModel = model
         popover.contentViewController = NSHostingController(rootView: ExtractView(model: model))
-        let anchor = textView.segmentRects(for: NSRange(location: selected.location, length: 0)).first
-            ?? textView.firstRect(forCharacterRange: selected, actualRange: nil)
+        let anchor = textView.popoverAnchor(for: NSRange(location: selected.location, length: 0))
         if textView.window != nil { popover.show(relativeTo: anchor, of: textView, preferredEdge: .maxY) }
     }
 

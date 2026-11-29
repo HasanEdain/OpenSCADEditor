@@ -18,4 +18,26 @@ extension NSTextView {
         }
         return rects
     }
+
+    /// Where a popover about `range` points, in the text view's own
+    /// coordinates: its first segment; for an empty range (the caret), a
+    /// thin rect at its place on its line, taken from the character after
+    /// it, or before it at the end. Never `firstRect(forCharacterRange:)`,
+    /// which is on screen: a popover given it points at the whole view.
+    func popoverAnchor(for range: NSRange) -> NSRect {
+        if range.length > 0, let first = segmentRects(for: range).first { return first }
+        let length = (string as NSString).length
+        let location = min(range.location, length)
+        if location < length, let after = segmentRects(for: NSRange(location: location, length: 1)).first {
+            return NSRect(x: after.minX, y: after.minY, width: Self.caretAnchorWidth, height: after.height)
+        }
+        if location > 0, let before = segmentRects(for: NSRange(location: location - 1, length: 1)).first {
+            return NSRect(x: before.maxX, y: before.minY, width: Self.caretAnchorWidth, height: before.height)
+        }
+        let origin = textContainerOrigin
+        return NSRect(x: origin.x, y: origin.y, width: Self.caretAnchorWidth, height: font?.boundingRectForFont.height ?? 0)
+    }
+
+    /// How wide a caret's anchor is: a sliver, so the popover points at a place.
+    private static let caretAnchorWidth: CGFloat = 1
 }
