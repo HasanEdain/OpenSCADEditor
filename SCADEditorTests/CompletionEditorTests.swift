@@ -44,6 +44,19 @@ final class CompletionEditorTests {
         #expect(offered.count == BuiltinNames.modules.count)                      // nothing typed: every module
     }
 
+    /// Edit › Complete is a menu item showing ⌥Esc, so App Shortcuts can
+    /// rebind it, and opens the list as ⌥Esc does.
+    @Test func editCompleteIsAMenuItemThatOpensTheList() throws {
+        let edit = NSApp.mainMenu?.items.first { $0.title == "Edit" }?.submenu
+        let item = try #require(edit?.items.first { $0.title == CompletionCommands.title })
+        #expect(item.keyEquivalent == "\u{1b}")
+        #expect(item.keyEquivalentModifierMask == .option)
+        start("module cup() {}\n")
+        type("c")
+        #expect(CompletionCommands.complete(to: textView))
+        #expect(offered.first == "cup")
+    }
+
     /// Each user action its own undo group, as each key event is in the app.
     private func asOneAction(_ undo: UndoManager, _ action: () -> Void) {
         undo.beginUndoGrouping()

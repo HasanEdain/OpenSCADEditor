@@ -15,6 +15,7 @@ import SwiftUI
         }
         .commands {
             FindCommands()
+            CompletionCommands()
             FoldCommands()
             NavigateCommands()
             RefactorCommands()

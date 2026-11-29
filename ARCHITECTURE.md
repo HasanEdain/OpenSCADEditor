@@ -878,7 +878,9 @@ hosted in it. Engineering rules that bind future code are in
   `lib.scad:3`). **`CompletionSession`** is the open list: its items, the
   chosen one (kept while narrowing still offers it), the name's start. Two
   characters typed and a 0.3 s pause open it (`CompletionRequest`), or
-  ⌥Esc and F5 at once (the text view's `complete:`, overridden); it opens
+  Edit › Complete (⌥Esc, **`CompletionCommands`**, a menu item so App
+  Shortcuts can rebind it) and F5 at once (the text view's `complete:`,
+  overridden); it opens
   only once the live tokens are of the text shown, and narrows as each new
   set arrives. **`CompletionPanel`**, a borderless, non-activating child
   panel below the name, hosts **`CompletionListView`** and

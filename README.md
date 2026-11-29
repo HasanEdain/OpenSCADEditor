@@ -67,7 +67,7 @@ selects the whole block and leaves it folded. Settings can turn the numbers
 off.
 
 As you type a name, a list of what can go there opens below it after a
-short pause (or at once with ⌥Esc): your own modules, functions and
+short pause (or at once with Edit › Complete, ⌥Esc): your own modules, functions and
 variables first, then OpenSCAD's built-ins, only those in scope where you
 are typing, each with what it is and where it is defined. Keep typing to
 narrow it, choose with ↑ and ↓, and press Return or Tab to complete the
