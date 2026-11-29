@@ -1049,7 +1049,12 @@ hosted in it. Engineering rules that bind future code are in
   the text, read and written whole through `FileWrapperDocumentReader` and
   `FileWrapperDocumentWriter`. `revision` counts the times the text was
   replaced from outside the editor (opened, reverted); typing doesn't
-  change it, so the editor replaces its text only then.
+  change it, so the editor replaces its text only then. An untouched
+  File › Duplicate saves with no work of ours: under SwiftUI's
+  `PlatformDocumentController` the copy is an `NSDocument` that is edited
+  and a draft, with an autosave file, and allows Save, Save As…, Move To…
+  and Rename… (measured on macOS 27.2, 2026-11-29; it once couldn't be
+  saved until edited).
 - **`SourceFileText`** turns a file's bytes into text and back exactly:
   UTF-8 with Swift's validating decode (Foundation's drops a byte-order
   mark), line endings untouched. A file that isn't UTF-8 is refused with
