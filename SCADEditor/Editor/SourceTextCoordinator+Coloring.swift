@@ -1,11 +1,12 @@
 import AppKit
 
 /// Syntax coloring: the live tokens' styles (`SyntaxTheme`) as display
-/// attributes in the text storage, on the lines in view only, and the
-/// bracket pair at the caret, with the letters past the column guide dimmed.
-/// A line is colored once per update of the tokens (an edit, a comment
-/// opened, an analysis landing), of the style, of the theme, or of the guide;
-/// scrolling colors only the lines newly in view. Attributes change neither
+/// attributes in the text storage, on the lines in view and a screen above
+/// and below (`ColoringReach`), and the bracket pair at the caret, with the
+/// letters past the column guide dimmed. A line is colored once per update
+/// of the tokens (an edit, a comment opened, an analysis landing), of the
+/// style, of the theme, or of the guide; scrolling colors only the lines
+/// newly in reach. Attributes change neither
 /// the text nor the undo history (`ENGINEERING_LOCAL.md`).
 extension SourceTextCoordinator {
 
@@ -25,7 +26,7 @@ extension SourceTextCoordinator {
         completionTokensChanged()
     }
 
-    /// Colors the lines in view not yet colored for these tokens and this
+    /// Colors the lines in reach not yet colored for these tokens and this
     /// style, if the tokens are of the text shown (no edit since they were
     /// found to match); otherwise newer ones are coming and the old colors
     /// stay. Then moves the bracket pair's highlight to the caret.
@@ -46,10 +47,9 @@ extension SourceTextCoordinator {
             coloredOffsets = IndexSet()
         }
         let text = storage.string as NSString
-        let end = min(visible.upperBound, text.length)
-        guard visible.lowerBound < end else { return }
-        // Whole lines, so a line is never half colored.
-        let lines = text.lineRange(for: NSRange(location: visible.lowerBound, length: end - visible.lowerBound))
+        guard visible.lowerBound < min(visible.upperBound, text.length) else { return }
+        // Whole lines, so a line is never half colored, a screen ahead each way.
+        let lines = ColoringReach.lines(around: visible, in: text)
         var uncolored = IndexSet(integersIn: lines.location ..< NSMaxRange(lines))
         uncolored.subtract(coloredOffsets)
         storage.beginEditing()

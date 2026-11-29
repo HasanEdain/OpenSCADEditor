@@ -596,12 +596,20 @@ hosted in it. Engineering rules that bind future code are in
   built-in, or an error token. Plain names and punctuation get no span.
   `spans(overlapping:)` finds a stretch's spans by binary search.
 - **Syntax coloring** (`SourceTextCoordinator+Coloring`): the live tokens'
-  styles as display attributes in the text storage, whole lines in view at
-  a time, and the caret's bracket pair's background from their `pairs`. A
+  styles as display attributes in the text storage, whole lines at a time,
+  and the caret's bracket pair's background from their `pairs`. The lines
+  colored are **`ColoringReach`**'s: those in view and as many again above
+  and below (`screensAhead`), since a line colored while in view is laid out
+  again and TextKit lays the viewport out from its old anchor, AppKit
+  scrolling back to hold it, so scrolling up stalled near the top; a line
+  is colored before it comes into view instead. A
   line is colored once per `ColoringKey` (the tokens' update, the edit
-  count, the style): scrolling colors only the lines newly in view, since
+  count, the style): scrolling colors only the lines newly in reach, since
   changing a paragraph's attributes makes TextKit lay it out again; new
-  tokens or a new style color them afresh. The pair's highlight is taken
+  tokens or a new style color them afresh. `ScrollAfterUndoTests` scrolls a
+  600-line file up 300 pt at a time and requires every step before the top
+  to move at least half that (colored only in view, the last steps moved
+  12 to 236 pt). The pair's highlight is taken
   away and set on its own as the caret moves. It runs when new tokens are
   shown, when the style changes, when the caret moves, and after each layout
   of the viewport (`SourceNSTextView` overrides
@@ -983,7 +991,7 @@ hosted in it. Engineering rules that bind future code are in
   (default 0.5; Settings offers 20–100% in 5% steps, and 100% sets
   nothing), on the characters `ColumnGuide.pastGuide(in:lines:column:)`
   finds from the column on, counted in UTF-16 units (a tab is one), on the
-  lines in view; the column and the dim are part of the `ColoringKey`, so
+  lines coloring reaches; the column and the dim are part of the `ColoringKey`, so
   changing either recolors the view. The text soft-wraps at the view's edge.
 - **Line markers**: a **`LineMarker`** is a message at a UTF-16 offset (its
   line is the marker's line), a **`LineMarker.Kind`** (error, warning,
