@@ -715,6 +715,30 @@ hosted in it. Engineering rules that bind future code are in
   `let(…)` in an expression isn't). Finding the open bracket scans back:
   3.1 ms at the end of `gears.scad`'s 123,100 tokens, Debug
   (`CompletionContextTests`).
+- **The completion list** (`SourceTextCoordinator+Completion`):
+  **`CompletionCandidates`** offers, for a context, the names visible at
+  the name's start in the namespaces its place allows (a statement:
+  modules and variables; an expression: variables and functions; `$`:
+  `$` variables) and the built-ins for them, matched by the start of the
+  name ignoring case, yours first, then built-ins, each alphabetical; a
+  name of yours hides the built-in of its name. The analysis may be older
+  than the text: its names are used only while the text before the name is
+  unchanged since it was analysed, else only built-ins until the next.
+  Each **`CompletionItem`** carries its kind and origin (`line 12`,
+  `lib.scad:3`). **`CompletionSession`** is the open list: its items, the
+  chosen one (kept while narrowing still offers it), the name's start. Two
+  characters typed and a 0.3 s pause open it (`CompletionRequest`), or
+  ⌥Esc and F5 at once (the text view's `complete:`, overridden); it opens
+  only once the live tokens are of the text shown, and narrows as each new
+  set arrives. **`CompletionPanel`**, a borderless, non-activating child
+  panel below the name, hosts **`CompletionListView`** and
+  **`CompletionRow`**, so the keyboard stays in the text view: the
+  coordinator's `textView(_:doCommandBy:)` takes ↑, ↓, Return, Tab and Esc
+  while it is open. Moving the caret off the name closes it. Accepting
+  replaces the name typed through the text view (`shouldChangeText`, the
+  storage, `didChangeText`), after `breakUndoCoalescing`, so it undoes
+  alone (`CompletionCandidatesTests`, `CompletionEditorTests`, which group
+  each simulated action for undo as a key event is grouped).
 - **Folding** (`SourceTextCoordinator+Folding`): **`FoldSpans`** finds,
   from the live tokens while they are of the text shown (cached per token
   update), every bracket pair (the analysis's or the counted) and block

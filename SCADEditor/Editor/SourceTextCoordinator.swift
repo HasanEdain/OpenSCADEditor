@@ -78,6 +78,14 @@ final class SourceTextCoordinator: NSObject, NSTextViewDelegate, NSTextStorageDe
     var numberedCaretLine: Int?
     /// Whether the gutter is selecting lines, which may cover folds and opens none.
     var isSelectingLines = false
+    /// The latest analysis, and the completion list: open, waiting to open,
+    /// or inserting (`SourceTextCoordinator+Completion`).
+    var analysis: DocumentAnalysis?
+    var completion: CompletionSession?
+    var completionRequest: CompletionRequest?
+    var completionWait: Task<Void, Never>?
+    var isAcceptingCompletion = false
+    lazy var completionPanel = CompletionPanel()
 
     init(document: SCADDocument) {
         self.document = document
@@ -98,6 +106,7 @@ final class SourceTextCoordinator: NSObject, NSTextViewDelegate, NSTextStorageDe
                     self?.placeMarkers()
                     self?.colorViewport()
                     self?.gutter?.needsDisplay = true
+                    self?.refreshCompletion()
                 }
             }
         } else {
@@ -198,6 +207,7 @@ final class SourceTextCoordinator: NSObject, NSTextViewDelegate, NSTextStorageDe
         }
         caretMoved()
         lineNumbersCaretMoved()
+        completionCaretMoved()
         colorViewport()
     }
 
@@ -246,5 +256,6 @@ final class SourceTextCoordinator: NSObject, NSTextViewDelegate, NSTextStorageDe
             self.placeMarkers()
             self.lineNumbersEdited()
         }
+        completionTextEdited(inserted: delta > 0)
     }
 }

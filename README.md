@@ -66,6 +66,13 @@ several, or shift-click to extend the selection; a folded block's number
 selects the whole block and leaves it folded. Settings can turn the numbers
 off.
 
+As you type a name, a list of what can go there opens below it after a
+short pause (or at once with ⌥Esc): your own modules, functions and
+variables first, then OpenSCAD's built-ins, only those in scope where you
+are typing, each with what it is and where it is defined. Keep typing to
+narrow it, choose with ↑ and ↓, and press Return or Tab to complete the
+name, or Esc to close the list. Nothing is offered in comments or strings.
+
 Any bracketed block, list or argument list that spans lines, any `/* */`
 comment, and any statement that spans lines (a function's expression, a
 long assignment, a module without braces) folds away: click its triangle in the gutter (shown while

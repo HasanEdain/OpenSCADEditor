@@ -22,6 +22,7 @@ extension SourceTextCoordinator {
         colorViewport()
         // The spans that fold come from these tokens.
         gutter?.needsDisplay = true
+        completionTokensChanged()
     }
 
     /// Colors the lines in view not yet colored for these tokens and this

@@ -12,7 +12,7 @@ struct SCADDocumentView: View {
 
     var body: some View {
         SourceTextView(document: document, markers: markerFeed, tokens: tokenizer.latest,
-                       tokensGeneration: tokenizer.generation)
+                       tokensGeneration: tokenizer.generation, analysis: analyzer?.latest?.analysis)
             .onChange(of: document.text, initial: true) { analyse() }
             .onChange(of: analyzer?.generation) {
                 if let latest = analyzer?.latest { tokenizer.analysed(latest.analysis) }

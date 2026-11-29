@@ -15,6 +15,8 @@ final class SourceNSTextView: NSTextView {
     var foldCommand: ((FoldCommand) -> Void)?
     /// Opens the folds holding a range about to be shown (`EditorFindClient`).
     var revealFolds: ((NSRange) -> Void)?
+    /// Opens the completion list: ⌥Esc and F5 send `complete:`.
+    var requestCompletion: (() -> Void)?
     /// The find bar, our own rather than the text view's, which searches
     /// through a private client that skips folded lines
     /// (`Spikes/FindInFolds.md`); it and its client live as long as the view.
@@ -47,6 +49,11 @@ final class SourceNSTextView: NSTextView {
             return finder.validateAction(action)
         }
         return super.validateUserInterfaceItem(item)
+    }
+
+    /// Our completion list, never AppKit's word list.
+    override func complete(_ sender: Any?) {
+        requestCompletion?()
     }
 
     @objc func performFoldCommand(_ sender: Any?) {
