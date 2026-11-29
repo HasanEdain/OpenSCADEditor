@@ -773,8 +773,8 @@ hosted in it. Engineering rules that bind future code are in
 - **Rename in the editor** (`SourceTextCoordinator+Rename`): Refactor ›
   Rename… (⌃⌘R, **`RefactorCommands`**, through
   `SourceNSTextView.renameSymbol(_:)`), or Rename… at the top of the text
-  view's context menu (`menu(for:)`, an editable view only, carrying the
-  location right-clicked), opens **`RenameView`** in a popover at the caret, only while the analysis is of the text shown. Its
+  view's context menu (the delegate's `textView(_:menu:for:at:)`, an
+  editable view only, carrying the location right-clicked), opens **`RenameView`** in a popover at the caret, only while the analysis is of the text shown. Its
   **`RenameModel`** completes the definition's name from
   **`RenameCandidate`**s (the document's definitions in order, a
   reassigned variable once, `$` variables left out; SwiftUI's

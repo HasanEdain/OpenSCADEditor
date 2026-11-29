@@ -64,6 +64,20 @@ extension SourceTextCoordinator: NSPopoverDelegate {
 
     static let renameActionName = "Rename"
 
+    /// The text view's own context menu, with Rename… first, for the name
+    /// clicked. Added through AppKit's delegate hook for changing the menu
+    /// it has built, which also hands over the character clicked.
+    func textView(_ view: NSTextView, menu: NSMenu, for event: NSEvent, at charIndex: Int) -> NSMenu? {
+        guard view.isEditable else { return menu }
+        let rename = NSMenuItem(title: RefactorCommands.renameTitle, action: #selector(SourceNSTextView.renameSymbol(_:)),
+                                keyEquivalent: "")
+        rename.target = view
+        rename.representedObject = charIndex
+        menu.insertItem(rename, at: 0)
+        menu.insertItem(.separator(), at: 1)
+        return menu
+    }
+
     func popoverDidShow(_ notification: Notification) {
         renameModel?.hasShown = true
     }

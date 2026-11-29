@@ -75,16 +75,21 @@ final class RenameEditorTests {
         #expect(editor.textView.string == "// edited\n" + Self.text)
     }
 
+    // The context-menu tests call the delegate's hook with a menu of their
+    // own rather than `menu(for:)`: AppKit's build of the menu waits on a
+    // lower-priority thread of its own, a priority inversion the Thread
+    // Performance Checker reports and we can't remove.
+
+    @Test func theContextMenuIsTheCoordinators() {
+        editor.start(Self.text)
+        #expect(editor.textView.delegate === editor.coordinator)
+    }
+
     @Test func theContextMenuOffersRenameForTheNameClicked() throws {
         editor.start(Self.text)
         editor.textView.setSelectedRange(NSRange(location: 0, length: 0))     // the caret is elsewhere
-        let name = editor.textView.segmentRects(for: NSRange(location: text.range(of: "FooBar(3)").location + 2, length: 1))
-        let point = try #require(name.first).origin
-        let event = try #require(NSEvent.mouseEvent(with: .rightMouseDown,
-                                                    location: editor.textView.convert(NSPoint(x: point.x + 1, y: point.y + 2), to: nil),
-                                                    modifierFlags: [], timestamp: 0, windowNumber: editor.window.windowNumber,
-                                                    context: nil, eventNumber: 0, clickCount: 1, pressure: 1))
-        let menu = try #require(editor.textView.menu(for: event))
+        let clicked = text.range(of: "FooBar(3)").location + 2
+        let menu = try #require(try contextMenu(at: clicked))
         let rename = try #require(menu.items.first)
         #expect(rename.title == RefactorCommands.renameTitle)
         #expect(menu.items[safe: 1]?.isSeparatorItem == true)
@@ -95,10 +100,16 @@ final class RenameEditorTests {
     @Test func aReadOnlyEditorOffersNoRename() throws {
         editor.start(Self.text)
         editor.textView.isEditable = false
+        let menu = try contextMenu(at: 0)
+        #expect(menu?.items.contains { $0.title == RefactorCommands.renameTitle } != true)
+    }
+
+    /// The context menu as the coordinator makes it, for a right-click at `index`.
+    private func contextMenu(at index: Int) throws -> NSMenu? {
         let event = try #require(NSEvent.mouseEvent(with: .rightMouseDown, location: .zero, modifierFlags: [], timestamp: 0,
                                                     windowNumber: editor.window.windowNumber, context: nil, eventNumber: 0,
                                                     clickCount: 1, pressure: 1))
-        #expect(editor.textView.menu(for: event)?.items.contains { $0.title == RefactorCommands.renameTitle } != true)
+        return editor.coordinator.textView(editor.textView, menu: NSMenu(), for: event, at: index)
     }
 
     @Test func typingStartsInTheNewNameWhenANameIsChosen() async throws {

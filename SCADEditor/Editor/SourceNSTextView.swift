@@ -84,18 +84,6 @@ final class SourceNSTextView: NSTextView {
         renameCommand?((sender as? NSMenuItem)?.representedObject as? Int)
     }
 
-    /// The text view's own context menu, with Rename… first, for the name clicked.
-    override func menu(for event: NSEvent) -> NSMenu? {
-        let menu = super.menu(for: event) ?? NSMenu()
-        guard isEditable else { return menu }
-        let rename = NSMenuItem(title: RefactorCommands.renameTitle, action: #selector(renameSymbol(_:)), keyEquivalent: "")
-        rename.target = self
-        rename.representedObject = characterIndexForInsertion(at: convert(event.locationInWindow, from: nil))
-        menu.insertItem(rename, at: 0)
-        menu.insertItem(.separator(), at: 1)
-        return menu
-    }
-
     /// ⌘-click on a name jumps from it; elsewhere it is the text view's own.
     override func mouseDown(with event: NSEvent) {
         if event.modifierFlags.intersection(.deviceIndependentFlagsMask) == .command,
