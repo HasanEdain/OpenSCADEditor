@@ -57,7 +57,7 @@ extension SourceTextCoordinator {
         definitionNote = note
         let popover = NSPopover()
         popover.behavior = .transient
-        popover.contentViewController = NSHostingController(rootView: DefinitionNoteView(note: note))
+        popover.host(DefinitionNoteView(note: note))
         let anchor = textView.revealedPopoverAnchor(for: range)
         if textView.window != nil { popover.show(relativeTo: anchor, of: textView, preferredEdge: .maxY) }
         definitionPopover?.close()

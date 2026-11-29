@@ -269,7 +269,12 @@ hosted in it. Engineering rules that bind future code are in
   inline notes did. A place out of view has no layout (TextKit 2 lays out
   only near the view), so without the scroll the anchor fell back to the top
   of the text, and the note showed outside the window; the fallback is now
-  the top of what is in view (`InlineEditorTests`).
+  the top of what is in view. Each popover hosts its SwiftUI view through
+  `NSPopover.host(_:)`, sized to it before showing: left to size itself
+  after, it was placed for a larger first measure and kept its top edge as
+  it shrank, so a note at a caret near the window's bottom showed about
+  285 pt above it (`InlineEditorTests`, which checks where the note is
+  drawn on screen).
 - **Extract in the editor** (`SourceTextCoordinator+Extract`): Refactor ›
   Extract… (⌥⌘E, `SourceNSTextView.extractSelection(_:)`), or Extract… in
   the context menu while text is selected, opens **`ExtractView`** in a

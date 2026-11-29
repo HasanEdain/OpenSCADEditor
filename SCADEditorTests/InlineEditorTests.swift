@@ -83,6 +83,33 @@ final class InlineEditorTests {
         popover.close()
     }
 
+    /// Where the note is drawn on screen, not only the rect it was given: a
+    /// file scrolled to its end, the caret in view near the bottom (a note
+    /// there showed 19 lines higher, in the owner's model).
+    @Test func theNoteIsDrawnAtTheCaretInAFileScrolledToItsEnd() async throws {
+        editor.window.makeKeyAndOrderFront(nil)
+        defer { editor.window.orderOut(nil) }
+        editor.start(String(repeating: "cube(1);\n", count: 60) + "    sphere(2);\n}\n")
+        let text = editor.textView.string as NSString
+        editor.textView.setSelectedRange(NSRange(location: text.range(of: "sphere").location, length: 0))
+        editor.textView.scrollRangeToVisible(NSRange(location: text.length, length: 0))
+        try await Task.sleep(for: .milliseconds(200))
+        editor.coordinator.inline()                                                  // `sphere` isn't a variable
+        let popover = try #require(editor.coordinator.definitionPopover)
+        try await Task.sleep(for: .milliseconds(200))
+        let caretCharacter = NSRange(location: editor.textView.selectedRange().location, length: 1)
+        let line = try #require(editor.textView.segmentRects(for: caretCharacter).first)
+        let lineOnScreen = try #require(editor.window.convertToScreen(editor.textView.convert(line, to: nil)) as NSRect?)
+        let noteOnScreen = try #require(popover.contentViewController?.view.window?.frame)
+        let gap = min(abs(noteOnScreen.minY - lineOnScreen.minY), abs(noteOnScreen.maxY - lineOnScreen.maxY),
+                      abs(noteOnScreen.minY - lineOnScreen.maxY), abs(noteOnScreen.maxY - lineOnScreen.minY))
+        #expect(gap < line.height * 2, """
+            note \(noteOnScreen) vs caret's line \(lineOnScreen); anchor \(popover.positioningRect), \
+            line \(line), visible \(editor.textView.visibleRect), window \(editor.window.frame)
+            """)
+        popover.close()
+    }
+
     @Test func nothingHappensWhileTheAnalysisLags() {
         editor.start(Self.text)
         editor.textView.insertText(" ", replacementRange: NSRange(location: 0, length: 0))
