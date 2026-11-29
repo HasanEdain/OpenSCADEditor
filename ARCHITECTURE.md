@@ -683,6 +683,20 @@ hosted in it. Engineering rules that bind future code are in
   text after it (`FoldState.endOfHidden(holding:)`), so a folded block's row
   selects the block; that selection opens no fold (`isSelectingLines`)
   (`LineStartsTests`, `LineNumbersTests`, `LineNumberEditorTests`).
+- **Completion context** (**`CompletionContext.at(_:in:)`**, from the live
+  tokens): the **`CompletionPlace`** at the caret, `statement`,
+  `expression`, `dollar` or `none`, and the name typed up to the caret,
+  with its start in UTF-8 (to ask `VisibleScopes`) and its range in UTF-16
+  (to replace). Nothing completes in a comment, string or `use <…>` path,
+  on a number, after `.`, or for a name after `module` or `function`; a
+  name starting with `$` is `dollar`. Inside an unclosed `(` or `[` it is an
+  expression; elsewhere the token before decides: `;`, `{`, `}`, `else`, a
+  `#` (or a `!`, `*` or `%` where a statement starts) begin a statement,
+  and after `)` what the brackets follow decides (a module header, or a
+  call, `if`, `for` or `let` where a statement starts, is followed by one;
+  `let(…)` in an expression isn't). Finding the open bracket scans back:
+  3.1 ms at the end of `gears.scad`'s 123,100 tokens, Debug
+  (`CompletionContextTests`).
 - **Folding** (`SourceTextCoordinator+Folding`): **`FoldSpans`** finds,
   from the live tokens while they are of the text shown (cached per token
   update), every bracket pair (the analysis's or the counted) and block
