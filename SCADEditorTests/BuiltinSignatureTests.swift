@@ -9,8 +9,7 @@ import Testing
 struct BuiltinSignatureTests {
 
     private static let openSCAD = GoldenAnswers.openSCADApp.appending(path: "Contents/MacOS/OpenSCAD")
-    private static let isPinned =
-        (Bundle(url: GoldenAnswers.openSCADApp)?.infoDictionary?["CFBundleVersion"] as? String) == OpenSCADVersion.required
+    private static let isPinned = GoldenAnswers.openSCADIsPinned
     /// The last line, which proves OpenSCAD ran every line before it.
     private static let end = "probe-end"
 

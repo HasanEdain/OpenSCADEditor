@@ -96,6 +96,31 @@ struct ExtractPlanTests {
         }
     }
 
+    @Test func severalChildrenOfACallTreatingThemApartAreRefused() throws {
+        let pair = "cube(1);\n  sphere(1);"
+        #expect(throws: ExtractRefusal.separatesChildren("difference")) {
+            try extract("difference() {\n  \(pair)\n  cylinder(1);\n}\n", pair).get()
+        }
+        #expect(throws: ExtractRefusal.separatesChildren("intersection")) {
+            try extract("intersection() {\n  \(pair)\n}\n", pair).get()
+        }
+        // A module reading its children by index, and one the file doesn't define.
+        #expect(throws: ExtractRefusal.separatesChildren("first")) {
+            try extract("module first() { children(0); }\nfirst() {\n  \(pair)\n}\n", pair).get()
+        }
+        #expect(throws: ExtractRefusal.separatesChildren("lib_part")) {
+            try extract("lib_part() {\n  \(pair)\n}\n", pair).get()
+        }
+    }
+
+    @Test func childrenThatAreUnionedOrAloneCanBeExtracted() throws {
+        let pair = "cube(1);\n  sphere(1);"
+        #expect(throws: Never.self) { try extract("union() {\n  \(pair)\n}\n", pair).get() }
+        #expect(throws: Never.self) { try extract("translate([1, 0, 0]) {\n  \(pair)\n}\n", pair).get() }
+        #expect(throws: Never.self) { try extract("module all() { children(); }\nall() {\n  \(pair)\n}\n", pair).get() }
+        #expect(throws: Never.self) { try extract("difference() {\n  cube(1);\n  sphere(1);\n}\n", "sphere(1);").get() }
+    }
+
     @Test func theNameMustBeFreeAndAName() throws {
         let text = "module knob() { cube(1); }\nknob();\nsphere(1);\n"
         #expect(throws: ExtractRefusal.notAName("1x")) { try extract(text, "sphere(1);", named: "1x").get() }

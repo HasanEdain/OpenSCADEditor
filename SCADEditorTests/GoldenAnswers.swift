@@ -13,6 +13,9 @@ actor GoldenAnswers {
     static let shared = GoldenAnswers()
 
     static let openSCADApp = URL(filePath: "/Applications/OpenSCAD.app", directoryHint: .isDirectory)
+    /// Whether the OpenSCAD installed is the pinned version, for tests that run it themselves.
+    static let openSCADIsPinned =
+        (Bundle(url: openSCADApp)?.infoDictionary?["CFBundleVersion"] as? String) == OpenSCADVersion.required
     /// The one script both corpora use, reused from the engine's repo, never copied.
     static let script = PinnedLibrary.repo.deletingLastPathComponent()
         .appending(path: "3DBooleanRender/Tools/golden.sh")

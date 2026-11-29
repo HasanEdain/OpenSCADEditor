@@ -185,8 +185,10 @@ pass into the modules you call. SCADEditor follows these rules:
   one set to a plain value, like `depth = 5;`, also becomes the parameter's
   default. The popover suggests `part` or `value` and shows the definition
   it will make, or why it can't: a selection that cuts a statement in half,
-  that defines a module, that uses `children()`, or that sets a variable
-  used later. One ⌘Z undoes it.
+  that defines a module, that uses `children()`, that sets a variable used
+  later, or that takes several of a `difference()`'s or `intersection()`'s
+  parts together (as one call they'd be subtracted or intersected as one).
+  One ⌘Z undoes it.
 - **Extract** and **inline** refuse a change that would alter what your model
   means.
 
