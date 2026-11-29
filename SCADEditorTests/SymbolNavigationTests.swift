@@ -73,6 +73,23 @@ final class SymbolNavigationTests {
         #expect(editor.textView.responds(to: #selector(SourceNSTextView.showDefinitions(_:))))
     }
 
+    /// With the caret scrolled out of view, ⌃6 brings it back and opens
+    /// under its line, in view, not past the window's edge.
+    @Test func controlSixOpensUnderTheCaretInView() throws {
+        editor.window.makeKeyAndOrderFront(nil)
+        defer { editor.window.orderOut(nil) }
+        editor.start("module a() {}\n" + String(repeating: "cube(1);\n", count: 400))
+        editor.textView.setSelectedRange(NSRange(location: 2, length: 0))
+        editor.textView.scrollRangeToVisible(NSRange(location: (editor.textView.string as NSString).length, length: 0))
+        editor.textView.layoutSubtreeIfNeeded()
+        let caretCharacter = NSRange(location: 2, length: 1)
+        #expect(editor.textView.segmentRects(for: caretCharacter).allSatisfy { !editor.textView.visibleRect.intersects($0) })
+        let point = try #require(editor.coordinator.definitionsMenuPoint())
+        let line = try #require(editor.textView.segmentRects(for: caretCharacter).first)
+        #expect(editor.textView.visibleRect.contains(point), "\(point) outside \(editor.textView.visibleRect)")
+        #expect(abs(point.y - line.maxY) < 1, "\(point) vs line \(line)")
+    }
+
     @Test func anEmptyFileSaysSo() async {
         editor.coordinator.attachNavigator(navigator)
         editor.start("cube(1);\n")

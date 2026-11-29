@@ -43,10 +43,16 @@ extension SourceTextCoordinator {
 
     /// ⌃6: the definitions as a menu at the caret; typing picks one, as in any menu.
     func showDefinitionsAtCaret() {
-        guard let textView else { return }
-        let rect = textView.firstRect(forCharacterRange: textView.selectedRange(), actualRange: nil)
-        let point = textView.window.map { textView.convert($0.convertPoint(fromScreen: rect.origin), from: nil) } ?? .zero
+        guard let textView, let point = definitionsMenuPoint() else { return }
         definitionsMenu().popUp(positioning: nil, at: point, in: textView)
+    }
+
+    /// Where the ⌃6 menu opens, in the text view: under the caret's line,
+    /// scrolled into view first so it is never past the window's edge.
+    func definitionsMenuPoint() -> NSPoint? {
+        guard let textView else { return nil }
+        let anchor = textView.revealedPopoverAnchor(for: NSRange(location: textView.selectedRange().location, length: 0))
+        return NSPoint(x: anchor.minX, y: textView.isFlipped ? anchor.maxY : anchor.minY)
     }
 
     func definitionsMenu() -> NSMenu {

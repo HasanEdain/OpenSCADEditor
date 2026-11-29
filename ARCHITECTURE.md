@@ -905,7 +905,9 @@ hosted in it. Engineering rules that bind future code are in
   generation); its symbols go to the window's **`EditorNavigator`**
   (observable, set after SwiftUI's update, never during it) with the one
   the caret is in, which **`SymbolMenuButton`**, a toolbar menu, shows.
-  Choosing one, there or in the `NSMenu` ⌃6 opens at the caret
+  Choosing one, there or in the `NSMenu` ⌃6 opens under the caret's line
+  (`definitionsMenuPoint()`, through `revealedPopoverAnchor(for:)` as the
+  popovers are, so a caret out of view is scrolled to first)
   (**`NavigateCommands`**, through `SourceNSTextView.showDefinitions(_:)`),
   selects its name, opening a fold holding it, while the text before it is
   still the text analysed (`DocumentAnalysis.isCurrent(upTo:in:)`, which
