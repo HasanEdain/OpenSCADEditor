@@ -154,6 +154,24 @@ hosted in it. Engineering rules that bind future code are in
 - **`ScopeResolver`** walks the tree in **`ScopeFrame`**s, two passes per
   statement list: declare (functions and modules are hoisted; a variable's
   binding is its last assignment), then resolve in order.
+- **Built-in signatures** (**`BuiltinSignatures`**, one
+  **`BuiltinSignature`** per name in `BuiltinNames`): what completing a
+  built-in inserts after its name, its leading arguments by position, each
+  a **`Slot`**: a parameter, or a vector given to one whose components are
+  the placeholders (`cube([x, y, z])`, `translate`, `rotate`, `scale`,
+  `mirror`, `resize`, `square([x, y])`, `color([r, g, b, a])`); other
+  modules take a few leading parameters (`cylinder(h, r1, r2)`,
+  `polyhedron(points, faces)`, `text(text, size, font)`), those with none
+  of note nothing. `BuiltinSignatureTests` writes one probe per line and
+  runs OpenSCAD 2026.10.31 once (skipped, saying why, where it isn't
+  installed): each module slot's name must be a parameter, filled at its
+  position (`overrides positional argument` one argument later, not
+  before), a vector slot must take a vector, and each function must take
+  its slots' number. A built-in function's names are ours, OpenSCAD
+  ignoring them. A last `echo` proves the whole file ran. Planting a wrong
+  name, a swapped pair and a short count failed all three.
+  `ScopeResolution.parameterNames(of:)` gives a user module's or
+  function's parameters in order, from its own file's tree.
 - **Visible names** (**`VisibleScopes`**, `ScopeResolution.visibility`):
   the resolver keeps every scope it makes in the document, with the text it
   governs (a body, a block, a call's children, a `let` or loop, a C-style
