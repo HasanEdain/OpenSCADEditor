@@ -37,6 +37,17 @@ final class JumpEditorTests {
         #expect(!editor.coordinator.foldState.hides(lineStartingAt: hidden))
     }
 
+    /// A definition's name is on its fold's opening line, which stays shown: the body stays folded.
+    @Test func jumpingToAFoldedDefinitionLeavesItsBodyFolded() {
+        editor.start(Self.text)
+        editor.coordinator.perform(.foldAll)
+        let folds = editor.coordinator.foldState.folds
+        try? #require(!folds.isEmpty)
+        #expect(editor.coordinator.jumpToDefinition(at: location(of: "box(x)")))
+        #expect(editor.selectedText == "box")
+        #expect(editor.coordinator.foldState.folds == folds)
+    }
+
     @Test func aBuiltInGetsANoteAndTheCaretStays() {
         editor.start(Self.text)
         let before = NSRange(location: 0, length: 0)
