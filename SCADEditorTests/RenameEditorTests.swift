@@ -1,4 +1,5 @@
 import AppKit
+import SwiftUI
 import Testing
 @testable import SCADEditor
 
@@ -99,6 +100,45 @@ final class RenameEditorTests {
                                                     clickCount: 1, pressure: 1))
         #expect(editor.textView.menu(for: event)?.items.contains { $0.title == RefactorCommands.renameTitle } != true)
     }
+
+    @Test func typingStartsInTheNewNameWhenANameIsChosen() async throws {
+        editor.start(Self.text)
+        editor.textView.setSelectedRange(NSRange(location: text.range(of: "FooBar(3)").location + 2, length: 0))
+        editor.window.makeKeyAndOrderFront(nil)                         // a popover shows only from a window on screen
+        defer { editor.window.orderOut(nil) }
+        editor.coordinator.showRename()
+        let popover = try await renamePopoverWindow()
+        // The fields top to bottom: Rename, then to.
+        let fields = textFields(in: popover.contentView).filter(\.isEditable).sorted {
+            $0.convert($0.bounds, to: nil).maxY > $1.convert($1.bounds, to: nil).maxY
+        }
+        try #require(fields.count == 2)
+        let editing = (popover.firstResponder as? NSTextView)?.delegate as? NSTextField
+        #expect(editing === fields[1])
+        popover.close()
+    }
+
+    /// The rename popover's window, once it has shown and placed its focus.
+    private func renamePopoverWindow() async throws -> NSWindow {
+        for _ in 0..<Self.popoverWaits {
+            if editor.coordinator.renameModel?.hasShown == true,
+               let window = NSApp.windows.first(where: { $0.contentViewController is NSHostingController<RenameView> }) {
+                try await Task.sleep(for: Self.settle)                  // for the view to place its focus
+                return window
+            }
+            try await Task.sleep(for: Self.settle)
+        }
+        Issue.record("the rename popover never showed")
+        throw CancellationError()
+    }
+
+    private func textFields(in view: NSView?) -> [NSTextField] {
+        guard let view else { return [] }
+        return (view as? NSTextField).map { [$0] } ?? view.subviews.flatMap { textFields(in: $0) }
+    }
+
+    private static let popoverWaits = 50
+    private static let settle = Duration.milliseconds(100)
 
     @Test func theCommandReachesTheEditor() {
         #expect(editor.textView.responds(to: #selector(SourceNSTextView.renameSymbol(_:))))

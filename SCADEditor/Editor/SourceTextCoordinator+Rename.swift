@@ -7,7 +7,7 @@ import SwiftUI
 /// can be typed instead, with completion. Renaming replaces every place the
 /// name is written through the text view, as one undo step, while the
 /// analysis is of the text shown.
-extension SourceTextCoordinator {
+extension SourceTextCoordinator: NSPopoverDelegate {
 
     /// Opens the popover for the name at `location` (UTF-16), or at the caret for `nil`.
     func showRename(at location: Int? = nil) {
@@ -24,6 +24,7 @@ extension SourceTextCoordinator {
         }
         let popover = NSPopover()
         popover.behavior = .transient
+        popover.delegate = self
         model.commit = { [weak self, weak popover] plan in
             popover?.close()
             self?.apply(plan, from: source)
@@ -62,6 +63,10 @@ extension SourceTextCoordinator {
     }
 
     static let renameActionName = "Rename"
+
+    func popoverDidShow(_ notification: Notification) {
+        renameModel?.hasShown = true
+    }
 
     /// Where `selection` is once each of `ranges` holds a name `length` long.
     static func moved(_ selection: NSRange, past ranges: [NSRange], by length: Int) -> NSRange {

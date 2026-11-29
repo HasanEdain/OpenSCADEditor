@@ -13,6 +13,9 @@ final class RenameModel {
     /// The definition to rename; `nil` until one is typed or picked.
     var chosen: RenameCandidate?
     var newName = ""
+    /// Whether the popover has finished showing: it gives its first field the
+    /// keyboard as it shows, so the view places its own focus only after.
+    var hasShown = false
     /// Works out the rename of a candidate to a name, for the status line.
     @ObservationIgnored let plan: (RenameCandidate, String) -> Result<RenamePlan, RenameRefusal>
     @ObservationIgnored var commit: (RenamePlan) -> Void = { _ in }

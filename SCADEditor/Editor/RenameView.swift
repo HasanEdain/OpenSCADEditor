@@ -47,7 +47,11 @@ struct RenameView: View {
         .formStyle(.columns)
         .padding(Self.padding)
         .frame(width: Self.width)
-        .onAppear { focus = model.chosen == nil ? .name : .newName }
+        // Once the popover has shown (`RenameModel.hasShown`): a focus set on
+        // appearing was replaced, and the first field's completions covered the next.
+        .onChange(of: model.hasShown) { _, shown in
+            if shown { focus = model.chosen == nil ? .name : .newName }
+        }
     }
 
     private var status: String {
