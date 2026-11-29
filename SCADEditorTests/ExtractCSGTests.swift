@@ -12,7 +12,6 @@ import Testing
 struct ExtractCSGTests {
 
     private static let path = "Refactoring/RenameCase.scad"
-    private static let openSCAD = GoldenAnswers.openSCADApp.appending(path: "Contents/MacOS/OpenSCAD")
 
     private func knob() throws -> String {
         try String(contentsOf: Fixture.folder.appending(path: Self.path), encoding: .utf8)
@@ -28,26 +27,11 @@ struct ExtractCSGTests {
         return ExtractPlan.make(selecting: range, named: name, in: ScopeResolution(Parser.parse(source)), source: source)
     }
 
-    /// OpenSCAD's CSG of `text`, normalized.
-    private func shape(of text: String) async throws -> CSGShape {
-        let folder = FileManager.default.temporaryDirectory.appending(path: "ExtractCSG-\(UUID().uuidString)")
-        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        defer { try? FileManager.default.removeItem(at: folder) }
-        let file = folder.appending(path: "model.scad"), csg = folder.appending(path: "model.csg")
-        try text.write(to: file, atomically: true, encoding: .utf8)
-        let result = try await ProcessRunner.run(executable: Self.openSCAD, arguments: [
-            "-o", csg.path(percentEncoded: false), file.path(percentEncoded: false),
-        ])
-        let written = try String(contentsOf: csg, encoding: .utf8)
-        #expect(!written.isEmpty, "OpenSCAD wrote no CSG:\n\(result.output)")
-        return CSGShape.parse(written).normalized
-    }
-
     private func expectSameModel(extracting selected: String, named name: String) async throws {
         let text = try knob()
         let plan = try extracting(selected, named: name).get()
         let extracted = plan.applied(to: SourceText(text))
-        let before = try await shape(of: text), after = try await shape(of: extracted)
+        let before = try await CSGShape.exported(from: text), after = try await CSGShape.exported(from: extracted)
         #expect(after == before, "the model changed:\n\(extracted)\n--- before\n\(before)\n--- after\n\(after)")
     }
 
@@ -76,7 +60,7 @@ struct ExtractCSGTests {
         let call = text.replacingOccurrences(of: holes, with: "holes();")
         #expect(call != text)
         let extracted = "module holes() {\n" + holes + "\n}\n\n" + call
-        let before = try await shape(of: text), after = try await shape(of: extracted)
+        let before = try await CSGShape.exported(from: text), after = try await CSGShape.exported(from: extracted)
         #expect(after != before)
     }
 }

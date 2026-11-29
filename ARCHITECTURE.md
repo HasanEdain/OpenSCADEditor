@@ -248,7 +248,12 @@ hosted in it. Engineering rules that bind future code are in
   what it meant (`InlineShadowed.scad`, whose value's `width` would mean a
   module's parameter, is refused). `InlinePlanTests` covers each rule, the
   echoes of an inlined file, and a copy without the parentheses it needs,
-  refused.
+  refused. `InlineCSGTests` has the pinned OpenSCAD export the flattened
+  CSG before and after inlining `InlineTarget.scad`'s variable and five of
+  `RenameCase.scad`'s (one used in products, one a loop's local made of an
+  expression), and requires the same `CSGShape`; a paste without its
+  parentheses, written by hand, is another model. Both CSG suites export
+  through `CSGShape.exported(from:)`.
 - **Inline in the editor** (`SourceTextCoordinator+Inline`): Refactor ›
   Inline (⌥⌘I, `SourceNSTextView.inlineVariable(_:)`), or Inline in the
   context menu on a variable's name (`isVariable(at:)`), inlines the
