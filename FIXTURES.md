@@ -150,6 +150,7 @@ Their answer is OpenSCAD's `ECHO:` lines in their `.log`, in order.
 - `ExtractTarget.scad` — an expression repeated enough to extract into a module.
 - `InlineTarget.scad` — a variable used once, to inline.
 - `InlineShadowed.scad` — a variable whose inlining would change meaning, because its expression uses a name shadowed where it's used.
+- `RenameCase.scad` — a knob, the refactorings' before-and-after case: a cylinder with grips cut round its edge, a hexagonal hole through it with a hexagonal inset, and a domed top. Top-level parameters used throughout, two modules with parameters (one taking children), a loop variable and a local. Every rename in it leaves OpenSCAD's `.csg` unchanged.
 
 ## Errors (`Errors/`)
 

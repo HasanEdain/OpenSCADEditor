@@ -78,6 +78,7 @@ Scope/ModuleScope.scad
 Refactoring/ExtractTarget.scad
 Refactoring/InlineTarget.scad
 Refactoring/InlineShadowed.scad
+Refactoring/RenameCase.scad
 
 # Errors
 Errors/SyntaxError.scad
