@@ -1,11 +1,12 @@
 import AppKit
 import SwiftUI
 
-/// The Refactor menu, sent to the focused editor: Rename… (⌃⌘R) and Extract… (⌥⌘E).
+/// The Refactor menu, sent to the focused editor: Rename… (⌃⌘R), Extract… (⌥⌘E) and Inline (⌥⌘I).
 struct RefactorCommands: Commands {
 
     static let renameTitle = "Rename…"
     static let extractTitle = "Extract…"
+    static let inlineTitle = "Inline"
 
     var body: some Commands {
         CommandMenu("Refactor") {
@@ -19,6 +20,11 @@ struct RefactorCommands: Commands {
                                 inWindow: NSApp.keyWindow)
             }
             .keyboardShortcut("e", modifiers: [.option, .command])
+            Button(Self.inlineTitle) {
+                MenuAction.send(#selector(SourceNSTextView.inlineVariable(_:)), tag: 0, to: nil, title: Self.inlineTitle,
+                                inWindow: NSApp.keyWindow)
+            }
+            .keyboardShortcut("i", modifiers: [.option, .command])
         }
     }
 }

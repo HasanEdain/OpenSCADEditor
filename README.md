@@ -189,6 +189,14 @@ pass into the modules you call. SCADEditor follows these rules:
   later, or that takes several of a `difference()`'s or `intersection()`'s
   parts together (as one call they'd be subtracted or intersected as one).
   One ⌘Z undoes it.
+- **Inline.** Put the caret on a variable, where it's set or where it's
+  used, and choose Refactor › Inline (⌥⌘I, or Inline when you right-click
+  it): every use takes its value and the assignment goes, all as one ⌘Z.
+  Brackets are added only where the value needs them, so `w = a + 1` makes
+  `(a + 1) * 2` but `cube(a + 1)`. When it can't, a note says why: the
+  variable is set twice, is a parameter or loop variable, is a `$`
+  variable, echoes or asserts in its value, or its value would mean
+  something else where it's used.
 - **Extract** and **inline** refuse a change that would alter what your model
   means.
 

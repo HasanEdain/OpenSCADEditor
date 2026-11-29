@@ -90,7 +90,7 @@ extension SourceTextCoordinator: NSPopoverDelegate {
     static let renameActionName = "Rename"
 
     /// The text view's own context menu, with Rename… first, for the name
-    /// clicked, and Extract… for a selection. Added through AppKit's delegate hook for changing the menu
+    /// clicked, Inline on a variable's name, and Extract… for a selection. Added through AppKit's delegate hook for changing the menu
     /// it has built, which also hands over the character clicked.
     func textView(_ view: NSTextView, menu: NSMenu, for event: NSEvent, at charIndex: Int) -> NSMenu? {
         guard view.isEditable else { return menu }
@@ -100,6 +100,14 @@ extension SourceTextCoordinator: NSPopoverDelegate {
         rename.representedObject = charIndex
         menu.insertItem(rename, at: 0)
         var next = 1
+        if isVariable(at: charIndex) {
+            let inline = NSMenuItem(title: RefactorCommands.inlineTitle, action: #selector(SourceNSTextView.inlineVariable(_:)),
+                                    keyEquivalent: "")
+            inline.target = view
+            inline.representedObject = charIndex
+            menu.insertItem(inline, at: next)
+            next += 1
+        }
         // Extract… for a selection: what it would become is the popover's to say.
         if view.selectedRange().length > 0 {
             let extract = NSMenuItem(title: RefactorCommands.extractTitle,

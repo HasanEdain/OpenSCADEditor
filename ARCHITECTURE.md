@@ -249,6 +249,14 @@ hosted in it. Engineering rules that bind future code are in
   module's parameter, is refused). `InlinePlanTests` covers each rule, the
   echoes of an inlined file, and a copy without the parentheses it needs,
   refused.
+- **Inline in the editor** (`SourceTextCoordinator+Inline`): Refactor ›
+  Inline (⌥⌘I, `SourceNSTextView.inlineVariable(_:)`), or Inline in the
+  context menu on a variable's name (`isVariable(at:)`), inlines the
+  variable at the caret or the name clicked at once, only while the
+  analysis is of the text shown, through the shared `replace`: one undo step
+  called Inline, the first pasted value selected after, the selection back
+  on undo. A refusal shows its message in the note popover jumps use
+  (`showDefinitionNote`) (`InlineEditorTests`).
 - **Extract in the editor** (`SourceTextCoordinator+Extract`): Refactor ›
   Extract… (⌥⌘E, `SourceNSTextView.extractSelection(_:)`), or Extract… in
   the context menu while text is selected, opens **`ExtractView`** in a
