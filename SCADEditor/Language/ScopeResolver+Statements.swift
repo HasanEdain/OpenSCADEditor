@@ -53,7 +53,9 @@ nonisolated extension ScopeResolver {
         switch statement.kind {
         case .assignment:
             if let value = statement.nodes.first {
-                resolveExpression(value, in: frame, cutoff: Cutoff(frame: frame, index: index))
+                let cutoff = Cutoff(frame: frame, index: index)
+                cutoffs.append((source.file, value.range, cutoff))
+                resolveExpression(value, in: frame, cutoff: cutoff)
             }
         case .functionDefinition, .moduleDefinition:
             resolveDefinition(statement, in: frame)
@@ -69,7 +71,7 @@ nonisolated extension ScopeResolver {
                 resolveArguments(arguments, in: frame, cutoff: nil, parameters: module.flatMap { parameters[$0] })
             }
             if let child = statement.nodes.last, child.kind != .argumentList {
-                resolveChild(child, in: ScopeFrame(parent: frame, isCallScope: true))
+                resolveChild(child, in: newScope(parent: frame, isCallScope: true, covering: child.range))
             }
         case .forStatement, .letStatement:
             resolveLoop(statement, in: frame, kind: statement.kind == .forStatement ? .loopVariable : .letVariable)
@@ -98,7 +100,7 @@ nonisolated extension ScopeResolver {
     /// `for`, `let` or `intersection_for`: its arguments bound in order, in a
     /// scope its child sees.
     private mutating func resolveLoop(_ statement: SyntaxNode, in frame: ScopeFrame, kind: Binding.Kind) {
-        let inner = ScopeFrame(parent: frame)
+        let inner = newScope(parent: frame, covering: statement.range)
         if let arguments = statement.nodes.first(where: { $0.kind == .argumentList }) {
             bindSequentially(arguments.nodes, in: inner, cutoff: nil, kind: kind)
         }
@@ -108,13 +110,14 @@ nonisolated extension ScopeResolver {
     /// A function or module: defaults in the scope around it, the body in a
     /// scope holding the parameters.
     private mutating func resolveDefinition(_ definition: SyntaxNode, in frame: ScopeFrame) {
-        let scope = ScopeFrame(parent: frame, isCallScope: true)
+        let body = definition.nodes.last.flatMap { $0.kind == .parameterList ? nil : $0 }
+        let scope = newScope(parent: frame, isCallScope: true, covering: body?.range)
         for parameter in parameterNodes(of: definition) {
             guard let name = parameter.significantTokens.first else { continue }
             if let value = parameter.nodes.first { resolveExpression(value, in: frame, cutoff: nil) }
             scope.variables[text(name)] = ScopeFrame.Variable(binding: at(name), firstIndex: -1)
         }
-        guard let body = definition.nodes.last, body.kind != .parameterList else { return }
+        guard let body else { return }
         if definition.kind == .functionDefinition {
             resolveExpression(body, in: scope, cutoff: nil)
         } else {
@@ -126,7 +129,7 @@ nonisolated extension ScopeResolver {
     /// an included file's statements are spliced in where the `include` is.
     mutating func resolveChild(_ child: SyntaxNode, in frame: ScopeFrame) {
         if child.kind == .block {
-            resolveStatements(child.nodes, in: ScopeFrame(parent: frame))
+            resolveStatements(child.nodes, in: newScope(parent: frame, covering: child.range))
         } else if child.runsAsScope {
             resolveStatements([child], in: frame)
         } else {

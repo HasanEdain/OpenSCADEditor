@@ -53,6 +53,10 @@ nonisolated struct ScopeResolver {
     /// False once a `use` cycle cut the resolution short: what it found then
     /// depends on where it started, so it isn't cached.
     var isComplete = true
+    /// Every scope made, in order, and each assignment's value with the
+    /// order rule it is resolved under: what `VisibleScopes` is built from.
+    var frames: [ScopeFrame] = []
+    var cutoffs: [(file: SourceFileID, range: SourceRange, cutoff: Cutoff)] = []
 
     init(source: SourceText, loader: (any SourceLoader)?, cache: UsedFileCache?) {
         self.source = source
@@ -65,9 +69,17 @@ nonisolated struct ScopeResolver {
     mutating func resolveFile(_ tree: SyntaxTree) -> ScopeFrame {
         trees[tree.source.file] = tree
         resolving.insert(tree.source.file)
-        let root = ScopeFrame(parent: nil)
+        let whole = SourceRange(start: SourceOffset(utf8: 0), end: tree.source.end) ?? SourceRange(emptyAt: tree.source.end)
+        let root = newScope(parent: nil, covering: whole)
         resolveStatements(tree.root.nodes, in: root)
         return root
+    }
+
+    /// A new scope, governing `range` of the file being resolved.
+    mutating func newScope(parent: ScopeFrame?, isCallScope: Bool = false, covering range: SourceRange?) -> ScopeFrame {
+        let frame = ScopeFrame(parent: parent, isCallScope: isCallScope, file: source.file, range: range)
+        frames.append(frame)
+        return frame
     }
 
     // MARK: Recording

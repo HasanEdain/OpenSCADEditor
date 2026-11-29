@@ -154,6 +154,22 @@ hosted in it. Engineering rules that bind future code are in
 - **`ScopeResolver`** walks the tree in **`ScopeFrame`**s, two passes per
   statement list: declare (functions and modules are hoisted; a variable's
   binding is its last assignment), then resolve in order.
+- **Visible names** (**`VisibleScopes`**, `ScopeResolution.visibility`):
+  the resolver keeps every scope it makes in the document, with the text it
+  governs (a body, a block, a call's children, a `let` or loop, a C-style
+  `for`'s update section) and its definitions, and each assignment's value
+  with its order rule. `names(at:)` gives every **`VisibleName`** at an
+  offset, each with the definition a use written there would resolve to, by
+  the rules below: inner scopes shadow outer in each namespace, a scope's
+  own functions and modules beat used ones, a `let` or loop variable is
+  seen after its own argument (a function literal in a `let` sees the
+  whole `let`), an assignment's value sees only the variables assigned
+  before it, and a `$` variable stops at a call's scope. A scope holds its
+  text up to its end, the file's own its end too, so completion asks at a
+  name's start. Used files' modules and functions are there; their
+  variables aren't. `VisibleNamesTests` checks each rule, and, for every
+  use in every fixture, that what is visible where it is written holds the
+  definition it resolves to.
 - **OpenSCAD 2026.10.31's rules**, checked by running it:
   - **Scopes**: a module body, a function, `let`, `for`, and the braces of
     `if`/`else` or of a module call's children each make one. **A bare

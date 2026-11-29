@@ -10,6 +10,9 @@ nonisolated final class ScopeFrame {
     struct Variable {
         var binding: FileRange
         let firstIndex: Int
+        /// Where it is seen from, when that isn't its whole scope: a `let`
+        /// or loop variable is seen after its own argument (`VisibleScopes`).
+        var visibleFrom: SourceOffset?
     }
 
     let parent: ScopeFrame?
@@ -17,6 +20,15 @@ nonisolated final class ScopeFrame {
     /// call, which run inside the module: a `$` name is not looked for past
     /// it, since beyond it the value comes from the call.
     let isCallScope: Bool
+    /// The file and the text this scope governs, for `VisibleScopes`;
+    /// `nil` for a scope no text is resolved in directly.
+    let file: SourceFileID
+    let range: SourceRange?
+    /// A function literal's body, resolved with no assignment's order rule
+    /// (`ScopeResolver.Cutoff`) around it, and, in a `let`, once every
+    /// binding is made, so it sees its whole `let`.
+    var clearsCutoff = false
+    var seesWholeParent = false
 
     var variables: [String: Variable] = [:]
     var functions: [String: FileRange] = [:]
@@ -26,8 +38,10 @@ nonisolated final class ScopeFrame {
     var usedFunctions: [String: FileRange] = [:]
     var usedModules: [String: FileRange] = [:]
 
-    init(parent: ScopeFrame?, isCallScope: Bool = false) {
+    init(parent: ScopeFrame?, isCallScope: Bool = false, file: SourceFileID, range: SourceRange?) {
         self.parent = parent
         self.isCallScope = isCallScope
+        self.file = file
+        self.range = range
     }
 }

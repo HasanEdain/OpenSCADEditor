@@ -21,6 +21,8 @@ nonisolated struct ScopeResolution: Sendable {
     /// Each used file's top-level functions and modules, by binding, and the
     /// used file defining them: evaluation runs them in that file's scope.
     let usedDefinitions: [FileRange: SourceFileID]
+    /// The document's scopes, for the names visible at a place (`names(at:)`).
+    let visibility: VisibleScopes
     /// Each binding by its location, so `binding(at:)` looks up.
     private let bindingsByLocation: [FileRange: Binding]
 
@@ -39,6 +41,7 @@ nonisolated struct ScopeResolution: Sendable {
         trees = resolver.trees
         includeTargets = resolver.includeTargets
         usedDefinitions = resolver.usedDefinitions
+        visibility = VisibleScopes(file: tree.source.file, frames: resolver.frames, cutoffs: resolver.cutoffs)
         bindingsByLocation = Dictionary(bindings.map { ($0.location, $0) }) { first, _ in first }
     }
 
