@@ -52,3 +52,11 @@ and the pinned libraries (`Tools/libraries.txt`: BOSL2 `1351a9f7`, BOSL
   `gears.scad`'s 48 are mostly `let(circ_pitch=_gear_args[0], …)`, replacing
   parameters with values the `let` before it worked out from them.
 - **Loop variables rarely shadow** (none in the owner's models, 19 in BOSL2).
+
+## Decision
+
+Mark every shadow except one whose own value reads the name it hides, of
+any kind: an assignment `spin = default(spin, 0)` and a default `r = r` are
+excused as `let(x = x + 1)` is. Parameters are marked (the owner's 207), and
+so is a `let` that rebinds without reading (`gears.scad`'s 48). Built by
+`scope-shadow-detect` (decided 2026-11-28).
