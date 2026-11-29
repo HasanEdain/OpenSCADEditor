@@ -63,7 +63,6 @@ The refactoring leaves below share a before-and-after test case:
 - [ ] `overwrite-rename-apart` — OpenSCAD's overwrite warning offers **Rename…** on the earlier assignment: it and the uses before the overwrite take the new name, so they mean the earlier value again. The one rename that changes meaning: it shows the uses whose meaning changes and asks to confirm before applying; one undo step.
 - [ ] `refactor-extract` — extract a selection into a new module or function, passing its free variables as parameters. One undo step.
 - [ ] `refactor-inline` — inline a variable at its references, refusing where scope would change the meaning. One undo step.
-- [ ] `refactor-cross-file` — extend rename and shadow detection across `use` and `include`. A rename across files is one undo step in each file it changes.
 - [ ] `jump-to-definition-cross-file` — a name defined in a `use`d or `include`d file opens that file at its definition, through the folders already granted (asking for one per `library-access-prompt` if needed), resolved as scope resolution resolves it.
 - [ ] `shortcut-remap` — Settings lists every command the app gives a shortcut (Find, folding, completion, the symbol menu, jumping, the refactorings) and lets each be changed or cleared, kept in the app's key-value storage; a shortcut another command already uses, or one macOS reserves, is refused with the reason. After the refactorings, so it covers their commands; a command added later joins the list by being registered.
 - [ ] `fix-duplicate-save` — an untitled duplicate (File › Duplicate) can't be saved until it is edited: Save is gray and ⌘S does nothing, since the `Document` API counts unsaved changes by undo steps and an untouched copy has none; and the title-bar popover's Where is gray. Find what the document API offers (`DocumentCreationContext` may tell a duplicate from a new document) so a duplicate is savable and movable without a made-up edit; failing that, a visible Save As… command. Test Duplicate, Save, Save As and the popover. Until then, edit the copy once, or close it, to save it.
@@ -123,6 +122,7 @@ the preview can be diffed against OpenSCAD's render. Export stays with OpenSCAD.
 
 ## Milestone — Version 2
 
-**Done when:** each exploration below is decided, and what it decides is built or recorded as not wanted. Not part of the first release. **Status:** open.
+**Done when:** refactoring reaches across files, and each exploration below is decided, and what it decides is built or recorded as not wanted. Not part of the first release. **Status:** open.
 
+- [ ] `refactor-cross-file` — extend rename and shadow detection across `use` and `include`. A rename across files is one undo step in each file it changes.
 - [ ] `explore-proportional-fonts` — whether the editor should offer proportional fonts: their glyphs differ in width, so the column guide and alignment, measured in digit widths, no longer line up (cues no longer change the face, so bold and italic widths no longer matter). Explore what other editors do and what a proportional font would need (the guide by a measured width); until then, the font setting offers monospaced families.
