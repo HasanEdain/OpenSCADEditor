@@ -1,0 +1,73 @@
+import AppKit
+import SwiftUI
+
+/// Refactor › Rename… (`RenameView`): a popover at the caret, the
+/// definition at the caret already chosen; any of the file's definitions
+/// can be typed instead, with completion. Renaming replaces every place the
+/// name is written through the text view, as one undo step, while the
+/// analysis is of the text shown.
+extension SourceTextCoordinator {
+
+    func showRename() {
+        guard let textView, let analysis, analysis.source.text == document.text else {
+            RenameLog.refused("the file changed since it was analysed")
+            return
+        }
+        let resolution = analysis.resolution, source = analysis.source
+        let candidates = RenameCandidate.all(in: resolution)
+        let caret = source.offset(utf16: textView.selectedRange().location)
+        let chosen = caret.flatMap { RenameCandidate.at($0, in: resolution, among: candidates) }
+        let model = RenameModel(candidates: candidates, chosen: chosen) { candidate, newName in
+            RenamePlan.make(renaming: candidate.location, to: newName, in: resolution, source: source)
+        }
+        let popover = NSPopover()
+        popover.behavior = .transient
+        model.commit = { [weak self, weak popover] plan in
+            popover?.close()
+            self?.apply(plan, from: source)
+        }
+        model.cancel = { [weak popover] in popover?.close() }
+        renameModel = model
+        popover.contentViewController = NSHostingController(rootView: RenameView(model: model))
+        let anchor = textView.segmentRects(for: textView.selectedRange()).first
+            ?? textView.firstRect(forCharacterRange: textView.selectedRange(), actualRange: nil)
+        if textView.window != nil { popover.show(relativeTo: anchor, of: textView, preferredEdge: .maxY) }
+    }
+
+    /// Replaces every place in `plan` through the text view, as one undo step;
+    /// nothing if the text changed since `source` was analysed.
+    @discardableResult
+    func apply(_ plan: RenamePlan, from source: SourceText) -> Bool {
+        guard let textView, source.text == document.text else {
+            RenameLog.refused("the file changed since the rename was worked out")
+            return false
+        }
+        let ranges = plan.ranges.compactMap { source.utf16Range(of: $0) }
+        guard ranges.count == plan.ranges.count else { return false }
+        let selection = textView.selectedRange()
+        textView.breakUndoCoalescing()
+        // Registered before the text's own undo, so undoing runs it after: the selection comes back where it was.
+        textView.undoManager?.registerUndo(withTarget: textView) { $0.setSelectedRange(selection) }
+        textView.undoManager?.setActionName(Self.renameActionName)
+        guard textView.shouldChangeText(inRanges: ranges.map { NSValue(range: $0) },
+                                        replacementStrings: ranges.map { _ in plan.newName }) else { return false }
+        textView.textStorage?.beginEditing()
+        for range in ranges.reversed() { textView.textStorage?.replaceCharacters(in: range, with: plan.newName) }
+        textView.textStorage?.endEditing()
+        textView.didChangeText()
+        textView.setSelectedRange(Self.moved(selection, past: ranges, by: (plan.newName as NSString).length))
+        return true
+    }
+
+    static let renameActionName = "Rename"
+
+    /// Where `selection` is once each of `ranges` holds a name `length` long.
+    static func moved(_ selection: NSRange, past ranges: [NSRange], by length: Int) -> NSRange {
+        let before = ranges.filter { NSMaxRange($0) <= selection.location }
+        let shift = before.reduce(0) { $0 + length - $1.length }
+        if let inside = ranges.first(where: { NSLocationInRange(selection.location, $0) }) {
+            return NSRange(location: inside.location + shift, length: length)
+        }
+        return NSRange(location: selection.location + shift, length: selection.length)
+    }
+}

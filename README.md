@@ -87,6 +87,15 @@ the pointer. A built-in, a name from a library, or one defined nowhere
 shows a note saying where it comes from instead. Navigate › Go Back (⌃⌘←)
 returns to where you jumped from.
 
+Refactor › Rename… (⌃⌘R) renames a module, function or variable and every
+use of it, and nothing else: a same-named one in another module is left
+alone, and a parameter's named arguments are renamed with it. With the
+caret on the name it is already chosen; otherwise type it, and the field
+completes from the file's own definitions. The popover says how many places
+will change, or why the rename can't be made without changing what the
+model means (a name already used there, a built-in's name, one a library
+defines). One ⌘Z undoes the whole rename and puts the selection back.
+
 Any bracketed block, list or argument list that spans lines, any `/* */`
 comment, and any statement that spans lines (a function's expression, a
 long assignment, a module without braces) folds away: click its triangle in the gutter (shown while

@@ -99,6 +99,8 @@ final class SourceTextCoordinator: NSObject, NSTextViewDelegate, NSTextStorageDe
     var definitionPopover: NSPopover?
     var definitionNote: String?
     lazy var linkUnderline = LinkUnderlineView()
+    /// The rename popover's state while it is open (`SourceTextCoordinator+Rename`).
+    var renameModel: RenameModel?
 
     init(document: SCADDocument) {
         self.document = document

@@ -770,6 +770,23 @@ hosted in it. Engineering rules that bind future code are in
   selects its name, opening a fold holding it, while the text before it is
   still the text analysed (`DocumentAnalysis.isCurrent(upTo:in:)`, which
   completion shares) (`DocumentSymbolsTests`, `SymbolNavigationTests`).
+- **Rename in the editor** (`SourceTextCoordinator+Rename`): Refactor ›
+  Rename… (⌃⌘R, **`RefactorCommands`**, through
+  `SourceNSTextView.renameSymbol(_:)`) opens **`RenameView`** in a popover
+  at the caret, only while the analysis is of the text shown. Its
+  **`RenameModel`** completes the definition's name from
+  **`RenameCandidate`**s (the document's definitions in order, a
+  reassigned variable once, `$` variables left out; SwiftUI's
+  `textInputSuggestions`), chooses the one at the caret first (the
+  definition written there, or the one a use there means), asks which when
+  two share the name, and shows the `RenamePlan`'s count of places or its
+  refusal, as Markdown. Applying replaces every place through the text view
+  (`shouldChangeText(inRanges:replacementStrings:)`, the storage,
+  `didChangeText`) after `breakUndoCoalescing`, as one step named Rename;
+  the selection is registered with the undo manager before the text, so
+  undo puts it back after restoring the text; the selection follows the
+  renamed name. A rename not opened or applied says why in the log
+  (**`RenameLog`**) (`RenameModelTests`, `RenameEditorTests`).
 - **Jump to definition** (`SourceTextCoordinator+Jump`):
   **`DefinitionLookup`** finds the use of a name at a place in the document
   and where scope resolution resolved it, a **`DefinitionTarget`**: a name

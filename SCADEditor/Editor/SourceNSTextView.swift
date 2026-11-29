@@ -25,6 +25,8 @@ final class SourceNSTextView: NSTextView {
     var goBackCommand: (() -> Void)?
     /// The pointer is over a location with ⌘ held, or `nil` once it isn't.
     var linkHover: ((Int?) -> Void)?
+    /// Opens the rename popover (`RefactorCommands`).
+    var renameCommand: (() -> Void)?
     /// The find bar, our own rather than the text view's, which searches
     /// through a private client that skips folded lines
     /// (`Spikes/FindInFolds.md`); it and its client live as long as the view.
@@ -74,6 +76,10 @@ final class SourceNSTextView: NSTextView {
 
     @objc func goBack(_ sender: Any?) {
         goBackCommand?()
+    }
+
+    @objc func renameSymbol(_ sender: Any?) {
+        renameCommand?()
     }
 
     /// ⌘-click on a name jumps from it; elsewhere it is the text view's own.
