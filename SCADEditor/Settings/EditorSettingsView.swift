@@ -1,8 +1,9 @@
 import SwiftUI
 
 /// The app's Settings, in tabs: the editor's preferences, the theme's
-/// colors, and the folders it may read. All are kept in the app's
-/// key-value storage, never in a `.scad` file.
+/// colors, the folders it may read, and the commands' shortcuts. All but
+/// the shortcuts are kept in the app's key-value storage, never in a `.scad`
+/// file; the shortcuts are macOS's, shown here (`ShortcutCatalog`).
 struct EditorSettingsView: View {
 
     private static let width: CGFloat = 600
@@ -20,6 +21,9 @@ struct EditorSettingsView: View {
             Tab("Folders", systemImage: "folder") {
                 Form { GrantedFoldersSection() }
                     .formStyle(.grouped)
+            }
+            Tab("Shortcuts", systemImage: "keyboard") {
+                ShortcutsTab()
             }
         }
         .frame(width: Self.width, height: Self.height)

@@ -113,6 +113,13 @@ them as you pick; a color that would be hard to
 read is flagged with its contrast, and Restore Defaults brings back the
 standard colors.
 
+Settings › Shortcuts lists every command's key as it is now, menu by menu,
+and the keys the editor reads itself (F5, Tab between placeholders,
+⌘-click). Shortcuts are changed where macOS changes any app's: in System
+Settings › Keyboard › Keyboard Shortcuts… › App Shortcuts, by the command's
+name as the list shows it; the tab says how, with a button that opens System
+Settings, and shows a changed key as soon as you come back.
+
 As you type, problems are marked at the end of their lines: syntax errors,
 unknown names, failed asserts. What each `echo` prints appears beside it
 too, as in OpenSCAD's console. A statement you're still typing isn't flagged

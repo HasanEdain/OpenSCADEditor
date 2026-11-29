@@ -791,8 +791,18 @@ hosted in it. Engineering rules that bind future code are in
   background or, for the bracket pair, under plain text; the color is used
   regardless. Restore Defaults clears every choice. Settings
   (**`EditorSettingsView`**) is in tabs: Editor
-  (**`EditorPreferencesSection`**), Colors (**`ThemeColorsPane`**) and
-  Folders. The Colors tab pins two **`ThemeSampleView`**s above the wells,
+  (**`EditorPreferencesSection`**), Colors (**`ThemeColorsPane`**),
+  Folders and Shortcuts. The Shortcuts tab (**`ShortcutsTab`**, showing
+  **`ShortcutsPane`**) keeps nothing: **`ShortcutCatalog`** lists the
+  commands by group (Find, Completion, Folding, Navigate, Refactor, from the
+  commands' own titles) and reads each one's key from the app's menus,
+  written by **`KeyEquivalentText`** (⌃⌥⇧⌘, then the key), when the tab
+  shows and each time the app becomes active, so a key changed in App
+  Shortcuts shows; a command the menus don't hold is shown as missing and
+  logged. Then the keys the editor reads itself (F5, Tab, ⌘-click), marked
+  fixed. **Open System Settings** opens the app (**`SystemSettingsApp`**),
+  not a page in it: macOS documents no such link, so the tab writes out the
+  path (`ShortcutCatalogTests`). The Colors tab pins two **`ThemeSampleView`**s above the wells,
   Light and Dark, each a short read-only model in `SourceTextView`
   (`isEditable: false`, still selectable, so a click shows the bracket
   pair; `fixedAppearance` sets the scroll view's appearance) with every
