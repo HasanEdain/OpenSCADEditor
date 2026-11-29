@@ -104,6 +104,23 @@ final class RenameEditorTests {
         #expect(menu?.items.contains { $0.title == RefactorCommands.renameTitle } != true)
     }
 
+    /// App Shortcuts finds a command by its title, so the Refactor menu's
+    /// titles are each the only one of their kind in the app's menus (File ›
+    /// Rename… is the document's).
+    @Test func theRefactorMenusTitlesAreItsOwn() throws {
+        let menus = NSApp.mainMenu?.items.compactMap(\.submenu) ?? []
+        let found = menus.first { $0.title == "Refactor" }
+        let refactor = try #require(found)
+        func titles(_ menu: NSMenu) -> [String] {
+            menu.items.flatMap { [$0.title] + ($0.submenu.map(titles) ?? []) }.filter { !$0.isEmpty }
+        }
+        let all = menus.flatMap(titles)
+        for title in titles(refactor) {
+            #expect(all.filter { $0 == title }.count == 1, "\(title) is in the menus more than once")
+        }
+        #expect(titles(refactor).contains(RefactorCommands.renameTitle))
+    }
+
     /// The context menu as the coordinator makes it, for a right-click at `index`.
     private func contextMenu(at index: Int) throws -> NSMenu? {
         let event = try #require(NSEvent.mouseEvent(with: .rightMouseDown, location: .zero, modifierFlags: [], timestamp: 0,

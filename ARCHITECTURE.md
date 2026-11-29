@@ -905,8 +905,10 @@ hosted in it. Engineering rules that bind future code are in
   still the text analysed (`DocumentAnalysis.isCurrent(upTo:in:)`, which
   completion shares) (`DocumentSymbolsTests`, `SymbolNavigationTests`).
 - **Rename in the editor** (`SourceTextCoordinator+Rename`): Refactor ›
-  Rename… (⌃⌘R, **`RefactorCommands`**, through
-  `SourceNSTextView.renameSymbol(_:)`), or Rename… at the top of the text
+  Rename Symbol… (⌃⌘R, **`RefactorCommands`**, whose titles are each the
+  only one of their kind in the app's menus so App Shortcuts can rebind
+  them by title, through
+  `SourceNSTextView.renameSymbol(_:)`), or Rename Symbol… at the top of the text
   view's context menu (the delegate's `textView(_:menu:for:at:)`, an
   editable view only, carrying the location right-clicked), opens **`RenameView`** in a popover at the caret, only while the analysis is of the text shown. Its
   **`RenameModel`** completes the definition's name from

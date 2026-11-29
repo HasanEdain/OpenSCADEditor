@@ -87,7 +87,7 @@ the pointer. A built-in, a name from a library, or one defined nowhere
 shows a note saying where it comes from instead. Navigate › Go Back (⌃⌘←)
 returns to where you jumped from.
 
-Refactor › Rename… (⌃⌘R), or Rename… when you right-click a name, renames a module, function or variable and every
+Refactor › Rename Symbol… (⌃⌘R), or Rename Symbol… when you right-click a name, renames a module, function or variable and every
 use of it, and nothing else: a same-named one in another module is left
 alone, and a parameter's named arguments are renamed with it. With the
 caret on the name it is already chosen; otherwise type it, and the field

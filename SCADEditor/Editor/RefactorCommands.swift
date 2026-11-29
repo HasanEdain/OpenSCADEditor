@@ -1,10 +1,11 @@
 import AppKit
 import SwiftUI
 
-/// The Refactor menu, sent to the focused editor: Rename… (⌃⌘R), Extract… (⌥⌘E) and Inline (⌥⌘I).
+/// The Refactor menu, sent to the focused editor: Rename Symbol… (⌃⌘R), Extract… (⌥⌘E) and Inline (⌥⌘I).
 struct RefactorCommands: Commands {
 
-    static let renameTitle = "Rename…"
+    /// Apart from File › Rename… (the document's), so App Shortcuts can tell them apart by title.
+    static let renameTitle = "Rename Symbol…"
     static let extractTitle = "Extract…"
     static let inlineTitle = "Inline"
 

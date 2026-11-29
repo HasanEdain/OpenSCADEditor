@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 
-/// Refactor › Rename… (`RenameView`), or Rename… in the context menu: a
+/// Refactor › Rename Symbol… (`RenameView`), or Rename Symbol… in the context menu: a
 /// popover at the caret, the definition at the caret (or at the name
 /// right-clicked) already chosen; any of the file's definitions
 /// can be typed instead, with completion. Renaming replaces every place the
@@ -88,7 +88,7 @@ extension SourceTextCoordinator: NSPopoverDelegate {
 
     static let renameActionName = "Rename"
 
-    /// The text view's own context menu, with Rename… first, for the name
+    /// The text view's own context menu, with Rename Symbol… first, for the name
     /// clicked, Inline on a variable's name, and Extract… for a selection. Added through AppKit's delegate hook for changing the menu
     /// it has built, which also hands over the character clicked.
     func textView(_ view: NSTextView, menu: NSMenu, for event: NSEvent, at charIndex: Int) -> NSMenu? {
