@@ -8,67 +8,23 @@ import Testing
 @Suite("Completion list — in the editor", .serialized, .timeLimit(.minutes(1)))
 final class CompletionEditorTests {
 
-    private let textView: SourceNSTextView
-    private let coordinator: SourceTextCoordinator
-    private let window: NSWindow
-    private let undo = UndoManager()
-    private var generation = 1
+    private let editor = CompletionHarness()
+    private var textView: SourceNSTextView { editor.textView }
+    private var coordinator: SourceTextCoordinator { editor.coordinator }
+    private var undo: UndoManager? { coordinator.undoManager }
 
-    init() {
-        window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 600, height: 400), styleMask: [.titled],
-                          backing: .buffered, defer: false)
-        let (scrollView, textView) = SourceTextView.makeEditor()
-        scrollView.frame = NSRect(x: 0, y: 0, width: 600, height: 400)
-        window.contentView = scrollView
-        coordinator = SourceTextCoordinator(document: SCADDocument(text: ""))
-        coordinator.attach(textView)
-        coordinator.update(revision: 0, style: .standard)
-        coordinator.undoManager = undo
-        self.textView = textView
-        KeptAlive.keep(window)
-        KeptAlive.keep(coordinator)
-    }
-
-    deinit {
-        MainActor.assumeIsolated { coordinator.closeCompletion() }
-    }
-
-    /// Starts with `text`, analysed, the caret at its end.
-    private func start(_ text: String) {
-        if !text.isEmpty { textView.insertText(text, replacementRange: NSRange(location: 0, length: 0)) }
-        coordinator.show(DocumentAnalysis(text))
-        catchUp()
-        coordinator.closeCompletion()
-    }
-
-    /// The tokens catching up with the text, as the app's tokenizer does.
-    private func catchUp() {
-        generation += 1
-        coordinator.show(LiveTokens(SourceText(coordinator.document.text)), generation: generation)
-    }
-
-    private func type(_ text: String) {
-        for character in text {
-            textView.insertText(String(character), replacementRange: textView.selectedRange())
-            catchUp()
-        }
-    }
-
-    private func pause() async throws {
-        try await Task.sleep(for: SourceTextCoordinator.completionDelay * 2)
-    }
-
-    private func press(_ selector: Selector) {
-        textView.doCommand(by: selector)
-    }
-
-    private var offered: [String] { coordinator.completion?.items.map(\.name) ?? [] }
+    private func start(_ text: String) { editor.start(text) }
+    private func catchUp() { editor.catchUp() }
+    private func type(_ text: String) { editor.type(text) }
+    private func pause() async throws { try await editor.pause() }
+    private func press(_ selector: Selector) { editor.press(selector) }
+    private var offered: [String] { editor.offered }
 
     @Test func twoCharactersAndAPauseOpenTheList() async throws {
         start("module cup() {}\n")
         type("cu")
         #expect(coordinator.completion == nil)                                     // not before the pause
-        try await pause()
+        #expect(try await editor.waitForList())
         #expect(offered.first == "cup")                                            // yours first
         #expect(offered.contains("cube"))
         #expect(coordinator.completionPanel.isVisible)
@@ -101,10 +57,10 @@ final class CompletionEditorTests {
         coordinator.undoManager = grouped
         start("")
         asOneAction(grouped) { type("cu") }
-        try await pause()
+        #expect(try await editor.waitForList())
         asOneAction(grouped) { press(#selector(NSResponder.insertNewline(_:))) }
-        #expect(textView.string == "cube")
-        #expect(coordinator.document.text == "cube")
+        #expect(textView.string == "cube([x, y, z])")
+        #expect(coordinator.document.text == "cube([x, y, z])")
         #expect(coordinator.completion == nil)
         catchUp()
         try await pause()
@@ -125,7 +81,7 @@ final class CompletionEditorTests {
         press(#selector(NSResponder.moveUp(_:)))                                   // stops at the first
         #expect(coordinator.completion?.selectedItem?.name == first)
         press(#selector(NSResponder.insertTab(_:)))
-        #expect(textView.string == "cylinder")
+        #expect(textView.string == "cylinder(h, r1, r2)")
     }
 
     @Test func escapeClosesAndMovingOffTheNameCloses() async throws {

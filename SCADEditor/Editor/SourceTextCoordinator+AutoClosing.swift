@@ -6,7 +6,7 @@ import AppKit
 extension SourceTextCoordinator {
 
     func textView(_ textView: NSTextView, shouldChangeTextIn range: NSRange, replacementString string: String?) -> Bool {
-        guard !isAutoClosing, let string else { return true }
+        guard !isAutoClosing, let string, !isReplacingPlaceholder(range) else { return true }
         let text = textView.string as NSString
         let selection = textView.selectedRange()
         let edit: AutoClosing.Edit?

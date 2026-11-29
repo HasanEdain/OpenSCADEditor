@@ -86,6 +86,9 @@ final class SourceTextCoordinator: NSObject, NSTextViewDelegate, NSTextStorageDe
     var completionWait: Task<Void, Never>?
     var isAcceptingCompletion = false
     lazy var completionPanel = CompletionPanel()
+    /// A completed call's placeholders, and their tokens (`SourceTextCoordinator+Placeholders`).
+    var placeholders: Placeholders?
+    lazy var placeholderTokens = PlaceholderTokensView()
 
     init(document: SCADDocument) {
         self.document = document
@@ -107,6 +110,7 @@ final class SourceTextCoordinator: NSObject, NSTextViewDelegate, NSTextStorageDe
                     self?.colorViewport()
                     self?.gutter?.needsDisplay = true
                     self?.refreshCompletion()
+                    self?.drawPlaceholders()
                 }
             }
         } else {
@@ -208,6 +212,7 @@ final class SourceTextCoordinator: NSObject, NSTextViewDelegate, NSTextStorageDe
         caretMoved()
         lineNumbersCaretMoved()
         completionCaretMoved()
+        placeholdersCaretMoved()
         colorViewport()
     }
 
@@ -231,6 +236,7 @@ final class SourceTextCoordinator: NSObject, NSTextViewDelegate, NSTextStorageDe
         // text replaced from outside (opened, reverted) is heard of here.
         (textView as? SourceNSTextView)?.finder.noteClientStringWillChange()
         autoClosing.textEdited(in: editedRange, changeInLength: delta)
+        placeholdersEdited(in: editedRange, changeInLength: delta)
         if foldState.textEdited(in: editedRange, changeInLength: delta) {
             // Not inside the storage's editing: lay out again after it.
             Task { @MainActor in self.foldsChanged() }

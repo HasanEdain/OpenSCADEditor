@@ -6,7 +6,8 @@ import AppKit
 /// tokens catch up with typing, and keeps the keyboard in the text view: ↑
 /// and ↓ choose, Return or Tab accepts, Esc closes, and moving the caret off
 /// the name closes it. Accepting replaces the name typed with the one chosen,
-/// as one undo step of its own.
+/// and a module's or function's call with its placeholders
+/// (`CompletionInsertion`), as one undo step of its own.
 extension SourceTextCoordinator {
 
     /// The pause after typing before the list opens.
@@ -80,20 +81,25 @@ extension SourceTextCoordinator {
         let caret = textView.selectedRange().location
         closeCompletion()
         let range = NSRange(location: session.wordStart, length: max(0, caret - session.wordStart))
+        let text = textView.string as NSString
+        let callFollows = caret < text.length && text.character(at: caret) == Self.openParen
+        let insertion = CompletionInsertion.make(for: item, resolution: analysis?.resolution, callFollows: callFollows)
         // A replacement through the text view, not typing: undo takes it back
         // alone, never with the letters typed before it.
         textView.breakUndoCoalescing()
-        guard textView.shouldChangeText(in: range, replacementString: item.name) else { return }
+        guard textView.shouldChangeText(in: range, replacementString: insertion.text) else { return }
         isAcceptingCompletion = true
-        textView.textStorage?.replaceCharacters(in: range, with: item.name)
+        textView.textStorage?.replaceCharacters(in: range, with: insertion.text)
         textView.didChangeText()
-        textView.setSelectedRange(NSRange(location: range.location + (item.name as NSString).length, length: 0))
         isAcceptingCompletion = false
+        placeCall(insertion, at: range.location)
     }
 
-    /// Keys while the list is open; the rest go to the text view.
+    private static let openParen = UInt16(UInt8(ascii: "("))
+
+    /// Keys while the list is open, then Tab between placeholders; the rest go to the text view.
     func textView(_ textView: NSTextView, doCommandBy selector: Selector) -> Bool {
-        guard completion != nil else { return false }
+        guard completion != nil else { return placeholderCommand(selector) }
         switch selector {
         case #selector(NSResponder.moveUp(_:)): moveCompletion(by: -1)
         case #selector(NSResponder.moveDown(_:)): moveCompletion(by: 1)

@@ -72,6 +72,10 @@ variables first, then OpenSCAD's built-ins, only those in scope where you
 are typing, each with what it is and where it is defined. Keep typing to
 narrow it, choose with ↑ and ↓, and press Return or Tab to complete the
 name, or Esc to close the list. Nothing is offered in comments or strings.
+Completing a module or function writes its call, its arguments ready to
+fill in: `cube([x, y, z])`, `cylinder(h, r1, r2)`, or your own module's
+parameters. The first is selected; type over it, and Tab (or Shift-Tab)
+moves to the next. One ⌘Z takes back the whole call.
 
 Any bracketed block, list or argument list that spans lines, any `/* */`
 comment, and any statement that spans lines (a function's expression, a

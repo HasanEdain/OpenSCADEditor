@@ -72,17 +72,8 @@ nonisolated final class EditorFindClient: NSObject, NSTextFinderClient, @uncheck
     /// segments: one rectangle per row it covers.
     func rects(forCharacterRange range: NSRange) -> [NSValue]? {
         MainActor.assumeIsolated {
-            guard let textView, let layout = textView.textLayoutManager, let content = layout.textContentManager,
-                  let start = content.location(content.documentRange.location, offsetBy: range.location),
-                  let end = content.location(start, offsetBy: range.length),
-                  let textRange = NSTextRange(location: start, end: end) else { return nil }
-            let origin = textView.textContainerOrigin
-            var rects: [NSValue] = []
-            layout.enumerateTextSegments(in: textRange, type: .standard, options: []) { _, frame, _, _ in
-                rects.append(NSValue(rect: frame.offsetBy(dx: origin.x, dy: origin.y)))
-                return true
-            }
-            return rects.isEmpty ? nil : rects
+            let rects = textView?.segmentRects(for: range) ?? []
+            return rects.isEmpty ? nil : rects.map { NSValue(rect: $0) }
         }
     }
 

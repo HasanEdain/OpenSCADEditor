@@ -739,6 +739,23 @@ hosted in it. Engineering rules that bind future code are in
   storage, `didChangeText`), after `breakUndoCoalescing`, so it undoes
   alone (`CompletionCandidatesTests`, `CompletionEditorTests`, which group
   each simulated action for undo as a key event is grouped).
+- **Placeholders** (`SourceTextCoordinator+Placeholders`): accepting a
+  module or function inserts **`CompletionInsertion`**: its name and, unless
+  a `(` already follows, its call, its leading arguments as placeholders
+  (`BuiltinSignatures` for a built-in, a vector slot's components each one;
+  every parameter of yours, by `ScopeResolution.parameterNames(of:)`).
+  **`Placeholders`**, view state like auto-closing's, holds the unfilled
+  ones and the call's range, moved by each exact edit
+  (`willProcessEditing`); an edit touching one fills it. The first is
+  selected; the coordinator's `textView(_:doCommandBy:)` takes Tab and
+  Shift-Tab between them once the list is closed; a caret leaving the call
+  ends them. Typing over one replaces it, auto-closing standing aside. They
+  are drawn by **`PlaceholderTokensView`**, the text view's lowest subview,
+  above its background and beneath TextKit's text views, as rounded tokens
+  from the layout's segments (`NSTextView.segmentRects(for:)`, which the
+  find client's match rectangles share), never as attributes
+  (`CompletionInsertionTests`, `PlaceholderEditorTests`; the editor
+  harness, `CompletionHarness`, is shared).
 - **Folding** (`SourceTextCoordinator+Folding`): **`FoldSpans`** finds,
   from the live tokens while they are of the text shown (cached per token
   update), every bracket pair (the analysis's or the counted) and block
