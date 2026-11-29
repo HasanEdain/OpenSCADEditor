@@ -229,6 +229,26 @@ hosted in it. Engineering rules that bind future code are in
   group's children join a parent that unions them, never `difference`'s);
   the refused case, written out, gives a different tree. Flattening every
   group instead fails that test.
+- **Inline** (**`InlinePlan`**): `make(at:in:source:)` takes the variable
+  whose assignment, or one of whose uses, is at an offset, and gives each
+  use the value's text and the assignment's removal (its whole line, return
+  included, when nothing but spaces shares it), or an **`InlineRefusal`**: no
+  variable there, a parameter or loop or `let` variable, a `$` variable, one
+  assigned more than once (its lines listed), one used from another file,
+  and a value holding `echo` or `assert`. A use's copy is parenthesized only
+  when the value holds together less tightly than its place needs
+  (`InlinePlan+Precedence`, from `Parser.binaryLevels`: `?:` and the
+  `let`/`assert`/`echo`/function forms loosest, then each binary level,
+  prefix, `^`, and calls, indexes, members and single values tightest; a
+  binary's right operand needs one level more than its left, `^`'s base the
+  tightest; arguments and brackets need nothing). The proof
+  (`InlinePlan+Verify`) resolves and parses the result: each copy must be one
+  node of the value's kind where it went, its names meaning what they meant
+  at the assignment (a `let` inside it, its own copy's), and every other use
+  what it meant (`InlineShadowed.scad`, whose value's `width` would mean a
+  module's parameter, is refused). `InlinePlanTests` covers each rule, the
+  echoes of an inlined file, and a copy without the parentheses it needs,
+  refused.
 - **Extract in the editor** (`SourceTextCoordinator+Extract`): Refactor ›
   Extract… (⌥⌘E, `SourceNSTextView.extractSelection(_:)`), or Extract… in
   the context menu while text is selected, opens **`ExtractView`** in a
