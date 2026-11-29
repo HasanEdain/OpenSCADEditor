@@ -14,7 +14,7 @@ extension SourceTextCoordinator {
         sourceView.jumpToDefinitionAt = { [weak self] location in self?.jumpToDefinition(at: location) ?? false }
         sourceView.goBackCommand = { [weak self] in self?.goBack() }
         sourceView.linkHover = { [weak self] location in self?.underlineLink(at: location) }
-        sourceView.renameCommand = { [weak self] in self?.showRename() }
+        sourceView.renameCommand = { [weak self] location in self?.showRename(at: location) }
     }
 
     /// Where a use of a name at `location` (UTF-16) leads, while the text up to it is the text analysed.

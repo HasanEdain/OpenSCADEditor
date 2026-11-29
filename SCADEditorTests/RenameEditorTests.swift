@@ -74,6 +74,32 @@ final class RenameEditorTests {
         #expect(editor.textView.string == "// edited\n" + Self.text)
     }
 
+    @Test func theContextMenuOffersRenameForTheNameClicked() throws {
+        editor.start(Self.text)
+        editor.textView.setSelectedRange(NSRange(location: 0, length: 0))     // the caret is elsewhere
+        let name = editor.textView.segmentRects(for: NSRange(location: text.range(of: "FooBar(3)").location + 2, length: 1))
+        let point = try #require(name.first).origin
+        let event = try #require(NSEvent.mouseEvent(with: .rightMouseDown,
+                                                    location: editor.textView.convert(NSPoint(x: point.x + 1, y: point.y + 2), to: nil),
+                                                    modifierFlags: [], timestamp: 0, windowNumber: editor.window.windowNumber,
+                                                    context: nil, eventNumber: 0, clickCount: 1, pressure: 1))
+        let menu = try #require(editor.textView.menu(for: event))
+        let rename = try #require(menu.items.first)
+        #expect(rename.title == RefactorCommands.renameTitle)
+        #expect(menu.items[safe: 1]?.isSeparatorItem == true)
+        editor.textView.renameSymbol(rename)
+        #expect(editor.coordinator.renameModel?.chosen?.name == "FooBar")
+    }
+
+    @Test func aReadOnlyEditorOffersNoRename() throws {
+        editor.start(Self.text)
+        editor.textView.isEditable = false
+        let event = try #require(NSEvent.mouseEvent(with: .rightMouseDown, location: .zero, modifierFlags: [], timestamp: 0,
+                                                    windowNumber: editor.window.windowNumber, context: nil, eventNumber: 0,
+                                                    clickCount: 1, pressure: 1))
+        #expect(editor.textView.menu(for: event)?.items.contains { $0.title == RefactorCommands.renameTitle } != true)
+    }
+
     @Test func theCommandReachesTheEditor() {
         #expect(editor.textView.responds(to: #selector(SourceNSTextView.renameSymbol(_:))))
     }

@@ -1,21 +1,23 @@
 import AppKit
 import SwiftUI
 
-/// Refactor › Rename… (`RenameView`): a popover at the caret, the
-/// definition at the caret already chosen; any of the file's definitions
+/// Refactor › Rename… (`RenameView`), or Rename… in the context menu: a
+/// popover at the caret, the definition at the caret (or at the name
+/// right-clicked) already chosen; any of the file's definitions
 /// can be typed instead, with completion. Renaming replaces every place the
 /// name is written through the text view, as one undo step, while the
 /// analysis is of the text shown.
 extension SourceTextCoordinator {
 
-    func showRename() {
+    /// Opens the popover for the name at `location` (UTF-16), or at the caret for `nil`.
+    func showRename(at location: Int? = nil) {
         guard let textView, let analysis, analysis.source.text == document.text else {
             RenameLog.refused("the file changed since it was analysed")
             return
         }
         let resolution = analysis.resolution, source = analysis.source
         let candidates = RenameCandidate.all(in: resolution)
-        let caret = source.offset(utf16: textView.selectedRange().location)
+        let caret = source.offset(utf16: location ?? textView.selectedRange().location)
         let chosen = caret.flatMap { RenameCandidate.at($0, in: resolution, among: candidates) }
         let model = RenameModel(candidates: candidates, chosen: chosen) { candidate, newName in
             RenamePlan.make(renaming: candidate.location, to: newName, in: resolution, source: source)

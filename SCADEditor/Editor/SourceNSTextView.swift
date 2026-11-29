@@ -25,8 +25,9 @@ final class SourceNSTextView: NSTextView {
     var goBackCommand: (() -> Void)?
     /// The pointer is over a location with ⌘ held, or `nil` once it isn't.
     var linkHover: ((Int?) -> Void)?
-    /// Opens the rename popover (`RefactorCommands`).
-    var renameCommand: (() -> Void)?
+    /// Opens the rename popover (`RefactorCommands`), for the name at a
+    /// location (UTF-16), or at the caret for `nil`.
+    var renameCommand: ((Int?) -> Void)?
     /// The find bar, our own rather than the text view's, which searches
     /// through a private client that skips folded lines
     /// (`Spikes/FindInFolds.md`); it and its client live as long as the view.
@@ -79,7 +80,20 @@ final class SourceNSTextView: NSTextView {
     }
 
     @objc func renameSymbol(_ sender: Any?) {
-        renameCommand?()
+        // From the context menu, the name clicked; from the Refactor menu, the caret's.
+        renameCommand?((sender as? NSMenuItem)?.representedObject as? Int)
+    }
+
+    /// The text view's own context menu, with Rename… first, for the name clicked.
+    override func menu(for event: NSEvent) -> NSMenu? {
+        let menu = super.menu(for: event) ?? NSMenu()
+        guard isEditable else { return menu }
+        let rename = NSMenuItem(title: RefactorCommands.renameTitle, action: #selector(renameSymbol(_:)), keyEquivalent: "")
+        rename.target = self
+        rename.representedObject = characterIndexForInsertion(at: convert(event.locationInWindow, from: nil))
+        menu.insertItem(rename, at: 0)
+        menu.insertItem(.separator(), at: 1)
+        return menu
     }
 
     /// ⌘-click on a name jumps from it; elsewhere it is the text view's own.
