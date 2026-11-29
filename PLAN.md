@@ -103,6 +103,13 @@ the preview can be diffed against OpenSCAD's render. Export stays with OpenSCAD.
 - [ ] `preview-diff` — compare the native preview with OpenSCAD's render: images from fixed views, plus the volume of the geometric difference.
 - [ ] `preview-setting` — one app-wide "use local rendering" toggle at the top of the editor, on by default, stored in the app's key-value storage. When off, documents skip native preview and its coloring.
 
+## Milestone — App Store readiness
+
+**Done when:** an installed release build passes every check below, each one
+something only an installed copy can show. **Status:** open.
+
+- [ ] `app-shortcuts-check` — with a release build in /Applications, SCADEditor is listed in System Settings › Keyboard › Keyboard Shortcuts… › App Shortcuts; a key given there to Refactor › Inline (by its title alone) shows in the menu, works, and shows in Settings › Shortcuts on switching back; removing it restores ⌥⌘I.
+
 ## Milestone — Lessons
 
 **Done when:** the first launch opens lessons that build a parametric storage system the reader wants to make, each lesson opens as the reader's own copy, and every cheat-sheet entry outside the exclusions is used in a lesson. It doesn't gate a release. **Status:** open.
