@@ -145,6 +145,18 @@
   that OpenSCAD's log and our editor report exactly the marked lines; a
   warning or error on an unmarked line is a failure. **Why:** the answer sits
   on the line it describes, and an unexpected message can't pass unnoticed.
+- **The editor's own notes are a kind apart from OpenSCAD's messages.** A
+  note OpenSCAD doesn't give (a shadowed variable) is a quieter marker of its
+  own, never shown as a warning, and left out of the comparison with
+  OpenSCAD's log; a fixture's notes are checked as an expectation passed to
+  `FixtureRun`. **Why:** OpenSCAD's messages stay exactly OpenSCAD's, and a
+  hint about style can't bury a real warning (decided 2026-11-28).
+- **A rename keeps the file's meaning, with one exception:** renaming an
+  overwritten assignment apart from its overwrite (`overwrite-rename-apart`)
+  changes what its earlier uses mean, by design, so it shows those uses and
+  asks before applying. **Why:** a refactoring that silently changes the
+  model is the one thing it must never do; the user asked for this change,
+  and seeing it first keeps it theirs (decided 2026-11-28).
 - **What a fixture can't say about itself is an optional expectation passed
   to the shared fixture-run method**, in test code: for example, which
   definition a use of a name resolves to. Every run still checks what the file

@@ -60,7 +60,9 @@ colors, by a Settings slider, instead of a background wash (`column-guide-tuning
 The refactoring leaves below share a before-and-after test case:
 `Fixtures/Refactoring/RenameCase.scad`, a knob written for this repository.
 
-- [ ] `scope-shadow-detect` — flag where a name's meaning changes: a parameter or inner assignment shadowing an outer one, or a later assignment overriding an earlier one in the same scope. Offer to rename one binding apart. Its rename is one undo step.
+- [ ] `spike-shadow-count` — count the variable shadows scope resolution finds in real code, by kind (a parameter, an inner assignment, a `let` or loop variable; whether its own value reads the name it hides), in the owner's 466 models, `gears.scad` and BOSL2, with examples of each; recorded in `Spikes/ShadowCount.md`. Its counts confirm or revise the rule `scope-shadow-detect` builds.
+- [ ] `scope-shadow-detect` — a note where a parameter or an inner assignment hides an outer variable, except a `let` or loop variable whose own value reads the name it hides (`let(x = x + 1)`); `$` variables, scoped by call, are never flagged. A new, quieter note kind of marker, the editor's own, listed apart from OpenSCAD's messages and left out of the comparison with OpenSCAD's log. It offers **Rename…** on the inner binding, the existing rename, which keeps the file's meaning; one undo step.
+- [ ] `overwrite-rename-apart` — OpenSCAD's overwrite warning offers **Rename…** on the earlier assignment: it and the uses before the overwrite take the new name, so they mean the earlier value again. The one rename that changes meaning: it shows the uses whose meaning changes and asks to confirm before applying; one undo step.
 - [ ] `refactor-extract` — extract a selection into a new module or function, passing its free variables as parameters. One undo step.
 - [ ] `refactor-inline` — inline a variable at its references, refusing where scope would change the meaning. One undo step.
 - [ ] `refactor-cross-file` — extend rename and shadow detection across `use` and `include`. A rename across files is one undo step in each file it changes.

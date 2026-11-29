@@ -68,9 +68,11 @@ nonisolated struct VisibleScopes: Sendable {
     /// each namespace, a scope's own functions and modules win over used
     /// ones, a `let` or loop variable is seen after its own argument, an
     /// assignment's value sees only the variables assigned before it, and a
-    /// `$` variable is seen only up to the nearest call's scope.
-    func names(at offset: SourceOffset) -> [VisibleName] {
-        guard var current = innermost(holding: offset) else { return [] }
+    /// `$` variable is seen only up to the nearest call's scope. From
+    /// `region` (by index) instead of the innermost holding `offset`: what a
+    /// use there would mean without the scopes inside `region`.
+    func names(at offset: SourceOffset, from region: Int? = nil) -> [VisibleName] {
+        guard var current = region ?? innermost(holding: offset), regions.indices.contains(current) else { return [] }
         let cutoff = innermostCutoff(holding: offset)
         var seen: [Namespace: Set<String>] = [:]
         var names: [VisibleName] = []
