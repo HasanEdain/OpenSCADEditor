@@ -26,14 +26,18 @@
   the same tree, and a value-type tree parses and tests off the main actor.
   Attributed text stores flat runs, which can't hold a nested tree.
 - **Editor features show their results as display attributes in the text
-  storage** (colors, the caret's bracket pair), set only on the lines in view
-  and set again as lines scroll into view; never as TextKit 2 rendering
-  attributes. Only display attributes are stored, never the tree, and setting
-  them changes neither the text nor the undo history. **Why:** rendering
-  attributes are validated once per fragment and no public call redraws them
-  after a change (`Spikes/EditorNative.md`), while an attribute change in the
-  text storage redraws; limiting it to the view keeps the cost to what is
-  seen.
+  storage** (colors, the caret's bracket pair), set on the lines in view and
+  a screen above and below them, and set again as lines near the view come
+  into reach; never as TextKit 2 rendering attributes. Only display
+  attributes are stored, never the tree, and setting them changes neither
+  the text nor the undo history. **Why:** rendering attributes are validated
+  once per fragment and no public call redraws them after a change
+  (`Spikes/EditorNative.md`), while an attribute change in the text storage
+  redraws; limiting it to near the view keeps the cost to what is seen. The
+  screen either side is there because an attribute change on lines in view
+  lays the viewport out again from its old anchor, and AppKit scrolls back
+  to hold it: colored only once in view, a long file stalled near the top
+  as it was scrolled up (`color-ahead`, decided 2026-11-28).
 - **Scope resolution follows OpenSCAD's semantics exactly:** lexical scopes, the
   last assignment in a scope wins for the whole scope, and `$` variables are
   scoped by call, not by where they are written. **Why:** rename, extract,
