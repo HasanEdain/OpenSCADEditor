@@ -188,6 +188,34 @@ hosted in it. Engineering rules that bind future code are in
   three assignments split at each overwrite, a module's, and that
   `x = 1; x = x + 1; assert(x == 2);`, failing as OpenSCAD fails it, passes
   once split (OpenSCAD echoes 2 for the split text too).
+- **Extract** (**`ExtractPlan`**): **`ExtractSelection`** finds what a
+  selection covers, its spaces and comments at the edges left out: a run
+  of sibling statements (under the file, a block or a module call), or one
+  whole expression; a cut token, statement or expression is neither.
+  `make(selecting:named:in:source:)` refuses, as an **`ExtractRefusal`**, a
+  selection defining a module or function, using `children()` or
+  `$children`, or assigning a variable used or assigned again outside it,
+  and a name that isn't one, is OpenSCAD's own module or function, or is
+  defined already. The definition goes at the top level, at the start of
+  the line of the top-level statement holding the selection; its
+  **`Parameter`**s are the variables the moved uses mean that the top level
+  can't see (by the top region's own bindings; `$` variables pass through
+  the call), each under its own name so the moved text is unchanged, a
+  module or function out of the top level's reach refused. A variable
+  assigned literals only defaults to its value, worked out by the evaluator
+  and written by `Value.literalText`, exactly (`6`, `0.3333333333333333`,
+  never echo's six digits). A module's body is the statements, their later
+  lines without the first line's indentation, a level in; a function's
+  `= expression;`. The call passes each by name (`part(depth = depth)`).
+  The two edits are applied from the end back, the call first where the
+  definition is inserted at the selection's own start (a top-level
+  selection). The proof (`ExtractPlan+Verify`) resolves the result: each
+  moved use, matched in order, must mean its parameter, the moved
+  definition it meant, or the same outside one (a `$` one may come from the
+  caller); each use outside, what it meant where it moved; the call, the
+  new definition, passing each parameter its variable. A missing
+  definition or parameter is a refusal (`ExtractPlanTests` breaks a plan
+  both ways), and the echoes of an extracted file match the original's.
 - **Built-in signatures** (**`BuiltinSignatures`**, one
   **`BuiltinSignature`** per name in `BuiltinNames`): what completing a
   built-in inserts after its name, its leading arguments by position, each
