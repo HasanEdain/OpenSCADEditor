@@ -62,6 +62,27 @@ final class InlineEditorTests {
         popover.close()
     }
 
+    /// A caret scrolled out of view is brought back into it, so the note
+    /// points at a place in the window, not off its edge.
+    @Test func aCaretOutOfViewIsScrolledToForTheNote() throws {
+        editor.window.makeKeyAndOrderFront(nil)
+        defer { editor.window.orderOut(nil) }
+        editor.start("w = 1;\nw = 2;\ncube(w);\n" + String(repeating: "cube(1);\n", count: 400))
+        caret(on: "w)")
+        let caret = editor.textView.selectedRange()
+        editor.textView.scrollRangeToVisible(NSRange(location: (editor.textView.string as NSString).length, length: 0))
+        editor.textView.layoutSubtreeIfNeeded()
+        let caretCharacter = NSRange(location: caret.location, length: 1)
+        #expect(editor.textView.segmentRects(for: caretCharacter).allSatisfy { !editor.textView.visibleRect.intersects($0) })
+        editor.coordinator.inline()
+        let popover = try #require(editor.coordinator.definitionPopover)
+        let line = try #require(editor.textView.segmentRects(for: caretCharacter).first)
+        #expect(editor.textView.visibleRect.intersects(popover.positioningRect),
+                "\(popover.positioningRect) outside \(editor.textView.visibleRect)")
+        #expect(abs(popover.positioningRect.midY - line.midY) < line.height, "\(popover.positioningRect) vs line \(line)")
+        popover.close()
+    }
+
     @Test func nothingHappensWhileTheAnalysisLags() {
         editor.start(Self.text)
         editor.textView.insertText(" ", replacementRange: NSRange(location: 0, length: 0))

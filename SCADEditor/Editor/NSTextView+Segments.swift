@@ -34,8 +34,18 @@ extension NSTextView {
         if location > 0, let before = segmentRects(for: NSRange(location: location - 1, length: 1)).first {
             return NSRect(x: before.maxX, y: before.minY, width: Self.caretAnchorWidth, height: before.height)
         }
-        let origin = textContainerOrigin
-        return NSRect(x: origin.x, y: origin.y, width: Self.caretAnchorWidth, height: font?.boundingRectForFont.height ?? 0)
+        // Not laid out: the top of what is in view, never the top of the text, which may be far out of it.
+        let visible = visibleRect
+        return NSRect(x: visible.minX + textContainerOrigin.x, y: visible.minY, width: Self.caretAnchorWidth,
+                      height: font?.boundingRectForFont.height ?? 0)
+    }
+
+    /// `popoverAnchor(for:)` once `range` is scrolled into view: a popover
+    /// about a place out of view would point past the window's edge, and
+    /// TextKit 2 lays out only the lines near the view.
+    func revealedPopoverAnchor(for range: NSRange) -> NSRect {
+        scrollRangeToVisible(range)
+        return popoverAnchor(for: range)
     }
 
     /// How wide a caret's anchor is: a sliver, so the popover points at a place.

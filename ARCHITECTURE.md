@@ -262,10 +262,14 @@ hosted in it. Engineering rules that bind future code are in
   called Inline, the first pasted value selected after, the selection back
   on undo. A refusal shows its message in the note popover jumps use
   (`showDefinitionNote`), at the caret. Every popover points through
-  `NSTextView.popoverAnchor(for:)`, in the view's own coordinates (for the
-  caret, a sliver on its line): `firstRect(forCharacterRange:)` is on
-  screen, and a popover given it pointed at the whole view, as the first
-  inline notes did (`InlineEditorTests`).
+  `NSTextView.revealedPopoverAnchor(for:)`, which scrolls the place into
+  view and then takes `popoverAnchor(for:)`, in the view's own coordinates
+  (for the caret, a sliver on its line): `firstRect(forCharacterRange:)` is
+  on screen, and a popover given it pointed at the whole view, as the first
+  inline notes did. A place out of view has no layout (TextKit 2 lays out
+  only near the view), so without the scroll the anchor fell back to the top
+  of the text, and the note showed outside the window; the fallback is now
+  the top of what is in view (`InlineEditorTests`).
 - **Extract in the editor** (`SourceTextCoordinator+Extract`): Refactor ›
   Extract… (⌥⌘E, `SourceNSTextView.extractSelection(_:)`), or Extract… in
   the context menu while text is selected, opens **`ExtractView`** in a
