@@ -945,7 +945,10 @@ hosted in it. Engineering rules that bind future code are in
   replace runs through the text view, so it reaches the document and a
   Replace All undoes as one step (`FindInFoldsTests`, which type into the
   bar and yield while the background search reports) (`FindBarTests`, which put back the
-  system's find pasteboard after each test). SwiftUI's default Edit menu has no Find, so
+  system's find pasteboard after each test). Every suite that drives a find
+  bar is nested in **`FindPasteboardSuites`**, serialized, since the find
+  pasteboard is one for the whole process: side by side, one suite's search
+  string replaced another's and Find Next found nothing. SwiftUI's default Edit menu has no Find, so
   **`FindCommands`** adds only a Find submenu of **`FindCommand`**s (Find,
   Find and Replace, Find Next and Previous, Use Selection for Find, with
   the Mac's keys), not `TextEditingCommands`, whose Substitutions could

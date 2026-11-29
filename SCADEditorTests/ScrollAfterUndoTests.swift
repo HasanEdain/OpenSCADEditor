@@ -49,7 +49,9 @@ final class ScrollAfterUndoTests {
         try await Task.sleep(for: Self.settle)
         grouped.undo()
         #expect(editor.textView.string == Self.text)
-        try await Task.sleep(for: Self.settle)
+        // Undo shows what it changed, the definition on the first line among it:
+        // back to the end, to scroll up through the text the undo laid out again.
+        try await scrollToTheEnd()
         try await expectEvenStepsToTheTop()
     }
 
