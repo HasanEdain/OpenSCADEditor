@@ -8,6 +8,14 @@ extension RenamePlan {
     /// set by a caller; and one that meant nothing here, or another file's,
     /// must not come to mean a definition here.
     func firstChangedMeaning(in resolution: ScopeResolution, source: SourceText) -> RenameRefusal? {
+        firstUnexpectedMeaning(in: resolution, source: source, changing: [], to: nil)
+    }
+
+    /// As `firstChangedMeaning`, except that the uses at `changing` (in the
+    /// old text) must come to mean the definition at `target` (in the old
+    /// text), where it moved to: the one rename that changes meaning.
+    func firstUnexpectedMeaning(in resolution: ScopeResolution, source: SourceText, changing: Set<SourceRange>,
+                                to target: FileRange?) -> RenameRefusal? {
         guard let first = ranges.first else { return nil }
         let oldLength = first.length
         let renamedText = SourceText(applied(to: source), file: source.file)
@@ -17,11 +25,15 @@ extension RenamePlan {
         for use in resolution.uses where use.location.file == resolution.file {
             let moved = moved(use.range.start, oldNameLength: oldLength)
             let now = after[moved]?.resolution
-            let expected: NameUse.Resolution? = switch use.resolution {
-            case .binding(let to) where to.file == resolution.file:
-                .binding(FileRange(file: to.file, range: shifted(to.range, oldLength)))
-            case .dynamic: .dynamic
-            default: nil
+            let expected: NameUse.Resolution? = if changing.contains(use.range), let target {
+                .binding(FileRange(file: target.file, range: shifted(target.range, oldLength)))
+            } else {
+                switch use.resolution {
+                case .binding(let to) where to.file == resolution.file:
+                    .binding(FileRange(file: to.file, range: shifted(to.range, oldLength)))
+                case .dynamic: .dynamic
+                default: nil
+                }
             }
             let changed = if let expected { now != expected } else { now.map(isHere) ?? false }
             if changed {

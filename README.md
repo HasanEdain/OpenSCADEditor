@@ -168,6 +168,14 @@ pass into the modules you call. SCADEditor follows these rules:
   from the one it hides, as in `let(size = size + 1)`, nothing is noted:
   that is on purpose. `$` variables such as `$fn` are never noted; setting
   one inside is how you change it for what you call.
+- **Rename apart.** Assign a variable twice in one scope and OpenSCAD warns
+  that the first was overwritten: the last assignment wins everywhere, even
+  before it is written, so `x = 1; x = x + 1;` doesn't make 2. The warning
+  offers **Rename…**: the assignments before it, and the uses up to it
+  (its own value included), take a new name (`x_1` is suggested), so they
+  mean the earlier value again. Since that changes what your model does,
+  the popover says which lines change and which value they'll use, and the
+  button reads **Rename and Change Meaning**. One ⌘Z undoes it.
 - **Extract** and **inline** refuse a change that would alter what your model
   means.
 

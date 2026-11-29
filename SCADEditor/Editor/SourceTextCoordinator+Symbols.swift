@@ -10,6 +10,7 @@ extension SourceTextCoordinator {
         self.navigator = navigator
         navigator.reveal = { [weak self] symbol in self?.reveal(symbol) }
         navigator.rename = { [weak self] location in self?.showRename(at: location) }
+        navigator.renameApart = { [weak self] location in self?.showRenameApart(at: location) }
         (textView as? SourceNSTextView)?.showDefinitionsMenu = { [weak self] in self?.showDefinitionsAtCaret() }
     }
 

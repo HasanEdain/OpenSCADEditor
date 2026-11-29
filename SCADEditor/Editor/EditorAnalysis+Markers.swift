@@ -8,10 +8,15 @@ nonisolated extension EditorAnalysis {
     /// analysed, with its cause and whether evaluation found it; the same
     /// message or echo at the same place once. One from another file (a
     /// library the document uses) isn't shown here.
-    var documentMarkers: [LineMarker] {
+    var documentMarkers: [LineMarker] { documentMarkers(renameApart: nil) }
+
+    /// As `documentMarkers`, each overwrite warning with **Rename…**, which
+    /// renames the variable apart there: `renameApart` is given the
+    /// overwrite's UTF-16 offset in the text analysed.
+    func documentMarkers(renameApart: (@MainActor (Int) -> Void)?) -> [LineMarker] {
         var seen: Set<Diagnostic> = []
-        return markers(analysis.diagnostics, stage: .analysis, seen: &seen)
-            + markers(evaluation.diagnostics, stage: .evaluation, seen: &seen) + echoMarkers
+        return markers(analysis.diagnostics, stage: .analysis, seen: &seen, renameApart: renameApart)
+            + markers(evaluation.diagnostics, stage: .evaluation, seen: &seen, renameApart: nil) + echoMarkers
     }
 
     /// What `MarkerSettling` needs to know of `analysis`, beside its markers:
@@ -29,15 +34,23 @@ nonisolated extension EditorAnalysis {
         return MarkerSettling.Context(openStatements: open, syntaxCauses: causes)
     }
 
-    private func markers(_ diagnostics: [Diagnostic], stage: LineMarker.Stage,
-                         seen: inout Set<Diagnostic>) -> [LineMarker] {
+    private func markers(_ diagnostics: [Diagnostic], stage: LineMarker.Stage, seen: inout Set<Diagnostic>,
+                         renameApart: (@MainActor (Int) -> Void)?) -> [LineMarker] {
         let source = analysis.source
+        // The overwrites: each later assignment of a group, where OpenSCAD's warning is.
+        let overwrites = Set(analysis.resolution.assignmentGroups.values.flatMap { $0.dropFirst() }
+            .filter { $0.file == source.file }.map(\.range))
         return diagnostics.compactMap { diagnostic in
             guard diagnostic.file == source.file, seen.insert(diagnostic).inserted,
                   let range = source.utf16Range(of: diagnostic.range) else { return nil }
             let cause = diagnostic.cause.flatMap(source.utf16Offset(of:))
-            return LineMarker(location: range.location, kind: LineMarker.Kind(diagnostic.severity),
-                              message: diagnostic.message, cause: cause, stage: stage)
+            let location = range.location
+            let action = renameApart.flatMap { rename in
+                overwrites.contains(diagnostic.range) && diagnostic.severity == .warning
+                    ? MarkerAction(title: Self.renameTitle) { rename(location) } : nil
+            }
+            return LineMarker(location: location, kind: LineMarker.Kind(diagnostic.severity),
+                              message: diagnostic.message, action: action, cause: cause, stage: stage)
         }
     }
 

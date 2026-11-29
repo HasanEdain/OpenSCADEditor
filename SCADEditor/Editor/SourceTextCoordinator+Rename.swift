@@ -22,6 +22,40 @@ extension SourceTextCoordinator: NSPopoverDelegate {
         let model = RenameModel(candidates: candidates, chosen: chosen) { candidate, newName in
             RenamePlan.make(renaming: candidate.location, to: newName, in: resolution, source: source)
         }
+        present(model, from: source)
+    }
+
+    /// Opens the popover renaming the variable apart at the overwrite whose
+    /// name is at `location` (UTF-16): its earlier assignments and their uses
+    /// take a new name, shown with what changes meaning (`RenamePlan.splitting`).
+    func showRenameApart(at location: Int) {
+        guard let analysis, analysis.source.text == document.text else {
+            RenameLog.refused("the file changed since it was analysed")
+            return
+        }
+        let resolution = analysis.resolution, source = analysis.source
+        guard let offset = source.offset(utf16: location),
+              let overwrite = resolution.bindings.first(where: {
+                  $0.location.file == resolution.file && $0.kind == .assignment && $0.nameRange.start == offset
+              }),
+              let line = source.position(of: offset)?.line else {
+            RenameLog.refused("no assignment at the overwrite")
+            return
+        }
+        // The popover opens at the overwrite, wherever the caret was.
+        if let name = source.utf16Range(of: overwrite.nameRange) { textView?.setSelectedRange(name) }
+        let candidate = RenameCandidate(name: overwrite.name, kind: .assignment, line: line, location: overwrite.location)
+        let model = RenameModel(candidates: [candidate], chosen: candidate,
+                                newName: RenamePlan.freeName(splitting: overwrite.name, in: resolution),
+                                isFixed: true) { candidate, newName in
+            RenamePlan.splitting(at: candidate.location, to: newName, in: resolution, source: source)
+        }
+        present(model, from: source)
+    }
+
+    /// Shows `model` in a popover at the selection; its rename is applied to `source`'s text.
+    private func present(_ model: RenameModel, from source: SourceText) {
+        guard let textView else { return }
         let popover = NSPopover()
         popover.behavior = .transient
         popover.delegate = self

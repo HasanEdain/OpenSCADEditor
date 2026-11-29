@@ -21,13 +21,19 @@ final class RenameModel {
     @ObservationIgnored var commit: (RenamePlan) -> Void = { _ in }
     @ObservationIgnored var cancel: () -> Void = {}
 
-    init(candidates: [RenameCandidate], chosen: RenameCandidate?,
+    /// Whether the definition is fixed, so only the new name is asked for:
+    /// renaming an overwritten assignment apart (`RenamePlan.splitting`).
+    let isFixed: Bool
+
+    /// The new name starts as `newName`, or the chosen definition's own.
+    init(candidates: [RenameCandidate], chosen: RenameCandidate?, newName: String? = nil, isFixed: Bool = false,
          plan: @escaping (RenameCandidate, String) -> Result<RenamePlan, RenameRefusal>) {
         self.candidates = candidates
         self.chosen = chosen
+        self.isFixed = isFixed
         self.plan = plan
         typedName = chosen?.name ?? ""
-        newName = chosen?.name ?? ""
+        self.newName = newName ?? chosen?.name ?? ""
     }
 
     /// Completions for the name typed.
@@ -43,6 +49,11 @@ final class RenameModel {
     var outcome: Result<RenamePlan, RenameRefusal>? {
         guard let chosen, !newName.isEmpty, newName != chosen.name else { return nil }
         return plan(chosen, newName)
+    }
+
+    /// Whether renaming now changes what uses mean, as renaming apart does.
+    var changesMeaning: Bool {
+        if case .success(let plan) = outcome { plan.change != nil } else { false }
     }
 
     func rename() {

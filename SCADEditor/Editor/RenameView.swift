@@ -15,14 +15,16 @@ struct RenameView: View {
 
     var body: some View {
         Form {
-            TextField("Rename", text: $model.typedName)
-                .focused($focus, equals: .name)
-                .textInputSuggestions(model.suggestions) { candidate in
-                    Label(candidate.name, systemImage: Self.icon(for: candidate.kind))
-                        .badge(Text(candidate.detail))
-                        .textInputCompletion(candidate.name)
-                }
-            if !model.sameNamed.isEmpty {
+            if !model.isFixed {
+                TextField("Rename", text: $model.typedName)
+                    .focused($focus, equals: .name)
+                    .textInputSuggestions(model.suggestions) { candidate in
+                        Label(candidate.name, systemImage: Self.icon(for: candidate.kind))
+                            .badge(Text(candidate.detail))
+                            .textInputCompletion(candidate.name)
+                    }
+            }
+            if !model.isFixed, !model.sameNamed.isEmpty {
                 Picker("Which", selection: $model.chosen) {
                     ForEach(model.sameNamed) { Text("\($0.name) · \($0.detail)").tag(Optional($0)) }
                 }
@@ -39,7 +41,7 @@ struct RenameView: View {
                 Spacer()
                 Button("Cancel", role: .cancel) { model.cancel() }
                     .keyboardShortcut(.cancelAction)
-                Button("Rename") { model.rename() }
+                Button(model.changesMeaning ? Self.changeTitle : Self.renameTitle) { model.rename() }
                     .keyboardShortcut(.defaultAction)
                     .disabled(!canRename)
             }
@@ -56,6 +58,7 @@ struct RenameView: View {
 
     private var status: String {
         switch model.outcome {
+        case .success(let plan) where plan.change != nil: plan.change?.message ?? ""
         case .success(let plan): plan.ranges.count == 1 ? "1 place changes" : "\(plan.ranges.count) places change"
         case .failure(let refusal): refusal.message
         case nil: model.chosen == nil ? "Type the name to rename" : "Type the new name"
@@ -77,6 +80,9 @@ struct RenameView: View {
         default: "v.square"
         }
     }
+
+    static let renameTitle = "Rename"
+    static let changeTitle = "Rename and Change Meaning"
 
     private static let padding: CGFloat = 14
     private static let width: CGFloat = 360
@@ -110,5 +116,17 @@ private func previewModel(choosing name: String?, newName: String) -> RenameMode
 #Preview("Two of the name") {
     let model = previewModel(choosing: nil, newName: "")
     model.typedName = "w"
+    return RenameView(model: model)
+}
+
+#Preview("Rename apart") {
+    let source = SourceText("x = 1;\necho(x);\nx = x + 1;\necho(x);\n")
+    let resolution = ScopeResolution(Parser.parse(source))
+    // A reassigned variable's candidate is its last assignment: the overwrite.
+    let candidate = RenameCandidate.all(in: resolution).first { $0.name == "x" }
+    let model = RenameModel(candidates: candidate.map { [$0] } ?? [], chosen: candidate,
+                            newName: RenamePlan.freeName(splitting: "x", in: resolution), isFixed: true) { candidate, newName in
+        RenamePlan.splitting(at: candidate.location, to: newName, in: resolution, source: source)
+    }
     return RenameView(model: model)
 }

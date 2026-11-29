@@ -10,6 +10,14 @@ nonisolated struct RenamePlan: Equatable, Sendable {
     let newName: String
     /// The names to replace, in order, in the document.
     let ranges: [SourceRange]
+    /// For the one rename that changes meaning (`splitting`), what changes; `nil` for every other.
+    let change: MeaningChange?
+
+    init(newName: String, ranges: [SourceRange], change: MeaningChange? = nil) {
+        self.newName = newName
+        self.ranges = ranges
+        self.change = change
+    }
 
     /// The rename of the definition at `binding` (in the document) to `newName`.
     static func make(renaming binding: FileRange, to newName: String, in resolution: ScopeResolution,
@@ -44,7 +52,7 @@ nonisolated struct RenamePlan: Equatable, Sendable {
         return SourceOffset(utf8: offset.utf8 + before * (newName.utf8.count - oldNameLength))
     }
 
-    private static func refusal(of newName: String, for definition: Binding, in resolution: ScopeResolution) -> RenameRefusal? {
+    static func refusal(of newName: String, for definition: Binding, in resolution: ScopeResolution) -> RenameRefusal? {
         if definition.name.hasPrefix("$") { return .dollarVariable(definition.name) }
         if newName == definition.name { return .sameName }
         let tokens = Lexer.tokens(in: SourceText(newName))

@@ -170,6 +170,24 @@ hosted in it. Engineering rules that bind future code are in
   that definition, not another of the name in the same scope. Switching
   the proof off failed the capture, shadowing, same-scope and unknown-name
   tests (`RenamePlanTests`).
+- **Renaming apart** (`RenamePlan+Splitting`): `splitting(at:to:in:source:)`
+  takes one of a reassigned variable's later assignments and splits its
+  history there: the group's assignments before it, and every use of the
+  name ending by the overwrite's statement's end (the group's before it,
+  and any in its own value, which OpenSCAD reads as unknown at the top level
+  or as an outer variable), take the new name. The plan carries a
+  **`MeaningChange`** (the lines of the moved uses, and the line of the
+  last renamed assignment, whose value they come to mean), and its proof is
+  the rename's with those uses excepted: `firstUnexpectedMeaning` requires
+  each to mean that assignment, where it moved to, and every other use to
+  keep its meaning (`firstChangedMeaning` is the case with none excepted).
+  Pointing the exception at the overwrite instead failed every split test.
+  It refuses with `.notAnOverwrite` unless the assignment overwrites an
+  earlier one; `freeName(splitting:in:)` suggests `x_1`, or the first
+  number no definition has. `RenameApartTests` checks the text, the change,
+  three assignments split at each overwrite, a module's, and that
+  `x = 1; x = x + 1; assert(x == 2);`, failing as OpenSCAD fails it, passes
+  once split (OpenSCAD echoes 2 for the split text too).
 - **Built-in signatures** (**`BuiltinSignatures`**, one
   **`BuiltinSignature`** per name in `BuiltinNames`): what completing a
   built-in inserts after its name, its leading arguments by position, each
@@ -815,6 +833,15 @@ hosted in it. Engineering rules that bind future code are in
   undo puts it back after restoring the text; the selection follows the
   renamed name. A rename not opened or applied says why in the log
   (**`RenameLog`**) (`RenameModelTests`, `RenameEditorTests`).
+- **Renaming apart in the editor** (`showRenameApart(at:)`): OpenSCAD's
+  overwrite warning, among `documentMarkers(renameApart:)` (each warning at
+  a later assignment of a group), carries **Rename…**, which reaches the
+  coordinator through `EditorNavigator.renameApart`. It selects the
+  overwrite's name and opens the same popover with the definition fixed
+  (`RenameModel.isFixed`: only the new name, started as `freeName`), its
+  status the plan's `MeaningChange`, and its button **Rename and Change
+  Meaning**; applied as any rename, one undo step that restores the
+  selection (`RenameApartEditorTests`).
 - **Jump to definition** (`SourceTextCoordinator+Jump`):
   **`DefinitionLookup`** finds the use of a name at a place in the document
   and where scope resolution resolved it, a **`DefinitionTarget`**: a name

@@ -14,4 +14,6 @@ final class EditorNavigator {
     @ObservationIgnored var reveal: (DocumentSymbol) -> Void = { _ in }
     /// Opens the rename popover for the name at a UTF-16 offset.
     @ObservationIgnored var rename: (Int) -> Void = { _ in }
+    /// Opens the popover renaming a variable apart at the overwrite whose name is at a UTF-16 offset.
+    @ObservationIgnored var renameApart: (Int) -> Void = { _ in }
 }

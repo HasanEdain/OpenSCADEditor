@@ -26,7 +26,7 @@ struct SCADDocumentView: View {
             .onChange(of: libraries.grantsVersion) { analyse() }
     }
 
-    /// The latest analysis's messages, a marker with a **Grant access…**
+    /// The latest analysis's messages (an overwrite's with **Rename…**), a marker with a **Grant access…**
     /// button for each file it couldn't read, and the editor's notes, each
     /// shadowed variable's with **Rename…**.
     private var markerFeed: MarkerFeed {
@@ -38,7 +38,8 @@ struct SCADDocumentView: View {
                        action: MarkerAction(title: "Grant access…") { FolderGrantPanel.ask(for: need, through: access) })
         }
         let notes = latest.shadowMarkers { location in navigator.rename(location) }
-        return MarkerFeed(generation: analyzer.generation, markers: latest.documentMarkers + grants + notes,
+        let messages = latest.documentMarkers { location in navigator.renameApart(location) }
+        return MarkerFeed(generation: analyzer.generation, markers: messages + grants + notes,
                           settling: latest.settling)
     }
 
