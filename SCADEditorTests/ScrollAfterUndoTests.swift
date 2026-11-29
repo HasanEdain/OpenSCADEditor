@@ -55,19 +55,30 @@ final class ScrollAfterUndoTests {
         try await expectEvenStepsToTheTop()
     }
 
+    /// How many checks in a row must find the view unmoved and the text's
+    /// height unchanged for the layout to count as done.
+    private static let settledChecks = 4
+
     /// The caret on the last call, and the view scrolled to it and settled:
-    /// laying out the end moves the view a little after the scroll, more
-    /// slowly when the machine is busy, and a step taken first measures that.
+    /// laying out the end moves the view and changes the text's height after
+    /// the scroll, more slowly when the machine is busy, and a step taken
+    /// first measures that (a busy run's first steps moved 58 and 361 pt).
+    /// Settled is the view's place and the text's height unchanged for
+    /// `settledChecks` checks in a row, not one quiet pause.
     private func scrollToTheEnd() async throws {
         let last = (editor.textView.string as NSString).range(of: "FooBar(\(Self.lineCount - 1))")
         editor.textView.setSelectedRange(NSRange(location: last.location, length: 0))
         editor.textView.scrollRangeToVisible(last)
         let clip = try #require(editor.textView.enclosingScrollView?.contentView)
-        var previous = CGFloat.nan
-        for _ in 0 ..< Self.stepLimit where clip.bounds.minY != previous {
-            previous = clip.bounds.minY
+        var previous = (place: CGFloat.nan, height: CGFloat.nan)
+        var unchanged = 0
+        for _ in 0 ..< Self.stepLimit where unchanged < Self.settledChecks {
             try await Task.sleep(for: Self.settle)
+            let now = (place: clip.bounds.minY, height: editor.textView.frame.height)
+            unchanged = now == previous ? unchanged + 1 : 0
+            previous = now
         }
+        try #require(unchanged >= Self.settledChecks, "the view never settled at the end")
     }
 
     private func expectEvenStepsToTheTop() async throws {
