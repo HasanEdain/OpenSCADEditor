@@ -154,6 +154,22 @@ hosted in it. Engineering rules that bind future code are in
 - **`ScopeResolver`** walks the tree in **`ScopeFrame`**s, two passes per
   statement list: declare (functions and modules are hoisted; a variable's
   binding is its last assignment), then resolve in order.
+- **Rename** (**`RenamePlan`**): `make(renaming:to:in:source:)` takes a
+  definition in the document and a new name, and gives every place its
+  name is written (each assignment of a reassigned variable, from
+  `assignmentGroups`; every use resolving to it, a parameter's named
+  arguments included), or a **`RenameRefusal`** saying why not: not a name
+  (the lexer must make it one identifier, not starting with a digit;
+  OpenSCAD takes non-ASCII ones, as `é`), the same name, a `$` variable
+  (callers set it), a name OpenSCAD has in that namespace, one another file
+  defines, or a definition another file's use reaches. Then the rename is
+  proven on a copy: the renamed text is parsed and resolved again, and
+  every use in the document must mean what it meant (a definition here,
+  where it moved to; a caller's `$` variable; or still nothing here), and
+  the new name where each renamed definition is written must still mean
+  that definition, not another of the name in the same scope. Switching
+  the proof off failed the capture, shadowing, same-scope and unknown-name
+  tests (`RenamePlanTests`).
 - **Built-in signatures** (**`BuiltinSignatures`**, one
   **`BuiltinSignature`** per name in `BuiltinNames`): what completing a
   built-in inserts after its name, its leading arguments by position, each
