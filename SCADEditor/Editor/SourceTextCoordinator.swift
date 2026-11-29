@@ -216,6 +216,7 @@ final class SourceTextCoordinator: NSObject, NSTextViewDelegate, NSTextStorageDe
             // One selection opens the folds it reaches into, as a find match
             // does; several (Find All) open none.
             if !isSelectingLines, textView.selectedRanges.count == 1, foldState.reveal(textView.selectedRange()) {
+                FoldLog.opened(because: "the selection \(textView.selectedRange()) reached into it")
                 foldsChanged()
             }
         }
@@ -251,6 +252,7 @@ final class SourceTextCoordinator: NSObject, NSTextViewDelegate, NSTextStorageDe
         placeholdersEdited(in: editedRange, changeInLength: delta)
         jumpHistory.textEdited(in: editedRange, changeInLength: delta)
         if foldState.textEdited(in: editedRange, changeInLength: delta) {
+            FoldLog.opened(because: "an edit of \(editedRange) touched it")
             // Not inside the storage's editing: lay out again after it.
             Task { @MainActor in self.foldsChanged() }
         }

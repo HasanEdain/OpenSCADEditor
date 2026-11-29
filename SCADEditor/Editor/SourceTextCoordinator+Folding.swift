@@ -48,6 +48,7 @@ extension SourceTextCoordinator: NSTextContentManagerDelegate {
         (textView as? SourceNSTextView)?.foldCommand = { [weak self] command in self?.perform(command) }
         (textView as? SourceNSTextView)?.revealFolds = { [weak self] range in
             guard let self, foldState.reveal(range) else { return }
+            FoldLog.opened(because: "find showed a match at \(range)")
             foldsChanged()
         }
     }
