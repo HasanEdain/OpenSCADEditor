@@ -754,6 +754,23 @@ hosted in it. Engineering rules that bind future code are in
   selects its name, opening a fold holding it, while the text before it is
   still the text analysed (`DocumentAnalysis.isCurrent(upTo:in:)`, which
   completion shares) (`DocumentSymbolsTests`, `SymbolNavigationTests`).
+- **Jump to definition** (`SourceTextCoordinator+Jump`):
+  **`DefinitionLookup`** finds the use of a name at a place in the document
+  and where scope resolution resolved it, a **`DefinitionTarget`**: a name
+  in the document (`here`), another file's (`elsewhere`, by its path from
+  the document and line), a built-in, a `$` variable callers set, or
+  nothing; each but `here` has a `note`. ⌘-click (the text view's
+  `mouseDown`, only when a name is there, so ⌘-drag elsewhere still
+  selects), or ⌃⌘J at the caret, selects `here`'s name, opening a fold
+  that hides it, while the text before it is the text analysed; the rest
+  show the note in a transient popover (**`DefinitionNoteView`**), closed
+  when the caret moves. Each jump pushes where it left from onto
+  **`JumpHistory`** (50 places, moved with each exact edit, view state);
+  Go Back (⌃⌘←) pops it. While ⌘ is held (`flagsChanged`, and
+  `mouseMoved` through a tracking area of the text view's own), the name
+  under the pointer is underlined by **`LinkUnderlineView`**, beneath the
+  text as the placeholder tokens are, and the pointer becomes a hand
+  (`DefinitionLookupTests`, `JumpEditorTests`).
 - **Placeholders** (`SourceTextCoordinator+Placeholders`): accepting a
   module or function inserts **`CompletionInsertion`**: its name and, unless
   a `(` already follows, its call, its leading arguments as placeholders

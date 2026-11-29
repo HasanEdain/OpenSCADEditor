@@ -19,6 +19,12 @@ final class SourceNSTextView: NSTextView {
     var requestCompletion: (() -> Void)?
     /// Lists the file's definitions at the caret (`NavigateCommands`).
     var showDefinitionsMenu: (() -> Void)?
+    /// Jumps from the name at a location (UTF-16); `false` when no name is there.
+    var jumpToDefinitionAt: ((Int) -> Bool)?
+    /// Back to where the last jump left from.
+    var goBackCommand: (() -> Void)?
+    /// The pointer is over a location with ⌘ held, or `nil` once it isn't.
+    var linkHover: ((Int?) -> Void)?
     /// The find bar, our own rather than the text view's, which searches
     /// through a private client that skips folded lines
     /// (`Spikes/FindInFolds.md`); it and its client live as long as the view.
@@ -60,6 +66,49 @@ final class SourceNSTextView: NSTextView {
 
     @objc func showDefinitions(_ sender: Any?) {
         showDefinitionsMenu?()
+    }
+
+    @objc func jumpToDefinition(_ sender: Any?) {
+        _ = jumpToDefinitionAt?(selectedRange().location)
+    }
+
+    @objc func goBack(_ sender: Any?) {
+        goBackCommand?()
+    }
+
+    /// ⌘-click on a name jumps from it; elsewhere it is the text view's own.
+    override func mouseDown(with event: NSEvent) {
+        if event.modifierFlags.intersection(.deviceIndependentFlagsMask) == .command,
+           jumpToDefinitionAt?(characterIndexForInsertion(at: convert(event.locationInWindow, from: nil))) == true {
+            return
+        }
+        super.mouseDown(with: event)
+    }
+
+    /// Pointer moves, for the ⌘ underline, wherever the text view is shown.
+    private lazy var hoverArea = NSTrackingArea(rect: .zero, options: [.mouseMoved, .activeInKeyWindow, .inVisibleRect],
+                                                owner: self)
+
+    override func updateTrackingAreas() {
+        super.updateTrackingAreas()
+        if !trackingAreas.contains(hoverArea) { addTrackingArea(hoverArea) }
+    }
+
+    override func flagsChanged(with event: NSEvent) {
+        super.flagsChanged(with: event)
+        hoverLink(event)
+    }
+
+    override func mouseMoved(with event: NSEvent) {
+        super.mouseMoved(with: event)
+        hoverLink(event)
+    }
+
+    private func hoverLink(_ event: NSEvent) {
+        guard let window else { return }
+        let point = convert(window.mouseLocationOutsideOfEventStream, from: nil)
+        let held = event.modifierFlags.intersection(.deviceIndependentFlagsMask) == .command
+        linkHover?(held && bounds.contains(point) ? characterIndexForInsertion(at: point) : nil)
     }
 
     @objc func performFoldCommand(_ sender: Any?) {

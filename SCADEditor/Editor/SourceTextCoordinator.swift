@@ -93,6 +93,12 @@ final class SourceTextCoordinator: NSObject, NSTextViewDelegate, NSTextStorageDe
     /// The file's definitions, and the window's symbol menu (`SourceTextCoordinator+Symbols`).
     var symbols: [DocumentSymbol] = []
     weak var navigator: EditorNavigator?
+    /// Jumps to definitions: where they left from, the note shown, and the ⌘ underline
+    /// (`SourceTextCoordinator+Jump`).
+    var jumpHistory = JumpHistory()
+    var definitionPopover: NSPopover?
+    var definitionNote: String?
+    lazy var linkUnderline = LinkUnderlineView()
 
     init(document: SCADDocument) {
         self.document = document
@@ -218,6 +224,7 @@ final class SourceTextCoordinator: NSObject, NSTextViewDelegate, NSTextStorageDe
         completionCaretMoved()
         placeholdersCaretMoved()
         symbolCaretMoved()
+        closeDefinitionNote()
         colorViewport()
     }
 
@@ -242,6 +249,7 @@ final class SourceTextCoordinator: NSObject, NSTextViewDelegate, NSTextStorageDe
         (textView as? SourceNSTextView)?.finder.noteClientStringWillChange()
         autoClosing.textEdited(in: editedRange, changeInLength: delta)
         placeholdersEdited(in: editedRange, changeInLength: delta)
+        jumpHistory.textEdited(in: editedRange, changeInLength: delta)
         if foldState.textEdited(in: editedRange, changeInLength: delta) {
             // Not inside the storage's editing: lay out again after it.
             Task { @MainActor in self.foldsChanged() }

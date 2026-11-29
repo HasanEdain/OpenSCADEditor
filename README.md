@@ -81,6 +81,11 @@ The toolbar's definitions menu names the module, function or variable the
 caret is in, and lists the file's own definitions in order, those inside a
 module indented under it; choose one to go to it. Navigate › Show
 Definitions (⌃6) opens the same list at the caret, and typing picks one.
+⌘-click a name, or press ⌃⌘J with the caret on it, to jump to its
+definition, the one OpenSCAD would use; holding ⌘ underlines the name under
+the pointer. A built-in, a name from a library, or one defined nowhere
+shows a note saying where it comes from instead. Navigate › Go Back (⌃⌘←)
+returns to where you jumped from.
 
 Any bracketed block, list or argument list that spans lines, any `/* */`
 comment, and any statement that spans lines (a function's expression, a
