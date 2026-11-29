@@ -105,6 +105,13 @@
   is checked, by its `number of parameters does not match` warning.
   **Why:** OpenSCAD publishes no signatures, the manual is CC BY-SA, and
   OpenSCAD as the oracle keeps the table true, as it does the fixtures.
+- **Shortcuts are changed in macOS's App Shortcuts, never by the app.**
+  Every command with a shortcut is a menu item, so App Shortcuts can rebind
+  it; Settings shows the keys and opens System Settings, but keeps no
+  shortcuts of its own. **Why:** macOS already rebinds a SwiftUI menu
+  command (Inline set to ⌥⌘K there showed ⌥⌘K in the app's menu) and checks
+  its conflicts; a second store would leave two places setting one key,
+  each unseen from the other (decided 2026-11-29).
 - **Settings live in the app's key-value storage, never in a `.scad`
   file.** **Why:** files stay plain OpenSCAD, with nothing in them that
   only this editor understands.
