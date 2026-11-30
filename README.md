@@ -131,8 +131,12 @@ until you finish it with its `;` or `}`, or move on; fix a finished line and
 its mark goes at once.
 
 Full rendering uses OpenSCAD 2026.10.31, installed separately. The first time
-you press Render, SCADEditor asks where OpenSCAD is installed, or links you to
-where to download it.
+you press Render (in the toolbar, or Model › Render, F6), SCADEditor explains
+why it needs OpenSCAD and lets you choose where it is installed, or links you
+to where to download it. Another version is refused with a message naming the
+one needed; a newly downloaded copy that macOS still blocks is explained, with
+how to clear it. Settings › Editor shows which OpenSCAD renders and lets you
+change it. Everything else works without OpenSCAD.
 
 ### Libraries and the files a model uses
 

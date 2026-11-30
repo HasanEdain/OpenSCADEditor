@@ -18,12 +18,18 @@ struct SCADDocumentView: View {
             .toolbar {
                 ToolbarItem(placement: .navigation) { SymbolMenuButton(navigator: navigator) }
             }
+            .modifier(RenderControls())
             .onChange(of: document.text, initial: true) { analyse() }
             .onChange(of: analyzer?.generation) {
                 if let latest = analyzer?.latest { tokenizer.analysed(latest.analysis) }
             }
             .onChange(of: configuration?.fileURL) { analyse() }
             .onChange(of: libraries.grantsVersion) { analyse() }
+            .onChange(of: libraries.contextVersion) {
+                // The search changed (OpenSCAD chosen): a new analyzer reads through the new context.
+                analyzer = nil
+                analyse()
+            }
     }
 
     /// The latest analysis's messages (an overwrite's with **Rename…**), a marker with a **Grant access…**
@@ -59,5 +65,6 @@ struct SCADDocumentView: View {
     SCADDocumentView(document: SCADDocument(text: "sphere(r = 5);\n"))
         .environment(EditorAppearance())
         .environment(LibraryAccess())
+        .environment(OpenSCADLocator(store: OpenSCADBookmarkStore(defaults: UserDefaults(suiteName: "preview.document") ?? .standard)))
         .frame(width: 600, height: 400)
 }

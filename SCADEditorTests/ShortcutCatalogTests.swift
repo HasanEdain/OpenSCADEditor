@@ -31,7 +31,8 @@ struct ShortcutCatalogTests {
     /// Read from the app's own menus: every command is there, with its key.
     @Test func theAppsMenusGiveEachCommandItsKey() throws {
         let groups = ShortcutCatalog.groups(in: NSApp.mainMenu)
-        #expect(groups.map(\.name) == ["Find", "Completion", "Folding", "Navigate", "Refactor", ShortcutCatalog.fixedName])
+        #expect(groups.map(\.name) == ["Find", "Completion", "Folding", "Navigate", "Refactor", "Model",
+                                    ShortcutCatalog.fixedName])
         let entries = groups.flatMap(\.entries)
         #expect(!entries.contains { $0.kind == .missing }, "\(entries.filter { $0.kind == .missing })")
         let keys = Dictionary(entries.filter { $0.kind == .command }.map { ($0.title, $0.keys) }, uniquingKeysWith: { a, _ in a })
@@ -41,6 +42,7 @@ struct ShortcutCatalogTests {
         #expect(keys[NavigateCommands.backTitle] == "⌃⌘←")
         #expect(keys[FoldCommand.foldAll.title] == "⌥⇧⌘←")
         #expect(keys[FindCommand.find.title] == "⌘F")
+        #expect(keys[RenderControls.title] == "F6")
         #expect(groups.last?.entries == ShortcutCatalog.fixed)
     }
 

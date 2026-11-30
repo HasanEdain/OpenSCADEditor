@@ -648,6 +648,27 @@ hosted in it. Engineering rules that bind future code are in
   while it runs; past its timeout (120 s) or on cancellation it sends SIGTERM,
   then SIGKILL after 2 s, and reports no exit code. A launch failure throws.
   The child inherits the app's sandbox. Returns a **`ProcessResult`**.
+- **`OpenSCADCheck`** turns an install into an **`OpenSCADStatus`**: not
+  OpenSCAD (no executable), quarantined (neither run: macOS won't launch it,
+  and only the user can clear it, from the Finder), and otherwise what
+  `--version` says: ready for exactly 2026.10.31, the wrong version (named,
+  or not known), or won't run (a launch that throws, a failed or stopped
+  run). Each status's `message` names the version needed or how to fix it
+  (`OpenSCADCheckTests`, with a stand-in runner and the installed one).
+- **`OpenSCADLocator`**, one for the app, holds the chosen install from
+  `OpenSCADBookmarkStore`, its scope open while the app runs, and its
+  status; `choose()` runs an open panel at /Applications with OpenSCAD.app
+  selected when it's there (a file URL as `directoryURL` selects it), saves
+  the bookmark and checks it, and hands the bundle to
+  `LibraryAccess.useOpenSCAD(_:)`.
+- **Render** (**`RenderControls`**, a modifier on each document window): the
+  toolbar's Render and Model › Render (F6, **`ModelCommands`**, through the
+  focused scene's `renderAction`) check the chosen OpenSCAD and show
+  **`OpenSCADSheet`**: the status's message, Download OpenSCAD 2026.10.31
+  (but for a quarantined copy), Try Again (for one), and Choose OpenSCAD… or
+  Choose Another…. Until `render-pipeline`, a ready one is said to be ready.
+  Settings › Editor's **`OpenSCADSection`** shows the chosen app and its
+  status, with Change…. The editor never waits on any of it.
 - Logged under subsystem `com.npcdevelopment.scadeditor`, categories
   `process` and `openscad`.
 
@@ -1147,8 +1168,10 @@ hosted in it. Engineering rules that bind future code are in
   through their saved bookmarks, at launch and when granted, and keeps them
   open, and holds the **`LibraryContext`** every
   window analyses with: one `FileSourceLoader` (and its parse cache) and one
-  `UsedFileCache`, searching `OPENSCADPATH` and the user library; OpenSCAD's
-  own libraries join once `openscad-locate` knows where it is.
+  `UsedFileCache`, searching `OPENSCADPATH`, the user library, and the chosen
+  OpenSCAD's own libraries: `useOpenSCAD(_:)` builds a new context, its
+  caches empty, and counts `contextVersion`, on which each window starts a
+  new analyzer.
 - **The column guide** (**`ColumnGuide`**), information never enforced: a
   token too long for any line (a long `use <…>` path or string) is shown
   past it like any code, with no exemption (`decide-long-tokens`; in the
@@ -1306,7 +1329,7 @@ Results: `Spikes/RenderCLI.md`.
 - **Language features** (coloring, presentation mode, folding, pairing, completion) — Tool: in-repo code. Leaves: `teaching-presentation`.
 - **Navigation** (symbol menu, jump to definition) — Tool: in-repo code, reading the parse tree and scope resolution. Leaves: `jump-to-definition-cross-file`.
 - **Refactoring and scope warnings** — Tool: in-repo code. Leaves: `refactor-cross-file`.
-- **Rendering** — Tool: OpenSCAD, the user's own install, through its command-line tool. Leaves: `openscad-locate`, `confirm-app-review-openscad`, `render-pipeline`.
+- **Rendering** — Tool: OpenSCAD, the user's own install, through its command-line tool. Leaves: `confirm-app-review-openscad`, `render-pipeline`.
 - **OpenSCAD version compatibility** — Tool: in-repo code; reports are JSON files submitted as GitHub pull requests and rendered into a table. Leaves: `compat-predict`, `compat-report`, `compat-submit`, `compat-table`, `openscad-version-compat`.
 - **Mesh viewing** — Tool: RealityKit. Leaves: `mesh-viewer`.
 - **Error markers and customizer controls** — Tool: in-repo code. Leaves: `error-markers`, `customizer-controls`.

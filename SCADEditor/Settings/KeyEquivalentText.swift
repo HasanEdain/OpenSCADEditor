@@ -30,6 +30,7 @@ nonisolated enum KeyEquivalentText {
         case NSUpArrowFunctionKey: return "↑"
         case NSDownArrowFunctionKey: return "↓"
         case NSF5FunctionKey: return "F5"
+        case NSF6FunctionKey: return "F6"
         default: return key.uppercased()
         }
     }

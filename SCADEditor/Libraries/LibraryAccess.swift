@@ -4,14 +4,17 @@ import os
 /// The app's access to the files models use: the granted folders, each
 /// opened through its saved bookmark at launch or when granted and kept open
 /// while the app runs; granted and removed here; and one `LibraryContext`
-/// for every window, searching as OpenSCAD searches. OpenSCAD's own
-/// libraries join the search once `openscad-locate` knows where it is.
+/// for every window, searching as OpenSCAD searches, OpenSCAD's own
+/// libraries included once the user has chosen it (`useOpenSCAD`).
 @Observable
 final class LibraryAccess {
 
     private static let logger = Logger(subsystem: "com.npcdevelopment.scadeditor", category: "libraries")
 
-    let context: LibraryContext
+    private(set) var context: LibraryContext
+    /// Counts the changes to where the search looks, so each window analyses
+    /// again with the new `context`.
+    private(set) var contextVersion = 0
     /// Every granted folder, as its bookmark resolves, listed in Settings
     /// whether or not its scope opened (a failure is logged).
     private(set) var grantedFolders: [URL] = []
@@ -23,9 +26,20 @@ final class LibraryAccess {
 
     init(store: GrantedFolderStore = GrantedFolderStore()) {
         self.store = store
-        let resolver = LibraryResolver(searchPath: LibrarySearchPath(openscad: nil))
-        context = LibraryContext(loader: FileSourceLoader(resolver: resolver), cache: UsedFileCache())
+        context = Self.context(openscad: nil)
         reload()
+    }
+
+    /// Searches `bundle`'s own libraries too, as OpenSCAD run from it does:
+    /// a new context, its caches empty, as what a `use` finds may change.
+    func useOpenSCAD(_ bundle: URL?) {
+        context = Self.context(openscad: bundle)
+        contextVersion += 1
+    }
+
+    private static func context(openscad bundle: URL?) -> LibraryContext {
+        let resolver = LibraryResolver(searchPath: LibrarySearchPath(openscad: bundle))
+        return LibraryContext(loader: FileSourceLoader(resolver: resolver), cache: UsedFileCache())
     }
 
     /// Remembers `folder`, chosen in an open panel, and reads inside it from

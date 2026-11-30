@@ -23,6 +23,7 @@ enum ShortcutCatalog {
                  titles: [NavigateCommands.title, NavigateCommands.jumpTitle, NavigateCommands.backTitle]),
         Commands(name: "Refactor", menu: "Refactor",
                  titles: [RefactorCommands.renameTitle, RefactorCommands.extractTitle, RefactorCommands.inlineTitle]),
+        Commands(name: "Model", menu: "Model", titles: [RenderControls.title]),
     ]
 
     static let fixedName = "In the editor"

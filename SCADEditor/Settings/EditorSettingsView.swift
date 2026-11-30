@@ -12,8 +12,11 @@ struct EditorSettingsView: View {
     var body: some View {
         TabView {
             Tab("Editor", systemImage: "character.cursor.ibeam") {
-                Form { EditorPreferencesSection() }
-                    .formStyle(.grouped)
+                Form {
+                    EditorPreferencesSection()
+                    OpenSCADSection()
+                }
+                .formStyle(.grouped)
             }
             Tab("Colors", systemImage: "paintpalette") {
                 ThemeColorsPane()
@@ -34,4 +37,5 @@ struct EditorSettingsView: View {
     EditorSettingsView()
         .environment(EditorAppearance())
         .environment(LibraryAccess(store: GrantedFolderStore(defaults: UserDefaults(suiteName: "preview.settings") ?? .standard)))
+        .environment(OpenSCADLocator(store: OpenSCADBookmarkStore(defaults: UserDefaults(suiteName: "preview.settings") ?? .standard)))
 }
