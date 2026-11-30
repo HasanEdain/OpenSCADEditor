@@ -36,9 +36,17 @@ nonisolated final class EditorFindClient: NSObject, NSTextFinderClient, @uncheck
         MainActor.assumeIsolated { textView?.selectedRange() ?? NSRange(location: 0, length: 0) }
     }
 
+    /// Crosses the main-actor boundary as `NSRange`, which is `Sendable`;
+    /// `NSValue` isn't.
     var selectedRanges: [NSValue] {
-        get { MainActor.assumeIsolated { textView?.selectedRanges ?? [] } }
-        set { MainActor.assumeIsolated { textView?.selectedRanges = newValue } }
+        get {
+            let ranges = MainActor.assumeIsolated { textView?.selectedRanges.map(\.rangeValue) ?? [] }
+            return ranges.map { NSValue(range: $0) }
+        }
+        set {
+            let ranges = newValue.map(\.rangeValue)
+            MainActor.assumeIsolated { textView?.selectedRanges = ranges.map { NSValue(range: $0) } }
+        }
     }
 
     /// The finder shows a match by scrolling to it; searching as you type,
@@ -52,13 +60,14 @@ nonisolated final class EditorFindClient: NSObject, NSTextFinderClient, @uncheck
     }
 
     var visibleCharacterRanges: [NSValue] {
-        MainActor.assumeIsolated {
+        let range: NSRange? = MainActor.assumeIsolated {
             guard let layout = textView?.textLayoutManager, let content = layout.textContentManager,
-                  let viewport = layout.textViewportLayoutController.viewportRange else { return [] }
+                  let viewport = layout.textViewportLayoutController.viewportRange else { return nil }
             let start = content.offset(from: content.documentRange.location, to: viewport.location)
             let end = content.offset(from: content.documentRange.location, to: viewport.endLocation)
-            return [NSValue(range: NSRange(location: start, length: max(0, end - start)))]
+            return NSRange(location: start, length: max(0, end - start))
         }
+        return range.map { [NSValue(range: $0)] } ?? []
     }
 
     func contentView(at index: Int, effectiveCharacterRange outRange: NSRangePointer) -> NSView {
@@ -71,10 +80,8 @@ nonisolated final class EditorFindClient: NSObject, NSTextFinderClient, @uncheck
     /// Where `range` is drawn, in the text view, from the layout's own text
     /// segments: one rectangle per row it covers.
     func rects(forCharacterRange range: NSRange) -> [NSValue]? {
-        MainActor.assumeIsolated {
-            let rects = textView?.segmentRects(for: range) ?? []
-            return rects.isEmpty ? nil : rects.map { NSValue(rect: $0) }
-        }
+        let rects = MainActor.assumeIsolated { textView?.segmentRects(for: range) ?? [] }
+        return rects.isEmpty ? nil : rects.map { NSValue(rect: $0) }
     }
 
     func shouldReplaceCharacters(inRanges ranges: [NSValue], with strings: [String]) -> Bool {
