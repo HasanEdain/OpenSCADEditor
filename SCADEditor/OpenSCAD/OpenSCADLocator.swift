@@ -64,6 +64,17 @@ final class OpenSCADLocator {
         return true
     }
 
+    /// Forgets the chosen OpenSCAD: its bookmark, its scope and its libraries,
+    /// so Render asks again.
+    func forget() {
+        store.forget()
+        opened?.stopAccessingSecurityScopedResource()
+        opened = nil
+        install = nil
+        status = .notChosen
+        libraries?.useOpenSCAD(nil)
+    }
+
     /// Uses `bundle` from now on: its scope opened, the last one's closed.
     private func use(_ bundle: URL) {
         opened?.stopAccessingSecurityScopedResource()

@@ -33,6 +33,8 @@ import SwiftUI
             CommandMenu("Debug") {
                 SpikesMenuButton()
                 SampleMarkersMenuButton()
+                // To see Render's first-time sheet and panel again.
+                Button("Forget OpenSCAD") { locator.forget() }
             }
             #endif
         }
