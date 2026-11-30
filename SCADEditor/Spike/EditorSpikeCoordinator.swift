@@ -10,7 +10,7 @@ final class EditorSpikeCoordinator: NSObject, NSTextViewDelegate, NSTextContentM
     private static let logger = Logger(subsystem: "com.npcdevelopment.scadeditor", category: "spike")
 
     let model: EditorSpikeModel
-    private weak var textView: NSTextView?
+    weak var textView: NSTextView?
     private var shownVersion = -1
     private var hidden: Set<Int> = []
     private var pair: (SourceRange, SourceRange)?
@@ -30,6 +30,7 @@ final class EditorSpikeCoordinator: NSObject, NSTextViewDelegate, NSTextContentM
             return
         }
         content.delegate = self
+        observeLiveResize(of: textView)
         layout.renderingAttributesValidator = { [weak self] manager, fragment in
             self?.color(fragment, in: manager)
         }

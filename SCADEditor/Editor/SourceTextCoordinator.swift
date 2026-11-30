@@ -133,6 +133,7 @@ final class SourceTextCoordinator: NSObject, NSTextViewDelegate, NSTextStorageDe
         textView.postsFrameChangedNotifications = true
         NotificationCenter.default.addObserver(self, selector: #selector(textViewResized(_:)),
                                                name: NSView.frameDidChangeNotification, object: textView)
+        observeClipResizing(of: textView)
         #if DEBUG
         NotificationCenter.default.addObserver(self, selector: #selector(showSampleMarkers(_:)),
                                                name: SampleMarkers.notification, object: nil)

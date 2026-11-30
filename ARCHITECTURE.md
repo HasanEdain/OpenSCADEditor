@@ -744,7 +744,17 @@ hosted in it. Engineering rules that bind future code are in
   tokens or a new style color them afresh. `ScrollAfterUndoTests` scrolls a
   600-line file up 300 pt at a time and requires every step before the top
   to move at least half that (colored only in view, the last steps moved
-  12 to 236 pt). The pair's highlight is taken
+  12 to 236 pt). A taller window shows its new rows as it grows
+  (`SourceTextCoordinator+LiveResize`): the text view's height is its
+  text's, so only the clip view's frame changes, and TextKit 2 left the
+  uncovered rows empty until a live resize ended, a plain TextKit 2 view as
+  much as ours (the editor spike, `EditorSpikeCoordinator+LiveResize`, which
+  showed laying the viewport out on each frame change fills them). The clip
+  view's frame change lays the viewport out and marks the view for display;
+  `LiveResizeTests` makes a window taller and requires the viewport to reach
+  the new bottom row before the run loop turns (without it, laid out to
+  offset 240 with the bottom row at 550). A wider window already redrew as
+  it grew. The pair's highlight is taken
   away and set on its own as the caret moves. It runs when new tokens are
   shown, when the style changes, when the caret moves, and after each layout
   of the viewport (`SourceNSTextView` overrides
