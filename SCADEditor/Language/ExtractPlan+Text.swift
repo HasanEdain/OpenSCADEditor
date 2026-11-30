@@ -1,6 +1,6 @@
 import Foundation
 
-extension ExtractPlan {
+nonisolated extension ExtractPlan {
 
     /// Where the line holding `offset` starts.
     static func lineStart(of offset: SourceOffset, in source: SourceText) -> SourceOffset {

@@ -1,6 +1,6 @@
 import Foundation
 
-extension RenamePlan {
+nonisolated extension RenamePlan {
 
     /// Resolves the renamed text and finds the first use in the document
     /// whose meaning changed: one that meant a definition here must mean that

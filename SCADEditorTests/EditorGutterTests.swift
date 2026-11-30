@@ -10,7 +10,7 @@ struct EditorGutterTests {
 
     private static let size = NSSize(width: 600, height: 300)
 
-    private func editor(_ text: String, style: EditorStyle = .standard)
+    private func editor(_ text: String)
         throws -> (NSScrollView, NSTextView, SourceTextCoordinator, EditorGutter, NSWindow) {
         let window = NSWindow(contentRect: NSRect(origin: .zero, size: Self.size), styleMask: [.titled],
                               backing: .buffered, defer: false)
@@ -19,7 +19,7 @@ struct EditorGutterTests {
         window.contentView = scrollView
         let coordinator = SourceTextCoordinator(document: SCADDocument(text: text))
         coordinator.attach(textView)
-        coordinator.update(revision: 0, style: style)
+        coordinator.update(revision: 0, style: .standard)
         try #require(textView.textLayoutManager).textViewportLayoutController.layoutViewport()
         let gutter = try #require(scrollView.verticalRulerView as? EditorGutter)
         return (scrollView, textView, coordinator, gutter, window)

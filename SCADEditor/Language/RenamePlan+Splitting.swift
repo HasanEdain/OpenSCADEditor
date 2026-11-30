@@ -1,6 +1,6 @@
 import Foundation
 
-extension RenamePlan {
+nonisolated extension RenamePlan {
 
     /// The rename that splits a reassigned variable at `overwrite`, one of
     /// its later assignments: every assignment before it, and every use

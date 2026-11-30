@@ -1,6 +1,6 @@
 import Foundation
 
-extension InlinePlan {
+nonisolated extension InlinePlan {
 
     /// How tightly an expression holds together, by the parser's levels
     /// (`Parser+Expressions`): `?:`, `let`, `assert`, `echo` and function

@@ -1,6 +1,6 @@
 import Foundation
 
-extension ExtractPlan {
+nonisolated extension ExtractPlan {
 
     /// The built-in modules that don't union their children: `difference`
     /// and `intersection` take the first apart from the rest, `minkowski`

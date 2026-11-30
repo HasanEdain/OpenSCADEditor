@@ -1,6 +1,6 @@
 import Foundation
 
-extension ScopeResolution {
+nonisolated extension ScopeResolution {
 
     /// Every variable in the document that hides one visible just outside
     /// its scope, in the order of the inner bindings. `$` variables are

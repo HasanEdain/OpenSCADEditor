@@ -1,6 +1,6 @@
 import Foundation
 
-extension ExtractPlan {
+nonisolated extension ExtractPlan {
 
     /// The extract of `selection` (in the document) into a module or function named `name`.
     static func make(selecting selection: SourceRange, named name: String, in resolution: ScopeResolution,

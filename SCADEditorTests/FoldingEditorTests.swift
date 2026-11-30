@@ -10,7 +10,7 @@ import Testing
 @Suite("Folding — in the editor", .timeLimit(.minutes(1)))
 struct FoldingEditorTests {
 
-    private static let text = "module m() {\n  cube(1);\n  sphere(2);\n}\nm();\n"
+    private nonisolated static let text = "module m() {\n  cube(1);\n  sphere(2);\n}\nm();\n"
 
     private func editor(_ text: String = Self.text)
         throws -> (NSTextView, SourceTextCoordinator, EditorGutter, UndoManager, NSWindow) {

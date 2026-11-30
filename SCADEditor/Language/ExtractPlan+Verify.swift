@@ -1,6 +1,6 @@
 import Foundation
 
-extension ExtractPlan {
+nonisolated extension ExtractPlan {
 
     /// Resolves the extracted text and finds the first use whose meaning
     /// changed. A moved use (`moved`, in order) must mean, in the new

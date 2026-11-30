@@ -1,6 +1,6 @@
 import Foundation
 
-extension Value {
+nonisolated extension Value {
 
     /// The value written as OpenSCAD source that reads back as exactly it,
     /// for a parameter's default (`ExtractPlan`): numbers in full (`6`,

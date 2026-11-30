@@ -28,9 +28,12 @@ struct NavigateCommands: Commands {
         }
     }
 
+    /// `window` defaults to the key window, read here rather than as the
+    /// default argument, which Swift evaluates outside the main actor.
     @MainActor
     @discardableResult
-    static func showDefinitions(to target: AnyObject? = nil, inWindow window: NSWindow? = NSApp.keyWindow) -> Bool {
-        MenuAction.send(#selector(SourceNSTextView.showDefinitions(_:)), tag: 0, to: target, title: title, inWindow: window)
+    static func showDefinitions(to target: AnyObject? = nil, inWindow window: NSWindow? = nil) -> Bool {
+        MenuAction.send(#selector(SourceNSTextView.showDefinitions(_:)), tag: 0, to: target, title: title,
+                        inWindow: window ?? NSApp.keyWindow)
     }
 }

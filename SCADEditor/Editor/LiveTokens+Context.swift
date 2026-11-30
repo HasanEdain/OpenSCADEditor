@@ -1,6 +1,6 @@
 import Foundation
 
-extension LiveTokens {
+nonisolated extension LiveTokens {
 
     /// Whether `offset` (UTF-8) is inside a string or a comment: after its
     /// opening and before its end (a line comment, or anything that runs to

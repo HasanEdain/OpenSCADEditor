@@ -8,7 +8,7 @@ enum SystemSettingsApp {
 
     static let bundleIdentifier = "com.apple.systempreferences"
 
-    private static let logger = Logger(subsystem: "com.npcdevelopment.scadeditor", category: "settings")
+    nonisolated private static let logger = Logger(subsystem: "com.npcdevelopment.scadeditor", category: "settings")
 
     static func open() {
         guard let app = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleIdentifier) else {

@@ -1,6 +1,6 @@
 import Foundation
 
-extension InlinePlan {
+nonisolated extension InlinePlan {
 
     /// Resolves the inlined text and finds the first thing whose meaning
     /// changed. Each pasted value must parse as one expression of the

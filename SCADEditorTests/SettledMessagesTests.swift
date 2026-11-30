@@ -28,7 +28,7 @@ struct SettledMessagesTests {
 
     // MARK: Settling
 
-    private static let before = "x = 1;\necho(x);\n"
+    nonisolated private static let before = "x = 1;\necho(x);\n"
 
     private func analysis(_ text: String) async -> EditorAnalysis {
         await EditorAnalysis.make(SourceText(text), libraries: nil)

@@ -1,6 +1,6 @@
 import Foundation
 
-extension ScopeResolution {
+nonisolated extension ScopeResolution {
 
     /// The parameters of the function or module whose name is at
     /// `location`, in order, from its file's tree; `nil` when no definition
