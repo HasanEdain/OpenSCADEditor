@@ -1174,8 +1174,8 @@ hosted in it. Engineering rules that bind future code are in
   `ColoringKey`, so changing any recolors the view. The text soft-wraps at
   the view's edge.
 - **Tab stops** (**`TabStops`**, `SourceTextCoordinator+TabStops`): a stop
-  every `editor.tabWidth.v1` columns (default 4; Settings › Editor offers 2,
-  4 and 8), in digit widths, without end: AppKit's default was 12 stops
+  every `editor.tabWidth.v1` columns (default 4; Settings › Editor offers
+  every width from 1 to 10), in digit widths, without end: AppKit's default was 12 stops
   28 pt apart, 3.48 columns in the editor font, and none past the 12th, so
   tabs ended between columns and the dimming disagreed with the guide's
   line. The style is a display attribute on every paragraph, as the view's

@@ -14,7 +14,7 @@ struct EditorPreferencesSection: View {
             Toggle("Line numbers", isOn: $showsLineNumbers)
             Picker("Tab width", selection: $tabWidth) {
                 ForEach(TabStops.widths, id: \.self) { width in
-                    Text("\(width) columns").tag(width)
+                    Text(width == 1 ? "1 column" : "\(width) columns").tag(width)
                 }
             }
             Stepper(value: $guideColumn, in: ColumnGuide.columns) {

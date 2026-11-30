@@ -11,7 +11,7 @@ nonisolated enum TabStops {
     static let storageKey = "editor.tabWidth.v1"
     static let defaultWidth = 4
     /// The widths Settings offers, in columns.
-    static let widths = [2, 4, 8]
+    static let widths = Array(1 ... 10)
 
     /// The editor's paragraph style for `width` columns in `font`: no fixed
     /// stops, one every `width` digit widths.
