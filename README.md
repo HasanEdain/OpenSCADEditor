@@ -18,11 +18,11 @@ are dedicated to the public domain under CC0 (`Fixtures/LICENSE`).
 | --- | --- | --- | --- | --- |
 | Syntax coloring, with a projector-friendly presentation mode for classes | Planned | | | |
 | Code folding and bracket pairing | Next | | | |
-| Completion that knows your variables, modules, and the built-ins | Planned | | | |
+| Completion that knows your variables, modules, and the built-ins | Next | | | |
 | Refactoring: rename, extract into a module or function, inline a variable | Next | | | |
 | Warnings where a name's meaning changes with scope | Next | | | |
 | Live 3D view of the model | Planned | | | |
-| Errors show associated with their lines | Planned | | | |
+| Errors show cleanly, associated with their location | Planned | | | |
 | Customizer parameters as native controls | Planned | | | |
 | Instant native preview of core shapes, no OpenSCAD needed | Planned | | | |
 

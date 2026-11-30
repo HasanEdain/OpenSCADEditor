@@ -3,63 +3,11 @@
 A native macOS editor and viewer for OpenSCAD: rich editing for teaching, and an
 open-source portfolio piece. The author drives it, writing `.scad` by hand.
 
-Earlier folds: 8
+Earlier folds: 86
 
 ## Milestone — Foundations decided — met: release intent, licence, render engine, editor engine and parser settled and recorded.
 
-## Milestone — Editor
-
-**Done when:** a `.scad` file opens with syntax coloring, folding and pairing,
-completion, and the refactorings, each covered by tests. **Status:** open.
-
-Done so far: value-only fixtures check themselves with `assert()`
-(`decide-value-fixture-answers`, `1d66e7e`); geometry fixtures take OpenSCAD's
-`.csg` and `.stl` from `Golden/` (`decide-geometry-answers`, `0475901`); expected
-warnings and errors are marked `// expect:` on their line (`decide-message-answers`, `b0bb80c`); name resolution is an optional
-expectation on the shared fixture-run method (`decide-name-answers`, `7a9669d`); OpenSCAD
-exports its customizer reading as JSON, `Spikes/CustomizerExport.md`
-(`spike-customizer-export`, `a49c6ae`); customizer fixtures take that
-export from `Golden/` (`decide-expected-results`, `160d3fc`); the 115 fixture
-files in `FIXTURES.md` written, with their answers (`author-fixtures`, `0708309`); app-hosted tests can run `golden.sh`,
-answers into the container, `Spikes/GoldenInTests.md` (`spike-golden-in-tests`, `1108cdb`); source text and
-its positions (`parser-source-text`, `bb5c2d0`); lossless tokens (`parser-lexer`, `a541841`); the
-generic lossless tree (`parser-syntax-tree`, `658c581`); expressions
-(`parser-expressions`, `0f8535a`); statements and comprehensions
-(`parser-statements`, `7b5a999`); errors on OpenSCAD's lines (`parser-errors`, `cb96687`); the shared
-fixture-run method (`fixture-run-method`, `403b95f`); names resolved as OpenSCAD
-resolves them (`scope-bindings`, `c249cb6`); OpenSCAD's warnings about names, on its lines
-(`scope-warnings`, `58fd90f`); expressions evaluated to OpenSCAD's values, with every
-pure built-in and the top-level asserts checked (`evaluate-expressions`, `d592982`); statements
-run as OpenSCAD runs them, so every assert is checked (`evaluate-statements`, `aa392c0`); evaluation's
-warnings in OpenSCAD's words, on its lines (`evaluate-warnings`, `315c879`); a TextKit 2 editor driven by the
-parser, whose rendering attributes don't redraw by themselves, `Spikes/EditorNative.md`
-(`spike-editor-native`, `ca0a6e3`); colors shown as text-storage attributes on the lines in
-view (`decide-coloring-mechanism`, `25c9c29`); the parser checked against
-BOSL2, BOSL, NopSCADlib and MCAD at pinned commits (`library-parse-check`, `cf597e1`); files a model uses read through
-folders granted on demand (`decide-file-access`, `f8cc5a0`); a use/include's file found as OpenSCAD
-finds it, with the folder whose grant covers it (`library-search`, `90fe558`); every name and message knows its file
-(`source-files`, `1ccd840`); names resolved across `use` and `include`, with OpenSCAD's
-messages about missing files and cross-file overwrites (`scope-across-files`, `abc13da`); a BOSL2 include
-resolves without false warnings, its warnings found in 23 ms instead of 277 (`scope-library-fixes`, `5735195`); library files parsed once and used
-files' resolutions reused while unchanged, a warm BOSL2 include resolving in 85 ms instead of 358 (`library-cache`, `316d41b`); evaluation across `use`
-and `include`, a BOSL2 model running without messages as in OpenSCAD (`evaluate-libraries`, `1555f63`); [feature] `.scad` files open,
-edit and save exactly in a native document window, undoing through the document (`editor-document`, `2cefb24`); each open document analysed
-off the main thread after edits, the latest text only (`editor-analysis`, `90d51f9`); [feature] a column
-guide set in Settings, code past it tinted (`column-guide`, `8331fe4`); messages shown at the end of their lines, or wrapped
-under them when they don't fit (`line-markers`, `74e5b21`); [feature] syntax errors, scope warnings and evaluation
-messages shown on their lines while typing (`editor-diagnostics`, `4bf82dd`); [feature] a file a model can't read
-offers Grant access… on its line, and Settings lists granted folders (`library-access-prompt`, `0677d53`); [feature] what each
-`echo` prints shown on its line, checked against OpenSCAD's own log (`echo-markers`, `b5c55e0`); the analysis's constant costs cut, `gears.scad`
-150 ms to 60 in Release, timed by `Tools/analysis-bench.sh` (`analysis-speed`, `2192064`); live tokens kept current off the main thread,
-0.8 ms a keystroke on `gears.scad` (`live-tokens`, `513cf08`); [feature] a statement being typed
-isn't flagged until it is closed, and a fixed line's mark goes at once (`settled-messages`, `49bb1b5`); [feature] code
-colored as it is typed, each style with a cue besides color (`syntax-coloring`, `5f9fb8c`); a token too long for any line is
-shown past the guide like any code (`decide-long-tokens`, `d832b37`); [feature] code past the guide dimmed in its own
-colors, by a Settings slider, instead of a background wash (`column-guide-tuning`, `f729e25`); [feature] each syntax color chosen in Settings, light and dark, a hard-to-read one flagged (`editor-themes`, `34eba83`); [feature] the standard find bar, with Find and Replace in the Edit menu, a Replace All one undo step (`find-bar`, `db3e10b`); [feature] brackets and quotes closed as they are typed, a selection wrapped, each one undo step (`bracket-auto-close`, `1645b8d`); fold lines hide by skipping paragraphs in 3 ms on `gears.scad`, and an `NSRulerView` gutter keeps TextKit 2, `Spikes/FoldGutter.md` (`spike-fold-gutter`, `4b54b59`); a gutter beside the text, sized from the font, finding the lines in view (`editor-gutter`, `d81a15b`); [feature] blocks, lists and block comments fold from the gutter and the View menu, a lone closer with them, Fold All on `gears.scad` in 12 ms (`folding`, `9cc51db`); [feature] statements spanning lines fold too, a function's expression or a module without braces (`fold-statements`, `9ced106`); a find bar of our own (`NSTextFinder` with a client handing it the whole text) reaches folded lines and opens only the folds holding the match, `Spikes/FindInFolds.md` (`spike-find-in-folds`, `9f793e7`); [feature] Find reaches folded text, as you type and by Find Next, opening only the fold holding the match, while Find All opens none (`find-in-folds`, `be4d7ce`); [feature] line numbers in the gutter, the caret's brighter, folded lines skipped, a click or drag on them selecting whole lines, a folded block's its whole block (`line-numbers`, `dfe48b4`); the names visible at any place, each with the definition a use there would mean, kept from scope resolution (`scope-at-position`, `bb08ccf`); what can be written at the caret, and the name typed so far, from the live tokens (`completion-context`, `8085ab3`); every built-in's leading arguments, vector forms included, checked by running OpenSCAD (`builtin-signatures`, `1691068`); [feature] a completion list below the caret, the names in scope for what can go there, yours first, each with its kind and where it is defined (`completion-list`, `f96cdc6`); [feature] completing a module or function writes its call, its arguments placeholders to fill with Tab, `cube([x, y, z])` (`completion-placeholders`, `c32a32a`); [feature] a toolbar menu of the file's definitions, the one the caret is in as its title, ⌃6 opening it at the caret (`symbol-menu`, `fb95249`); [feature] ⌘-click or ⌃⌘J jumps to a name's definition, a note saying where a library's or built-in name comes from, Go Back (⌃⌘←) returning (`jump-to-definition`, `fcdd7d2`); [feature] Refactor › Rename… (⌃⌘R, or right-clicking a name) renames a definition and only the uses that mean it, refusing a name that would change the file's meaning, one undo step that restores the selection (`refactor-rename`, `47b650c`); scrolling up a long file reaches the top in even steps, coloring a screen above and below the view (`color-ahead`, `d995a83`); variable shadows counted in real code: the owner's 216 nearly all parameters, the libraries' mostly a new value made from the old, `Spikes/ShadowCount.md` (`spike-shadow-count`, `9a4b069`); [feature] a quiet note where a variable hides an outer one, saying what it hides and where, with Rename…, none where its value is made from the name it hides (`scope-shadow-detect`, `32e22a7`); [feature] OpenSCAD's overwrite warning offers Rename…, renaming the earlier assignments and the uses up to it apart so they keep their value, saying which lines change before it applies (`overwrite-rename-apart`, `4b5cc65`); a selection extracted into a top-level module or function, its unseen variables passed by name, constant ones defaulted, proven to keep the file's meaning (`refactor-extract`, `de062a5`); [feature] Refactor › Extract… (⌥⌘E, or right-clicking a selection) turns whole statements into a module or an expression into a function, asking its name and saying why when it can't, one undo step (`extract-editor`, `513d5ba`); extracts checked against OpenSCAD's flattened CSG on the knob, which caught several of a difference()'s children merging into one, now refused (`extract-csg-check`, `401f3da`); a variable inlined at its uses, parenthesized only where precedence needs it, proven to keep the file's meaning (`refactor-inline`, `134c382`); [feature] Refactor › Inline (⌥⌘I, or right-clicking a variable) puts a variable's value in place of its uses at once, a note at the caret saying why when it can't, one undo step (`inline-editor`, `c6911e0`); inlines checked against OpenSCAD's flattened CSG on the target and five of the knob's variables (`inline-csg-check`, `370804a`); Refactor › Rename Symbol…, apart from File › Rename… for App Shortcuts (`rename-symbol-title`, `a7357b5`); Edit › Complete (⌥Esc), a menu item App Shortcuts can rebind (`complete-menu-item`, `fc02553`); [feature] Settings › Shortcuts lists every command's key as the menus have it, with how to change it in System Settings (`shortcut-settings`, `3228496`); an untouched duplicate found to save already, as macOS now makes it an edited draft (`fix-duplicate-save`, `6beee49`); [feature] a window being made taller shows its new rows as it grows, TextKit 2 having left them empty until the resize ended (`live-resize-drawing`, `539a2ca`); [feature] tabs end on whole columns, every 1 to 10 as Settings sets, and the dimming past the guide counts them so (`tab-width-setting`, `2170557`); [feature] Tab inserts spaces to the next stop, one undo step, a setting on by default (`tab-inserts-spaces`, `536da6e`).
-
-The refactoring leaves below share a before-and-after test case:
-`Fixtures/Refactoring/RenameCase.scad`, a knob written for this repository.
-
+## Milestone — Editor — met: a `.scad` file opens with syntax coloring, folding and pairing, completion, and the refactorings, each covered by tests.
 
 ## Milestone — Render and view
 
@@ -102,9 +50,10 @@ the preview can be diffed against OpenSCAD's render. Export stays with OpenSCAD.
 
 ## Milestone — App Store readiness
 
-**Done when:** an installed release build passes every check below, each one
-something only an installed copy can show. **Status:** open.
+**Done when:** the About window is in place, and an installed release build
+passes every check below that only an installed copy can show. **Status:** open.
 
+- [ ] `about-window` — SCADEditor › About SCADEditor names the MIT licence and links to the source on GitHub, as the README says; the link opens in the browser.
 - [ ] `app-shortcuts-check` — with a release build in /Applications, SCADEditor is listed in System Settings › Keyboard › Keyboard Shortcuts… › App Shortcuts; a key given there to Refactor › Inline (by its title alone) shows in the menu, works, and shows in Settings › Shortcuts on switching back; removing it restores ⌥⌘I.
 
 ## Milestone — Lessons
