@@ -16,13 +16,13 @@ extension SourceTextCoordinator {
         guard rounded != markerRows, let storage = textView.textStorage else { return false }
         let text = storage.string as NSString
         storage.beginEditing()
+        let base = baseParagraphStyle
         for lineStart in markerRows.keys where rounded[lineStart] == nil && lineStart <= text.length {
-            storage.removeAttribute(.paragraphStyle, range: text.paragraphRange(for: NSRange(location: lineStart, length: 0)))
+            storage.addAttribute(.paragraphStyle, value: base,
+                                 range: text.paragraphRange(for: NSRange(location: lineStart, length: 0)))
         }
         for (lineStart, height) in rounded where markerRows[lineStart] != height && lineStart <= text.length {
-            let style = NSMutableParagraphStyle()
-            style.paragraphSpacing = height
-            storage.addAttribute(.paragraphStyle, value: style,
+            storage.addAttribute(.paragraphStyle, value: paragraphStyle(spacing: height),
                                  range: text.paragraphRange(for: NSRange(location: lineStart, length: 0)))
         }
         storage.endEditing()
@@ -31,25 +31,21 @@ extension SourceTextCoordinator {
     }
 
     /// The text changed over `editedRange` (its new extent) by `delta`: rows
-    /// of lines after the edit move with them; a row of the edited paragraph
+    /// of lines after the edit move with them; a row of an edited paragraph
     /// is taken away (its line may no longer be the marked one) until
-    /// markers are placed again. Display attributes only, never undo.
+    /// markers are placed again, and the edited paragraphs get the base
+    /// style, so pasted or restored text has the tab stops shown now.
+    /// Display attributes only, never undo.
     func markerRowsEdited(in editedRange: NSRange, changeInLength delta: Int, in storage: NSTextStorage) {
         let text = storage.string as NSString
         let oldEnd = editedRange.location + editedRange.length - delta
-        let edited = text.paragraphRange(for: NSRange(location: min(editedRange.location, text.length), length: 0))
+        let start = min(editedRange.location, text.length)
+        let edited = text.paragraphRange(for: NSRange(location: start, length: min(editedRange.length, text.length - start)))
         var moved: [Int: CGFloat] = [:]
-        var editedHadRow = false
-        for (lineStart, height) in markerRows {
-            if lineStart >= oldEnd {
-                moved[lineStart + delta] = height
-            } else if lineStart >= edited.location {
-                editedHadRow = true
-            } else {
-                moved[lineStart] = height
-            }
+        for (lineStart, height) in markerRows where lineStart >= oldEnd || lineStart < edited.location {
+            moved[lineStart >= oldEnd ? lineStart + delta : lineStart] = height
         }
-        if editedHadRow { storage.removeAttribute(.paragraphStyle, range: edited) }
+        storage.addAttribute(.paragraphStyle, value: baseParagraphStyle, range: edited)
         markerRows = moved
     }
 }

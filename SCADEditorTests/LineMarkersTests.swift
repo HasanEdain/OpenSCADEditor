@@ -92,9 +92,11 @@ struct LineMarkersTests {
         #expect((style?.paragraphSpacing ?? 0) > 0)
         #expect(textView.string == text)
         #expect(!undo.canUndo)
-        // Once it fits, the row goes.
+        // Once it fits, the row goes; the line keeps its tab stops (`TabStops`).
         coordinator.setMarkers([LineMarker(location: 0, kind: .warning, message: "short")])
-        #expect(textView.textStorage?.attribute(.paragraphStyle, at: 0, effectiveRange: nil) == nil)
+        let after = textView.textStorage?.attribute(.paragraphStyle, at: 0, effectiveRange: nil) as? NSParagraphStyle
+        #expect(after?.paragraphSpacing == 0)
+        #expect(after?.defaultTabInterval == style?.defaultTabInterval)
     }
 
     /// The placed frame holds everything the badge's content needs, in

@@ -74,6 +74,8 @@ final class SourceTextCoordinator: NSObject, NSTextViewDelegate, NSTextStorageDe
     /// the lines start, found again once per edit, and the caret's line, its
     /// number drawn apart (`SourceTextCoordinator+LineNumbers`).
     private(set) var showsLineNumbers = LineNumbers.shownByDefault
+    /// Columns from one tab stop to the next, from Settings (`TabStops`).
+    private(set) var tabWidth = TabStops.defaultWidth
     var lineStartsCache: (editCount: Int, starts: LineStarts)?
     var numberedCaretLine: Int?
     /// Whether the gutter is selecting lines, which may cover folds and opens none.
@@ -149,19 +151,25 @@ final class SourceTextCoordinator: NSObject, NSTextViewDelegate, NSTextStorageDe
 
     /// Shows the document's text when it was replaced from outside (not by
     /// undo: setting the text directly registers nothing), and the style,
-    /// theme and column guide when they changed.
+    /// theme, column guide and tab width when they changed.
     func update(revision: Int, style: EditorStyle, theme: SyntaxTheme = .standard,
                 guideColumn: Int = ColumnGuide.defaultColumn, guideDim: Double = ColumnGuide.defaultDim,
-                showsLineNumbers: Bool = LineNumbers.shownByDefault) {
+                showsLineNumbers: Bool = LineNumbers.shownByDefault, tabWidth: Int = TabStops.defaultWidth) {
         guard let textView else { return }
+        var restyle = tabWidth != self.tabWidth
+        self.tabWidth = tabWidth
         if revision != shownRevision {
             shownRevision = revision
             textView.string = document.text
+            restyle = true
         }
         if style != appliedStyle {
             appliedStyle = style
             apply(style, to: textView)
+            restyle = true
         }
+        // Tab stops are in digit widths of the font, on every paragraph.
+        if restyle { styleParagraphs() }
         if guideColumn != self.guideColumn || guideDim != self.guideDim || theme != self.theme {
             self.guideColumn = guideColumn
             self.guideDim = guideDim

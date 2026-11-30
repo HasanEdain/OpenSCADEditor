@@ -41,7 +41,7 @@ extension SourceTextCoordinator {
         }
         guard let visible = visibleOffsets(layout, content) else { return }
         let key = ColoringKey(generation: shownTokensGeneration, editCount: editCount, style: appliedStyle,
-                              theme: theme, guideColumn: guideColumn, guideDim: guideDim)
+                              theme: theme, guideColumn: guideColumn, guideDim: guideDim, tabWidth: tabWidth)
         if key != coloredKey {
             coloredKey = key
             coloredOffsets = IndexSet()
@@ -88,7 +88,7 @@ extension SourceTextCoordinator {
     private func dimPastGuide(_ range: NSRange, in storage: NSTextStorage, textColor: NSColor) {
         guard guideDim < ColumnGuide.dims.upperBound else { return }
         let text = storage.string as NSString
-        for past in ColumnGuide.pastGuide(in: text, lines: range, column: guideColumn) {
+        for past in ColumnGuide.pastGuide(in: text, lines: range, column: guideColumn, tabWidth: tabWidth) {
             storage.enumerateAttribute(.foregroundColor, in: past) { value, run, _ in
                 let color = (value as? NSColor) ?? textColor
                 storage.addAttribute(.foregroundColor, value: color.withAlphaComponent(guideDim), range: run)

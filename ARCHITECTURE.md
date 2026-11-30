@@ -1167,10 +1167,24 @@ hosted in it. Engineering rules that bind future code are in
   (`SourceTextCoordinator+Coloring`) sets each run's foreground color, its
   syntax color or the text color, to the alpha `editor.columnGuide.dim.v1`
   (default 0.5; Settings offers 20–100% in 5% steps, and 100% sets
-  nothing), on the characters `ColumnGuide.pastGuide(in:lines:column:)`
-  finds from the column on, counted in UTF-16 units (a tab is one), on the
-  lines coloring reaches; the column and the dim are part of the `ColoringKey`, so
-  changing either recolors the view. The text soft-wraps at the view's edge.
+  nothing), on the characters `ColumnGuide.pastGuide(in:lines:column:tabWidth:)`
+  finds from the first that starts at or past the column, a column being a
+  UTF-16 unit and a tab reaching its next stop, on the lines coloring
+  reaches; the column, the dim and the tab width are part of the
+  `ColoringKey`, so changing any recolors the view. The text soft-wraps at
+  the view's edge.
+- **Tab stops** (**`TabStops`**, `SourceTextCoordinator+TabStops`): a stop
+  every `editor.tabWidth.v1` columns (default 4; Settings › Editor offers 2,
+  4 and 8), in digit widths, without end: AppKit's default was 12 stops
+  28 pt apart, 3.48 columns in the editor font, and none past the 12th, so
+  tabs ended between columns and the dimming disagreed with the guide's
+  line. The style is a display attribute on every paragraph, as the view's
+  `defaultParagraphStyle` reaches only text typed after it: set on the whole
+  text when it is replaced or the font or width changes, and on the edited
+  paragraphs after each edit (`markerRowsEdited`), so pasted or undone text
+  has the stops shown now; a marked line's row is the same style with
+  spacing (`TabStopsTests`, which lays tabs out at each width and checks
+  their columns).
 - **Line markers**: a **`LineMarker`** is a message at a UTF-16 offset (its
   line is the marker's line), a **`LineMarker.Kind`** (error, warning,
   deprecated, the editor's own note, or echo), and an optional **`MarkerAction`**

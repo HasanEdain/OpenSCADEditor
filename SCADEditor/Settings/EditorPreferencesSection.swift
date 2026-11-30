@@ -1,16 +1,22 @@
 import SwiftUI
 
-/// Settings' editor preferences: line numbers, the column guide's column
-/// and how much the letters past it are dimmed.
+/// Settings' editor preferences: line numbers, the tab width, the column
+/// guide's column and how much the letters past it are dimmed.
 struct EditorPreferencesSection: View {
 
     @AppStorage(ColumnGuide.storageKey) private var guideColumn = ColumnGuide.defaultColumn
     @AppStorage(ColumnGuide.dimStorageKey) private var guideDim = ColumnGuide.defaultDim
     @AppStorage(LineNumbers.storageKey) private var showsLineNumbers = LineNumbers.shownByDefault
+    @AppStorage(TabStops.storageKey) private var tabWidth = TabStops.defaultWidth
 
     var body: some View {
         Section("Editor") {
             Toggle("Line numbers", isOn: $showsLineNumbers)
+            Picker("Tab width", selection: $tabWidth) {
+                ForEach(TabStops.widths, id: \.self) { width in
+                    Text("\(width) columns").tag(width)
+                }
+            }
             Stepper(value: $guideColumn, in: ColumnGuide.columns) {
                 LabeledContent("Column guide", value: "\(guideColumn)")
             }

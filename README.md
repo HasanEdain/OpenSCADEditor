@@ -43,7 +43,9 @@ from **Open With**, or open files from SCADEditor itself.
 
 A column guide marks where lines should end (80 characters unless you change
 it in Settings); code past it is dimmed, keeping its colors, so you can see
-what would have to move (Settings sets how much, or turns it off). The guide
+what would have to move (Settings sets how much, or turns it off). Tabs
+end on whole columns, every 2, 4 or 8 as Settings sets (4 unless you change
+it), so the dimming starts exactly at the guide on tab-indented lines too. The guide
 is information, never a rule: a path or string too long for any line is
 dimmed like the rest. ⌘F finds in the file, and Find and Replace (⌥⌘F)
 replaces, one match or all of them, each undone in one step. Long lines wrap at the window's edge on screen only: SCADEditor never
