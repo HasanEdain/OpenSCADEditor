@@ -60,7 +60,8 @@ colors, by a Settings slider, instead of a background wash (`column-guide-tuning
 The refactoring leaves below share a before-and-after test case:
 `Fixtures/Refactoring/RenameCase.scad`, a knob written for this repository.
 
-- [ ] `guide-dim-tabs` — cleanup: the dimming past the column guide counts a tab as one character, while the guide's line is drawn in digit widths, so on a tab-indented line the dimming starts later than the line. Count each tab to the tab stop the text system lays it out at (find first what tab stops the editor's paragraph style gives, and whether they fall on whole columns), so dimming and line agree; test tab-indented lines, a tab past the guide, and a line with no tabs unchanged.
+- [ ] `tab-width-setting` — Settings › Editor offers a tab width of 2, 4 or 8 columns (default 4), kept in the app's key-value storage; the editor's paragraph style puts tab stops every that many digit widths without end, so a tab ends on a whole column (AppKit's default is 12 stops 28 pt apart, 3.48 columns in the editor font, and none past the 12th), and the dimming past the column guide counts a tab to the next stop, so dimming and guide line agree; test tab-indented lines, a tab past the guide, a line with no tabs unchanged, and each width.
+- [ ] `tab-inserts-spaces` — a Settings toggle, Tab key inserts spaces, on by default: Tab inserts spaces to the next tab stop (after `ab` at width 4, two), as one undo step, except where Tab accepts the completion or moves between placeholders; tabs already in the file stay tabs. After `tab-width-setting`, whose stops it fills to.
 
 ## Milestone — Render and view
 
