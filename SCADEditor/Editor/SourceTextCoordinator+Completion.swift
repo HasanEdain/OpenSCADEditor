@@ -100,9 +100,10 @@ extension SourceTextCoordinator {
 
     private static let openParen = UInt16(UInt8(ascii: "("))
 
-    /// Keys while the list is open, then Tab between placeholders; the rest go to the text view.
+    /// Keys while the list is open, then Tab between placeholders, then Tab
+    /// as spaces (`softTabCommand`); the rest go to the text view.
     func textView(_ textView: NSTextView, doCommandBy selector: Selector) -> Bool {
-        guard completion != nil else { return placeholderCommand(selector) }
+        guard completion != nil else { return placeholderCommand(selector) || softTabCommand(selector) }
         switch selector {
         case #selector(NSResponder.moveUp(_:)): moveCompletion(by: -1)
         case #selector(NSResponder.moveDown(_:)): moveCompletion(by: 1)

@@ -28,5 +28,24 @@ nonisolated enum TabStops {
         character == tab ? (column / width + 1) * width : column + 1
     }
 
+    /// Whether the Tab key inserts spaces to the next stop instead of a tab,
+    /// a preference set in Settings.
+    static let spacesStorageKey = "editor.tabInsertsSpaces.v1"
+    static let insertsSpacesByDefault = true
+
+    /// The column `location` (UTF-16) is at, counted from its line's start as
+    /// `column(after:at:width:)` counts.
+    static func column(at location: Int, in text: NSString, width: Int) -> Int {
+        let line = text.lineRange(for: NSRange(location: min(location, text.length), length: 0))
+        return (line.location ..< min(location, text.length)).reduce(0) {
+            column(after: text.character(at: $1), at: $0, width: width)
+        }
+    }
+
+    /// The spaces Tab inserts at `column`: as many as reach the next stop.
+    static func spaces(at column: Int, width: Int) -> String {
+        String(repeating: " ", count: (column / width + 1) * width - column)
+    }
+
     private static let tab = unichar(UInt8(ascii: "\t"))
 }

@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// Settings' editor preferences: line numbers, the tab width, the column
+/// Settings' editor preferences: line numbers, the tab width and whether Tab
+/// inserts spaces, the column
 /// guide's column and how much the letters past it are dimmed.
 struct EditorPreferencesSection: View {
 
@@ -8,6 +9,7 @@ struct EditorPreferencesSection: View {
     @AppStorage(ColumnGuide.dimStorageKey) private var guideDim = ColumnGuide.defaultDim
     @AppStorage(LineNumbers.storageKey) private var showsLineNumbers = LineNumbers.shownByDefault
     @AppStorage(TabStops.storageKey) private var tabWidth = TabStops.defaultWidth
+    @AppStorage(TabStops.spacesStorageKey) private var tabInsertsSpaces = TabStops.insertsSpacesByDefault
 
     var body: some View {
         Section("Editor") {
@@ -17,6 +19,7 @@ struct EditorPreferencesSection: View {
                     Text(width == 1 ? "1 column" : "\(width) columns").tag(width)
                 }
             }
+            Toggle("Tab key inserts spaces", isOn: $tabInsertsSpaces)
             Stepper(value: $guideColumn, in: ColumnGuide.columns) {
                 LabeledContent("Column guide", value: "\(guideColumn)")
             }

@@ -1184,7 +1184,13 @@ hosted in it. Engineering rules that bind future code are in
   paragraphs after each edit (`markerRowsEdited`), so pasted or undone text
   has the stops shown now; a marked line's row is the same style with
   spacing (`TabStopsTests`, which lays tabs out at each width and checks
-  their columns).
+  their columns). The Tab key (`SourceTextCoordinator+SoftTabs`), when
+  `editor.tabInsertsSpaces.v1` is on (the default; Settings › Editor),
+  inserts `TabStops.spaces(at:width:)` through the text view in place of a
+  tab, so one undo step, from the column the selection starts at; it comes
+  last in `textView(_:doCommandBy:)`, after the completion list's and the
+  placeholders' Tab, and an uneditable view inserts nothing
+  (`SoftTabTests`).
 - **Line markers**: a **`LineMarker`** is a message at a UTF-16 offset (its
   line is the marker's line), a **`LineMarker.Kind`** (error, warning,
   deprecated, the editor's own note, or echo), and an optional **`MarkerAction`**

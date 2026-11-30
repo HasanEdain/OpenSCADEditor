@@ -29,6 +29,7 @@ struct SourceTextView: NSViewRepresentable {
     @AppStorage(ColumnGuide.dimStorageKey) private var guideDim = ColumnGuide.defaultDim
     @AppStorage(ThemeOverrides.storageKey) private var themeOverrides = ThemeOverrides()
     @AppStorage(TabStops.storageKey) private var tabWidth = TabStops.defaultWidth
+    @AppStorage(TabStops.spacesStorageKey) private var tabInsertsSpaces = TabStops.insertsSpacesByDefault
     @AppStorage(LineNumbers.storageKey) private var showsLineNumbers = LineNumbers.shownByDefault
 
     func makeCoordinator() -> SourceTextCoordinator {
@@ -81,7 +82,7 @@ struct SourceTextView: NSViewRepresentable {
         context.coordinator.update(revision: document.revision, style: appearance.style,
                                    theme: SyntaxTheme(overrides: themeOverrides), guideColumn: guideColumn,
                                    guideDim: guideDim, showsLineNumbers: showsLineNumbers,
-                                   tabWidth: tabWidth)
+                                   tabWidth: tabWidth, tabInsertsSpaces: tabInsertsSpaces)
         context.coordinator.show(markers)
         context.coordinator.show(analysis, generation: analysisGeneration)
         context.coordinator.show(tokens, generation: tokensGeneration)

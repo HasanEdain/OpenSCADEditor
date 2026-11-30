@@ -76,6 +76,8 @@ final class SourceTextCoordinator: NSObject, NSTextViewDelegate, NSTextStorageDe
     private(set) var showsLineNumbers = LineNumbers.shownByDefault
     /// Columns from one tab stop to the next, from Settings (`TabStops`).
     private(set) var tabWidth = TabStops.defaultWidth
+    /// Whether Tab inserts spaces to the next stop, from Settings.
+    private(set) var tabInsertsSpaces = TabStops.insertsSpacesByDefault
     var lineStartsCache: (editCount: Int, starts: LineStarts)?
     var numberedCaretLine: Int?
     /// Whether the gutter is selecting lines, which may cover folds and opens none.
@@ -154,8 +156,10 @@ final class SourceTextCoordinator: NSObject, NSTextViewDelegate, NSTextStorageDe
     /// theme, column guide and tab width when they changed.
     func update(revision: Int, style: EditorStyle, theme: SyntaxTheme = .standard,
                 guideColumn: Int = ColumnGuide.defaultColumn, guideDim: Double = ColumnGuide.defaultDim,
-                showsLineNumbers: Bool = LineNumbers.shownByDefault, tabWidth: Int = TabStops.defaultWidth) {
+                showsLineNumbers: Bool = LineNumbers.shownByDefault, tabWidth: Int = TabStops.defaultWidth,
+                tabInsertsSpaces: Bool = TabStops.insertsSpacesByDefault) {
         guard let textView else { return }
+        self.tabInsertsSpaces = tabInsertsSpaces
         var restyle = tabWidth != self.tabWidth
         self.tabWidth = tabWidth
         if revision != shownRevision {

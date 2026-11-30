@@ -55,6 +55,9 @@ final class PlaceholderEditorTests {
         editor.complete("cub", choosing: "cube")
         editor.textView.setSelectedRange(NSRange(location: 0, length: 0))
         #expect(editor.coordinator.placeholders == nil)
+        #expect(!editor.coordinator.placeholderCommand(#selector(NSResponder.insertTab(_:))))
+        // Tab is then the editor's own: a tab with spaces turned off (`SoftTabTests`).
+        editor.coordinator.update(revision: 0, style: .standard, tabInsertsSpaces: false)
         #expect(!editor.coordinator.textView(editor.textView, doCommandBy: #selector(NSResponder.insertTab(_:))))
     }
 
