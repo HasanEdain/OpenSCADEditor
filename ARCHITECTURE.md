@@ -683,8 +683,10 @@ Does not use: shotkit — a private package; the public repository must build wi
   unreadable text logged and replaced by the defaults, and handed to
   MeshViewKit as an `AxesStyleV1`. Settings › Editor's **`ModelAxesSection`**
   sets it, with Restore Defaults (`ModelAxesPreferencesTests`).
-  It passes MeshViewKit's `allowsPinchZoom: true`: a trackpad pinch zooms,
-  beside the buttons, checked by hand in the app as the standard asks.
+  It passes MeshViewKit's `allowsPinchZoom: true` and `allowsPan: true`: a
+  trackpad pinch zooms, beside the buttons, and a two-finger drag slides the
+  view, while scrolls over the editor still scroll it; checked by hand in
+  the app as the standard asks.
   Until a window's first model arrives, **`ModelViewWarmup`** holds an
   invisible 1×1 `MeshViewV1` of one triangle behind the editor, so
   RealityKit has started and built the model's and axes' materials before
@@ -1372,7 +1374,7 @@ Results: `Spikes/RenderCLI.md`.
 
 ## Planned
 
-- **Model view** — Tool: ~Packages/MeshViewKit (public, MIT), RealityKit. Leaves: `model-pan`, `model-view-placement`.
+- **Model view** — Tool: ~Packages/MeshViewKit (public, MIT), RealityKit. Leaves: `model-view-placement`.
 - **About window** — Tool: AppKit's standard About panel. Leaves: `about-window`.
 - **Lessons** — Tool: in-repo lesson files and Markdown, Foundation's Markdown parsing (to confirm), SwiftUI. Leaves: `decide-lesson-options`, `lesson-models`, `lessons-document`, `spike-markdown-blocks`, `lessons-window`, `help-menu`.
 - **Parsing, scope resolution and evaluation** — Tool: in-repo code, in the app target. Leaves: `evaluate-module-warnings`.
