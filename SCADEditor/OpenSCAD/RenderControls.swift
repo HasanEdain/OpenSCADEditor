@@ -19,6 +19,10 @@ struct RenderControls: ViewModifier {
     func body(content: Content) -> some View {
         HSplitView {
             content
+                .background(alignment: .bottomTrailing) {
+                    // Until the first model arrives, so RealityKit is ready for it.
+                    if renders.mesh == nil { ModelViewWarmup() }
+                }
             if let mesh = renders.mesh {
                 ModelPane(mesh: mesh, isCurrent: renders.meshIsCurrent, onShown: { renders.meshShown() })
             }
