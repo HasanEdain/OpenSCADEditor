@@ -19,6 +19,8 @@ Done so far: Render (toolbar, Model › Render, F6) finds and checks OpenSCAD, a
 
 - [ ] `meshviewkit-pinch-milestone` — MeshViewKit's pinch-to-zoom milestone: a host's option, off by default, beside the zoom buttons, built by its own plan; SCADEditor picks it up with Update to Latest Package Versions.
 - [ ] `model-pinch` — SCADEditor turns MeshViewKit's pinch to zoom on for the model view, always, with no setting; the zoom buttons stay.
+- [ ] `meshviewkit-pan-milestone` — MeshViewKit's pan milestone: a two-finger drag slides the view, a host's option, off by default, built by its own plan; SCADEditor picks it up with Update to Latest Package Versions.
+- [ ] `model-pan` — SCADEditor turns MeshViewKit's panning on for the model view, always, with no setting.
 - [ ] `model-view-placement` — where the model view goes, a preference changeable at once: Beside (the default), Below, or In Its Own Window, from View › Model View and Settings › Editor, in the app's key-value storage.
 - [ ] `decide-repeated-warnings` — how the editor shows a warning OpenSCAD repeats each time code runs (a warning inside a 100-step loop prints 100 times): each distinct message once per line, every occurrence, or a count. The evaluator keeps every occurrence; this decides only the display.
 - [ ] `error-markers` — parse OpenSCAD's error output into markers on their lines (`line-markers`).
