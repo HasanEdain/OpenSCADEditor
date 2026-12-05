@@ -193,9 +193,3 @@
   oracle here too, and checking every fixture, not only the customizer ones,
   shows the editor reads a plain file's parameters the way OpenSCAD does
   (`Spikes/CustomizerExport.md`).
-- **Every push builds in Release first**
-  (`xcodebuild -scheme SCADEditor -configuration Release build`), beside
-  the tests. **Why:** day-to-day builds and tests are Debug, and a Release
-  build failed unseen: MeshViewKit's previews used a Debug-only type, which
-  `#Preview` blocks still compile in Release (fixed in MeshViewKit
-  `db6c2ee`); a Release build is what the App Store gets.
