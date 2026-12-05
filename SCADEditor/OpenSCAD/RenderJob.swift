@@ -5,7 +5,7 @@ import os
 /// One render of a document's current text through the chosen OpenSCAD:
 /// the text (`RenderSource`) written to a fresh temporary folder under the
 /// document's own name (so OpenSCAD's messages name it), rendered
-/// with Manifold to an ASCII STL beside it, and the result read as a
+/// with Manifold to a binary STL beside it, and the result read as a
 /// `RenderOutcome`, the mesh read into memory. Cancelling the task stops
 /// OpenSCAD (`ProcessRunner`). The folder is removed before it returns.
 nonisolated enum RenderJob {

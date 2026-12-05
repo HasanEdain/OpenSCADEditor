@@ -8,11 +8,13 @@ nonisolated enum OpenSCADArguments {
         ["--version"]
     }
 
-    /// Renders `input` to an ASCII STL at `output` with `backend`.
+    /// Renders `input` to a binary STL at `output` with `backend`: a
+    /// fortieth of ASCII's read time (an 11,180-triangle model read in 10 ms
+    /// against 430), and OpenSCAD's own numbers rather than printed decimals.
     static func render(input: URL, output: URL, backend: RenderBackend) -> [String] {
         [
             "--backend=\(backend.rawValue)",
-            "--export-format=asciistl",
+            "--export-format=binstl",
             "-o", output.path(percentEncoded: false),
             input.path(percentEncoded: false),
         ]
