@@ -5,7 +5,8 @@ import SwiftUI
 /// through the chosen OpenSCAD (`RenderModel`), the toolbar showing Stop
 /// while it runs, a status line under the editor saying how it ended, and
 /// the last mesh made beside or below the editor (`ModelPane`, in a
-/// `ModelSplit`), as the toolbar's `PlacementChooser` says.
+/// `ModelSplit`) or in the shared Render window (`RenderWindowFeed`), as
+/// the toolbar's `PlacementChooser` says.
 /// Without a ready OpenSCAD they show what to do about it (`OpenSCADSheet`).
 /// The editor stays usable throughout.
 struct RenderControls: ViewModifier {
@@ -19,7 +20,8 @@ struct RenderControls: ViewModifier {
     @AppStorage(ModelViewPlacement.storageKey) private var placement = ModelViewPlacement.standard
 
     func body(content: Content) -> some View {
-        ModelSplit(axis: placement.axis, model: modelPane) {
+        // No axis: the model shows in the Render window, the editor alone here.
+        ModelSplit(axis: placement.axis ?? .horizontal, model: placement.axis.flatMap { _ in modelPane }) {
             content
                 .background(alignment: .bottomTrailing) {
                     // Until the first model arrives, so RealityKit is ready for it.
@@ -43,6 +45,7 @@ struct RenderControls: ViewModifier {
                     RenderStatusLine(outcome: renders.outcome, isRunning: renders.isRunning, shownAfter: renders.shownAfter)
                 }
             }
+            .modifier(RenderWindowFeed(renders: renders, fileURL: fileURL))
             .focusedSceneValue(\.renderAction, render)
             .sheet(isPresented: $renders.needsOpenSCAD) {
                 OpenSCADSheet(status: locator.status,

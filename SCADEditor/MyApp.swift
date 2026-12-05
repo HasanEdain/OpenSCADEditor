@@ -5,6 +5,7 @@ import SwiftUI
     @State private var appearance = EditorAppearance()
     @State private var libraries: LibraryAccess
     @State private var locator: OpenSCADLocator
+    @State private var renderWindow = RenderWindowModel()
 
     init() {
         // The chosen OpenSCAD's libraries join the library search.
@@ -19,6 +20,7 @@ import SwiftUI
                 .environment(appearance)
                 .environment(libraries)
                 .environment(locator)
+                .environment(renderWindow)
         } makeDocument: { _, _ in
             SCADDocument()
         }
@@ -45,6 +47,17 @@ import SwiftUI
                 .environment(libraries)
                 .environment(locator)
         }
+
+        // Renders show here when the toolbar's chooser says so. Its model
+        // lasts only while the app runs, so it neither opens at launch nor
+        // comes back with the app's windows.
+        Window(RenderWindowModel.title, id: RenderWindowModel.windowID) {
+            RenderWindowView()
+                .environment(renderWindow)
+        }
+        .defaultSize(width: 640, height: 480)
+        .defaultLaunchBehavior(.suppressed)
+        .restorationBehavior(.disabled)
 
         #if DEBUG
         Window("Spikes", id: SpikesView.windowID) {

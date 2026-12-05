@@ -15,7 +15,7 @@ struct PlacementChooser: View {
         }
         .pickerStyle(.segmented)
         .labelStyle(.iconOnly)
-        .help("Where renders show: beside the editor or below it")
+        .help("Where renders show: beside the editor, below it, or in the Render window")
     }
 }
 

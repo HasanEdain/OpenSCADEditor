@@ -19,6 +19,9 @@ final class RenderModel {
     /// screen: reading its STL, then from the render ending to its first
     /// frame. `nil` until it is drawn.
     private(set) var shownAfter: Duration?
+    /// How many renders have finished: it changes with every one, even one
+    /// ending exactly as the one before did.
+    private(set) var finishedCount = 0
     /// A finished render's mesh not yet drawn: when it finished, and its read time.
     private var awaitingShown: (finished: ContinuousClock.Instant, read: Duration)?
     private var task: Task<Void, Never>?
@@ -68,6 +71,7 @@ final class RenderModel {
             self.mesh = mesh
         }
         self.outcome = outcome
+        finishedCount += 1
         isRunning = false
         task = nil
     }

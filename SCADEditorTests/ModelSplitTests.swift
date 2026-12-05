@@ -48,17 +48,18 @@ struct ModelSplitTests {
 
     /// The saved names: renaming a case would forget the user's choice.
     @Test func theSavedNamesStayPut() {
-        #expect(ModelViewPlacement.allCases.map(\.rawValue) == ["beside", "below"])
+        #expect(ModelViewPlacement.allCases.map(\.rawValue) == ["beside", "below", "window"])
         #expect(ModelViewPlacement.storageKey == "model.placement.v1")
     }
 
     @Test func eachPlacementHasItsAxis() {
         #expect(ModelViewPlacement.beside.axis == .horizontal)
         #expect(ModelViewPlacement.below.axis == .vertical)
+        #expect(ModelViewPlacement.window.axis == nil)
     }
 
     @Test func anUnknownSavedNameIsNoPlacement() {
-        #expect(ModelViewPlacement(rawValue: "window") == nil)
+        #expect(ModelViewPlacement(rawValue: "own-window") == nil)
         #expect(ModelViewPlacement(rawValue: "") == nil)
     }
 }

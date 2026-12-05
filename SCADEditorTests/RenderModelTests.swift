@@ -11,6 +11,14 @@ struct RenderModelTests {
     private static let second = MeshV1(triangles: [TriangleV1(.zero, SIMD3(2, 0, 0), SIMD3(0, 2, 0))])
     private static let time = Duration.milliseconds(100)
 
+    /// The Render window takes every finished render, even one ending as the one before did.
+    @Test func everyFinishedRenderIsCountedEvenARepeat() {
+        let model = RenderModel()
+        model.finish(.failed(reason: "ERROR"))
+        model.finish(.failed(reason: "ERROR"))
+        #expect(model.finishedCount == 2)
+    }
+
     @Test func noRenderYetShowsNoMesh() {
         let model = RenderModel()
         #expect(model.mesh == nil)
