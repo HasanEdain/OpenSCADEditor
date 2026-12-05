@@ -46,4 +46,57 @@ struct RenderModelTests {
         model.finish(.failed(reason: "ERROR"))
         #expect(model.mesh == nil)
     }
+
+    // MARK: How long after OpenSCAD the model was on screen
+
+    private static let read = Duration.milliseconds(50)
+
+    @Test func theShownTimeWaitsForTheFirstFrame() throws {
+        let model = RenderModel()
+        model.finish(.rendered(mesh: Self.first, duration: Self.time, read: Self.read))
+        #expect(model.shownAfter == nil)
+        model.meshShown()
+        #expect(try #require(model.shownAfter) >= Self.read)
+    }
+
+    /// A later frame of the same mesh (a color change) doesn't move it.
+    @Test func onlyTheFirstFrameCounts() throws {
+        let model = RenderModel()
+        model.finish(.rendered(mesh: Self.first, duration: Self.time, read: Self.read))
+        model.meshShown()
+        let shown = try #require(model.shownAfter)
+        model.meshShown()
+        #expect(model.shownAfter == shown)
+    }
+
+    /// The view has nothing new to draw, so it is on screen once read.
+    @Test func theSameMeshAgainIsShownOnceRead() {
+        let model = RenderModel()
+        model.finish(.rendered(mesh: Self.first, duration: Self.time, read: Self.read))
+        model.meshShown()
+        model.finish(.rendered(mesh: Self.first, duration: Self.time, read: .milliseconds(20)))
+        #expect(model.shownAfter == .milliseconds(20))
+    }
+
+    @Test func aNewRenderForgetsTheLastShownTime() {
+        let model = RenderModel()
+        model.finish(.rendered(mesh: Self.first, duration: Self.time, read: Self.read))
+        model.meshShown()
+        model.finish(.rendered(mesh: Self.second, duration: Self.time, read: Self.read))
+        #expect(model.shownAfter == nil)
+    }
+
+    @Test(arguments: [RenderOutcome.failed(reason: "ERROR"), .empty(duration: time), .stopped])
+    func aRenderWithNoMeshHasNoShownTime(_ outcome: RenderOutcome) {
+        let model = RenderModel()
+        model.finish(outcome)
+        model.meshShown()
+        #expect(model.shownAfter == nil)
+    }
+
+    @Test func aFrameWithNoRenderWaitingIsIgnored() {
+        let model = RenderModel()
+        model.meshShown()
+        #expect(model.shownAfter == nil)
+    }
 }

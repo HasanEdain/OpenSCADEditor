@@ -69,7 +69,9 @@ nonisolated enum RenderJob {
         let size = (try? FileManager.default.attributesOfItem(atPath: mesh.path(percentEncoded: false))[.size] as? Int) ?? 0
         guard size > 0 else { return .failed(reason: "OpenSCAD wrote no mesh") }
         do {
-            return .rendered(mesh: try STLReaderV1.mesh(contentsOf: mesh), duration: result.duration)
+            let clock = ContinuousClock(), started = clock.now
+            let model = try STLReaderV1.mesh(contentsOf: mesh)
+            return .rendered(mesh: model, duration: result.duration, read: clock.now - started)
         } catch {
             return .failed(reason: error.localizedDescription)
         }
@@ -85,13 +87,13 @@ nonisolated enum RenderJob {
     }
 
     private static func log(_ outcome: RenderOutcome) {
-        let (name, ms): (String, Int) = switch outcome {
-        case .rendered(_, let duration): ("rendered", milliseconds(duration))
-        case .empty(let duration): ("empty", milliseconds(duration))
-        case .failed: ("failed", 0)
-        case .stopped: ("stopped", 0)
+        let (name, ms, readMs): (String, Int, Int) = switch outcome {
+        case .rendered(_, let duration, let read): ("rendered", milliseconds(duration), milliseconds(read))
+        case .empty(let duration): ("empty", milliseconds(duration), 0)
+        case .failed: ("failed", 0, 0)
+        case .stopped: ("stopped", 0, 0)
         }
-        let json = #"{"event": "render.finished", "v": 1, "outcome": "\#(name)", "ms": \#(ms)}"#
+        let json = #"{"event": "render.finished", "v": 1, "outcome": "\#(name)", "ms": \#(ms), "readMs": \#(readMs)}"#
         logger.notice("\(json, privacy: .public)")
     }
 

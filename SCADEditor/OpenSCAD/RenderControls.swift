@@ -20,7 +20,7 @@ struct RenderControls: ViewModifier {
         HSplitView {
             content
             if let mesh = renders.mesh {
-                ModelPane(mesh: mesh, isCurrent: renders.meshIsCurrent)
+                ModelPane(mesh: mesh, isCurrent: renders.meshIsCurrent, onShown: { renders.meshShown() })
             }
         }
             .toolbar {
@@ -36,7 +36,7 @@ struct RenderControls: ViewModifier {
             }
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 if renders.isRunning || renders.outcome != nil {
-                    RenderStatusLine(outcome: renders.outcome, isRunning: renders.isRunning)
+                    RenderStatusLine(outcome: renders.outcome, isRunning: renders.isRunning, shownAfter: renders.shownAfter)
                 }
             }
             .focusedSceneValue(\.renderAction, render)

@@ -92,7 +92,7 @@ struct RenderJobTests {
     @Test(.enabled(if: GoldenAnswers.openSCADIsPinned, "OpenSCAD \(OpenSCADVersion.required) isn't installed in /Applications"))
     func aModelRendersToAMesh() async {
         let result = await render("cube(10);\n")
-        guard case .rendered(let mesh, _) = result else {
+        guard case .rendered(let mesh, _, _) = result else {
             Issue.record("not rendered: \(result)")
             return
         }

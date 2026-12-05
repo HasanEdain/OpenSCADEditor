@@ -3,10 +3,13 @@ import SwiftUI
 
 /// Under the editor, once a render has run: how it ended, or that one is
 /// running. A failure carries OpenSCAD's own message, selectable to copy.
+/// A render's model, once drawn, adds how long after OpenSCAD it took to
+/// reach the screen.
 struct RenderStatusLine: View {
 
     let outcome: RenderOutcome?
     let isRunning: Bool
+    var shownAfter: Duration?
 
     var body: some View {
         HStack(spacing: Self.spacing) {
@@ -16,7 +19,7 @@ struct RenderStatusLine: View {
             } else if let outcome {
                 Image(systemName: outcome.isFailure ? "exclamationmark.triangle" : "cube")
                     .foregroundStyle(outcome.isFailure ? .orange : .secondary)
-                Text(outcome.summary)
+                Text(text(for: outcome))
                     .lineLimit(Self.lineLimit)
                     .textSelection(.enabled)
             }
@@ -28,6 +31,11 @@ struct RenderStatusLine: View {
         .background(.bar)
     }
 
+    private func text(for outcome: RenderOutcome) -> String {
+        guard let shownAfter else { return outcome.summary }
+        return "\(outcome.summary) · shown \(RenderOutcome.seconds(shownAfter)) later"
+    }
+
     private static let spacing: CGFloat = 6
     private static let verticalPadding: CGFloat = 4
     private static let lineLimit = 3
@@ -35,6 +43,11 @@ struct RenderStatusLine: View {
 
 #Preview("Rendered") {
     RenderStatusLine(outcome: .rendered(mesh: MeshV1(), duration: .milliseconds(1464)), isRunning: false)
+}
+
+#Preview("Rendered and shown") {
+    RenderStatusLine(outcome: .rendered(mesh: MeshV1(), duration: .milliseconds(300)), isRunning: false,
+                     shownAfter: .milliseconds(1_140))
 }
 
 #Preview("Running") {

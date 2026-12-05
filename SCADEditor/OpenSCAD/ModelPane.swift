@@ -9,6 +9,8 @@ struct ModelPane: View {
 
     let mesh: MeshV1
     let isCurrent: Bool
+    /// Told when a new mesh is first on screen.
+    var onShown: () -> Void = {}
 
     @AppStorage(ModelAxesPreferences.storageKey) private var axes = ModelAxesPreferences()
 
@@ -17,7 +19,7 @@ struct ModelPane: View {
     private static let padding: CGFloat = 8
 
     var body: some View {
-        MeshViewV1(mesh: mesh, axesStyle: axes.style)
+        MeshViewV1(mesh: mesh, axesStyle: axes.style, onShown: { _ in onShown() })
             .opacity(isCurrent ? 1 : Self.outOfDateOpacity)
             .overlay(alignment: .topLeading) {
                 if !isCurrent {

@@ -3,8 +3,8 @@ import MeshViewKit
 
 /// How a render ended: what the status line under the editor says.
 nonisolated enum RenderOutcome: Equatable, Sendable {
-    /// The model's mesh, read from OpenSCAD's STL, made in `duration`.
-    case rendered(mesh: MeshV1, duration: Duration)
+    /// The model's mesh, made by OpenSCAD in `duration`, its STL then read in `read`.
+    case rendered(mesh: MeshV1, duration: Duration, read: Duration = .zero)
     /// OpenSCAD ran, but the model makes no geometry.
     case empty(duration: Duration)
     /// It failed; `reason` is OpenSCAD's own message where it gave one.
@@ -15,7 +15,7 @@ nonisolated enum RenderOutcome: Equatable, Sendable {
     /// The status line's text.
     var summary: String {
         switch self {
-        case .rendered(_, let duration): "Rendered in \(Self.seconds(duration))"
+        case .rendered(_, let duration, _): "Rendered in \(Self.seconds(duration))"
         case .empty(let duration): "Rendered in \(Self.seconds(duration)): the model is empty"
         case .failed(let reason): "Render failed: \(reason)"
         case .stopped: "Render stopped"
@@ -27,7 +27,7 @@ nonisolated enum RenderOutcome: Equatable, Sendable {
         return false
     }
 
-    private static func seconds(_ duration: Duration) -> String {
+    static func seconds(_ duration: Duration) -> String {
         duration.formatted(.units(allowed: [.seconds], fractionalPart: .show(length: 1)))
     }
 }
