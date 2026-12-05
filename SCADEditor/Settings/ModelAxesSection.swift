@@ -2,15 +2,22 @@ import AppKit
 import SwiftUI
 import os
 
-/// Settings' model view section: whether the axes (with their ruler) and
-/// the grid are shown, and their colors, kept in the app's key-value
-/// storage; Restore Defaults brings back both, in white.
+/// Settings' model view section: where renders show (as the editor
+/// window's toolbar chooser does, the same setting), whether the axes (with
+/// their ruler) and the grid are shown, and their colors, kept in the app's
+/// key-value storage; Restore Defaults brings back the axes and grid, in white.
 struct ModelAxesSection: View {
 
     @AppStorage(ModelAxesPreferences.storageKey) private var preferences = ModelAxesPreferences()
+    @AppStorage(ModelViewPlacement.storageKey) private var placement = ModelViewPlacement.standard
 
     var body: some View {
         Section("Model View") {
+            Picker("Renders show", selection: $placement) {
+                ForEach(ModelViewPlacement.allCases) { place in
+                    Text(place.title).tag(place)
+                }
+            }
             LabeledContent("Axes and ruler") {
                 HStack {
                     Toggle("Show", isOn: $preferences.showsAxes).labelsHidden()
