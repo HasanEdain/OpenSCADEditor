@@ -14,6 +14,10 @@ extension SourceTextCoordinator {
             edit = autoClosing.deleting(range, selection: selection, in: text)
         } else {
             guard range == selection else { return true }
+            if string == "{", selection.length == 0, let wrap = braceWrap(at: selection.location, in: textView) {
+                apply(wrap, in: textView)
+                return false
+            }
             edit = autoClosing.typing(string, selection: selection, in: text,
                                       inStringOrComment: isInStringOrComment(at: selection.location, in: textView))
         }
@@ -34,6 +38,29 @@ extension SourceTextCoordinator {
             // A pair typed at the caret, not a wrap or a deletion, is one to step past.
             if !typed.isEmpty, selection.length == 0 { autoClosing.inserted(openerAt: range.location) }
         }
+    }
+
+    /// The wrap `{` makes at `location` (`BraceWrap`), read from the analysis
+    /// while it is of the text shown; otherwise, mid-typing, from the file
+    /// parsed now, which a `{` keystroke is rare enough to afford.
+    private func braceWrap(at location: Int, in textView: NSTextView) -> BraceWrap? {
+        let tree: SyntaxTree
+        if let analysis, analysis.source.text == textView.string {
+            tree = analysis.tree
+        } else {
+            tree = Parser.parse(SourceText(textView.string))
+        }
+        let indent = tabInsertsSpaces ? String(repeating: " ", count: tabWidth) : "\t"
+        return BraceWrap.typing(at: location, in: tree, indent: indent)
+    }
+
+    /// The `{` and the wrapped statement in one insertion, so one undo step;
+    /// no pair is recorded, as its closer isn't after the caret.
+    private func apply(_ wrap: BraceWrap, in textView: NSTextView) {
+        isAutoClosing = true
+        textView.insertText(wrap.text, replacementRange: wrap.range)
+        isAutoClosing = false
+        textView.setSelectedRange(NSRange(location: wrap.caret, length: 0))
     }
 
     /// From the live tokens while they are of the text shown; otherwise,

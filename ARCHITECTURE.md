@@ -947,6 +947,20 @@ Does not use: shotkit — a private package; the public repository must build wi
   Each change goes through
   `insertText(_:replacementRange:)`, so it reaches the document and undoes
   as one step (`AutoClosingTests`, `AutoClosingEditorTests`).
+- **Wrapping on `{`** (**`BraceWrap`**, pure logic, asked first by the
+  same delegate method): `{` typed with no selection exactly at the start of
+  a statement wraps the outermost closed statement starting there (a
+  modifier, chain, block or `if … else` whole). The replacement runs from
+  the caret to the statement's end, or past comments after it on its line:
+  `{`, a line break, the caret line's indentation plus one level (the Tab
+  setting's spaces, or a tab), the statement with one level before each
+  later line (not a blank one, nor one starting inside a string), a line
+  break, the indentation and `}`. Code after it on its line stays after the
+  `}`; the caret lands after the `{`. The tree is the analysis's while it is
+  of the text shown, else the file parsed then. One `insertText(_:replacementRange:)`,
+  so the `{` and the wrap are one undo step; no pair is recorded, as the
+  closer isn't after the caret. Anywhere else `AutoClosing` decides
+  (`BraceWrapTests`, `BraceWrapEditorTests`).
 - **The gutter** (**`EditorGutter`**, an `NSRulerView` subclass), the
   scroll view's vertical ruler with the text view as its client, made by
   `SourceTextView.makeEditor`, so the text view stays TextKit 2
