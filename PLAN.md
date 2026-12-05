@@ -19,6 +19,8 @@ Done so far: Render (toolbar, Model › Render, F6) finds and checks OpenSCAD, a
 
 - [ ] `meshviewkit-axes-milestone` — MeshViewKit's axes, grid and ruler milestone: axes with a ruler that follows the zoom, and an X/Y grid, built by its own plan; SCADEditor picks it up with Update to Latest Package Versions.
 - [ ] `model-axes` — the model view shows MeshViewKit's axes with their ruler, and its grid, each shown or hidden and colored (white by default) in Settings, kept in the app's key-value storage.
+- [ ] `meshviewkit-pinch-milestone` — MeshViewKit's pinch-to-zoom milestone: a host's option, off by default, beside the zoom buttons, built by its own plan; SCADEditor picks it up with Update to Latest Package Versions.
+- [ ] `model-pinch` — SCADEditor turns MeshViewKit's pinch to zoom on for the model view, always, with no setting; the zoom buttons stay.
 - [ ] `model-view-placement` — where the model view goes, a preference changeable at once: Beside (the default), Below, or In Its Own Window, from View › Model View and Settings › Editor, in the app's key-value storage.
 - [ ] `decide-repeated-warnings` — how the editor shows a warning OpenSCAD repeats each time code runs (a warning inside a 100-step loop prints 100 times): each distinct message once per line, every occurrence, or a count. The evaluator keeps every occurrence; this decides only the display.
 - [ ] `error-markers` — parse OpenSCAD's error output into markers on their lines (`line-markers`).
