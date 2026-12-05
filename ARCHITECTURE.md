@@ -663,12 +663,37 @@ hosted in it. Engineering rules that bind future code are in
   `LibraryAccess.useOpenSCAD(_:)`.
 - **Render** (**`RenderControls`**, a modifier on each document window): the
   toolbar's Render and Model › Render (F6, **`ModelCommands`**, through the
-  focused scene's `renderAction`) check the chosen OpenSCAD and show
-  **`OpenSCADSheet`**: the status's message, Download OpenSCAD 2026.10.31
-  (but for a quarantined copy), Try Again (for one), and Choose OpenSCAD… or
-  Choose Another…. Until `render-pipeline`, a ready one is said to be ready.
-  Settings › Editor's **`OpenSCADSection`** shows the chosen app and its
-  status, with Change…. The editor never waits on any of it.
+  focused scene's `renderAction`) check the chosen OpenSCAD; without a ready
+  one they show **`OpenSCADSheet`** (the status's message, Download OpenSCAD
+  2026.10.31 but for a quarantined copy, Try Again for one, and Choose
+  OpenSCAD… or Choose Another…), and go on to render once one is chosen.
+  With one, the window's **`RenderModel`** renders the editor's text as it
+  is, unsaved: one render at a time, a new one stopping the last, the
+  toolbar's button Stop while it runs, and **`RenderStatusLine`** under the
+  editor saying how it ended. Settings › Editor's **`OpenSCADSection`**
+  shows the chosen app and its status, with Change…. The editor never waits
+  on any of it.
+- **`RenderSource`** is the text OpenSCAD reads: the document's, written to
+  a temporary file, so each path relative to its folder is made absolute
+  from the parse tree, nothing else changed and no line moved, so
+  OpenSCAD's line numbers are the document's: a `use` or `include` only when
+  the file is beside the document (`LibraryResolver` with no search path),
+  since one on the library path is found the same from the copy; a literal
+  path given to `import` or `surface`, which read only from beside the file,
+  always. An unsaved document's text is as it is (`RenderSourceTests`).
+- **`RenderJob`** writes it, named as the document (`Untitled.scad`
+  unsaved, so OpenSCAD's messages name it), to a fresh temporary folder and
+  renders it with Manifold to an ASCII STL beside it, cancelled with its
+  task. **`RenderOutcome`** reads the answer as OpenSCAD 2026.10.31 gives it:
+  `Can't open library` fails the render (OpenSCAD carries on without the
+  file); an `ERROR:` line fails it, with that line, the copy's folder taken
+  off its path (written relative to the container); `Current top level object
+  is empty` (exit code 1, and printed after any error too) is empty;
+  otherwise a written mesh is rendered, with its time. A render's folder,
+  holding its mesh, is removed when a newer outcome replaces it. It logs
+  `{"event": "render.finished", "v": 1, "outcome", "ms"}` (`RenderJobTests`,
+  rendering through the pinned OpenSCAD: a copy of a file using a library
+  beside it renders, and the same text unsaved doesn't).
 - Logged under subsystem `com.npcdevelopment.scadeditor`, categories
   `process` and `openscad`.
 

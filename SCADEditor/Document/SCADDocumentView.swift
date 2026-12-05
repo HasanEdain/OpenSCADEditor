@@ -18,7 +18,7 @@ struct SCADDocumentView: View {
             .toolbar {
                 ToolbarItem(placement: .navigation) { SymbolMenuButton(navigator: navigator) }
             }
-            .modifier(RenderControls())
+            .modifier(RenderControls(document: document, fileURL: configuration?.fileURL))
             .onChange(of: document.text, initial: true) { analyse() }
             .onChange(of: analyzer?.generation) {
                 if let latest = analyzer?.latest { tokenizer.analysed(latest.analysis) }

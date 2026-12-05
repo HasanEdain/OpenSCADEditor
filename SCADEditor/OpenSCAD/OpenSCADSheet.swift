@@ -1,8 +1,8 @@
 import SwiftUI
 
-/// What Render shows about OpenSCAD: why it's needed or what's wrong with
-/// the one chosen, and what to do: choose it, download it, or try again.
-/// While `render-pipeline` is to come, a ready OpenSCAD is said to be ready.
+/// What Render shows when OpenSCAD can't render: why it's needed or what's
+/// wrong with the one chosen, and what to do: choose it, download it, or try
+/// again. Once one is chosen and ready, Render goes on (`RenderControls`).
 struct OpenSCADSheet: View {
 
     let status: OpenSCADStatus

@@ -130,10 +130,13 @@ too, as in OpenSCAD's console. A statement you're still typing isn't flagged
 until you finish it with its `;` or `}`, or move on; fix a finished line and
 its mark goes at once.
 
-Full rendering uses OpenSCAD 2026.10.31, installed separately. The first time
-you press Render (in the toolbar, or Model › Render, F6), SCADEditor explains
-why it needs OpenSCAD and lets you choose where it is installed, or links you
-to where to download it. Another version is refused with a message naming the
+Full rendering uses OpenSCAD 2026.10.31, installed separately. Render (in the
+toolbar, or Model › Render, F6) renders what is in the editor now, saved or
+not, with the files it uses and imports read from beside it as usual; Stop
+ends a long render, and a line under the editor says how it went, with
+OpenSCAD's own message when it failed. The first time you press Render,
+SCADEditor explains why it needs OpenSCAD and lets you choose where it is
+installed, or links you to where to download it. Another version is refused with a message naming the
 one needed; a newly downloaded copy that macOS still blocks is explained, with
 how to clear it. Settings › Editor shows which OpenSCAD renders and lets you
 change it. Everything else works without OpenSCAD.

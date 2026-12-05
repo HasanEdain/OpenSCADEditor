@@ -1,0 +1,144 @@
+import Foundation
+import Testing
+@testable import SCADEditor
+
+/// A render of the editor's current text: how OpenSCAD's answer is read,
+/// and real renders through the pinned OpenSCAD, from an unsaved copy.
+@Suite("Render — running OpenSCAD on the current text", .serialized, .timeLimit(.minutes(2)))
+struct RenderJobTests {
+
+    private static let copy = URL(filePath: "/tmp/Render-X/Box.scad")
+    private static let document = URL(filePath: "/Users/me/Box.scad")
+    private static let noMesh = URL(filePath: "/tmp/Render-X/none.stl")
+
+    private func outcome(_ output: String, exit: Int32? = 0, mesh: URL = noMesh) -> RenderOutcome {
+        RenderJob.outcome(of: ProcessResult(exitCode: exit, output: output, duration: .milliseconds(500)),
+                          mesh: mesh, copy: Self.copy)
+    }
+
+    // MARK: Reading the answer
+
+    @Test func anErrorIsOpenSCADsOwnWithTheDocumentsName() {
+        let failed = outcome("ERROR: Parser error in file \"/tmp/Render-X/Box.scad\", line 3: syntax error\n", exit: 1)
+        #expect(failed == .failed(reason: "ERROR: Parser error in file \"Box.scad\", line 3: syntax error"))
+    }
+
+    /// As 2026.10.31 writes it: relative to its working folder, the container.
+    @Test func aPathRelativeToTheContainerIsTheDocumentsNameToo() {
+        let failed = outcome("ERROR: Parser error: syntax error in file tmp/Render-X/Box.scad, line 2\n", exit: 1)
+        #expect(failed == .failed(reason: "ERROR: Parser error: syntax error in file Box.scad, line 2"))
+    }
+
+    /// 2026.10.31 exits with 1 for it.
+    @Test func anEmptyModelThatExitsWithOneIsEmptyNotFailed() {
+        #expect(outcome("Current top level object is empty.\n", exit: 1) == .empty(duration: .milliseconds(500)))
+    }
+
+    @Test func anUnreadLibraryFailsEvenWhenOpenSCADCarriesOn() {
+        let line = "WARNING: Can't open library 'Library/Library.scad'. in file Box.scad, line 1"
+        #expect(outcome("WARNING: Can't open library 'Library/Library.scad'. in file tmp/Render-X/Box.scad, line 1\n", exit: 0)
+                == .failed(reason: line))
+    }
+
+    @Test func aRunPastItsTimeFailsSayingSo() {
+        #expect(outcome("", exit: nil).isFailure)
+    }
+
+    @Test func anEmptyModelIsSaid() {
+        #expect(outcome("WARNING: Current top level object is empty.\n") == .empty(duration: .milliseconds(500)))
+    }
+
+    @Test func noMeshWrittenIsAFailure() {
+        #expect(outcome("") == .failed(reason: "OpenSCAD wrote no mesh"))
+    }
+
+    /// As 2026.10.31 prints a failed assert: the empty line after the error doesn't hide it.
+    @Test func anErrorWinsOverTheEmptyLineAfterIt() {
+        let output = "ERROR: Assertion '(twice(2) == 4)' failed in file Box.scad, line 2\nCurrent top level object is empty.\n"
+        #expect(outcome(output, exit: 1) == .failed(reason: "ERROR: Assertion '(twice(2) == 4)' failed in file Box.scad, line 2"))
+    }
+
+    @Test func aFailureWithNoErrorLineGivesItsLastLine() {
+        #expect(outcome("first\nlast\n", exit: 2) == .failed(reason: "last"))
+        #expect(outcome("", exit: 2) == .failed(reason: "OpenSCAD exited with code 2"))
+    }
+
+    @Test func aLaunchThatThrowsFails() async {
+        let (result, folder) = await RenderJob.run("cube(1);", document: nil, executable: Self.copy) { _, _ in
+            throw CocoaError(.executableNotLoadable)
+        }
+        #expect(result == .failed(reason: "OpenSCAD didn't start"))
+        if let folder { RenderJob.discard(folder) }
+    }
+
+    // MARK: Through the pinned OpenSCAD
+
+    private static let executable = GoldenAnswers.openSCADApp.appending(path: "Contents/MacOS/OpenSCAD")
+
+    private func render(_ text: String, document: URL? = nil) async -> RenderOutcome {
+        let (result, folder) = await RenderJob.run(text, document: document, executable: Self.executable)
+        if let folder { RenderJob.discard(folder) }
+        return result
+    }
+
+    @Test(.enabled(if: GoldenAnswers.openSCADIsPinned, "OpenSCAD \(OpenSCADVersion.required) isn't installed in /Applications"))
+    func aModelRendersToAMesh() async {
+        let (result, folder) = await RenderJob.run("cube(10);\n", document: nil, executable: Self.executable)
+        guard case .rendered(let mesh, _) = result else {
+            Issue.record("not rendered: \(result)")
+            return
+        }
+        #expect(((try? String(contentsOf: mesh, encoding: .utf8)) ?? "").hasPrefix("solid"))
+        if let folder { RenderJob.discard(folder) }
+    }
+
+    /// The unsaved copy reads the library beside the document: the point of rewriting its paths.
+    @Test(.enabled(if: GoldenAnswers.openSCADIsPinned, "OpenSCAD \(OpenSCADVersion.required) isn't installed in /Applications"))
+    func aCopyOfAFileThatUsesALibraryBesideItRenders() async throws {
+        let document = Fixture.folder.appending(path: "Language/UseInclude/Use.scad")
+        let text = try String(contentsOf: document, encoding: .utf8)
+        guard case .rendered = await render(text, document: document) else {
+            Issue.record("didn't render the copy of Use.scad")
+            return
+        }
+        #expect(await render(text).isFailure)                            // unsaved, the library isn't found
+    }
+
+    @Test(.enabled(if: GoldenAnswers.openSCADIsPinned, "OpenSCAD \(OpenSCADVersion.required) isn't installed in /Applications"))
+    func aCopyOfAFileThatImportsAMeshBesideItRenders() async throws {
+        let document = Fixture.folder.appending(path: "NativePreview/UnsupportedImport.scad")
+        let result = await render(try String(contentsOf: document, encoding: .utf8), document: document)
+        guard case .rendered = result else {
+            Issue.record("didn't render the copy of UnsupportedImport.scad: \(result)")
+            return
+        }
+    }
+
+    @Test(.enabled(if: GoldenAnswers.openSCADIsPinned, "OpenSCAD \(OpenSCADVersion.required) isn't installed in /Applications"))
+    func aSyntaxErrorFailsWithItsLine() async {
+        let result = await render("cube(1)\nsphere(;\n", document: Self.document)
+        guard case .failed(let reason) = result else {
+            Issue.record("didn't fail: \(result)")
+            return
+        }
+        #expect(reason.contains("Box.scad"))
+        #expect(reason.contains("line 2"))
+    }
+
+    @Test(.enabled(if: GoldenAnswers.openSCADIsPinned, "OpenSCAD \(OpenSCADVersion.required) isn't installed in /Applications"))
+    func anEmptyModelSaysSo() async {
+        guard case .empty = await render("x = 1;\n") else {
+            Issue.record("not reported empty")
+            return
+        }
+    }
+
+    @Test(.enabled(if: GoldenAnswers.openSCADIsPinned, "OpenSCAD \(OpenSCADVersion.required) isn't installed in /Applications"))
+    func cancellingStopsTheRender() async {
+        let slow = "for (i = [0:200]) translate([i, 0, 0]) sphere(r = 1, $fn = 200);\n"
+        let task = Task { await render(slow) }
+        try? await Task.sleep(for: .milliseconds(300))
+        task.cancel()
+        #expect(await task.value == .stopped)
+    }
+}
