@@ -4,7 +4,8 @@ import SwiftUI
 /// The model beside the editor: the last render's mesh in MeshViewKit's
 /// view. Once a later render fails, is empty or is stopped, the mesh stays,
 /// dimmed and marked out of date, so the last good model is still there to
-/// look at. The axes and grid follow Settings › Editor › Model View.
+/// look at. The axes and grid follow Settings › Editor › Model View; a
+/// trackpad pinch zooms, beside the zoom buttons.
 struct ModelPane: View {
 
     let mesh: MeshV1
@@ -19,7 +20,7 @@ struct ModelPane: View {
     private static let padding: CGFloat = 8
 
     var body: some View {
-        MeshViewV1(mesh: mesh, axesStyle: axes.style, onShown: { _ in onShown() })
+        MeshViewV1(mesh: mesh, axesStyle: axes.style, allowsPinchZoom: true, onShown: { _ in onShown() })
             .opacity(isCurrent ? 1 : Self.outOfDateOpacity)
             .overlay(alignment: .topLeading) {
                 if !isCurrent {
