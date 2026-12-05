@@ -24,7 +24,12 @@ nonisolated enum RenderJob {
 
     private static let logger = Logger(subsystem: "com.npcdevelopment.scadeditor", category: "render")
 
-    /// Renders `text`, the document at `document` (`nil` while unsaved), with `executable`.
+    /// Renders `text`, the document at `document` (`nil` while unsaved), with
+    /// `executable`. `@concurrent`, so writing the copy and reading the mesh
+    /// happen off the caller's actor: a `nonisolated async` function would
+    /// otherwise run on the main actor it is called from, and a large STL's
+    /// read would freeze the window.
+    @concurrent
     static func run(_ text: String, document: URL?, executable: URL,
                     run: Runner = { try await ProcessRunner.run(executable: $0, arguments: $1) }) async -> RenderOutcome {
         let folder = FileManager.default.temporaryDirectory.appending(path: "Render-\(UUID().uuidString)", directoryHint: .isDirectory)

@@ -1,5 +1,6 @@
 import Foundation
 import MeshViewKit
+import Synchronization
 import Testing
 @testable import SCADEditor
 
@@ -62,6 +63,18 @@ struct RenderJobTests {
     @Test func aFailureWithNoErrorLineGivesItsLastLine() {
         #expect(outcome("first\nlast\n", exit: 2) == .failed(reason: "last"))
         #expect(outcome("", exit: 2) == .failed(reason: "OpenSCAD exited with code 2"))
+    }
+
+    /// Called from the main actor, as the window calls it, the render (and
+    /// with it the mesh's read) still runs off the main thread.
+    @MainActor
+    @Test func aRenderRunsOffTheMainThread() async {
+        let onMain = Mutex<Bool?>(nil)
+        _ = await RenderJob.run("cube(1);", document: nil, executable: Self.copy) { _, _ in
+            onMain.withLock { $0 = pthread_main_np() != 0 }
+            throw CocoaError(.executableNotLoadable)
+        }
+        #expect(onMain.withLock { $0 } == false)
     }
 
     @Test func aLaunchThatThrowsFails() async {
