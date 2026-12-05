@@ -51,9 +51,10 @@ the preview can be diffed against OpenSCAD's render. Export stays with OpenSCAD.
 
 ## Milestone — App Store readiness
 
-**Done when:** the About window is in place, and an installed release build
+**Done when:** the README reads for the public, the About window is in place, and an installed release build
 passes every check below that only an installed copy can show. **Status:** open.
 
+- [ ] `readme-public` — make the README more public facing.
 - [ ] `about-window` — SCADEditor › About SCADEditor names the MIT licence and links to the source on GitHub, as the README says; the link opens in the browser.
 - [ ] `app-shortcuts-check` — with a release build in /Applications, SCADEditor is listed in System Settings › Keyboard › Keyboard Shortcuts… › App Shortcuts; a key given there to Refactor › Inline (by its title alone) shows in the menu, works, and shows in Settings › Shortcuts on switching back; removing it restores ⌥⌘I.
 
