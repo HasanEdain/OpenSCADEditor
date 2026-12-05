@@ -683,6 +683,11 @@ Does not use: shotkit — a private package; the public repository must build wi
   unreadable text logged and replaced by the defaults, and handed to
   MeshViewKit as an `AxesStyleV1`. Settings › Editor's **`ModelAxesSection`**
   sets it, with Restore Defaults (`ModelAxesPreferencesTests`).
+  Until a window's first model arrives, **`ModelViewWarmup`** holds an
+  invisible 1×1 `MeshViewV1` of one triangle behind the editor, so
+  RealityKit has started and built the model's and axes' materials before
+  the first render needs them: that render's model reached the screen
+  0.1 s after OpenSCAD rather than 0.5 (`render-timing`'s log events).
   Model › Render's focused value is **`RenderAction`**, a struct of what it
   acts on rather than a closure, so SwiftUI can compare it. Settings › Editor's **`OpenSCADSection`**
   shows the chosen app and its status, with Change…. The editor never waits
@@ -1366,7 +1371,7 @@ Results: `Spikes/RenderCLI.md`.
 ## Planned
 
 - **Model view** — Tool: ~Packages/MeshViewKit (public, MIT), RealityKit. Leaves: `meshviewkit-pinch-milestone`, `model-pinch`, `model-view-placement`.
-- **Render speed** — Tool: OpenSCAD's binary STL export, ~Packages/MeshViewKit, RealityKit. Leaves: `model-view-warmup`, `meshviewkit-ascii-speed-milestone`, `spike-fn-speed`, `decide-fn-practice`.
+- **Render speed** — Tool: OpenSCAD's binary STL export, ~Packages/MeshViewKit, RealityKit. Leaves: `meshviewkit-ascii-speed-milestone`, `spike-fn-speed`, `decide-fn-practice`.
 - **About window** — Tool: AppKit's standard About panel. Leaves: `about-window`.
 - **Lessons** — Tool: in-repo lesson files and Markdown, Foundation's Markdown parsing (to confirm), SwiftUI. Leaves: `decide-lesson-options`, `lesson-models`, `lessons-document`, `spike-markdown-blocks`, `lessons-window`, `help-menu`.
 - **Parsing, scope resolution and evaluation** — Tool: in-repo code, in the app target. Leaves: `evaluate-module-warnings`.
