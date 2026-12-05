@@ -135,9 +135,14 @@ toolbar, or Model › Render, F6) renders what is in the editor now, saved or
 not, with the files it uses and imports read from beside it as usual; Stop
 ends a long render, and a line under the editor says how it went, with
 OpenSCAD's own message when it failed. The model appears beside the editor,
-or below it: a small chooser in the window's toolbar, or Settings › Editor ›
-Model View, picks which for every window, and the divider between drags:
-drag to turn it, zoom with the buttons or a trackpad pinch, slide it with
+below it, or in one Render window that every file shares: a small chooser in
+the window's toolbar, or Settings › Editor › Model View, picks which for
+every window, and the divider between editor and model drags. The Render
+window, titled with its file, shows whichever file rendered last, keeping its
+angle and zoom as one model replaces another; a render opens it if it's
+closed, it keeps its size and place, and if it was open when you quit, it
+opens again with your first file. In the model view,
+drag to turn the model, zoom with the buttons or a trackpad pinch, slide it with
 a two-finger drag, or look along X, Y or Z; Home and Fit centre it again. The X, Y
 and Z axes run through the model's origin with a ruler along them, over a
 grid on the X/Y plane; the ruler's numbers step by tens as you zoom, thin
@@ -145,7 +150,8 @@ out where an axis recedes, and the model hides whatever is behind it.
 Settings › Editor › Model View shows or hides the axes and the grid and
 picks their colors (white to start). A render
 that fails or makes nothing leaves the last model there, dimmed and marked
-out of date. The first time you press Render,
+out of date; the Render window instead shows no model, with the reason under
+it, until the file renders. The first time you press Render,
 SCADEditor explains why it needs OpenSCAD and lets you choose where it is
 installed, or links you to where to download it. Another version is refused with a message naming the
 one needed; a newly downloaded copy that macOS still blocks is explained, with

@@ -694,7 +694,30 @@ Does not use: shotkit — a private package; the public repository must build wi
   **`SplitDivider`** and the model out along either axis, so changing axis
   keeps the editor's view, where `HSplitView` and `VSplitView` would rebuild
   it; each side keeps at least `minimumLength` while there is room
-  (`ModelSplitTests`).
+  (`ModelSplitTests`). Its third case, `window`, has no axis: the editor
+  stands alone and the model shows in the shared Render window.
+  **`RenderWindowModel`**, one for the app, holds the last render of any
+  file as a `Shown` (file name and outcome; a stopped render makes none,
+  so it changes nothing). **`RenderWindowFeed`**, on each document window,
+  sends it every finished render, whatever the placement, watching
+  `RenderModel.finishedCount` so a render ending exactly as the last did
+  still counts; in Window mode it opens the window if it's closed, as
+  choosing that placement does when there is a render to show, and hands
+  the keyboard back to the window that had it (SwiftUI's `openWindow`
+  always makes the opened window key). **`RenderWindowView`**, the
+  `Window` scene's content, titles itself "Render — <file>", shows the mesh
+  in `MeshViewV1` with **`RenderStatusLine`** under it, keeps the view (an
+  empty mesh) through a failure so the next model keeps its angle and zoom,
+  and closes itself when the placement leaves Window. Its size and place
+  are kept by **`WindowFrameAutosave`**, AppKit's frame autosave on the
+  hosting `NSWindow` (`render.window.v1`): SwiftUI keeps a frame only
+  through state restoration, which macOS skips while "Close windows when
+  quitting an application" is on, its default. Whether it is open is kept
+  under `render.window.open.v1`; the first document window after launch
+  reopens it when it was open at quit and the placement is still Window
+  (`.presented` launch behaviour is suppressed by restored documents), and
+  a close while the app quits (`willTerminateNotification`, observed
+  synchronously) leaves it recorded as open (`RenderWindowModelTests`).
   Until a window's first model arrives, **`ModelViewWarmup`** holds an
   invisible 1×1 `MeshViewV1` of one triangle behind the editor, so
   RealityKit has started and built the model's and axes' materials before
@@ -1382,7 +1405,6 @@ Results: `Spikes/RenderCLI.md`.
 
 ## Planned
 
-- **Model view** — Tool: ~Packages/MeshViewKit (public, MIT), RealityKit. Leaves: `model-view-window`.
 - **Editor window frames, reopening and tabs** — Tool: AppKit (`NSWindow` frames, `NSDocumentController`, native window tabbing), `UserDefaults`. Leaves: `window-frames`, `reopen-documents`, `window-tabs`.
 - **About window** — Tool: AppKit's standard About panel. Leaves: `about-window`.
 - **Lessons** — Tool: in-repo lesson files and Markdown, Foundation's Markdown parsing (to confirm), SwiftUI. Leaves: `decide-lesson-options`, `lesson-models`, `lessons-document`, `spike-markdown-blocks`, `lessons-window`, `help-menu`.
