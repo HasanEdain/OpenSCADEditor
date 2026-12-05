@@ -135,7 +135,10 @@ toolbar, or Model › Render, F6) renders what is in the editor now, saved or
 not, with the files it uses and imports read from beside it as usual; Stop
 ends a long render, and a line under the editor says how it went, with
 OpenSCAD's own message when it failed. The model appears beside the editor:
-drag to turn it, zoom with the buttons, or look along X, Y or Z. A render
+drag to turn it, zoom with the buttons, or look along X, Y or Z. The X, Y
+and Z axes run through the model's origin with a ruler along them, over a
+grid on the X/Y plane; the ruler's numbers step by tens as you zoom, thin
+out where an axis recedes, and the model hides whatever is behind it. A render
 that fails or makes nothing leaves the last model there, dimmed and marked
 out of date. The first time you press Render,
 SCADEditor explains why it needs OpenSCAD and lets you choose where it is
