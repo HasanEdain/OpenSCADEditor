@@ -149,6 +149,17 @@ one needed; a newly downloaded copy that macOS still blocks is explained, with
 how to clear it. Settings › Editor shows which OpenSCAD renders and lets you
 change it. Everything else works without OpenSCAD.
 
+The status line also says how long after OpenSCAD the model reached the
+screen; most models are there a tenth of a second later. For smooth curves
+that stay quick, put `$fa = 6; $fs = 0.5;` at the top of a model while you
+work, and something finer, such as `$fa = 2; $fs = 0.2;`, for the final
+print. These scale the facets with size, where a fixed `$fn` gives a 2 mm
+hole as many as a 200 mm cylinder. Facets are seldom what makes a render
+slow, though: on real models, every setting short of the very finest cost
+under a tenth of a second (`Spikes/FnSpeed.md`). When a render is slow,
+look at booleans repeated in a loop, `hull()` and `minkowski()` over many
+shapes, and imported meshes cut many times.
+
 ### Libraries and the files a model uses
 
 A model that `use`s or `include`s other files (its project's parts, or a
