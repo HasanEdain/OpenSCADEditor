@@ -675,6 +675,12 @@ Does not use: shotkit — a private package; the public repository must build wi
   editor saying how it ended. **`ModelPane`** shows the last mesh made
   beside the editor in MeshViewKit's `MeshViewV1`, kept and dimmed as out of
   date once a later render fails, is empty or is stopped (`RenderModelTests`).
+  Its axes and grid follow **`ModelAxesPreferences`**: each shown and its
+  `SRGBColor` (both on, `SRGBColor.white`, to start), saved as versioned JSON
+  under `model.axes.v1` through `RawRepresentable` as `ThemeOverrides` is,
+  unreadable text logged and replaced by the defaults, and handed to
+  MeshViewKit as an `AxesStyleV1`. Settings › Editor's **`ModelAxesSection`**
+  sets it, with Restore Defaults (`ModelAxesPreferencesTests`).
   Model › Render's focused value is **`RenderAction`**, a struct of what it
   acts on rather than a closure, so SwiftUI can compare it. Settings › Editor's **`OpenSCADSection`**
   shows the chosen app and its status, with Change…. The editor never waits
@@ -1355,7 +1361,7 @@ Results: `Spikes/RenderCLI.md`.
 
 ## Planned
 
-- **Model view** — Tool: ~Packages/MeshViewKit (public, MIT), RealityKit. Leaves: `model-axes`, `meshviewkit-pinch-milestone`, `model-pinch`, `model-view-placement`.
+- **Model view** — Tool: ~Packages/MeshViewKit (public, MIT), RealityKit. Leaves: `meshviewkit-pinch-milestone`, `model-pinch`, `model-view-placement`.
 - **About window** — Tool: AppKit's standard About panel. Leaves: `about-window`.
 - **Lessons** — Tool: in-repo lesson files and Markdown, Foundation's Markdown parsing (to confirm), SwiftUI. Leaves: `decide-lesson-options`, `lesson-models`, `lessons-document`, `spike-markdown-blocks`, `lessons-window`, `help-menu`.
 - **Parsing, scope resolution and evaluation** — Tool: in-repo code, in the app target. Leaves: `evaluate-module-warnings`.
