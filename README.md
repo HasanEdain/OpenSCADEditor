@@ -134,7 +134,9 @@ Full rendering uses OpenSCAD 2026.10.31, installed separately. Render (in the
 toolbar, or Model › Render, F6) renders what is in the editor now, saved or
 not, with the files it uses and imports read from beside it as usual; Stop
 ends a long render, and a line under the editor says how it went, with
-OpenSCAD's own message when it failed. The model appears beside the editor:
+OpenSCAD's own message when it failed. The model appears beside the editor,
+or below it: a small chooser in the window's toolbar, or Settings › Editor ›
+Model View, picks which for every window, and the divider between drags:
 drag to turn it, zoom with the buttons or a trackpad pinch, slide it with
 a two-finger drag, or look along X, Y or Z; Home and Fit centre it again. The X, Y
 and Z axes run through the model's origin with a ruler along them, over a
