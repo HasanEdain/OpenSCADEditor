@@ -15,9 +15,8 @@ Earlier folds: 86
 customizer parameters have native controls, and every variant of a file
 exports to its own named file in one batch. **Status:** open.
 
-Done so far: Render (toolbar, Model › Render, F6) finds and checks OpenSCAD, a sheet saying why when it can't, the choice kept across launches and shown in Settings (`openscad-locate`, `840ac8e`).
+Done so far: Render (toolbar, Model › Render, F6) finds and checks OpenSCAD, a sheet saying why when it can't, the choice kept across launches and shown in Settings (`openscad-locate`, `840ac8e`); Render renders the editor's current text, unsaved, through OpenSCAD, with Stop and a status line (`render-pipeline`, `863c191`).
 
-- [ ] `render-pipeline` — async, cancellable renders through the chosen engine; every failure is logged and reported.
 - [ ] `mesh-viewer` — import the rendered mesh and display it with drag-to-orbit and zoom buttons. Check Spru's `Mesh+RenderData.swift` first.
 - [ ] `decide-repeated-warnings` — how the editor shows a warning OpenSCAD repeats each time code runs (a warning inside a 100-step loop prints 100 times): each distinct message once per line, every occurrence, or a count. The evaluator keeps every occurrence; this decides only the display.
 - [ ] `error-markers` — parse OpenSCAD's error output into markers on their lines (`line-markers`).
