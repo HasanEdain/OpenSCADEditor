@@ -81,26 +81,19 @@
   the owner's 466 models a third of references climb to a parent folder, so a
   grant of the document's own folder covers only half, while one grant of the
   project's folder covers it (`decide-file-access`).
-- **The editor never inserts a character the user didn't type,** with three
-  exceptions. Typing an opening bracket or a quote (`(`, `[`, `{`, `"`)
-  inserts its closing partner, after the caret or around a selection.
-  Accepting a completion inserts the name chosen and, for a module or
-  function, its parameters by position as placeholders, plain text the
-  editor tracks and draws as tokens. With Tab key inserts spaces on (the
-  default), pressing Tab inserts spaces to the next tab stop in place of a
-  tab, except where Tab accepts a completion or moves between placeholders;
-  the file's own tabs are never rewritten. Undo removes any of them as one
-  step.
-  Wrapping is soft (display
-  only), and no feature reflows, hard-wraps or pads the text to fit a
-  column. **Why:** in a code editor a character the user didn't type can
-  change what the model renders; a closing bracket is the one the user
-  would type anyway, placed where the parser needs it, and it never
-  outlives the bracket that brought it; a completion is text the user
-  chose, and a placeholder left unfilled is a name OpenSCAD and the editor
-  both warn of, so it can't pass unnoticed (decided 2026-11-28); spaces for a
-  Tab are whitespace, which never changes what OpenSCAD renders, asked for by
-  the key the user pressed (decided 2026-11-29).
+- **The editor changes only the text a user action asks it to change.** A
+  key or command may insert as much as it needs (a closing bracket, a
+  completion's call with placeholders, a block wrapped around a statement,
+  spaces for a Tab) when what it inserts follows predictably from that
+  action, and one ⌘Z removes all of it. Nothing rewrites text the user
+  didn't act on: no reformatting, reflow, hard wrap or padding to a column.
+  Wrapping and tab width are display only. **Why:** in a code editor an
+  edit the user didn't ask for can change what the model renders; an
+  insertion that follows from the key or command used is one the user would
+  have typed or chose, and a placeholder left unfilled is a name OpenSCAD
+  and the editor both warn of, so it can't pass unnoticed. A list of
+  exceptions to "never insert" grew with every useful feature; the rule is
+  what those exceptions had in common (decided 2026-12-05).
 - **Built-in parameter names are a table of our own, checked by OpenSCAD**
   wherever OpenSCAD checks them; nothing is copied from the OpenSCAD
   manual. A module's names and positions pass a test under the pinned

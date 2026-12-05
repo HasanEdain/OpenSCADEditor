@@ -51,7 +51,7 @@ unless you turn that off in Settings; tabs already in a file stay tabs. The guid
 is information, never a rule: a path or string too long for any line is
 dimmed like the rest. ⌘F finds in the file, and Find and Replace (⌥⌘F)
 replaces, one match or all of them, each undone in one step. Long lines wrap at the window's edge on screen only: SCADEditor never
-adds a character you didn't type.
+reformats or rewraps your file.
 
 Code is colored as you type: comments, strings, numbers and keywords at once,
 your own modules and functions and OpenSCAD's built-ins a moment later, once
@@ -62,6 +62,18 @@ beside the caret and its partner are highlighted, in light and dark mode,
 even while you type. Typing `(`, `[`, `{` or `"` adds its partner after the
 caret (or around a selection), unless code follows right after; typing the
 closer steps past it, and one ⌘Z takes both away.
+
+To wrap a statement in a transform, put the caret at its start and type
+the call and `{`: `rotate([0, 0, 45]) {` before `cube(10);` puts the cube on
+its own line, indented, with the `}` after it. It works on a statement of
+any size, a block or a chain included, so wrapping again and again builds
+up the nesting. Refactor › Surround With… does the same from a list of
+the modules that take children, OpenSCAD's and your own, with their
+arguments ready to fill in; select several whole statements to wrap them
+all, such as a cube and a cylinder to make a `difference()` of them, or a
+difference's holes to move them together. It won't group parts in a way
+that changes the model (a difference's first part with the ones cut from
+it, or any of an `intersection()`'s), and says why. One ⌘Z undoes either.
 
 Each line's number is shown in the gutter beside it, the caret's line
 brighter than the rest; a wrapped line has one number, and folded lines are
@@ -233,8 +245,9 @@ pass into the modules you call. SCADEditor follows these rules:
   default. The popover suggests `part` or `value` and shows the definition
   it will make, or why it can't: a selection that cuts a statement in half,
   that defines a module, that uses `children()`, that sets a variable used
-  later, or that takes several of a `difference()`'s or `intersection()`'s
-  parts together (as one call they'd be subtracted or intersected as one).
+  later, or that takes parts together in a way that changes the model (a
+  `difference()`'s first part with the ones cut from it, or several of an
+  `intersection()`'s); a difference's holes extract together.
   One ⌘Z undoes it.
 - **Inline.** Put the caret on a variable, where it's set or where it's
   used, and choose Refactor › Inline (⌥⌘I, or Inline when you right-click
