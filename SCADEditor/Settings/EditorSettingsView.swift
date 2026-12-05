@@ -14,6 +14,7 @@ struct EditorSettingsView: View {
             Tab("Editor", systemImage: "character.cursor.ibeam") {
                 Form {
                     EditorPreferencesSection()
+                    ModelAxesSection()
                     OpenSCADSection()
                 }
                 .formStyle(.grouped)

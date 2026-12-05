@@ -12,10 +12,18 @@ nonisolated struct SRGBColor: Hashable, Codable, Sendable {
 
     init?(red: Double, green: Double, blue: Double) {
         guard [red, green, blue].allSatisfy(Self.components.contains) else { return nil }
+        self.init(checked: red, green, blue)
+    }
+
+    /// Components already known to be in 0…1; only for constants here.
+    private init(checked red: Double, _ green: Double, _ blue: Double) {
         self.red = red
         self.green = green
         self.blue = blue
     }
+
+    /// Every component 1, in range by construction.
+    static let white = SRGBColor(checked: 1, 1, 1)
 
     /// `color`'s components, resolved in the current drawing appearance;
     /// its opacity is dropped. `nil` if it has no sRGB form.
