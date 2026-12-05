@@ -83,4 +83,35 @@ struct RenderWindowModelTests {
         model.closed()
         #expect(!model.isOpen && !defaults.bool(forKey: RenderWindowModel.openKey))
     }
+
+    @Test func itOpensForLaunchOnceWhenOpenAtQuitInWindowMode() throws {
+        let suite = "test.renderWindow.launch"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        defaults.set(ModelViewPlacement.window.rawValue, forKey: ModelViewPlacement.storageKey)
+        defaults.set(true, forKey: RenderWindowModel.openKey)
+        let model = RenderWindowModel(defaults: defaults)
+        #expect(model.takeLaunchOpening())
+        #expect(!model.takeLaunchOpening())
+    }
+
+    @Test func itDoesntOpenForLaunchWhenClosedAtQuit() throws {
+        let suite = "test.renderWindow.launchClosed"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        defaults.set(ModelViewPlacement.window.rawValue, forKey: ModelViewPlacement.storageKey)
+        #expect(!RenderWindowModel(defaults: defaults).takeLaunchOpening())
+    }
+
+    @Test func closingAsTheAppQuitsKeepsItRecordedAsOpen() throws {
+        let suite = "test.renderWindow.quit"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let model = RenderWindowModel(defaults: defaults)
+        model.opened()
+        model.quitting()
+        model.closed()
+        #expect(!model.isOpen)
+        #expect(defaults.bool(forKey: RenderWindowModel.openKey))
+    }
 }

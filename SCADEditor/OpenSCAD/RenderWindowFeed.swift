@@ -6,7 +6,8 @@ import SwiftUI
 /// later shows the last render. While renders show in their own window,
 /// a finished render opens it if it's closed, as choosing that placement
 /// does when there is a render to show; either way the keyboard stays
-/// where it was.
+/// where it was. The first editor window after launch reopens it if it was
+/// open at quit.
 struct RenderWindowFeed: ViewModifier {
 
     let renders: RenderModel
@@ -21,6 +22,10 @@ struct RenderWindowFeed: ViewModifier {
 
     func body(content: Content) -> some View {
         content
+            .onAppear {
+                // The first editor window after launch reopens the window, if it was open at quit.
+                if renderWindow.takeLaunchOpening() { open() }
+            }
             .onChange(of: renders.finishedCount) { feed() }
             .onChange(of: placement) {
                 if placement == .window, renderWindow.shown != nil { open() }

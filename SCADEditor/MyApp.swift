@@ -6,18 +6,12 @@ import SwiftUI
     @State private var libraries: LibraryAccess
     @State private var locator: OpenSCADLocator
     @State private var renderWindow = RenderWindowModel()
-    /// Whether the Render window opens at launch, read once as the app starts.
-    private let rendersWindowAtLaunch: Bool
 
     init() {
         // The chosen OpenSCAD's libraries join the library search.
         let libraries = LibraryAccess()
         _libraries = State(initialValue: libraries)
         _locator = State(initialValue: OpenSCADLocator(libraries: libraries))
-        let defaults = UserDefaults.standard
-        let placement = defaults.string(forKey: ModelViewPlacement.storageKey).flatMap(ModelViewPlacement.init) ?? .standard
-        rendersWindowAtLaunch = RenderWindowModel.opensAtLaunch(placement: placement,
-                                                                wasOpen: defaults.bool(forKey: RenderWindowModel.openKey))
     }
 
     var body: some Scene {
@@ -54,16 +48,17 @@ import SwiftUI
                 .environment(locator)
         }
 
-        // Renders show here when the toolbar's chooser says so. It opens at
-        // launch only if it was open at quit, and keeps its own size and
-        // place (`WindowFrameAutosave`) rather than relying on state
-        // restoration, which macOS may skip.
+        // Renders show here when the toolbar's chooser says so. It reopens
+        // at launch, with the first editor window, only if it was open at
+        // quit (`RenderWindowFeed`), and keeps its own size and place
+        // (`WindowFrameAutosave`): state restoration, which macOS may skip,
+        // has no part in either.
         Window(RenderWindowModel.title, id: RenderWindowModel.windowID) {
             RenderWindowView()
                 .environment(renderWindow)
         }
         .defaultSize(width: 640, height: 480)
-        .defaultLaunchBehavior(rendersWindowAtLaunch ? .presented : .suppressed)
+        .defaultLaunchBehavior(.suppressed)
         .restorationBehavior(.disabled)
 
         #if DEBUG
