@@ -1371,7 +1371,7 @@ Results: `Spikes/RenderCLI.md`.
 ## Planned
 
 - **Model view** — Tool: ~Packages/MeshViewKit (public, MIT), RealityKit. Leaves: `meshviewkit-pinch-milestone`, `model-pinch`, `model-view-placement`.
-- **Render speed** — Tool: OpenSCAD's binary STL export, ~Packages/MeshViewKit, RealityKit. Leaves: `spike-fn-speed`, `decide-fn-practice`.
+- **Render speed** — Tool: OpenSCAD's binary STL export, ~Packages/MeshViewKit, RealityKit. Leaves: `decide-fn-practice`.
 - **About window** — Tool: AppKit's standard About panel. Leaves: `about-window`.
 - **Lessons** — Tool: in-repo lesson files and Markdown, Foundation's Markdown parsing (to confirm), SwiftUI. Leaves: `decide-lesson-options`, `lesson-models`, `lessons-document`, `spike-markdown-blocks`, `lessons-window`, `help-menu`.
 - **Parsing, scope resolution and evaluation** — Tool: in-repo code, in the app target. Leaves: `evaluate-module-warnings`.
