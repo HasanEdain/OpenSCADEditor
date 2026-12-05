@@ -15,10 +15,10 @@ Earlier folds: 86
 customizer parameters have native controls, and every variant of a file
 exports to its own named file in one batch. **Status:** open.
 
-Done so far: Render (toolbar, Model › Render, F6) finds and checks OpenSCAD, a sheet saying why when it can't, the choice kept across launches and shown in Settings (`openscad-locate`, `840ac8e`); Render renders the editor's current text, unsaved, through OpenSCAD, with Stop and a status line (`render-pipeline`, `863c191`); MeshViewKit 1.0, the shared public model view (`meshviewkit-1`, `f48e82d`); [feature] the last render's mesh beside the editor, kept out of date through a failed render (`mesh-viewer`, `9219f7c`).
+Done so far: Render (toolbar, Model › Render, F6) finds and checks OpenSCAD, a sheet saying why when it can't, the choice kept across launches and shown in Settings (`openscad-locate`, `840ac8e`); Render renders the editor's current text, unsaved, through OpenSCAD, with Stop and a status line (`render-pipeline`, `863c191`); MeshViewKit's first milestone, the shared public model view (`meshviewkit-1`, `f48e82d`); [feature] the last render's mesh beside the editor, kept out of date through a failed render (`mesh-viewer`, `9219f7c`).
 
-- [ ] `meshviewkit-1-1` — MeshViewKit 1.1, axes, an X/Y grid and a ruler that follows the zoom, built by its own plan; SCADEditor picks it up with Update to Latest Package Versions.
-- [ ] `model-axes` — the model view shows MeshViewKit's axes, grid and ticks, shown or hidden and colored (white by default) in Settings, kept in the app's key-value storage.
+- [ ] `meshviewkit-axes-milestone` — MeshViewKit's axes, grid and ruler milestone: axes with a ruler that follows the zoom, and an X/Y grid, built by its own plan; SCADEditor picks it up with Update to Latest Package Versions.
+- [ ] `model-axes` — the model view shows MeshViewKit's axes with their ruler, and its grid, each shown or hidden and colored (white by default) in Settings, kept in the app's key-value storage.
 - [ ] `model-view-placement` — where the model view goes, a preference changeable at once: Beside (the default), Below, or In Its Own Window, from View › Model View and Settings › Editor, in the app's key-value storage.
 - [ ] `decide-repeated-warnings` — how the editor shows a warning OpenSCAD repeats each time code runs (a warning inside a 100-step loop prints 100 times): each distinct message once per line, every occurrence, or a count. The evaluator keeps every occurrence; this decides only the display.
 - [ ] `error-markers` — parse OpenSCAD's error output into markers on their lines (`line-markers`).
