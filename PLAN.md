@@ -17,7 +17,6 @@ exports to its own named file in one batch. **Status:** open.
 
 Done so far: Render (toolbar, Model › Render, F6) finds and checks OpenSCAD, a sheet saying why when it can't, the choice kept across launches and shown in Settings (`openscad-locate`, `840ac8e`).
 
-- [ ] `confirm-app-review-openscad` — confirm with App Review (a pre-submission question, or a TestFlight build) that a Mac App Store app may run the user's separately installed OpenSCAD through its command-line tool. Guideline 2.5.2 bars executing code that changes the app's features; if the answer is no, `decide-render-engine` reopens.
 - [ ] `render-pipeline` — async, cancellable renders through the chosen engine; every failure is logged and reported.
 - [ ] `mesh-viewer` — import the rendered mesh and display it with drag-to-orbit and zoom buttons. Check Spru's `Mesh+RenderData.swift` first.
 - [ ] `decide-repeated-warnings` — how the editor shows a warning OpenSCAD repeats each time code runs (a warning inside a 100-step loop prints 100 times): each distinct message once per line, every occurrence, or a count. The evaluator keeps every occurrence; this decides only the display.
