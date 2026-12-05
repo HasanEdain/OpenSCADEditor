@@ -12,6 +12,16 @@ final class RenderWindowModel {
 
     static let windowID = "render"
     static let title = "Render"
+    /// The window's saved size and place (`WindowFrameAutosave`).
+    static let frameName = "render.window.v1"
+    /// Whether the window was open when the app last quit, in the app's key-value storage.
+    static let openKey = "render.window.open.v1"
+
+    /// Whether the window opens at launch: when it was open at quit and
+    /// renders still show in it. It opens empty, the last model being gone.
+    static func opensAtLaunch(placement: ModelViewPlacement, wasOpen: Bool) -> Bool {
+        placement == .window && wasOpen
+    }
 
     /// A render the window can show: one that ended, not one stopped.
     struct Shown: Equatable {
@@ -35,7 +45,14 @@ final class RenderWindowModel {
     /// The last render shown; `nil` before any.
     private(set) var shown: Shown?
     /// Whether the window is open, so a render opens it only when it isn't.
-    var isOpen = false
+    private(set) var isOpen = false
+    /// Where whether it's open is kept for the next launch.
+    private let defaults: UserDefaults
+
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+    }
+
     /// The window's title: the file it shows.
     var windowTitle: String {
         shown.map { "\(Self.title) — \($0.fileName)" } ?? Self.title
@@ -69,10 +86,22 @@ final class RenderWindowModel {
 
     /// The window is open: gives the keyboard back to the window that had it.
     func opened() {
-        isOpen = true
+        setOpen(true)
         guard let window = keyWindow else { return }
         keyWindow = nil
         // After this update, once the new window has made itself key.
         DispatchQueue.main.async { window.makeKey() }
+    }
+
+    /// The window closed: by the user, or because renders stopped showing
+    /// in it. Quitting closes no window this way, so a window open at quit
+    /// is still recorded as open.
+    func closed() {
+        setOpen(false)
+    }
+
+    private func setOpen(_ open: Bool) {
+        isOpen = open
+        defaults.set(open, forKey: Self.openKey)
     }
 }

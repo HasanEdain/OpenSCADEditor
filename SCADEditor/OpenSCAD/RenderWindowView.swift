@@ -5,7 +5,8 @@ import SwiftUI
 /// titled with the file, with the editor's status line under it saying how
 /// the render ended. One that failed or was empty leaves the model view
 /// empty, but there, so the next model keeps the view's angle and zoom. It
-/// closes itself when renders stop showing in it.
+/// keeps its size and place across launches, and closes itself when
+/// renders stop showing in it.
 struct RenderWindowView: View {
 
     @Environment(RenderWindowModel.self) private var renderWindow
@@ -17,7 +18,8 @@ struct RenderWindowView: View {
         content
             .navigationTitle(renderWindow.windowTitle)
             .onAppear { renderWindow.opened() }
-            .onDisappear { renderWindow.isOpen = false }
+            .onDisappear { renderWindow.closed() }
+            .background(WindowFrameAutosave(name: RenderWindowModel.frameName))
             .onChange(of: placement) {
                 if placement != .window { dismissWindow(id: RenderWindowModel.windowID) }
             }

@@ -1,3 +1,4 @@
+import Foundation
 import MeshViewKit
 import Testing
 @testable import SCADEditor
@@ -61,5 +62,25 @@ struct RenderWindowModelTests {
         #expect(renders.shownAfter == nil)
         model.meshShown()
         #expect(renders.shownAfter != nil)
+    }
+
+    // MARK: Across launches
+
+    @Test(arguments: [(ModelViewPlacement.window, true, true), (.window, false, false),
+                      (.beside, true, false), (.below, true, false), (.beside, false, false)])
+    func itOpensAtLaunchOnlyIfOpenAtQuitAndStillChosen(_ placement: ModelViewPlacement, _ wasOpen: Bool, _ opens: Bool) {
+        #expect(RenderWindowModel.opensAtLaunch(placement: placement, wasOpen: wasOpen) == opens)
+    }
+
+    @Test func whetherItIsOpenIsKeptForTheNextLaunch() throws {
+        let suite = "test.renderWindow.open"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let model = RenderWindowModel(defaults: defaults)
+        #expect(!defaults.bool(forKey: RenderWindowModel.openKey))
+        model.opened()
+        #expect(model.isOpen && defaults.bool(forKey: RenderWindowModel.openKey))
+        model.closed()
+        #expect(!model.isOpen && !defaults.bool(forKey: RenderWindowModel.openKey))
     }
 }
