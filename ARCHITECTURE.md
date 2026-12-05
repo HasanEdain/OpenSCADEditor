@@ -644,8 +644,10 @@ Does not use: shotkit — a private package; the public repository must build wi
 - **`OpenSCADVersion`**: the `yyyy.mm.dd` in `--version` output, and whether it
   is the required 2026.10.31.
 - **`OpenSCADArguments`**: the command lines, with absolute paths: `--version`,
-  and a render to ASCII STL with `--backend=manifold` or `cgal`
-  (**`RenderBackend`**).
+  and a render to binary STL (`--export-format=binstl`) with
+  `--backend=manifold` or `cgal` (**`RenderBackend`**). Binary, not ASCII:
+  MeshViewKit read an 11,180-triangle export in 10 ms against ASCII's 430
+  (its `ReadSpeedSpike`), and it keeps OpenSCAD's own numbers.
 - **`ProcessRunner`**: runs a child process, reading stdout and stderr together
   while it runs; past its timeout (120 s) or on cancellation it sends SIGTERM,
   then SIGKILL after 2 s, and reports no exit code. A launch failure throws.
@@ -695,7 +697,7 @@ Does not use: shotkit — a private package; the public repository must build wi
   always. An unsaved document's text is as it is (`RenderSourceTests`).
 - **`RenderJob`** writes it, named as the document (`Untitled.scad`
   unsaved, so OpenSCAD's messages name it), to a fresh temporary folder and
-  renders it with Manifold to an ASCII STL beside it, cancelled with its
+  renders it with Manifold to a binary STL beside it, cancelled with its
   task. **`RenderOutcome`** reads the answer as OpenSCAD 2026.10.31 gives it:
   `Can't open library` fails the render (OpenSCAD carries on without the
   file); an `ERROR:` line fails it, with that line, the copy's folder taken
@@ -1362,7 +1364,7 @@ Results: `Spikes/RenderCLI.md`.
 ## Planned
 
 - **Model view** — Tool: ~Packages/MeshViewKit (public, MIT), RealityKit. Leaves: `meshviewkit-pinch-milestone`, `model-pinch`, `model-view-placement`.
-- **Render speed** — Tool: OpenSCAD's binary STL export, ~Packages/MeshViewKit, RealityKit. Leaves: `render-binary-stl`, `render-read-off-main`, `model-view-warmup`, `meshviewkit-ascii-speed-milestone`, `spike-fn-speed`, `decide-fn-practice`.
+- **Render speed** — Tool: OpenSCAD's binary STL export, ~Packages/MeshViewKit, RealityKit. Leaves: `render-read-off-main`, `model-view-warmup`, `meshviewkit-ascii-speed-milestone`, `spike-fn-speed`, `decide-fn-practice`.
 - **About window** — Tool: AppKit's standard About panel. Leaves: `about-window`.
 - **Lessons** — Tool: in-repo lesson files and Markdown, Foundation's Markdown parsing (to confirm), SwiftUI. Leaves: `decide-lesson-options`, `lesson-models`, `lessons-document`, `spike-markdown-blocks`, `lessons-window`, `help-menu`.
 - **Parsing, scope resolution and evaluation** — Tool: in-repo code, in the app target. Leaves: `evaluate-module-warnings`.
