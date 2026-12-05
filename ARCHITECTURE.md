@@ -4,6 +4,8 @@ A macOS-only app, sandboxed, with a Swift Testing target (`SCADEditorTests`)
 hosted in it. Engineering rules that bind future code are in
 `ENGINEERING_LOCAL.md`.
 
+Does not use: shotkit — a private package; the public repository must build without it.
+
 ## Source text (`SCADEditor/Language/`)
 
 - **`SourceText`**: a file's text with the conversions between UTF-8 offsets
