@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// The window of one open `.scad` file: its text, lexed and analysed after
-/// each edit, off the main actor; each analysis names the live tokens.
+/// each edit, off the main actor; each analysis names the live tokens. The
+/// window opens where the file was last, or cascades (`EditorWindowFrames`).
 struct SCADDocumentView: View {
 
     let document: SCADDocument
@@ -19,6 +20,7 @@ struct SCADDocumentView: View {
                 ToolbarItem(placement: .navigation) { SymbolMenuButton(navigator: navigator) }
             }
             .modifier(RenderControls(document: document, fileURL: configuration?.fileURL))
+            .background(EditorWindowFrames(fileURL: configuration?.fileURL))
             .onChange(of: document.text, initial: true) { analyse() }
             .onChange(of: analyzer?.generation) {
                 if let latest = analyzer?.latest { tokenizer.analysed(latest.analysis) }
