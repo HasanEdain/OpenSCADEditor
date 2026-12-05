@@ -118,6 +118,14 @@
   command (Inline set to ⌥⌘K there showed ⌥⌘K in the app's menu) and checks
   its conflicts; a second store would leave two places setting one key,
   each unseen from the other (decided 2026-11-29).
+- **The model view is MeshViewKit, a shared public package** at
+  `~Packages/MeshViewKit` (MIT, `Release: GitHub Public`), depended on by its
+  GitHub URL; it reads STL into a `Double` mesh and shows it with RealityKit.
+  It depends on no local library, so a mesh from `MeshBooleanKit` reaches it
+  through the app. **Why:** SCADEditor, 3DBooleanRender's harness and Spru
+  all need a model view, and Spru's is the one to build on; it is public
+  because SCADEditor's source is, and a private dependency would leave the
+  public project unbuildable (decided 2026-12-04).
 - **Settings live in the app's key-value storage, never in a `.scad`
   file.** **Why:** files stay plain OpenSCAD, with nothing in them that
   only this editor understands.
