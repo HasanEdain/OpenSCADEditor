@@ -155,8 +155,9 @@ that stay quick, put `$fa = 6; $fs = 0.5;` at the top of a model while you
 work, and something finer, such as `$fa = 2; $fs = 0.2;`, for the final
 print. These scale the facets with size, where a fixed `$fn` gives a 2 mm
 hole as many as a 200 mm cylinder. Facets are seldom what makes a render
-slow, though: on real models, every setting short of the very finest cost
-under a tenth of a second (`Spikes/FnSpeed.md`). When a render is slow,
+slow, though: on real models, every setting short of the very finest added
+under a tenth of a second to the coarsest one's time, and a model that took
+45 seconds took 45 at every setting. When a render is slow,
 look at booleans repeated in a loop, `hull()` and `minkowski()` over many
 shapes, and imported meshes cut many times.
 
