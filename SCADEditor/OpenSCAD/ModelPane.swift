@@ -16,7 +16,6 @@ struct ModelPane: View {
 
     @AppStorage(ModelAxesPreferences.storageKey) private var axes = ModelAxesPreferences()
 
-    static let minimumWidth: CGFloat = 240
     private static let outOfDateOpacity = 0.5
     private static let padding: CGFloat = 8
 
@@ -34,7 +33,6 @@ struct ModelPane: View {
                         .help("The last render didn't make a model; this is the one before it")
                 }
             }
-            .frame(minWidth: Self.minimumWidth)
     }
 }
 

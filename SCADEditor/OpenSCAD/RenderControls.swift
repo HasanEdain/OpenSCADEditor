@@ -4,7 +4,8 @@ import SwiftUI
 /// through `renderAction`) render the editor's current text, unsaved,
 /// through the chosen OpenSCAD (`RenderModel`), the toolbar showing Stop
 /// while it runs, a status line under the editor saying how it ended, and
-/// the last mesh made beside the editor (`ModelPane`).
+/// the last mesh made beside or below the editor (`ModelPane`, in a
+/// `ModelSplit`), as the toolbar's `PlacementChooser` says.
 /// Without a ready OpenSCAD they show what to do about it (`OpenSCADSheet`).
 /// The editor stays usable throughout.
 struct RenderControls: ViewModifier {
@@ -15,19 +16,18 @@ struct RenderControls: ViewModifier {
     let fileURL: URL?
     @Environment(OpenSCADLocator.self) private var locator
     @State private var renders = RenderModel()
+    @AppStorage(ModelViewPlacement.storageKey) private var placement = ModelViewPlacement.standard
 
     func body(content: Content) -> some View {
-        HSplitView {
+        ModelSplit(axis: placement.axis, model: modelPane) {
             content
                 .background(alignment: .bottomTrailing) {
                     // Until the first model arrives, so RealityKit is ready for it.
                     if renders.mesh == nil { ModelViewWarmup() }
                 }
-            if let mesh = renders.mesh {
-                ModelPane(mesh: mesh, isCurrent: renders.meshIsCurrent, onShown: { renders.meshShown() })
-            }
         }
             .toolbar {
+                ToolbarItem(placement: .automatic) { PlacementChooser() }
                 ToolbarItem(placement: .primaryAction) {
                     if renders.isRunning {
                         Button("Stop", systemImage: "stop.circle") { renders.stop() }
@@ -57,6 +57,11 @@ struct RenderControls: ViewModifier {
                     render()
                 }
             }
+    }
+
+    /// The last render's model, once there is one.
+    private var modelPane: ModelPane? {
+        renders.mesh.map { ModelPane(mesh: $0, isCurrent: renders.meshIsCurrent, onShown: { renders.meshShown() }) }
     }
 
     private var render: RenderAction {
