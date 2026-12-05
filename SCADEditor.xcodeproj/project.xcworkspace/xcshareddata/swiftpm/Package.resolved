@@ -1,0 +1,15 @@
+{
+  "originHash" : "25c2f99387cb8e72b999de796158ad7683adf850a826d00258d991c498c17cdc",
+  "pins" : [
+    {
+      "identity" : "meshviewkit",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/HasanEdain/MeshViewKit",
+      "state" : {
+        "branch" : "main",
+        "revision" : "41f81a12ab280687aa03a62d1b10eba9bfd0b998"
+      }
+    }
+  ],
+  "version" : 3
+}

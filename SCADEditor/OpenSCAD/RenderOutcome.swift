@@ -1,9 +1,10 @@
 import Foundation
+import MeshViewKit
 
 /// How a render ended: what the status line under the editor says.
 nonisolated enum RenderOutcome: Equatable, Sendable {
-    /// A mesh, written to `mesh` (ASCII STL), in `duration`.
-    case rendered(mesh: URL, duration: Duration)
+    /// The model's mesh, read from OpenSCAD's STL, made in `duration`.
+    case rendered(mesh: MeshV1, duration: Duration)
     /// OpenSCAD ran, but the model makes no geometry.
     case empty(duration: Duration)
     /// It failed; `reason` is OpenSCAD's own message where it gave one.

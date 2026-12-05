@@ -1,3 +1,4 @@
+import MeshViewKit
 import SwiftUI
 
 /// Under the editor, once a render has run: how it ended, or that one is
@@ -33,7 +34,7 @@ struct RenderStatusLine: View {
 }
 
 #Preview("Rendered") {
-    RenderStatusLine(outcome: .rendered(mesh: URL(filePath: "/tmp/model.stl"), duration: .milliseconds(1464)), isRunning: false)
+    RenderStatusLine(outcome: .rendered(mesh: MeshV1(), duration: .milliseconds(1464)), isRunning: false)
 }
 
 #Preview("Running") {

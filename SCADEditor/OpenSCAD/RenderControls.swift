@@ -3,7 +3,8 @@ import SwiftUI
 /// A document window's Render: the toolbar button and Model › Render (F6,
 /// through `renderAction`) render the editor's current text, unsaved,
 /// through the chosen OpenSCAD (`RenderModel`), the toolbar showing Stop
-/// while it runs and a status line under the editor saying how it ended.
+/// while it runs, a status line under the editor saying how it ended, and
+/// the last mesh made beside the editor (`ModelPane`).
 /// Without a ready OpenSCAD they show what to do about it (`OpenSCADSheet`).
 /// The editor stays usable throughout.
 struct RenderControls: ViewModifier {
@@ -14,17 +15,21 @@ struct RenderControls: ViewModifier {
     let fileURL: URL?
     @Environment(OpenSCADLocator.self) private var locator
     @State private var renders = RenderModel()
-    @State private var showsOpenSCAD = false
 
     func body(content: Content) -> some View {
-        content
+        HSplitView {
+            content
+            if let mesh = renders.mesh {
+                ModelPane(mesh: mesh, isCurrent: renders.meshIsCurrent)
+            }
+        }
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
                     if renders.isRunning {
                         Button("Stop", systemImage: "stop.circle") { renders.stop() }
                             .help("Stop rendering")
                     } else {
-                        Button(Self.title, systemImage: "cube", action: render)
+                        Button(Self.title, systemImage: "cube") { render() }
                             .help("Render (F6)")
                     }
                 }
@@ -35,34 +40,27 @@ struct RenderControls: ViewModifier {
                 }
             }
             .focusedSceneValue(\.renderAction, render)
-            .sheet(isPresented: $showsOpenSCAD) {
+            .sheet(isPresented: $renders.needsOpenSCAD) {
                 OpenSCADSheet(status: locator.status,
                               choose: { Task { await locator.choose() } },
                               tryAgain: { Task { await locator.refresh() } },
-                              dismiss: { showsOpenSCAD = false })
+                              dismiss: { renders.needsOpenSCAD = false })
             }
             .onChange(of: locator.status) {
                 // Chosen from the sheet and ready: render what was asked for.
-                if showsOpenSCAD, locator.status.isReady {
-                    showsOpenSCAD = false
+                if renders.needsOpenSCAD, locator.status.isReady {
+                    renders.needsOpenSCAD = false
                     render()
                 }
             }
     }
 
-    private func render() {
-        Task {
-            await locator.refresh()
-            guard locator.status.isReady, let install = locator.install else {
-                showsOpenSCAD = true
-                return
-            }
-            renders.start(document.text, document: fileURL, install: install)
-        }
+    private var render: RenderAction {
+        RenderAction(document: document, fileURL: fileURL, locator: locator, renders: renders)
     }
 }
 
 extension FocusedValues {
     /// The front document window's Render, for Model › Render.
-    @Entry var renderAction: (() -> Void)?
+    @Entry var renderAction: RenderAction?
 }

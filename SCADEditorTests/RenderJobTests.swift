@@ -1,4 +1,5 @@
 import Foundation
+import MeshViewKit
 import Testing
 @testable import SCADEditor
 
@@ -64,11 +65,20 @@ struct RenderJobTests {
     }
 
     @Test func aLaunchThatThrowsFails() async {
-        let (result, folder) = await RenderJob.run("cube(1);", document: nil, executable: Self.copy) { _, _ in
+        let result = await RenderJob.run("cube(1);", document: nil, executable: Self.copy) { _, _ in
             throw CocoaError(.executableNotLoadable)
         }
         #expect(result == .failed(reason: "OpenSCAD didn't start"))
-        if let folder { RenderJob.discard(folder) }
+    }
+
+    /// OpenSCAD said it succeeded, but what it wrote isn't an STL.
+    @Test func aMeshThatCantBeReadFailsSayingWhy() throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: "Render-\(UUID().uuidString)", directoryHint: .isDirectory)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let mesh = folder.appending(path: RenderJob.meshName)
+        try Data("not a mesh".utf8).write(to: mesh)
+        #expect(outcome("", mesh: mesh) == .failed(reason: STLReadErrorV1.notSTL.localizedDescription))
     }
 
     // MARK: Through the pinned OpenSCAD
@@ -76,20 +86,18 @@ struct RenderJobTests {
     private static let executable = GoldenAnswers.openSCADApp.appending(path: "Contents/MacOS/OpenSCAD")
 
     private func render(_ text: String, document: URL? = nil) async -> RenderOutcome {
-        let (result, folder) = await RenderJob.run(text, document: document, executable: Self.executable)
-        if let folder { RenderJob.discard(folder) }
-        return result
+        await RenderJob.run(text, document: document, executable: Self.executable)
     }
 
     @Test(.enabled(if: GoldenAnswers.openSCADIsPinned, "OpenSCAD \(OpenSCADVersion.required) isn't installed in /Applications"))
     func aModelRendersToAMesh() async {
-        let (result, folder) = await RenderJob.run("cube(10);\n", document: nil, executable: Self.executable)
+        let result = await render("cube(10);\n")
         guard case .rendered(let mesh, _) = result else {
             Issue.record("not rendered: \(result)")
             return
         }
-        #expect(((try? String(contentsOf: mesh, encoding: .utf8)) ?? "").hasPrefix("solid"))
-        if let folder { RenderJob.discard(folder) }
+        #expect(mesh.triangleCount == 12)
+        #expect(mesh.boundingBox == BoundingBoxV1(min: .zero, max: SIMD3(10, 10, 10)))
     }
 
     /// The unsaved copy reads the library beside the document: the point of rewriting its paths.

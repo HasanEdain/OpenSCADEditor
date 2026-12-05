@@ -10,6 +10,15 @@
       "Base",
     ],
   },
+  "packages": [
+    {
+      "kind": "remote",
+      "repository": "https://github.com/HasanEdain/MeshViewKit",
+      "version": {
+        "branch": "main",
+      },
+    },
+  ],
   "files": [
     { "path": "ARCHITECTURE.md" },
     { "path": "ENGINEERING_LOCAL.md" },
@@ -33,6 +42,7 @@
       ],
     },
     { "kind": "folder", "path": "SCADEditorTests", "target-membership": [ "SCADEditorTests" ] },
+    { "kind": "group", "name": "Frameworks" },
     {
       "kind": "group",
       "name": "Products",
@@ -53,6 +63,13 @@
         "frameworks",
         "resources",
       ],
+      "package-product-members": [
+        {
+          "package": "MeshViewKit",
+          "product-name": "MeshViewKit",
+          "build-phase": { "build-phase": "frameworks" },
+        },
+      ],
       "build-settings": {
         "CODE_SIGN_STYLE": "Automatic",
         "CURRENT_PROJECT_VERSION": "1",
@@ -62,6 +79,8 @@
         "ENABLE_USER_SELECTED_FILES": "readwrite",
         "GENERATE_INFOPLIST_FILE": "YES",
         "INFOPLIST_FILE": "SCADEditor/Info.plist",
+        "INFOPLIST_KEY_CFBundleDisplayName": "OpenSCAD Editor",
+        "INFOPLIST_KEY_LSApplicationCategoryType": "public.app-category.developer-tools",
         "INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]": "YES",
         "INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]": "YES",
         "INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]": "YES",

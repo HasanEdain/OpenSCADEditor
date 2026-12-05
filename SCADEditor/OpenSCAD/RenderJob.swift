@@ -1,12 +1,13 @@
 import Foundation
+import MeshViewKit
 import os
 
 /// One render of a document's current text through the chosen OpenSCAD:
 /// the text (`RenderSource`) written to a fresh temporary folder under the
 /// document's own name (so OpenSCAD's messages name it), rendered
 /// with Manifold to an ASCII STL beside it, and the result read as a
-/// `RenderOutcome`. Cancelling the task stops OpenSCAD (`ProcessRunner`).
-/// The folder holds the mesh until the caller removes it (`discard`).
+/// `RenderOutcome`, the mesh read into memory. Cancelling the task stops
+/// OpenSCAD (`ProcessRunner`). The folder is removed before it returns.
 nonisolated enum RenderJob {
 
     typealias Runner = @Sendable (URL, [String]) async throws -> ProcessResult
@@ -23,36 +24,37 @@ nonisolated enum RenderJob {
 
     private static let logger = Logger(subsystem: "com.npcdevelopment.scadeditor", category: "render")
 
-    /// Renders `text`, the document at `document` (`nil` while unsaved), with
-    /// `executable`; the outcome and the folder it used.
+    /// Renders `text`, the document at `document` (`nil` while unsaved), with `executable`.
     static func run(_ text: String, document: URL?, executable: URL,
-                    run: Runner = { try await ProcessRunner.run(executable: $0, arguments: $1) }) async -> (RenderOutcome, URL?) {
+                    run: Runner = { try await ProcessRunner.run(executable: $0, arguments: $1) }) async -> RenderOutcome {
         let folder = FileManager.default.temporaryDirectory.appending(path: "Render-\(UUID().uuidString)", directoryHint: .isDirectory)
+        defer { discard(folder) }
         let input = folder.appending(path: document?.lastPathComponent ?? untitled), mesh = folder.appending(path: meshName)
         do {
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
             try RenderSource.text(text, document: document).write(to: input, atomically: true, encoding: .utf8)
         } catch {
             logger.error("the render's copy couldn't be written: \(error.localizedDescription, privacy: .public)")
-            return (.failed(reason: "its copy of the text couldn't be written"), folder)
+            return .failed(reason: "its copy of the text couldn't be written")
         }
         let result: ProcessResult
         do {
             result = try await run(executable, OpenSCADArguments.render(input: input, output: mesh, backend: .manifold))
         } catch {
             logger.error("OpenSCAD didn't launch: \(error.localizedDescription, privacy: .public)")
-            return (.failed(reason: "OpenSCAD didn't start"), folder)
+            return .failed(reason: "OpenSCAD didn't start")
         }
         let outcome = Task.isCancelled ? .stopped : outcome(of: result, mesh: mesh, copy: input)
         log(outcome)
-        return (outcome, folder)
+        return outcome
     }
 
     /// What `result` means: OpenSCAD's own words for a failure, the copy's
     /// folder taken off its name, so it reads as the document's. OpenSCAD
     /// writes that folder relative to its working folder (the app's
     /// container), so any path ending in it is the copy's. An error wins; a
-    /// model with no geometry (exit code 1) is empty, not failed.
+    /// model with no geometry (exit code 1) is empty, not failed. A mesh
+    /// that can't be read fails with MeshViewKit's reason.
     static func outcome(of result: ProcessResult, mesh: URL, copy: URL) -> RenderOutcome {
         let folder = NSRegularExpression.escapedPattern(for: copy.deletingLastPathComponent().lastPathComponent + "/")
         let output = result.output.replacingOccurrences(of: #"[^\s"']*"# + folder, with: "", options: .regularExpression)
@@ -66,11 +68,15 @@ nonisolated enum RenderJob {
         guard exit == 0 else { return .failed(reason: lines.last ?? "OpenSCAD exited with code \(exit)") }
         let size = (try? FileManager.default.attributesOfItem(atPath: mesh.path(percentEncoded: false))[.size] as? Int) ?? 0
         guard size > 0 else { return .failed(reason: "OpenSCAD wrote no mesh") }
-        return .rendered(mesh: mesh, duration: result.duration)
+        do {
+            return .rendered(mesh: try STLReaderV1.mesh(contentsOf: mesh), duration: result.duration)
+        } catch {
+            return .failed(reason: error.localizedDescription)
+        }
     }
 
-    /// Removes a render's folder, once its mesh is no longer shown.
-    static func discard(_ folder: URL) {
+    /// Removes a render's folder once its mesh is read.
+    private static func discard(_ folder: URL) {
         do {
             try FileManager.default.removeItem(at: folder)
         } catch {
