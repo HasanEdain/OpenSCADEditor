@@ -670,7 +670,11 @@ hosted in it. Engineering rules that bind future code are in
   With one, the window's **`RenderModel`** renders the editor's text as it
   is, unsaved: one render at a time, a new one stopping the last, the
   toolbar's button Stop while it runs, and **`RenderStatusLine`** under the
-  editor saying how it ended. Settings › Editor's **`OpenSCADSection`**
+  editor saying how it ended. **`ModelPane`** shows the last mesh made
+  beside the editor in MeshViewKit's `MeshViewV1`, kept and dimmed as out of
+  date once a later render fails, is empty or is stopped (`RenderModelTests`).
+  Model › Render's focused value is **`RenderAction`**, a struct of what it
+  acts on rather than a closure, so SwiftUI can compare it. Settings › Editor's **`OpenSCADSection`**
   shows the chosen app and its status, with Change…. The editor never waits
   on any of it.
 - **`RenderSource`** is the text OpenSCAD reads: the document's, written to
@@ -689,8 +693,9 @@ hosted in it. Engineering rules that bind future code are in
   file); an `ERROR:` line fails it, with that line, the copy's folder taken
   off its path (written relative to the container); `Current top level object
   is empty` (exit code 1, and printed after any error too) is empty;
-  otherwise a written mesh is rendered, with its time. A render's folder,
-  holding its mesh, is removed when a newer outcome replaces it. It logs
+  otherwise the written STL is read into a `MeshV1` (MeshViewKit's
+  reader; one it can't read fails the render), with its time. The render's
+  folder is removed once it returns. It logs
   `{"event": "render.finished", "v": 1, "outcome", "ms"}` (`RenderJobTests`,
   rendering through the pinned OpenSCAD: a copy of a file using a library
   beside it renders, and the same text unsaved doesn't).
@@ -1348,7 +1353,7 @@ Results: `Spikes/RenderCLI.md`.
 
 ## Planned
 
-- **Model view** — Tool: ~Packages/MeshViewKit (public, MIT), RealityKit. Leaves: `meshviewkit-1`, `mesh-viewer`, `model-view-placement`.
+- **Model view** — Tool: ~Packages/MeshViewKit (public, MIT), RealityKit. Leaves: `meshviewkit-1`, `model-view-placement`.
 - **About window** — Tool: AppKit's standard About panel. Leaves: `about-window`.
 - **Lessons** — Tool: in-repo lesson files and Markdown, Foundation's Markdown parsing (to confirm), SwiftUI. Leaves: `decide-lesson-options`, `lesson-models`, `lessons-document`, `spike-markdown-blocks`, `lessons-window`, `help-menu`.
 - **Parsing, scope resolution and evaluation** — Tool: in-repo code, in the app target. Leaves: `evaluate-module-warnings`.
@@ -1357,7 +1362,6 @@ Results: `Spikes/RenderCLI.md`.
 - **Refactoring and scope warnings** — Tool: in-repo code. Leaves: `refactor-cross-file`.
 - **Rendering** — Tool: OpenSCAD, the user's own install, through its command-line tool. Leaves: `render-pipeline`.
 - **OpenSCAD version compatibility** — Tool: in-repo code; reports are JSON files submitted as GitHub pull requests and rendered into a table. Leaves: `compat-predict`, `compat-report`, `compat-submit`, `compat-table`, `openscad-version-compat`.
-- **Mesh viewing** — Tool: RealityKit. Leaves: `mesh-viewer`.
 - **Error markers and customizer controls** — Tool: in-repo code. Leaves: `error-markers`, `customizer-controls`.
 - **Native preview and render diff** — Tool: ~Packages/MeshBooleanKit (built in `~Programming/3DBooleanRender`). Leaves: `engine-adopt`, `preview-evaluate`, `preview-boundary-coloring`, `preview-view`, `preview-diff`.
 - **App settings** — Tool: `UserDefaults`. Leaves: `preview-setting`.

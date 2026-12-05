@@ -15,10 +15,9 @@ Earlier folds: 86
 customizer parameters have native controls, and every variant of a file
 exports to its own named file in one batch. **Status:** open.
 
-Done so far: Render (toolbar, Model › Render, F6) finds and checks OpenSCAD, a sheet saying why when it can't, the choice kept across launches and shown in Settings (`openscad-locate`, `840ac8e`); Render renders the editor's current text, unsaved, through OpenSCAD, with Stop and a status line (`render-pipeline`, `863c191`).
+Done so far: Render (toolbar, Model › Render, F6) finds and checks OpenSCAD, a sheet saying why when it can't, the choice kept across launches and shown in Settings (`openscad-locate`, `840ac8e`); Render renders the editor's current text, unsaved, through OpenSCAD, with Stop and a status line (`render-pipeline`, `863c191`); [feature] the last render's mesh beside the editor, kept out of date through a failed render (`mesh-viewer`, `9219f7c`).
 
 - [ ] `meshviewkit-1` — MeshViewKit 1.0, the shared, public (MIT) model view at `~Packages/MeshViewKit`, built by its own plan (scaffold, a `Double` mesh with the ASCII and binary STL readers from Spru, and a RealityKit view: drag to orbit, zoom buttons, Home and X, Y, Z views, an orientation gizmo); the owner creates its GitHub repository and pushes it.
-- [ ] `mesh-viewer` — SCADEditor depends on MeshViewKit by its GitHub URL (edited through a local override, never committed) and shows the last render's mesh beside the editor, replaced by each new render; a failed or empty render leaves the last mesh, marked as out of date. Check in the app that the first drag in an active window orbits: in Xcode's preview the first drag did nothing, likely the canvas taking focus; if the app does the same, MeshViewKit fixes it.
 - [ ] `model-view-placement` — where the model view goes, a preference changeable at once: Beside (the default), Below, or In Its Own Window, from View › Model View and Settings › Editor, in the app's key-value storage.
 - [ ] `decide-repeated-warnings` — how the editor shows a warning OpenSCAD repeats each time code runs (a warning inside a 100-step loop prints 100 times): each distinct message once per line, every occurrence, or a count. The evaluator keeps every occurrence; this decides only the display.
 - [ ] `error-markers` — parse OpenSCAD's error output into markers on their lines (`line-markers`).
