@@ -8,8 +8,8 @@ nonisolated enum ExtractRefusal: Error, Equatable, Sendable {
     case containsDefinition
     /// It uses `children()` or `$children`, which mean the enclosing module's children.
     case usesChildren
-    /// Several children of a call that treats its children apart (`difference`), which would become one.
-    case separatesChildren(String)
+    /// As one call's, the statements would change how the call holding them treats its children (`ChildGrouping`).
+    case grouping(ChildGrouping.Refusal)
     /// It assigns a variable used, or assigned again, outside it: a module can't hand a value back.
     case assignsUsedLater(name: String, line: Int)
     /// It uses a module or function defined in an inner scope, which the top level can't see.
@@ -28,8 +28,7 @@ nonisolated enum ExtractRefusal: Error, Equatable, Sendable {
         case .notWhole: "Select whole statements, or one whole expression"
         case .containsDefinition: "The selection defines a module or function; move it on its own"
         case .usesChildren: "The selection uses children(), which means the enclosing module's children"
-        case .separatesChildren(let name):
-            "`\(name)()` treats its children apart; extracted together they would become one child"
+        case .grouping(let refusal): refusal.message
         case .assignsUsedLater(let name, let line): "`\(name)` is assigned here and used on line \(line); a module can't return it"
         case .usesLocalDefinition(let name): "`\(name)` is defined inside a module, out of reach of the top level"
         case .notAName(let name): "`\(name)` isn't a name OpenSCAD accepts"

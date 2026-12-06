@@ -217,17 +217,17 @@ Does not use: shotkit — a private package; the public repository must build wi
   caller); each use outside, what it meant where it moved; the call, the
   new definition, passing each parameter its variable. A missing
   definition or parameter is a refusal (`ExtractPlanTests` breaks a plan
-  both ways), and the echoes of an extracted file match the original's. Several statements under a module call
-  that treats its children apart are refused (`ChildGrouping.separator(of:)`,
-  in `ChildGrouping+Treatment`, until `extract-grouping` moves Extract to
-  `refusal(wrapping:)`): `difference`, `intersection` and `minkowski`
-  (`separatingModules`), a module of the document reading `$children` or
-  calling `children` with an index, and one it can't see into; as one
-  call's they would become one child, which the name proof can't see. One
-  statement, or children unioned anyway, extract. `ExtractCSGTests` has the
+  both ways), and the echoes of an extracted file match the original's. Statements become one
+  call, so one child of the call holding them, which the name proof can't
+  see: `ChildGrouping.refusal(wrapping:in:resolution:)` decides, as for
+  Surround With…, and its refusal is `ExtractRefusal.grouping` (a
+  `difference`'s later children extract together; its first with others,
+  a maybe-child first, or several under `intersection`, `minkowski` or a
+  module reading its children apart are refused, bare blocks read through).
+  `ExtractCSGTests` has the
   pinned OpenSCAD export `RenameCase.scad`'s flattened CSG before and after
-  extracting statements, a statement with parameters and an expression,
-  and requires the same tree once **`CSGShape`** takes out what a module
+  extracting statements, a statement with parameters, an expression and
+  the difference's holes, and requires the same tree once **`CSGShape`** takes out what a module
   call adds and doesn't change (`union()` read as `group()`; a `group()` of
   one child is that child; a group's children join a parent that unions
   them, and a `difference`'s when it is among its later children, since

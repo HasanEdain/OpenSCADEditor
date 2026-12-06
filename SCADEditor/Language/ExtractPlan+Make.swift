@@ -11,9 +11,9 @@ nonisolated extension ExtractPlan {
         let document = resolution.file
         func inside(_ other: SourceRange) -> Bool { range.start <= other.start && other.end <= range.end }
         if found.nodes.contains(where: definesSomething) { return .failure(.containsDefinition) }
-        if found.nodes.count > 1, let container = found.container,
-           let callee = ChildGrouping.separator(of: container, in: resolution, tree: tree) {
-            return .failure(.separatesChildren(callee))
+        // The statements become one call, so one child of the call holding them.
+        if found.kind == .statements, let refusal = ChildGrouping.refusal(wrapping: found.nodes, in: tree, resolution: resolution) {
+            return .failure(.grouping(refusal))
         }
         let moved = resolution.uses.filter { $0.location.file == document && inside($0.range) }
         if moved.contains(where: { $0.name == "$children" || ($0.name == "children" && $0.namespace == .module) }) {

@@ -50,17 +50,20 @@ struct ExtractCSGTests {
         try await expectSameModel(extracting: "step * 360 / count", named: "turn")
     }
 
-    /// Two of `difference`'s children made one call's are refused, its rule
-    /// until `extract-grouping`; the first with another would change the
-    /// model, as OpenSCAD shows.
-    @Test func severalChildrenOfADifferenceAreRefusedAndTheFirstWithAnotherWouldChangeTheModel() async throws {
-        let holes = "cylinder(h = 3 * height, r = hole_radius, center = true,$fn=6);\n\tcylinder(h = inset_height, r = hole_radius*2, center = true,$fn=6);"
-        #expect(throws: ExtractRefusal.separatesChildren("difference")) { try extracting(holes, named: "holes").get() }
-        // What extracting the first child and the grips would write: a module holding both, called in their place.
+    /// A − B − C is A − (B ∪ C): the holes, after the difference's first child, extract together.
+    @Test func aDifferencesLaterChildrenMakeTheSameModel() async throws {
+        try await expectSameModel(extracting: "cylinder(h = 3 * height, r = hole_radius, center = true,$fn=6);\n\tcylinder(h = inset_height, r = hole_radius*2, center = true,$fn=6);",
+                                  named: "holes")
+    }
+
+    /// The difference's first child with the grips is refused; extracted, OpenSCAD shows the model would change.
+    @Test func aDifferencesFirstChildWithAnotherIsRefusedSinceTheModelWouldChange() async throws {
         let text = try knob()
-        let first = try #require(text.range(of: "union() {")), grips = try #require(text.range(of: "center = true);\n"))
+        let first = try #require(text.range(of: "union() {")), grips = try #require(text.range(of: "center = true);"))
         let moved = String(text[first.lowerBound ..< grips.upperBound])
-        let extracted = "module body() {\n" + moved + "}\n\n" + text.replacingOccurrences(of: moved, with: "body();\n")
+        #expect(throws: ExtractRefusal.grouping(.firstOfDifference)) { try extracting(moved, named: "body").get() }
+        // What extracting them would write: a module holding both, called in their place.
+        let extracted = "module body() {\n" + moved + "\n}\n\n" + text.replacingOccurrences(of: moved, with: "body();")
         let before = try await CSGShape.exported(from: text), after = try await CSGShape.exported(from: extracted)
         #expect(after != before)
     }

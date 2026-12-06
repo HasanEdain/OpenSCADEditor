@@ -30,26 +30,6 @@ nonisolated extension ChildGrouping {
         }
     }
 
-    /// The name of `container`, the module call holding several selected
-    /// statements, when it treats its children apart, so they can't become
-    /// one call: one of `separatingModules`, a module of the document that
-    /// reads `$children` or calls `children` with an index, or one the
-    /// document doesn't define, whose body can't be seen. `nil` when it
-    /// unions them. Extract's rule until it takes `refusal(wrapping:)`.
-    static func separator(of container: SyntaxNode, in resolution: ScopeResolution, tree: SyntaxTree) -> String? {
-        guard let callee = container.callee,
-              let use = resolution.uses.first(where: { $0.namespace == .module && $0.range == callee.range }) else { return nil }
-        switch use.resolution {
-        case .binding(let module) where module.file == resolution.file:
-            return readsChildrenApart(definedAt: module, in: resolution, tree: tree) ? use.name : nil
-        case .binding, .dynamic:
-            return use.name
-        case .unresolved:
-            if BuiltinNames.modules.contains(use.name) { return separatingModules.contains(use.name) ? use.name : nil }
-            return use.name
-        }
-    }
-
     /// The definition of the module named at `name` in `tree`: the
     /// smallest module definition holding its name.
     static func definition(at name: FileRange, in tree: SyntaxTree) -> SyntaxNode? {

@@ -98,18 +98,34 @@ struct ExtractPlanTests {
 
     @Test func severalChildrenOfACallTreatingThemApartAreRefused() throws {
         let pair = "cube(1);\n  sphere(1);"
-        #expect(throws: ExtractRefusal.separatesChildren("difference")) {
+        #expect(throws: ExtractRefusal.grouping(.firstOfDifference)) {
             try extract("difference() {\n  \(pair)\n  cylinder(1);\n}\n", pair).get()
         }
-        #expect(throws: ExtractRefusal.separatesChildren("intersection")) {
+        #expect(throws: ExtractRefusal.grouping(.separates("intersection"))) {
             try extract("intersection() {\n  \(pair)\n}\n", pair).get()
         }
         // A module reading its children by index, and one the file doesn't define.
-        #expect(throws: ExtractRefusal.separatesChildren("first")) {
+        #expect(throws: ExtractRefusal.grouping(.separates("first"))) {
             try extract("module first() { children(0); }\nfirst() {\n  \(pair)\n}\n", pair).get()
         }
-        #expect(throws: ExtractRefusal.separatesChildren("lib_part")) {
+        #expect(throws: ExtractRefusal.grouping(.separates("lib_part"))) {
             try extract("lib_part() {\n  \(pair)\n}\n", pair).get()
+        }
+    }
+
+    /// A bare block's statements are its parent's children, so they count as the call's.
+    @Test func childrenInABareBlockAreTheCallsToo() throws {
+        let pair = "cube(1); sphere(1);"
+        #expect(throws: ExtractRefusal.grouping(.firstOfDifference)) {
+            try extract("difference() {\n  { \(pair) }\n  cylinder(1);\n}\n", pair).get()
+        }
+        #expect(throws: Never.self) { try extract("difference() {\n  cylinder(1);\n  { \(pair) }\n}\n", pair).get() }
+    }
+
+    /// Extracted, a statement that may make nothing becomes a call, always a child: it can't be a difference's first.
+    @Test func aMaybeChildFirstInADifferenceIsRefused() throws {
+        #expect(throws: ExtractRefusal.grouping(.firstOfDifference)) {
+            try extract("difference() {\n  if (true) cube(1);\n  sphere(1);\n}\n", "if (true) cube(1);").get()
         }
     }
 
@@ -119,6 +135,13 @@ struct ExtractPlanTests {
         #expect(throws: Never.self) { try extract("translate([1, 0, 0]) {\n  \(pair)\n}\n", pair).get() }
         #expect(throws: Never.self) { try extract("module all() { children(); }\nall() {\n  \(pair)\n}\n", pair).get() }
         #expect(throws: Never.self) { try extract("difference() {\n  cube(1);\n  sphere(1);\n}\n", "sphere(1);").get() }
+    }
+
+    /// A − B − C is A − (B ∪ C): a difference's children after its first extract together.
+    @Test func aDifferencesLaterChildrenExtractTogether() throws {
+        let pair = "cube(1);\n  sphere(1);"
+        let plan = try extract("difference() {\n  cylinder(1);\n  \(pair)\n}\n", pair).get()
+        #expect(plan.call.text == "part();")
     }
 
     @Test func theNameMustBeFreeAndAName() throws {

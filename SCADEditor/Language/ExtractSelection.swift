@@ -14,10 +14,6 @@ nonisolated struct ExtractSelection: Equatable, Sendable {
     /// From the first statement's or the expression's start to the last's end.
     let range: SourceRange
     let nodes: [SyntaxNode]
-    /// The module call whose children the statements are, directly or in
-    /// its block; `nil` for an expression, or statements of the file or of a
-    /// module's body.
-    var container: SyntaxNode? = nil
 
     static let expressionKinds: Set<SyntaxKind> = [
         .literal, .name, .parenthesized, .vector, .range, .index, .member, .call, .unary, .binary,
@@ -27,8 +23,8 @@ nonisolated struct ExtractSelection: Equatable, Sendable {
     /// The statements or expression `selection` covers in `tree`, if it covers whole ones.
     static func find(_ selection: SourceRange, in tree: SyntaxTree) -> ExtractSelection? {
         guard let trimmed = significant(selection, in: tree.root) else { return nil }
-        if let (statements, container) = statements(exactly: trimmed, in: tree.root, parent: nil) {
-            return ExtractSelection(kind: .statements, range: trimmed, nodes: statements, container: container)
+        if let statements = statements(exactly: trimmed, in: tree.root) {
+            return ExtractSelection(kind: .statements, range: trimmed, nodes: statements)
         }
         var expression: SyntaxNode?
         tree.root.walk { node in
@@ -54,21 +50,17 @@ nonisolated struct ExtractSelection: Equatable, Sendable {
     }
 
     /// A run of sibling statements from `range`'s start to its end, under
-    /// any node, outermost first, and the module call holding them.
-    private static func statements(exactly range: SourceRange, in node: SyntaxNode,
-                                   parent: SyntaxNode?) -> ([SyntaxNode], SyntaxNode?)? {
+    /// any node, outermost first.
+    private static func statements(exactly range: SourceRange, in node: SyntaxNode) -> [SyntaxNode]? {
         guard node.range.start <= range.start, range.end <= node.range.end else { return nil }
         let children = node.nodes
         if let first = children.firstIndex(where: { $0.isStatement && $0.range.start == range.start }),
            let last = children.firstIndex(where: { $0.isStatement && $0.range.end == range.end }), first <= last {
             let run = Array(children[first ... last])
-            if run.allSatisfy(\.isStatement) {
-                let container = node.kind == .moduleCall ? node : node.kind == .block && parent?.kind == .moduleCall ? parent : nil
-                return (run, container)
-            }
+            if run.allSatisfy(\.isStatement) { return run }
         }
         for child in children {
-            if let found = statements(exactly: range, in: child, parent: node) { return found }
+            if let found = statements(exactly: range, in: child) { return found }
         }
         return nil
     }
