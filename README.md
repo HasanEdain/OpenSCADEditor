@@ -190,6 +190,20 @@ under a tenth of a second to the coarsest one's time, and a model that took
 look at booleans repeated in a loop, `hull()` and `minkowski()` over many
 shapes, and imported meshes cut many times.
 
+### Customizer
+
+The customizer sits beside the editor (View › Show Inspector, ⌃⌘I, or the
+toolbar button) with a control for each of the file's parameters, read exactly
+as OpenSCAD's own customizer reads them: the values assigned at the top of the
+file, before its first `{`, grouped under their `/* [Section] */` headings and
+captioned by the comment above them. `width = 40; // [10:5:100]` is a slider
+that stops only at 10, 15, 20 and so on; `size = 2; // [1:Small, 2:Medium]` is
+a menu; `true` is a checkbox; a string is a text field; a list of numbers gets
+a field for each. Moving a control changes the value in your file, as if you had
+typed it, and one ⌘Z takes back a whole drag. Nothing renders until you press
+Render. While you're typing a half-finished line, the controls keep showing the
+last complete reading.
+
 ### Libraries and the files a model uses
 
 A model that `use`s or `include`s other files (its project's parts, or a

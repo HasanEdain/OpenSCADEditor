@@ -33,6 +33,12 @@ nonisolated enum CustomizerReader {
         return walk.found
     }
 
+    /// The parameters to show for `tree`: its own, or `previous` while it has
+    /// a syntax error, so the panel doesn't empty as a statement is typed.
+    static func parameters(in tree: SyntaxTree, keeping previous: [CustomizerParameter]) -> [CustomizerParameter] {
+        tree.diagnostics.isEmpty ? parameters(in: tree) : previous
+    }
+
     /// Where the first `{` outside a comment is: a brace token, or a string holding one.
     private static func firstBrace(in tree: SyntaxTree) -> SourceOffset {
         tree.root.tokens.first { token in

@@ -31,6 +31,8 @@ import SwiftUI
             NavigateCommands()
             RefactorCommands()
             ModelCommands()
+            // View › Show Inspector (⌃⌘I): the customizer (`CustomizerPanel`).
+            InspectorCommands()
             #if DEBUG
             CommandMenu("Debug") {
                 SpikesMenuButton()

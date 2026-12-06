@@ -721,6 +721,23 @@ Does not use: shotkit — a private package; the public repository must build wi
   slider each when given a range. A slider is widened to hold its initial
   value at an end the comment wrote; a dropdown lacking the initial value gets
   it first, named as OpenSCAD writes it.
+- **The panel** (**`CustomizerPanel`**, an `inspector` on the document
+  window, its shown state in `editor.customizerShown.v1`; View › Show
+  Inspector is SwiftUI's `InspectorCommands`, ⌃⌘I, beside a toolbar button)
+  shows **`CustomizerGroup.grouped`**: a section per group where the file first
+  names it, a parameter in no group in a header-less section. A
+  **`CustomizerRow`** gives the caption (or name), the name beneath a caption,
+  and the control: **`CustomizerSlider`** (the bounds sorted and the step made
+  positive, since OpenSCAD's widening can reverse them; SwiftUI's stepped
+  `Slider` then offers only min plus whole steps; a single value shows alone),
+  **`CustomizerNumberField`** (field and stepper), **`CustomizerDropdown`**,
+  a `Toggle`, **`CustomizerTextField`** (cut to its maximum length), and
+  **`CustomizerVectorFields`**. Each takes an optional `change`; with none
+  the control is disabled, as every control is until `customizer-edit`, so
+  none offers a change the file won't take. The window reads the parameters
+  from each analysis's tree through `parameters(in:keeping:)`, which keeps
+  the last reading while the tree has a syntax error (`CustomizerPanelTests`).
+  The previews read `CustomizerPreviewData`'s text through the reader.
 - **`CustomizerReaderTests`** runs the pinned OpenSCAD's
   `--export-format=param` on each probe of the spike and on every fixture,
   and compares value by value (**`ExportedParameter`**, one shape for both

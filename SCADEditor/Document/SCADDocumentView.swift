@@ -13,6 +13,9 @@ struct SCADDocumentView: View {
     @State private var navigator = EditorNavigator()
     /// The window's renders, whose messages the editor marks on their lines.
     @State private var renders = RenderModel()
+    /// The customizer's parameters, from the latest analysis (`customizer-panel`).
+    @State private var parameters: [CustomizerParameter] = []
+    @AppStorage(CustomizerPanel.shownStorageKey) private var showsCustomizer = false
 
     var body: some View {
         SourceTextView(document: document, markers: markerFeed, renderMarkers: renderMarkerFeed, tokens: tokenizer.latest,
@@ -22,10 +25,22 @@ struct SCADDocumentView: View {
                 ToolbarItem(placement: .navigation) { SymbolMenuButton(navigator: navigator) }
             }
             .modifier(RenderControls(document: document, fileURL: configuration?.fileURL, renders: renders))
+            .inspector(isPresented: $showsCustomizer) {
+                CustomizerPanel(parameters: parameters)
+                    .inspectorColumnWidth(min: CustomizerPanel.minimumWidth, ideal: CustomizerPanel.idealWidth,
+                                          max: CustomizerPanel.maximumWidth)
+                    .toolbar {
+                        Button(CustomizerPanel.title, systemImage: "slider.horizontal.3") { showsCustomizer.toggle() }
+                            .help("Show or hide the customizer (⌃⌘I)")
+                    }
+            }
             .background(EditorWindowFrames(fileURL: configuration?.fileURL))
             .onChange(of: document.text, initial: true) { analyse() }
             .onChange(of: analyzer?.generation) {
-                if let latest = analyzer?.latest { tokenizer.analysed(latest.analysis) }
+                if let latest = analyzer?.latest {
+                    tokenizer.analysed(latest.analysis)
+                    parameters = CustomizerReader.parameters(in: latest.analysis.tree, keeping: parameters)
+                }
             }
             .onChange(of: configuration?.fileURL) { analyse() }
             .onChange(of: libraries.grantsVersion) { analyse() }
