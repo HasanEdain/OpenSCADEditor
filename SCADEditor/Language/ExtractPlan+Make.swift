@@ -12,7 +12,7 @@ nonisolated extension ExtractPlan {
         func inside(_ other: SourceRange) -> Bool { range.start <= other.start && other.end <= range.end }
         if found.nodes.contains(where: definesSomething) { return .failure(.containsDefinition) }
         if found.nodes.count > 1, let container = found.container,
-           let callee = separatesChildren(container, in: resolution, tree: tree) {
+           let callee = ChildGrouping.separator(of: container, in: resolution, tree: tree) {
             return .failure(.separatesChildren(callee))
         }
         let moved = resolution.uses.filter { $0.location.file == document && inside($0.range) }

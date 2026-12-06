@@ -32,6 +32,9 @@ final class SourceNSTextView: NSTextView {
     var extractCommand: (() -> Void)?
     /// Inlines the variable at a location (UTF-16), or at the caret for `nil` (`RefactorCommands`).
     var inlineCommand: ((Int?) -> Void)?
+    /// Opens the Surround With… popover for the selection, or with none from
+    /// a location (UTF-16), or the caret for `nil` (`RefactorCommands`).
+    var surroundCommand: ((Int?) -> Void)?
     /// The find bar, our own rather than the text view's, which searches
     /// through a private client that skips folded lines
     /// (`Spikes/FindInFolds.md`); it and its client live as long as the view.
@@ -95,6 +98,11 @@ final class SourceNSTextView: NSTextView {
     @objc func inlineVariable(_ sender: Any?) {
         // From the context menu, the name clicked; from the Refactor menu, the caret's.
         inlineCommand?((sender as? NSMenuItem)?.representedObject as? Int)
+    }
+
+    @objc func surroundWith(_ sender: Any?) {
+        // From the context menu, the place clicked; from the Refactor menu, the caret.
+        surroundCommand?((sender as? NSMenuItem)?.representedObject as? Int)
     }
 
     /// ⌘-click on a name jumps from it; elsewhere it is the text view's own.

@@ -91,8 +91,9 @@ final class ExtractEditorTests {
                                                     clickCount: 1, pressure: 1))
         select(Self.statement)
         let selected = try #require(editor.coordinator.textView(editor.textView, menu: NSMenu(), for: event, at: 20))
-        #expect(selected.items.map(\.title).prefix(2) == [RefactorCommands.renameTitle, RefactorCommands.extractTitle])
-        #expect(selected.items[safe: 2]?.isSeparatorItem == true)
+        #expect(selected.items.map(\.title).prefix(3) == [RefactorCommands.renameTitle, RefactorCommands.extractTitle,
+                                                           RefactorCommands.surroundTitle])
+        #expect(selected.items[safe: 3]?.isSeparatorItem == true)
         editor.textView.setSelectedRange(NSRange(location: 20, length: 0))
         let caret = try #require(editor.coordinator.textView(editor.textView, menu: NSMenu(), for: event, at: 20))
         #expect(!caret.items.contains { $0.title == RefactorCommands.extractTitle })

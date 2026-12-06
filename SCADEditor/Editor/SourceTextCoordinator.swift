@@ -107,6 +107,8 @@ final class SourceTextCoordinator: NSObject, NSTextViewDelegate, NSTextStorageDe
     var renameModel: RenameModel?
     /// The extract popover's state while it is open (`SourceTextCoordinator+Extract`).
     var extractModel: ExtractModel?
+    /// The Surround With… popover's state while it is open (`SourceTextCoordinator+Surround`).
+    var surroundModel: SurroundModel?
 
     init(document: SCADDocument) {
         self.document = document

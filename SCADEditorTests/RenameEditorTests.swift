@@ -92,7 +92,8 @@ final class RenameEditorTests {
         let menu = try #require(try contextMenu(at: clicked))
         let rename = try #require(menu.items.first)
         #expect(rename.title == RefactorCommands.renameTitle)
-        #expect(menu.items[safe: 1]?.isSeparatorItem == true)
+        #expect(menu.items[safe: 1]?.title == RefactorCommands.surroundTitle)
+        #expect(menu.items[safe: 2]?.isSeparatorItem == true)
         editor.textView.renameSymbol(rename)
         #expect(editor.coordinator.renameModel?.chosen?.name == "FooBar")
     }

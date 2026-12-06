@@ -57,10 +57,16 @@ nonisolated enum CompletionCandidates {
     /// offers only `$` names.
     private static func fits(_ name: String, _ context: CompletionContext) -> Bool {
         guard context.place != .dollar || name.hasPrefix("$") else { return false }
-        return name.lowercased().hasPrefix(context.word.lowercased())
+        return matches(name, typed: context.word)
     }
 
-    private static func sorted(_ items: [CompletionItem]) -> [CompletionItem] {
+    /// Whether `name` starts with `word`, ignoring case: how every list of names filters as you type.
+    static func matches(_ name: String, typed word: String) -> Bool {
+        name.lowercased().hasPrefix(word.lowercased())
+    }
+
+    /// Alphabetical, ignoring case.
+    static func sorted(_ items: [CompletionItem]) -> [CompletionItem] {
         items.sorted { ($0.name.lowercased(), $0.name, "\($0.namespace)") < ($1.name.lowercased(), $1.name, "\($1.namespace)") }
     }
 

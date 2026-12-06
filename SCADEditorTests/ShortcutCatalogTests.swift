@@ -57,7 +57,7 @@ struct ShortcutCatalogTests {
     @Test func aCommandTheMenusLackIsMissing() throws {
         let menu = menu(titled: "Refactor", items: [(RefactorCommands.renameTitle, "", [])])
         let refactor = try #require(ShortcutCatalog.groups(in: menu).first { $0.name == "Refactor" })
-        #expect(refactor.entries.map(\.kind) == [.command, .missing, .missing])
+        #expect(refactor.entries.map(\.kind) == [.command, .missing, .missing, .missing])
         #expect(refactor.entries.first?.keys == nil)                            // in the menus, with no key
         #expect(ShortcutCatalog.groups(in: nil).dropLast().allSatisfy { $0.entries.allSatisfy { $0.kind == .missing } })
     }

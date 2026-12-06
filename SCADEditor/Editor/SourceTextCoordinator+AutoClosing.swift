@@ -50,8 +50,12 @@ extension SourceTextCoordinator {
         } else {
             tree = Parser.parse(SourceText(textView.string))
         }
-        let indent = tabInsertsSpaces ? String(repeating: " ", count: tabWidth) : "\t"
-        return BraceWrap.typing(at: location, in: tree, indent: indent)
+        return BraceWrap.typing(at: location, in: tree, indent: indentUnit)
+    }
+
+    /// One level of indentation: the Tab key's spaces, or a tab.
+    var indentUnit: String {
+        tabInsertsSpaces ? String(repeating: " ", count: tabWidth) : "\t"
     }
 
     /// The `{` and the wrapped statement in one insertion, so one undo step;

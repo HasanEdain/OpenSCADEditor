@@ -22,7 +22,8 @@ enum ShortcutCatalog {
         Commands(name: "Navigate", menu: "Navigate",
                  titles: [NavigateCommands.title, NavigateCommands.jumpTitle, NavigateCommands.backTitle]),
         Commands(name: "Refactor", menu: "Refactor",
-                 titles: [RefactorCommands.renameTitle, RefactorCommands.extractTitle, RefactorCommands.inlineTitle]),
+                 titles: [RefactorCommands.renameTitle, RefactorCommands.extractTitle, RefactorCommands.inlineTitle,
+                          RefactorCommands.surroundTitle]),
         Commands(name: "Model", menu: "Model", titles: [RenderControls.title]),
     ]
 

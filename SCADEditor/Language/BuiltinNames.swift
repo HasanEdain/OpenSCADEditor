@@ -12,6 +12,15 @@ nonisolated enum BuiltinNames {
         "assert", "linear_extrude", "rotate_extrude", "projection", "group", "intersection_for", "fill",
     ]
 
+    /// The built-in modules that take children: OpenSCAD warns `does not
+    /// support child modules` for each of the others, which
+    /// `BuiltinChildrenTests` checks against it.
+    static let modulesTakingChildren: Set<String> = [
+        "translate", "rotate", "scale", "resize", "mirror", "multmatrix", "color", "offset", "minkowski", "hull",
+        "union", "difference", "intersection", "render", "echo", "assert", "linear_extrude", "rotate_extrude",
+        "projection", "group", "intersection_for", "fill",
+    ]
+
     /// The built-in module whose arguments are loop variables, as `for`'s
     /// are; to the parser it is an ordinary call.
     static let loopModule = "intersection_for"

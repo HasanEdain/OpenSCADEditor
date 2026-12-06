@@ -218,8 +218,9 @@ Does not use: shotkit — a private package; the public repository must build wi
   new definition, passing each parameter its variable. A missing
   definition or parameter is a refusal (`ExtractPlanTests` breaks a plan
   both ways), and the echoes of an extracted file match the original's. Several statements under a module call
-  that treats its children apart are refused (`separatesChildren`, in
-  `ExtractPlan+Children`): `difference`, `intersection` and `minkowski`
+  that treats its children apart are refused (`ChildGrouping.separator(of:)`,
+  in `ChildGrouping+Treatment`, until `extract-grouping` moves Extract to
+  `refusal(wrapping:)`): `difference`, `intersection` and `minkowski`
   (`separatingModules`), a module of the document reading `$children` or
   calling `children` with an index, and one it can't see into; as one
   call's they would become one child, which the name proof can't see. One
@@ -227,10 +228,12 @@ Does not use: shotkit — a private package; the public repository must build wi
   pinned OpenSCAD export `RenameCase.scad`'s flattened CSG before and after
   extracting statements, a statement with parameters and an expression,
   and requires the same tree once **`CSGShape`** takes out what a module
-  call adds and doesn't change (a `group()` of one child is that child; a
-  group's children join a parent that unions them, never `difference`'s);
-  the refused case, written out, gives a different tree. Flattening every
-  group instead fails that test.
+  call adds and doesn't change (`union()` read as `group()`; a `group()` of
+  one child is that child; a group's children join a parent that unions
+  them, and a `difference`'s when it is among its later children, since
+  A − (B ∪ C) is A − B − C); a refused case, the first child extracted with
+  the grips, gives a different tree. Flattening every group instead fails
+  that test.
 - **Inline** (**`InlinePlan`**): `make(at:in:source:)` takes the variable
   whose assignment, or one of whose uses, is at an offset, and gives each
   use the value's text and the assignment's removal (its whole line, return
@@ -288,6 +291,58 @@ Does not use: shotkit — a private package; the public repository must build wi
   `replace(_:with:actionName:selecting:)` (`SourceTextCoordinator+Refactoring`,
   which rename uses too): both edits as one undo step called Extract, the
   call selected after, the selection back on undo (`ExtractEditorTests`).
+- **Surround With… in the editor** (`SourceTextCoordinator+Surround`):
+  Refactor › Surround With… (⌃⌥⌘S, `SourceNSTextView.surroundWith(_:)`),
+  or Surround With… in the context menu (from the character clicked when
+  nothing is selected), opens **`SurroundView`** in a popover at the
+  target, only while the analysis is of the text shown. Its
+  **`SurroundModel`** says what it wraps (the target's first line) or the
+  refusal, and keeps the list as a `CompletionSession` filtered by the name
+  typed (↑ ↓ choose; Return or a click accepts; the rows are
+  `CompletionListView`'s). The plan is applied through
+  `replace(_:with:actionName:selecting:)` as one undo step named Surround
+  With, the indent the Tab setting's (`indentUnit`); then `placeCall`
+  selects the call's first placeholder, or the caret stays after the `{`
+  (`SurroundEditorTests`).
+- **Child grouping** (**`ChildGrouping`**): whether wrapping a run of
+  sibling statements in one call keeps the model. Children are read as
+  OpenSCAD 2026.10.31 makes them (measured on its `.csg`): a bare block's
+  statements are its parent's (`flattened`), and each statement's
+  `Presence` is `certain` (a module call, `for`, `let`, a `#` over one;
+  each makes a child, a `group()` even when empty), `never` (an
+  assignment, a definition, `;`, `use`, `include`) or `maybe` (`if`,
+  `echo`, `assert`, `%`, `*`, `!`, which may make nothing). `container(of:)`
+  is the module call whose children the run is, through bare blocks;
+  under anything else the run groups freely. `treatment(of:)` reads the
+  call: built-ins by `separatingModules`, `difference` apart; a module of
+  the document or a library by whether its body reads `$children` or calls
+  `children` with an index; one whose body can't be seen as separating.
+  `refusal(wrapping:in:resolution:)`: under a union, none; under
+  `difference`, none after a certain child, else only a single certain
+  child (`firstOfDifference`); under a separating call, only a single
+  certain child (`separates(name)`). `ChildGroupingTests` covers each case;
+  `SurroundCSGTests` wraps the knob's later children, its first child
+  alone and two unioned statements in `union()` and requires the same
+  `CSGShape`, and shows the refused first-with-grips wrap changes it.
+- **Surround With…** (**`SurroundTarget`**, **`SurroundPlan`**,
+  **`SurroundCandidates`**): `SurroundTarget.find` takes a selection of
+  whole sibling statements (`ExtractSelection`), or for a caret the
+  statement whose own text holds the first `(`, `[` or `{` at or after it
+  in the tree's tokens (so never one in a string or comment): the innermost
+  statement holding it, a block that is another statement's body counting
+  as that statement's (an `else`'s as its `if`'s). An opener with no
+  partner in `BracketPairs` (`unbalanced`), a statement not `isClosed`, one
+  assigning or defining a name (which the call's block would hide), or a
+  `ChildGrouping` refusal is a **`SurroundRefusal`**. `SurroundCandidates`
+  offers the modules visible at the target whose own body (not a nested
+  definition's) calls `children()`, then `BuiltinNames.modulesTakingChildren`
+  but `echo`, `assert` and `intersection_for`, matched and sorted by
+  `CompletionCandidates.matches`/`sorted`, a module of yours hiding a
+  built-in of its name. `BuiltinChildrenTests` runs each built-in with a
+  child through the pinned OpenSCAD and requires its `does not support
+  child modules` warnings to name exactly the modules outside the table.
+  `SurroundPlan.make` writes the call (`CompletionInsertion`, its
+  placeholders) and `BraceWrap.layout`'s block (`SurroundPlanTests`).
 - **Built-in signatures** (**`BuiltinSignatures`**, one
   **`BuiltinSignature`** per name in `BuiltinNames`): what completing a
   built-in inserts after its name, its leading arguments by position, each
@@ -960,7 +1015,8 @@ Does not use: shotkit — a private package; the public repository must build wi
   of the text shown, else the file parsed then. One `insertText(_:replacementRange:)`,
   so the `{` and the wrap are one undo step; no pair is recorded, as the
   closer isn't after the caret. Anywhere else `AutoClosing` decides
-  (`BraceWrapTests`, `BraceWrapEditorTests`).
+  (`BraceWrapTests`, `BraceWrapEditorTests`). The layout,
+  `layout(from:to:opening:in:indent:)`, is Surround With…'s too.
 - **The gutter** (**`EditorGutter`**, an `NSRulerView` subclass), the
   scroll view's vertical ruler with the text view as its client, made by
   `SourceTextView.makeEditor`, so the text view stays TextKit 2

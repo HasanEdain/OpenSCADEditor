@@ -24,15 +24,23 @@ nonisolated struct BraceWrap: Equatable, Sendable {
     static func typing(at caret: Int, in tree: SyntaxTree, indent: String) -> BraceWrap? {
         let source = tree.source
         guard let start = source.offset(utf16: caret), let statement = outermostStatement(at: start, in: tree.root),
-              statement.isClosed else { return nil }
-        let end = endWithTrailingComments(after: statement.range.end, in: tree)
-        guard let wrapped = SourceRange(start: start, end: end), let range = source.utf16Range(of: wrapped) else {
-            return nil
-        }
+              statement.isClosed, let (range, text) = layout(from: start, to: statement.range.end, opening: "",
+                                                              in: tree, indent: indent) else { return nil }
+        return BraceWrap(range: range, text: text, caret: caret + 1)
+    }
+
+    /// The text from `start` to `end` (a statement's, or a run's) wrapped
+    /// in a block opened by `opening` and `{`, as `typing` lays it out:
+    /// the range replaced (UTF-16), past comments after `end` on its line,
+    /// and its replacement, `opening` first.
+    static func layout(from start: SourceOffset, to end: SourceOffset, opening: String, in tree: SyntaxTree,
+                       indent: String) -> (range: NSRange, text: String)? {
+        let source = tree.source
+        guard let wrapped = SourceRange(start: start, end: endWithTrailingComments(after: end, in: tree)),
+              let range = source.utf16Range(of: wrapped) else { return nil }
         let lineIndent = indentation(ofLineAt: start, in: source)
         let body = indented(wrapped, by: indent, in: tree)
-        let text = "{\n" + lineIndent + indent + body + "\n" + lineIndent + "}"
-        return BraceWrap(range: range, text: text, caret: caret + 1)
+        return (range, opening + "{\n" + lineIndent + indent + body + "\n" + lineIndent + "}")
     }
 
     /// The outermost statement whose first token starts at `offset`.

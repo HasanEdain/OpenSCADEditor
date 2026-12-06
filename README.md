@@ -67,9 +67,11 @@ To wrap a statement in a transform, put the caret at its start and type
 the call and `{`: `rotate([0, 0, 45]) {` before `cube(10);` puts the cube on
 its own line, indented, with the `}` after it. It works on a statement of
 any size, a block or a chain included, so wrapping again and again builds
-up the nesting. Refactor › Surround With… does the same from a list of
-the modules that take children, OpenSCAD's and your own, with their
-arguments ready to fill in; select several whole statements to wrap them
+up the nesting. Refactor › Surround With… (⌃⌥⌘S, or right-click) does the
+same from a list of the modules that take children, OpenSCAD's and your
+own, with their arguments ready to fill in. With nothing selected it wraps
+the statement holding the first bracket after the caret, or after where
+you clicked, and the list says which; select several whole statements to wrap them
 all, such as a cube and a cylinder to make a `difference()` of them, or a
 difference's holes to move them together. It won't group parts in a way
 that changes the model (a difference's first part with the ones cut from

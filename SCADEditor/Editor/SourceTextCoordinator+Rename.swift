@@ -89,7 +89,7 @@ extension SourceTextCoordinator: NSPopoverDelegate {
     static let renameActionName = "Rename"
 
     /// The text view's own context menu, with Rename Symbol… first, for the name
-    /// clicked, Inline on a variable's name, and Extract… for a selection. Added through AppKit's delegate hook for changing the menu
+    /// clicked, Inline on a variable's name, Extract… for a selection, and Surround With…. Added through AppKit's delegate hook for changing the menu
     /// it has built, which also hands over the character clicked.
     func textView(_ view: NSTextView, menu: NSMenu, for event: NSEvent, at charIndex: Int) -> NSMenu? {
         guard view.isEditable else { return menu }
@@ -115,6 +115,13 @@ extension SourceTextCoordinator: NSPopoverDelegate {
             menu.insertItem(extract, at: next)
             next += 1
         }
+        // Surround With… for the selection, or with none from the place clicked.
+        let surround = NSMenuItem(title: RefactorCommands.surroundTitle, action: #selector(SourceNSTextView.surroundWith(_:)),
+                                  keyEquivalent: "")
+        surround.target = view
+        surround.representedObject = charIndex
+        menu.insertItem(surround, at: next)
+        next += 1
         menu.insertItem(.separator(), at: next)
         return menu
     }
@@ -122,6 +129,7 @@ extension SourceTextCoordinator: NSPopoverDelegate {
     func popoverDidShow(_ notification: Notification) {
         renameModel?.hasShown = true
         extractModel?.hasShown = true
+        surroundModel?.hasShown = true
     }
 
     /// Where `selection` is once each of `ranges` holds a name `length` long.

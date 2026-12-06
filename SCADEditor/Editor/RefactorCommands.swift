@@ -1,13 +1,15 @@
 import AppKit
 import SwiftUI
 
-/// The Refactor menu, sent to the focused editor: Rename Symbol… (⌃⌘R), Extract… (⌥⌘E) and Inline (⌥⌘I).
+/// The Refactor menu, sent to the focused editor: Rename Symbol… (⌃⌘R), Extract… (⌥⌘E), Inline (⌥⌘I)
+/// and Surround With… (⌃⌥⌘S).
 struct RefactorCommands: Commands {
 
     /// Apart from File › Rename… (the document's), so App Shortcuts can tell them apart by title.
     static let renameTitle = "Rename Symbol…"
     static let extractTitle = "Extract…"
     static let inlineTitle = "Inline"
+    static let surroundTitle = "Surround With…"
 
     var body: some Commands {
         CommandMenu("Refactor") {
@@ -26,6 +28,11 @@ struct RefactorCommands: Commands {
                                 inWindow: NSApp.keyWindow)
             }
             .keyboardShortcut("i", modifiers: [.option, .command])
+            Button(Self.surroundTitle) {
+                MenuAction.send(#selector(SourceNSTextView.surroundWith(_:)), tag: 0, to: nil, title: Self.surroundTitle,
+                                inWindow: NSApp.keyWindow)
+            }
+            .keyboardShortcut("s", modifiers: [.control, .option, .command])
         }
     }
 }
