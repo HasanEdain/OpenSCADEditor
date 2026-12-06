@@ -11,15 +11,17 @@ struct SCADDocumentView: View {
     @State private var analyzer: DocumentAnalyzer?
     @State private var tokenizer = LiveTokenizer()
     @State private var navigator = EditorNavigator()
+    /// The window's renders, whose messages the editor marks on their lines.
+    @State private var renders = RenderModel()
 
     var body: some View {
-        SourceTextView(document: document, markers: markerFeed, tokens: tokenizer.latest,
+        SourceTextView(document: document, markers: markerFeed, renderMarkers: renderMarkerFeed, tokens: tokenizer.latest,
                        tokensGeneration: tokenizer.generation, analysis: analyzer?.latest?.analysis,
                        analysisGeneration: analyzer?.generation ?? 0, navigator: navigator)
             .toolbar {
                 ToolbarItem(placement: .navigation) { SymbolMenuButton(navigator: navigator) }
             }
-            .modifier(RenderControls(document: document, fileURL: configuration?.fileURL))
+            .modifier(RenderControls(document: document, fileURL: configuration?.fileURL, renders: renders))
             .background(EditorWindowFrames(fileURL: configuration?.fileURL))
             .onChange(of: document.text, initial: true) { analyse() }
             .onChange(of: analyzer?.generation) {
@@ -49,6 +51,11 @@ struct SCADDocumentView: View {
         let messages = latest.documentMarkers { location in navigator.renameApart(location) }
         return MarkerFeed(generation: analyzer.generation, markers: messages + grants + notes,
                           settling: latest.settling)
+    }
+
+    /// The last finished render's messages, numbered by the text it rendered.
+    private var renderMarkerFeed: RenderMarkerFeed {
+        RenderMarkerFeed(generation: renders.finishedCount, messages: renders.messages, text: renders.renderedText)
     }
 
     /// Analyses the current text as the file it is (`unsaved` until saved,

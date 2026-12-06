@@ -143,7 +143,10 @@ As you type, problems are marked at the end of their lines: syntax errors,
 unknown names, failed asserts. What each `echo` prints appears beside it
 too, as in OpenSCAD's console. A message that comes again each time a loop
 runs is marked once, with how many times it came (×100); an `echo` printing a
-different value each time shows each one. A statement you're still typing isn't flagged
+different value each time shows each one. After a render, what OpenSCAD itself
+said about your file is marked on its lines too, until the next render or
+until you edit that line; what it said about the model as a whole is counted
+under the editor ("2 warnings"), and clicking the count lists them. A statement you're still typing isn't flagged
 until you finish it with its `;` or `}`, or move on; fix a finished line and
 its mark goes at once.
 

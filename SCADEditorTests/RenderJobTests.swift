@@ -81,7 +81,7 @@ struct RenderJobTests {
         let result = await RenderJob.run("cube(1);", document: nil, executable: Self.copy) { _, _ in
             throw CocoaError(.executableNotLoadable)
         }
-        #expect(result == .failed(reason: "OpenSCAD didn't start"))
+        #expect(result == RenderResult(outcome: .failed(reason: "OpenSCAD didn't start")))
     }
 
     /// OpenSCAD said it succeeded, but what it wrote isn't an STL.
@@ -99,7 +99,19 @@ struct RenderJobTests {
     private static let executable = GoldenAnswers.openSCADApp.appending(path: "Contents/MacOS/OpenSCAD")
 
     private func render(_ text: String, document: URL? = nil) async -> RenderOutcome {
-        await RenderJob.run(text, document: document, executable: Self.executable)
+        await RenderJob.run(text, document: document, executable: Self.executable).outcome
+    }
+
+    /// The document's messages come back by line, a library's don't, and one with no line apart.
+    @Test(.enabled(if: GoldenAnswers.openSCADIsPinned, "OpenSCAD \(OpenSCADVersion.required) isn't installed in /Applications"))
+    func aRendersMessagesComeBackByLine() async {
+        let text = "for (i = [0 : 1]) echo(u);\ntranslate(undef) cube(1);\ncube(5);\n"
+        let result = await RenderJob.run(text, document: nil, executable: Self.executable)
+        #expect(result.messages.lined == [
+            .init(severity: .warning, text: "Ignoring unknown variable \"u\"", line: 1, count: 2),
+            .init(severity: .warning, text: "Unable to convert translate(undef) parameter to a vec3 or vec2 of numbers", line: 2),
+        ])
+        #expect(result.messages.unlined.isEmpty)
     }
 
     @Test(.enabled(if: GoldenAnswers.openSCADIsPinned, "OpenSCAD \(OpenSCADVersion.required) isn't installed in /Applications"))

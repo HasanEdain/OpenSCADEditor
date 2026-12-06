@@ -21,9 +21,10 @@ nonisolated struct LineMarker: Identifiable {
     }
 
     /// Which part of the analysis found it: evaluation runs only when the
-    /// file has no syntax error.
+    /// file has no syntax error. A render's come from OpenSCAD itself
+    /// (`RenderMarkers`), and last until the next render.
     enum Stage: Hashable {
-        case analysis, evaluation
+        case analysis, evaluation, render
     }
 
     let id = UUID()

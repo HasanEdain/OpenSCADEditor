@@ -4,12 +4,15 @@ import SwiftUI
 /// Under the editor, once a render has run: how it ended, or that one is
 /// running. A failure carries OpenSCAD's own message, selectable to copy.
 /// A render's model, once drawn, adds how long after OpenSCAD it took to
-/// reach the screen.
+/// reach the screen. OpenSCAD's messages with no line are counted after it
+/// ("2 warnings"), and listed when the count is clicked.
 struct RenderStatusLine: View {
 
     let outcome: RenderOutcome?
     let isRunning: Bool
     var shownAfter: Duration?
+    var messages: RenderMessages = .none
+    @State private var showsMessages = false
 
     var body: some View {
         HStack(spacing: Self.spacing) {
@@ -22,6 +25,9 @@ struct RenderStatusLine: View {
                 Text(text(for: outcome))
                     .lineLimit(Self.lineLimit)
                     .textSelection(.enabled)
+                if outcome != .stopped, let count = messages.unlinedSummary {
+                    messagesButton(count)
+                }
             }
             Spacer()
         }
@@ -29,6 +35,17 @@ struct RenderStatusLine: View {
         .padding(.horizontal)
         .padding(.vertical, Self.verticalPadding)
         .background(.bar)
+    }
+
+    /// The count of messages with no line, listing them when clicked.
+    private func messagesButton(_ count: String) -> some View {
+        Button(count) { showsMessages = true }
+            .buttonStyle(.link)
+            .popover(isPresented: $showsMessages) {
+                LineMarkerList(markers: messages.unlined.map {
+                    LineMarker(location: 0, kind: LineMarker.Kind($0.severity), message: $0.text, stage: .render, count: $0.count)
+                })
+            }
     }
 
     private func text(for outcome: RenderOutcome) -> String {
@@ -48,6 +65,14 @@ struct RenderStatusLine: View {
 #Preview("Rendered and shown") {
     RenderStatusLine(outcome: .rendered(mesh: MeshV1(), duration: .milliseconds(300)), isRunning: false,
                      shownAfter: .milliseconds(1_140))
+}
+
+#Preview("Rendered, with messages of no line") {
+    RenderStatusLine(outcome: .rendered(mesh: MeshV1(), duration: .milliseconds(1_210)), isRunning: false,
+                     messages: RenderMessages(lined: [], unlined: [
+                        RenderMessages.Message(severity: .warning, text: "PolySet -> Manifold conversion failed: NotManifold", line: nil),
+                        RenderMessages.Message(severity: .error, text: "[manifold] Input mesh is not closed!", line: nil),
+                     ]))
 }
 
 #Preview("Running") {

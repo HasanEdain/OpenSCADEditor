@@ -69,6 +69,11 @@ extension SourceTextCoordinator {
         // The find bar's copy, which its background search reads: the same value.
         (textView as? SourceNSTextView)?.findClient.textChanged(document.text)
         lineMarkers.textEdited(in: editedRange, changeInLength: delta)
+        if renderMarkers.textEdited(in: editedRange, changeInLength: delta) {
+            // A render's marker on a line edited since goes.
+            lineMarkers = LineMarkers(lineMarkers.markers.filter { $0.stage != .render }
+                                      + renderMarkers.notRepeating(lineMarkers.messages))
+        }
         markerRowsEdited(in: editedRange, changeInLength: delta, in: textStorage)
         isFeedCurrent = false
         lastEdit = NSMaxRange(editedRange)

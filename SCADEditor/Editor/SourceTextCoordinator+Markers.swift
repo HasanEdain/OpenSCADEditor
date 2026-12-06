@@ -26,9 +26,10 @@ extension SourceTextCoordinator {
     }
 
     /// Shows `markers` in place of the messages shown before, beside the
-    /// folds' badges.
+    /// last render's markers that don't repeat them and the folds' badges.
     func setMarkers(_ markers: [LineMarker]) {
-        lineMarkers = LineMarkers(markers.filter { $0.kind != .folded } + foldBadges())
+        let messages = markers.filter { $0.kind != .folded && $0.stage != .render }
+        lineMarkers = LineMarkers(messages + renderMarkers.notRepeating(messages) + foldBadges())
         placeMarkers()
     }
 

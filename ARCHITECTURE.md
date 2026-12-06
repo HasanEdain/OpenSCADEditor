@@ -813,8 +813,17 @@ Does not use: shotkit — a private package; the public repository must build wi
   off its path (written relative to the container); `Current top level object
   is empty` (exit code 1, and printed after any error too) is empty;
   otherwise the written STL is read into a `MeshV1` (MeshViewKit's
-  reader; one it can't read fails the render), with its time. The render's
-  folder is removed once it returns. It logs
+  reader; one it can't read fails the render), with its time. Beside the
+  outcome, a **`RenderResult`** carries **`RenderMessages`**, parsed from
+  the same output with the copy's folder taken off: each `ERROR:`,
+  `WARNING:` or `DEPRECATED:` line ending ` in file <copy>, line <n>` kept
+  by line, one with no place kept apart, one about another file (a library)
+  and `TRACE:` lines left out, repeats counted (`RenderMessagesTests`, on
+  captured output; `RenderJobTests`, through the pinned OpenSCAD).
+  **`RenderModel`** keeps the last finished render's messages and the text
+  it rendered. The status line adds the count of those with no place
+  ("1 error, 2 warnings"), a link listing them in a `LineMarkerList`. The
+  render's folder is removed once it returns. It logs
   `{"event": "render.finished", "v": 1, "outcome", "ms"}` (`RenderJobTests`,
   rendering through the pinned OpenSCAD: a copy of a file using a library
   beside it renders, and the same text unsaved doesn't).
@@ -1436,6 +1445,19 @@ Does not use: shotkit — a private package; the public repository must build wi
   `cause` (where the problem is: a syntax error is shown at the token after
   it, so `Diagnostic.cause` keeps the failure's place) and its `stage`
   (analysis or evaluation).
+- **A render's messages as markers** (**`RenderMarkers`**, pure, and
+  `SourceTextCoordinator+RenderMarkers`): the window (which owns the
+  `RenderModel`, passed to `RenderControls`) gives the editor a
+  **`RenderMarkerFeed`** each finished render. Each message with a line
+  becomes a `.render`-stage marker at the start of that line's code, placed
+  on the text now through a `TextEdit` from the text rendered: a line
+  before the change keeps its place, after it moves, touched by it is
+  dropped. They are kept apart from the analysis's markers
+  (`LineMarkers.messages` leaves them out, so settling never sees them) and
+  added each time markers are set, except one an analysis marker of the same
+  kind and words on its line already shows. An edit touching a marker's
+  line, its ends included, drops it; one before it moves it. They last
+  until the next render (`RenderMarkersTests`, `RenderMarkerEditorTests`).
 - **The editor's own notes** (`EditorAnalysis+Notes`): an analysis keeps its
   `ScopeResolution.notedShadows()`, worked out with it off the main actor,
   and `shadowMarkers(rename:)` makes each a `.note` at its inner name, saying

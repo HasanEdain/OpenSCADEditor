@@ -31,7 +31,7 @@ nonisolated enum RenderJob {
     /// read would freeze the window.
     @concurrent
     static func run(_ text: String, document: URL?, executable: URL,
-                    run: Runner = { try await ProcessRunner.run(executable: $0, arguments: $1) }) async -> RenderOutcome {
+                    run: Runner = { try await ProcessRunner.run(executable: $0, arguments: $1) }) async -> RenderResult {
         let folder = FileManager.default.temporaryDirectory.appending(path: "Render-\(UUID().uuidString)", directoryHint: .isDirectory)
         defer { discard(folder) }
         let input = folder.appending(path: document?.lastPathComponent ?? untitled), mesh = folder.appending(path: meshName)
@@ -40,18 +40,23 @@ nonisolated enum RenderJob {
             try RenderSource.text(text, document: document).write(to: input, atomically: true, encoding: .utf8)
         } catch {
             logger.error("the render's copy couldn't be written: \(error.localizedDescription, privacy: .public)")
-            return .failed(reason: "its copy of the text couldn't be written")
+            return RenderResult(outcome: .failed(reason: "its copy of the text couldn't be written"))
         }
         let result: ProcessResult
         do {
             result = try await run(executable, OpenSCADArguments.render(input: input, output: mesh, backend: .manifold))
         } catch {
             logger.error("OpenSCAD didn't launch: \(error.localizedDescription, privacy: .public)")
-            return .failed(reason: "OpenSCAD didn't start")
+            return RenderResult(outcome: .failed(reason: "OpenSCAD didn't start"))
         }
-        let outcome = Task.isCancelled ? .stopped : outcome(of: result, mesh: mesh, copy: input)
+        guard !Task.isCancelled else {
+            log(.stopped)
+            return RenderResult(outcome: .stopped)
+        }
+        let outcome = outcome(of: result, mesh: mesh, copy: input)
         log(outcome)
-        return outcome
+        let messages = RenderMessages.parse(output(of: result, copy: input), document: input.lastPathComponent)
+        return RenderResult(outcome: outcome, messages: messages)
     }
 
     /// What `result` means: OpenSCAD's own words for a failure, the copy's
@@ -61,9 +66,7 @@ nonisolated enum RenderJob {
     /// model with no geometry (exit code 1) is empty, not failed. A mesh
     /// that can't be read fails with MeshViewKit's reason.
     static func outcome(of result: ProcessResult, mesh: URL, copy: URL) -> RenderOutcome {
-        let folder = NSRegularExpression.escapedPattern(for: copy.deletingLastPathComponent().lastPathComponent + "/")
-        let output = result.output.replacingOccurrences(of: #"[^\s"']*"# + folder, with: "", options: .regularExpression)
-        let lines = output.split(whereSeparator: \.isNewline).map(String.init)
+        let lines = output(of: result, copy: copy).split(whereSeparator: \.isNewline).map(String.init)
         guard let exit = result.exitCode else {
             return .failed(reason: "it took longer than \(ProcessRunner.defaultTimeout.formatted(.units(allowed: [.seconds])))")
         }
@@ -80,6 +83,13 @@ nonisolated enum RenderJob {
         } catch {
             return .failed(reason: error.localizedDescription)
         }
+    }
+
+    /// OpenSCAD's output with the copy's folder taken off every path to it,
+    /// so a message names the copy as the document's own file.
+    static func output(of result: ProcessResult, copy: URL) -> String {
+        let folder = NSRegularExpression.escapedPattern(for: copy.deletingLastPathComponent().lastPathComponent + "/")
+        return result.output.replacingOccurrences(of: #"[^\s"']*"# + folder, with: "", options: .regularExpression)
     }
 
     /// Removes a render's folder once its mesh is read.

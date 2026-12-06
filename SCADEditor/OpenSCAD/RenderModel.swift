@@ -10,6 +10,10 @@ final class RenderModel {
 
     private(set) var isRunning = false
     private(set) var outcome: RenderOutcome?
+    /// The last finished render's messages (`RenderMessages`), and the text
+    /// it rendered, which their lines number.
+    private(set) var messages: RenderMessages = .none
+    private(set) var renderedText = ""
     /// The last mesh a render made, kept until another replaces it.
     private(set) var mesh: MeshV1?
     /// Whether the window is showing what to do about OpenSCAD: set when a
@@ -42,9 +46,9 @@ final class RenderModel {
         awaitingShown = nil
         let executable = install.executableURL
         task = Task {
-            let outcome = await RenderJob.run(text, document: document, executable: executable)
+            let result = await RenderJob.run(text, document: document, executable: executable)
             guard !Task.isCancelled else { return }
-            finish(outcome)
+            finish(result.outcome, messages: result.messages, text: text)
         }
     }
 
@@ -56,8 +60,11 @@ final class RenderModel {
         outcome = .stopped
     }
 
-    /// Records how a render ended; a new mesh replaces the one shown.
-    func finish(_ outcome: RenderOutcome) {
+    /// Records how a render of `text` ended, and its messages; a new mesh
+    /// replaces the one shown.
+    func finish(_ outcome: RenderOutcome, messages: RenderMessages = .none, text: String = "") {
+        self.messages = messages
+        renderedText = text
         shownAfter = nil
         awaitingShown = nil
         if case .rendered(let mesh, _, let read) = outcome {

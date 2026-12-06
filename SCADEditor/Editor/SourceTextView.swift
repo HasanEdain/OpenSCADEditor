@@ -10,6 +10,8 @@ struct SourceTextView: NSViewRepresentable {
 
     let document: SCADDocument
     var markers: MarkerFeed = .none
+    /// The last render's messages, shown on their lines.
+    var renderMarkers: RenderMarkerFeed = .none
     /// The live tokens to color with, and which update they came from.
     var tokens: LiveTokens?
     var tokensGeneration = 0
@@ -84,6 +86,7 @@ struct SourceTextView: NSViewRepresentable {
                                    guideDim: guideDim, showsLineNumbers: showsLineNumbers,
                                    tabWidth: tabWidth, tabInsertsSpaces: tabInsertsSpaces)
         context.coordinator.show(markers)
+        context.coordinator.show(renderMarkers)
         context.coordinator.show(analysis, generation: analysisGeneration)
         context.coordinator.show(tokens, generation: tokensGeneration)
     }

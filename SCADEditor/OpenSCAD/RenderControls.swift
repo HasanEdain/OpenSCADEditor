@@ -15,8 +15,9 @@ struct RenderControls: ViewModifier {
 
     let document: SCADDocument
     let fileURL: URL?
+    /// The window's renders, owned by the window so the editor can mark their messages.
+    @Bindable var renders: RenderModel
     @Environment(OpenSCADLocator.self) private var locator
-    @State private var renders = RenderModel()
     @AppStorage(ModelViewPlacement.storageKey) private var placement = ModelViewPlacement.standard
 
     func body(content: Content) -> some View {
@@ -42,7 +43,8 @@ struct RenderControls: ViewModifier {
             }
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 if renders.isRunning || renders.outcome != nil {
-                    RenderStatusLine(outcome: renders.outcome, isRunning: renders.isRunning, shownAfter: renders.shownAfter)
+                    RenderStatusLine(outcome: renders.outcome, isRunning: renders.isRunning, shownAfter: renders.shownAfter,
+                                     messages: renders.messages)
                 }
             }
             .modifier(RenderWindowFeed(renders: renders, fileURL: fileURL))

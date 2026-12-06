@@ -29,6 +29,9 @@ final class SourceTextCoordinator: NSObject, NSTextViewDelegate, NSTextStorageDe
     var isPlacingMarkers = false
     /// Which analysis's markers are shown (`MarkerFeed.generation`).
     var shownMarkerGeneration = MarkerFeed.none.generation
+    /// The last render's markers, kept apart from the analysis's (`SourceTextCoordinator+RenderMarkers`).
+    var renderMarkers = RenderMarkers()
+    var shownRenderGeneration = RenderMarkerFeed.none.generation
     /// The analysis's markers shown, the markers on screen when they came,
     /// and whether the text is still the one analysed: settling them again
     /// as the caret moves (`SourceTextCoordinator+Settling`).
