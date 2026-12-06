@@ -141,7 +141,9 @@ Settings, and shows a changed key as soon as you come back.
 
 As you type, problems are marked at the end of their lines: syntax errors,
 unknown names, failed asserts. What each `echo` prints appears beside it
-too, as in OpenSCAD's console. A statement you're still typing isn't flagged
+too, as in OpenSCAD's console. A message that comes again each time a loop
+runs is marked once, with how many times it came (×100); an `echo` printing a
+different value each time shows each one. A statement you're still typing isn't flagged
 until you finish it with its `;` or `}`, or move on; fix a finished line and
 its mark goes at once.
 
