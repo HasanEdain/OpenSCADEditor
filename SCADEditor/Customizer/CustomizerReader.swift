@@ -17,9 +17,11 @@ nonisolated enum CustomizerReader {
     static let defaultGroup = "Parameters"
     static let hiddenGroup = "Hidden"
 
-    /// None for a file with a syntax error, which OpenSCAD can't read.
-    static func parameters(in tree: SyntaxTree) -> [CustomizerParameter] {
-        guard tree.diagnostics.isEmpty else { return [] }
+    /// None for a file with a syntax error, which OpenSCAD can't read;
+    /// `evenWithErrors` reads past them, for editing a value while another
+    /// line is half typed.
+    static func parameters(in tree: SyntaxTree, evenWithErrors: Bool = false) -> [CustomizerParameter] {
+        guard evenWithErrors || tree.diagnostics.isEmpty else { return [] }
         let source = tree.source, cutoff = firstBrace(in: tree)
         var walk = Walk()
         for child in tree.root.children {

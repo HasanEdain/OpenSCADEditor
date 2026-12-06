@@ -1,6 +1,8 @@
 import SwiftUI
 
 /// A number field with a stepper moving it by `step`: OpenSCAD's spinbox.
+/// A typed number is written as typed, on Return or leaving the field; a
+/// step is rounded to the step's decimals. Each is one action.
 struct CustomizerNumberField: View {
 
     let value: Double
@@ -14,7 +16,8 @@ struct CustomizerNumberField: View {
                 .multilineTextAlignment(.trailing)
                 .textFieldStyle(.roundedBorder)
                 .labelsHidden()
-            Stepper("Value", value: SwiftUI.Binding(get: { value }, set: { change?($0) }), step: step)
+            Stepper("Value", value: SwiftUI.Binding(get: { value }, set: { change?(CustomizerValueText.rounded($0, toStep: step)) }),
+                    step: step)
                 .labelsHidden()
         }
         .disabled(change == nil)

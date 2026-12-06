@@ -20,6 +20,8 @@ struct SourceTextView: NSViewRepresentable {
     var analysisGeneration = 0
     /// The window's symbol menu, kept current by the editor.
     var navigator: EditorNavigator?
+    /// How the customizer panel's controls write into this editor.
+    var customizer: CustomizerEditor?
     /// Whether the text can be typed into; a read-only view still selects,
     /// so a click shows the bracket pair.
     var isEditable = true
@@ -43,6 +45,7 @@ struct SourceTextView: NSViewRepresentable {
         scrollView.appearance = fixedAppearance.flatMap { NSAppearance(named: $0.name) }
         context.coordinator.attach(textView)
         if let navigator { context.coordinator.attachNavigator(navigator) }
+        if let customizer { context.coordinator.attachCustomizer(customizer) }
         return scrollView
     }
 

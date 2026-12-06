@@ -5,8 +5,8 @@ import SwiftUI
 struct CustomizerRow: View {
 
     let parameter: CustomizerParameter
-    /// Called with the value a control sets; `nil` while controls can't change the file.
-    var change: ((CustomizerParameter.Value) -> Void)?
+    /// Called with the value a control sets and the action's phase; `nil` while controls can't change the file.
+    var change: ((CustomizerParameter.Value, CustomizerPhase) -> Void)?
 
     var body: some View {
         VStack(alignment: .leading, spacing: Self.spacing) {
@@ -24,19 +24,19 @@ struct CustomizerRow: View {
     @ViewBuilder private var control: some View {
         switch (parameter.control, parameter.initial) {
         case (.slider(let slider), .number(let value)):
-            CustomizerSlider(slider: slider, value: value, change: change.map { change in { change(.number($0)) } })
+            CustomizerSlider(slider: slider, value: value, change: change.map { change in { change(.number($0), $1) } })
         case (.spinbox(let step), .number(let value)):
-            CustomizerNumberField(value: value, step: step, change: change.map { change in { change(.number($0)) } })
+            CustomizerNumberField(value: value, step: step, change: change.map { change in { change(.number($0), .whole) } })
         case (.dropdown(let options), let value):
-            CustomizerDropdown(options: options, value: value, change: change)
+            CustomizerDropdown(options: options, value: value, change: change.map { change in { change($0, .whole) } })
         case (.checkbox, .boolean(let flag)):
-            Toggle("On", isOn: SwiftUI.Binding(get: { flag }, set: { change?(.boolean($0)) }))
+            Toggle("On", isOn: SwiftUI.Binding(get: { flag }, set: { change?(.boolean($0), .whole) }))
                 .labelsHidden()
                 .disabled(change == nil)
         case (.text(let maxLength), .string(let text)):
-            CustomizerTextField(value: text, maxLength: maxLength, change: change.map { change in { change(.string($0)) } })
+            CustomizerTextField(value: text, maxLength: maxLength, change: change.map { change in { change(.string($0), .whole) } })
         case (.vector(let slider), .vector(let values)):
-            CustomizerVectorFields(values: values, slider: slider, change: change.map { change in { change(.vector($0)) } })
+            CustomizerVectorFields(values: values, slider: slider, change: change.map { change in { change(.vector($0), $1) } })
         default:
             Text(CustomizerAnnotation.name(of: parameter.initial))
                 .textSelection(.enabled)
@@ -48,7 +48,7 @@ struct CustomizerRow: View {
 
 #Preview("Captioned slider") {
     if let parameter = CustomizerPreviewData.parameter("width") {
-        CustomizerRow(parameter: parameter, change: { _ in })
+        CustomizerRow(parameter: parameter, change: { _, _ in })
             .padding()
             .frame(width: 280)
     }

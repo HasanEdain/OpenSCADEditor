@@ -733,11 +733,32 @@ Does not use: shotkit — a private package; the public repository must build wi
   **`CustomizerNumberField`** (field and stepper), **`CustomizerDropdown`**,
   a `Toggle`, **`CustomizerTextField`** (cut to its maximum length), and
   **`CustomizerVectorFields`**. Each takes an optional `change`; with none
-  the control is disabled, as every control is until `customizer-edit`, so
-  none offers a change the file won't take. The window reads the parameters
+  the control is disabled, so none offers a change the file won't take. The
+  window passes one to every control (`customizer-edit`), below. It reads the parameters
   from each analysis's tree through `parameters(in:keeping:)`, which keeps
   the last reading while the tree has a syntax error (`CustomizerPanelTests`).
   The previews read `CustomizerPreviewData`'s text through the reader.
+- **Writing a value** (`customizer-edit`): a control's change goes, with
+  its **`CustomizerPhase`** (`whole`, `dragging`, `dragEnded`), through a
+  **`CustomizerEditor`** the window shares with the coordinator
+  (`SourceTextCoordinator+Customizer`). **`CustomizerEdit.replacements`**
+  re-reads the text at that moment (the analysis may lag; a syntax error
+  elsewhere doesn't stop it, `evenWithErrors`), finds the parameter by name,
+  and replaces its value's text where the file assigns it last: in a vector
+  only the numbers that changed, so its own spacing stays.
+  **`CustomizerValueText`** writes a number in its shortest form, a stepped
+  one rounded to its step's decimals first (`0.1` three times writes `0.3`),
+  a string quoted with `"`, `\`, newline, tab and return escaped. The
+  coordinator writes through `replace(_:with:actionName:selecting:)`, named
+  "Set width", the selection kept on its text. A drag is written unrecorded
+  as it moves (undo registration off), and at its end the start value goes
+  back unrecorded and the final one is written recorded: one undo step, with
+  no empty step behind it, since AppKit opens an event's undo group only
+  when something registers (checked with a real run loop; the tests run it
+  between events too). A slider reports a drag through `onEditingChanged`
+  and a keyboard move as `whole`; a number field writes on commit, as typed;
+  a text field keeps a draft and writes on Return or losing focus
+  (`CustomizerEditTests`, `CustomizerEditorTests`).
 - **`CustomizerReaderTests`** runs the pinned OpenSCAD's
   `--export-format=param` on each probe of the spike and on every fixture,
   and compares value by value (**`ExportedParameter`**, one shape for both

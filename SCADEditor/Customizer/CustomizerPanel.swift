@@ -6,9 +6,9 @@ import SwiftUI
 struct CustomizerPanel: View {
 
     let parameters: [CustomizerParameter]
-    /// Called with a parameter and the value a control sets; `nil` while
-    /// controls can't change the file.
-    var change: ((CustomizerParameter, CustomizerParameter.Value) -> Void)?
+    /// Called with a parameter, the value a control sets and the action's
+    /// phase; `nil` while controls can't change the file.
+    var change: ((CustomizerParameter, CustomizerParameter.Value, CustomizerPhase) -> Void)?
 
     var body: some View {
         if parameters.isEmpty {
@@ -19,7 +19,7 @@ struct CustomizerPanel: View {
                 ForEach(CustomizerGroup.grouped(parameters)) { group in
                     Section(group.name ?? "") {
                         ForEach(group.parameters, id: \.name) { parameter in
-                            CustomizerRow(parameter: parameter, change: change.map { change in { change(parameter, $0) } })
+                            CustomizerRow(parameter: parameter, change: change.map { change in { change(parameter, $0, $1) } })
                         }
                     }
                 }
@@ -40,7 +40,7 @@ struct CustomizerPanel: View {
 }
 
 #Preview("Parameters") {
-    CustomizerPanel(parameters: CustomizerPreviewData.parameters, change: { _, _ in })
+    CustomizerPanel(parameters: CustomizerPreviewData.parameters, change: { _, _, _ in })
         .frame(width: 300, height: 700)
 }
 

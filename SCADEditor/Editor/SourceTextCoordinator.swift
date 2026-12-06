@@ -31,6 +31,9 @@ final class SourceTextCoordinator: NSObject, NSTextViewDelegate, NSTextStorageDe
     var shownMarkerGeneration = MarkerFeed.none.generation
     /// The last render's markers, kept apart from the analysis's (`SourceTextCoordinator+RenderMarkers`).
     var renderMarkers = RenderMarkers()
+    /// A customizer drag under way: its parameter and the value it started
+    /// from (`SourceTextCoordinator+Customizer`).
+    var customizerDrag: (name: String, value: CustomizerParameter.Value?)?
     var shownRenderGeneration = RenderMarkerFeed.none.generation
     /// The analysis's markers shown, the markers on screen when they came,
     /// and whether the text is still the one analysed: settling them again

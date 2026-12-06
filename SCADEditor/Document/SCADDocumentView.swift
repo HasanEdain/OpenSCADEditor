@@ -16,17 +16,22 @@ struct SCADDocumentView: View {
     /// The customizer's parameters, from the latest analysis (`customizer-panel`).
     @State private var parameters: [CustomizerParameter] = []
     @AppStorage(CustomizerPanel.shownStorageKey) private var showsCustomizer = false
+    /// How the panel's controls write into the editor.
+    @State private var customizer = CustomizerEditor()
 
     var body: some View {
         SourceTextView(document: document, markers: markerFeed, renderMarkers: renderMarkerFeed, tokens: tokenizer.latest,
                        tokensGeneration: tokenizer.generation, analysis: analyzer?.latest?.analysis,
-                       analysisGeneration: analyzer?.generation ?? 0, navigator: navigator)
+                       analysisGeneration: analyzer?.generation ?? 0, navigator: navigator,
+                       customizer: customizer)
             .toolbar {
                 ToolbarItem(placement: .navigation) { SymbolMenuButton(navigator: navigator) }
             }
             .modifier(RenderControls(document: document, fileURL: configuration?.fileURL, renders: renders))
             .inspector(isPresented: $showsCustomizer) {
-                CustomizerPanel(parameters: parameters)
+                CustomizerPanel(parameters: parameters) { parameter, value, phase in
+                    customizer.set(parameter.name, to: value, phase: phase)
+                }
                     .inspectorColumnWidth(min: CustomizerPanel.minimumWidth, ideal: CustomizerPanel.idealWidth,
                                           max: CustomizerPanel.maximumWidth)
                     .toolbar {
