@@ -449,6 +449,18 @@ Does not use: shotkit — a private package; the public repository must build wi
     `BOSL2_NO_STD_WARNING` only where it never runs). A file that wasn't read (no loader, or it needs access) may
     define what it could supply: after an unread `include` no unknown name
     is reported, after an unread `use` no unknown function or module.
+  - OpenSCAD warns of an unknown name each time the code naming it runs:
+    once a pass of a loop, once a call of a module. `runtimeUnknowns()`
+    gives each such use, the same set and messages, plus the document's
+    `$` variables, and the evaluator (`warnIfUnknown`) warns each time it
+    reads one that has no value: a non-`$` name always, a `$` one when no
+    caller sets it and OpenSCAD has none (`$preview`, `specialDefaults`), so
+    `$children` outside a module is unknown. An unknown function or module
+    call warns without evaluating its arguments, as OpenSCAD does. The
+    static warning and the evaluator's are the same diagnostic, so a loop
+    shows one marker with its count, and code that never runs keeps the
+    static one (`UnknownNameRepeatTests`, which runs the pinned OpenSCAD on
+    a probe and requires each line's warnings and their counts).
   - **`BuiltinNames`** lists OpenSCAD 2026.10.31's built-in modules,
     functions, `$` variables and constants (only `PI`), the last two with
     their values for the evaluator, as `Tools/builtin-names.sh` found them by

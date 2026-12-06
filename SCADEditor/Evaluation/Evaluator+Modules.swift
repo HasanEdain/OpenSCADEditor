@@ -23,9 +23,11 @@ nonisolated extension Evaluator {
                 inner.setSpecial(argument.value, name: argument.name)
             }
             try runChild(child, in: inner)
+        } else {
+            // An unknown module: OpenSCAD warns each time, and neither
+            // evaluates its arguments nor runs its children.
+            warnIfUnknown(callee)
         }
-        // An unknown module: OpenSCAD neither evaluates its arguments nor
-        // runs its children.
     }
 
     /// A user-defined module: its parameters bound as a function's are, its

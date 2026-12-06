@@ -66,10 +66,22 @@ nonisolated extension ScopeResolution {
         }
     }
 
-    /// The document's own unresolved uses that aren't built in. A file that
-    /// couldn't be read may define any name it could supply: an `include`
-    /// anything, a `use` functions and modules. Those aren't reported.
-    private func unknownUses() -> [NameUse] {
+    /// For each use whose name OpenSCAD calls unknown each time the code
+    /// holding it runs, with nothing giving it a value, that warning: the
+    /// static warnings' unknown names, and the document's `$` variables
+    /// (which callers may set, so only running the code can tell). The
+    /// evaluator gives the warning each time, so a loop's count matches
+    /// OpenSCAD's (`evaluation-repeats`).
+    func runtimeUnknowns() -> [FileRange: String] {
+        Dictionary(unknownUses(includingDynamic: true).map { ($0.location, Self.unknownMessage($0)) },
+                   uniquingKeysWith: { first, _ in first })
+    }
+
+    /// The document's own unresolved uses that aren't built in, and with
+    /// `includingDynamic` its `$` variables too. A file that couldn't be
+    /// read may define any name it could supply: an `include` anything, a
+    /// `use` functions and modules. Those aren't reported.
+    private func unknownUses(includingDynamic: Bool = false) -> [NameUse] {
         let unread = references.filter(\.status.isUnread).map(\.kind)
         let includesUnread = unread.contains(.include)
         let usesUnread = unread.contains(.use)
@@ -79,7 +91,9 @@ nonisolated extension ScopeResolution {
             $0.formUnion(Self.isUndefArguments(in: $1, builtinCalls: builtinCalls))
         }
         return uses.filter { use in
-            guard use.location.file == file, use.resolution == .unresolved, !tested.contains(use.location), !includesUnread else { return false }
+            guard use.location.file == file, !tested.contains(use.location), !includesUnread else { return false }
+            if use.resolution == .dynamic { return includingDynamic && use.namespace == .variable }
+            guard use.resolution == .unresolved else { return false }
             switch use.namespace {
             case .variable: return !BuiltinNames.specialVariables.contains(use.name) && BuiltinNames.constants[use.name] == nil
             case .function: return !usesUnread && !BuiltinNames.functions.contains(use.name)

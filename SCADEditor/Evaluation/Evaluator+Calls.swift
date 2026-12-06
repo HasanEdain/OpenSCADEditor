@@ -21,6 +21,8 @@ nonisolated extension Evaluator {
         if callee.kind == .name, let token = callee.significantTokens.first, let use = use(at: token),
            use.namespace == .function {
             guard case .binding(let range) = use.resolution else {
+                // OpenSCAD evaluates no argument of a function it doesn't know.
+                if warnIfUnknown(token) { return .undef }
                 return try builtin(use.name, arguments, in: frame, at: node.range)
             }
             guard let function = try function(for: range, in: frame) else { return .undef }

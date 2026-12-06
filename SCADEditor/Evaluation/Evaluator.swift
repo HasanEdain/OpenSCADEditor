@@ -36,6 +36,9 @@ nonisolated final class Evaluator {
     /// modules is first looked up.
     var usedFrames: [SourceFileID: EvaluationFrame] = [:]
     private let uses: [FileRange: NameUse]
+    /// The uses OpenSCAD warns are unknown each time they run, with the
+    /// warning (`ScopeResolution.runtimeUnknowns`).
+    private let unknowns: [FileRange: String]
     /// For each name's first assignment in a scope, its last, whose value wins.
     private let winners: [FileRange: FileRange]
     var callDepth = 0
@@ -54,6 +57,7 @@ nonisolated final class Evaluator {
         includeTargets = resolution.includeTargets
         usedDefinitions = resolution.usedDefinitions
         uses = Dictionary(resolution.uses.map { ($0.location, $0) }, uniquingKeysWith: { first, _ in first })
+        unknowns = resolution.runtimeUnknowns()
         var winners: [FileRange: FileRange] = [:]
         for (winner, group) in resolution.assignmentGroups {
             if let first = group.first { winners[first] = winner }
@@ -135,19 +139,36 @@ nonisolated final class Evaluator {
     func use(at token: Token) -> NameUse? { uses[at(token)] }
 
     /// A variable's value: its binding's, a built-in constant's, a `$`
-    /// variable's from its callers, or `undef`.
+    /// variable's from its callers or OpenSCAD's default, or `undef`, warned
+    /// of as OpenSCAD warns, each time it is read.
     func variable(_ token: Token, in frame: EvaluationFrame) -> Value {
         guard let use = uses[at(token)] else { return .undef }
         if case .binding(let range) = use.resolution { return frame.value(for: range) ?? .undef }
         if let constant = BuiltinNames.constants[use.name] { return constant }
-        return special(use.name, in: frame)
+        if let value = specialValue(use.name, in: frame) { return value }
+        warnIfUnknown(token)
+        return .undef
     }
 
     func special(_ name: String, in frame: EvaluationFrame) -> Value {
-        guard name.hasPrefix("$") else { return .undef }
+        specialValue(name, in: frame) ?? .undef
+    }
+
+    /// A `$` variable's value from its callers, or OpenSCAD's own; `nil` when nothing sets it.
+    private func specialValue(_ name: String, in frame: EvaluationFrame) -> Value? {
+        guard name.hasPrefix("$") else { return nil }
         if let value = frame.special(name) { return value }
         if name == BuiltinNames.previewVariable { return .bool(preview) }
-        return BuiltinNames.specialDefaults[name] ?? .undef
+        return BuiltinNames.specialDefaults[name]
+    }
+
+    /// Warns that the name at `token` is unknown, as OpenSCAD does each
+    /// time it runs it; `false`, saying nothing, if it isn't one it warns of.
+    @discardableResult
+    func warnIfUnknown(_ token: Token) -> Bool {
+        guard let message = unknowns[at(token)] else { return false }
+        warn(message, at: token.range)
+        return true
     }
 
     /// Records a warning; the warnings leaf decides which OpenSCAD gives.
