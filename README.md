@@ -24,7 +24,7 @@ are dedicated to the public domain under CC0 (`Fixtures/LICENSE`).
 | Warnings where a name's meaning changes with scope | Next | |
 | Live 3D view of the model | Planned | |
 | Errors show cleanly, associated with their location | Planned | |
-| Customizer parameters as native controls | Planned | |
+| Customizer parameters as native controls | Next | |
 | Instant native preview of core shapes, no OpenSCAD needed | Planned | |
 
 ## Getting started
