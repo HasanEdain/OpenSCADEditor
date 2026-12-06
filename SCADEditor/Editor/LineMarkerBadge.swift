@@ -2,7 +2,7 @@ import SwiftUI
 
 /// The marker a line shows, at the end of its text, like Xcode's issue
 /// banners: the most severe message's icon and text in a capsule tinted by
-/// its kind, the whole message on hover; its action's button, if it has
+/// its kind, with `×N` when it came N times, the whole message on hover; its action's button, if it has
 /// one; and "+N" when the line has more, listing them all. On one line it
 /// is cut short to fit; on a row of its own (`wraps`) its message wraps.
 struct LineMarkerBadge: View {
@@ -29,6 +29,12 @@ struct LineMarkerBadge: View {
                     .lineLimit(wraps ? nil : 1)
                     .truncationMode(.tail)
                     .fixedSize(horizontal: false, vertical: wraps)
+                // Apart from the message, so cutting it short never hides the count.
+                if let count = shown.countText {
+                    Text(count)
+                        .foregroundStyle(.secondary)
+                        .fixedSize()
+                }
                 if let action = shown.action {
                     // Part of the badge: its text size, its tint, no bezel. The
                     // title's "…" is Apple's sign that it opens a panel first.
@@ -46,7 +52,7 @@ struct LineMarkerBadge: View {
             .padding(.horizontal, Self.horizontalPadding)
             .frame(minHeight: height)
             .background(RoundedRectangle(cornerRadius: height / 2).fill(Color(nsColor: shown.kind.tint).opacity(Self.tintOpacity)))
-            .help(group.markers.map(\.message).joined(separator: "\n"))
+            .help(group.markers.map(\.summary).joined(separator: "\n"))
         }
     }
 
@@ -80,6 +86,22 @@ private extension LineMarkerBadge {
         LineMarker(location: 0, kind: .warning, message: "Can't read BOSL2/std.scad",
                    action: MarkerAction(title: "Grant access…") {}),
     ]), height: LineMarkerBadge.previewHeight)
+    .padding()
+}
+
+#Preview("Repeated by a loop") {
+    LineMarkerBadge(group: LineMarkerGroup(lineStart: 0, markers: [
+        LineMarker(location: 0, kind: .warning, message: "Ignoring unknown variable \"u\"", count: 100),
+    ]), height: LineMarkerBadge.previewHeight)
+    .padding()
+}
+
+#Preview("Repeated and cut short") {
+    LineMarkerBadge(group: LineMarkerGroup(lineStart: 0, markers: [
+        LineMarker(location: 0, kind: .warning,
+                   message: "\"x\" was assigned on line 1 of \"../lib/parts.scad\" but was overwritten", count: 12),
+    ]), height: LineMarkerBadge.previewHeight)
+    .frame(width: 220)
     .padding()
 }
 

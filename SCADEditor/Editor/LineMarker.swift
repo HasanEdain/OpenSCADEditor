@@ -37,14 +37,28 @@ nonisolated struct LineMarker: Identifiable {
     /// is, except for a syntax error, shown at the token after its cause.
     let cause: Int
     let stage: Stage
+    /// How many times it came, the same message at the same place: once per
+    /// pass of a loop that runs it (`decide-repeated-warnings`).
+    var count: Int
 
     init(location: Int, kind: Kind, message: String, action: MarkerAction? = nil,
-         cause: Int? = nil, stage: Stage = .analysis) {
+         cause: Int? = nil, stage: Stage = .analysis, count: Int = 1) {
         self.location = location
         self.kind = kind
         self.message = message
         self.action = action
         self.cause = cause ?? location
         self.stage = stage
+        self.count = count
+    }
+
+    /// `×N` when it came more than once, as the badge and the list show it.
+    var countText: String? {
+        count > 1 ? "×\(count)" : nil
+    }
+
+    /// The message with its count, as hover text gives it.
+    var summary: String {
+        countText.map { "\(message) \($0)" } ?? message
     }
 }

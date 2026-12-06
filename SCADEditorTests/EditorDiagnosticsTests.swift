@@ -44,6 +44,40 @@ struct EditorDiagnosticsTests {
         #expect(twice.documentMarkers.count == 1)
     }
 
+    /// Evaluation warns once each pass of the loop, as OpenSCAD does.
+    @Test func aMessageALoopRepeatsIsOneMarkerWithItsCount() async {
+        let markers = await analysis("function f(x) = x;\nfor (i = [0 : 9]) echo(f(1, 2));").documentMarkers
+        let warnings = markers.filter { $0.kind == .warning }
+        #expect(warnings.map(\.message) == ["Too many unnamed arguments supplied"])
+        #expect(warnings.first?.count == 10)
+        #expect(warnings.first?.countText == "×10")
+        #expect(warnings.first?.summary == "Too many unnamed arguments supplied ×10")
+    }
+
+    /// One both stages find keeps the larger count, never their sum: analysis
+    /// finds it once, evaluation here three times.
+    @Test func aMessageBothStagesFindIsOneMarkerWithTheLargerCount() async {
+        let base = await analysis("echo(u);")
+        let thrice = Array(repeating: base.analysis.diagnostics, count: 3).flatMap { $0 }
+        let both = EditorAnalysis(analysis: base.analysis, evaluation: Evaluation(diagnostics: thrice, echoes: []),
+                                  duration: .zero)
+        #expect(both.documentMarkers.filter { $0.kind == .warning }.map(\.count) == [3])
+    }
+
+    @Test func anEchoTheSameEachPassIsCountedAndOneOfDifferingValuesIsEach() async {
+        let same = await analysis("for (i = [0 : 2]) echo(\"lid\");").documentMarkers.filter { $0.kind == .echo }
+        #expect(same.map(\.count) == [3])
+        let differing = await analysis("for (i = [0 : 2]) echo(i);").documentMarkers.filter { $0.kind == .echo }
+        #expect(differing.count == 3)
+        #expect(differing.allSatisfy { $0.count == 1 && $0.countText == nil })
+    }
+
+    @Test func aFailedAssertStopsEvaluationSoItComesOnce() async {
+        let markers = await analysis("for (i = [0 : 3]) assert(false);").documentMarkers
+        // An assert stops evaluation at its first failure, so it comes once.
+        #expect(markers.filter { $0.kind == .error }.map(\.count) == [1])
+    }
+
     @Test func aFeedIsShownOncePerAnalysis() {
         let textView = SourceNSTextView(usingTextLayoutManager: true)
         let coordinator = SourceTextCoordinator(document: SCADDocument(text: "a;\nb;"))

@@ -1410,9 +1410,13 @@ Does not use: shotkit — a private package; the public repository must build wi
 - **The editor's own messages as markers**: `EditorAnalysis.documentMarkers`
   turns an analysis's diagnostics (parser, scope, escapes, evaluation) for
   the document's own file into markers, each at the UTF-16 offset of its
-  start in the text analysed, the same message at the same place once, then
-  the document's own echoes, likewise (so a loop's identical echo is one
-  marker; `decide-repeated-warnings` revisits that); a message or echo in
+  start in the text analysed, the same message at the same place once with
+  its `count` (each pass of a loop that runs it), then the document's own
+  echoes, likewise; an echo of differing values is a marker each. A message
+  both analysis and evaluation find is one marker, analysis's, with the
+  larger count, never their sum (`EditorDiagnosticsTests`). The badge and
+  the list show `×N` after the message when the count is above one, apart
+  from it so cutting the message short keeps the count. A message or echo in
   another file isn't shown. The window passes them to the editor
   as a **`MarkerFeed`** with the analyzer's `generation`, and the coordinator
   replaces its markers only when the generation changes, so markers it moved

@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// Every marker on one line, most severe first, each with its action: what
+/// Every marker on one line, most severe first, each with its count when it
+/// came more than once, and its action: what
 /// a badge's "+N" shows.
 struct LineMarkerList: View {
 
@@ -19,6 +20,10 @@ struct LineMarkerList: View {
                     Text(marker.message)
                         .textSelection(.enabled)
                         .fixedSize(horizontal: false, vertical: true)
+                    if let count = marker.countText {
+                        Text(count)
+                            .foregroundStyle(.secondary)
+                    }
                     if let action = marker.action {
                         Button(action.title, action: action.perform)
                             .controlSize(.small)
@@ -37,6 +42,14 @@ struct LineMarkerList: View {
         LineMarker(location: 4, kind: .warning, message: "Can't read BOSL2/std.scad",
                    action: MarkerAction(title: "Grant access…") {}),
         LineMarker(location: 8, kind: .deprecated, message: "Variable names starting with digits will be removed"),
+    ])
+}
+
+#Preview("One repeated, echoes apart") {
+    LineMarkerList(markers: [
+        LineMarker(location: 0, kind: .warning, message: "Ignoring unknown variable \"u\"", count: 100),
+        LineMarker(location: 4, kind: .echo, message: "i = 0"),
+        LineMarker(location: 4, kind: .echo, message: "i = 1"),
     ])
 }
 
