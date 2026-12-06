@@ -809,8 +809,13 @@ Does not use: shotkit — a private package; the public repository must build wi
   `nonisolated async` function on its caller's), cancelled with its
   task. **`RenderOutcome`** reads the answer as OpenSCAD 2026.10.31 gives it:
   `Can't open library` fails the render (OpenSCAD carries on without the
-  file); an `ERROR:` line fails it, with that line, the copy's folder taken
-  off its path (written relative to the container); `Current top level object
+  file); an `ERROR:` line naming its place fails it, as does any `ERROR:`
+  when OpenSCAD exits non-zero, with that line, the copy's folder taken off
+  its path (written relative to the container). One with no place from a
+  run that exited 0 is the geometry stage's (Manifold's `Input mesh is not
+  closed!` as it repairs a mesh): OpenSCAD wrote the model, which renders,
+  the error counted on the status line. An evaluation error stops at its
+  statement yet exits 0 with the geometry before it, so it still fails; `Current top level object
   is empty` (exit code 1, and printed after any error too) is empty;
   otherwise the written STL is read into a `MeshV1` (MeshViewKit's
   reader; one it can't read fails the render), with its time. Beside the

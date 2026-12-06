@@ -19,6 +19,9 @@ nonisolated enum RenderJob {
     /// read (`Can't open library 'Library/Library.scad'.`): it carries on
     /// without the file, so the render is wrong, not partial.
     static let unreadLibrary = "Can't open library"
+    static let errorPrefix = "ERROR:"
+    /// What an error naming its file and line says (`in file Box.scad, line 3`).
+    static let placed = " in file "
     /// Printed for a model with no geometry, exit code 1, and after any error too.
     static let emptyModel = "Current top level object is empty"
 
@@ -62,8 +65,11 @@ nonisolated enum RenderJob {
     /// What `result` means: OpenSCAD's own words for a failure, the copy's
     /// folder taken off its name, so it reads as the document's. OpenSCAD
     /// writes that folder relative to its working folder (the app's
-    /// container), so any path ending in it is the copy's. An error wins; a
-    /// model with no geometry (exit code 1) is empty, not failed. A mesh
+    /// container), so any path ending in it is the copy's. An error naming
+    /// its place wins, as does any error when OpenSCAD exits non-zero; one
+    /// with no place from a run that exited 0 (the geometry stage's, its mesh
+    /// written) doesn't fail it, and shows on the status line
+    /// (`RenderMessages`). A model with no geometry (exit code 1) is empty, not failed. A mesh
     /// that can't be read fails with MeshViewKit's reason.
     static func outcome(of result: ProcessResult, mesh: URL, copy: URL) -> RenderOutcome {
         let lines = output(of: result, copy: copy).split(whereSeparator: \.isNewline).map(String.init)
@@ -71,7 +77,12 @@ nonisolated enum RenderJob {
             return .failed(reason: "it took longer than \(ProcessRunner.defaultTimeout.formatted(.units(allowed: [.seconds])))")
         }
         if let unread = lines.first(where: { $0.contains(unreadLibrary) }) { return .failed(reason: unread) }
-        if let error = lines.first(where: { $0.hasPrefix("ERROR:") }) { return .failed(reason: error) }
+        // An error naming its place stopped evaluation, and what OpenSCAD wrote is
+        // only part of the model; one with none comes from the geometry stage
+        // (Manifold repairing a mesh) and fails only when OpenSCAD did.
+        if let error = lines.first(where: { $0.hasPrefix(errorPrefix) && (exit != 0 || $0.contains(placed)) }) {
+            return .failed(reason: error)
+        }
         if lines.contains(where: { $0.contains(emptyModel) }) { return .empty(duration: result.duration) }
         guard exit == 0 else { return .failed(reason: lines.last ?? "OpenSCAD exited with code \(exit)") }
         let size = (try? FileManager.default.attributesOfItem(atPath: mesh.path(percentEncoded: false))[.size] as? Int) ?? 0

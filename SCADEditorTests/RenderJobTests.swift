@@ -60,6 +60,19 @@ struct RenderJobTests {
         #expect(outcome(output, exit: 1) == .failed(reason: "ERROR: Assertion '(twice(2) == 4)' failed in file Box.scad, line 2"))
     }
 
+    /// OpenSCAD 2026.10.31 exits 0 and writes the model after Manifold repairs a mesh it couldn't take.
+    @Test func aGeometryErrorWithNoPlaceDoesntFailARunThatSucceeded() {
+        let output = "WARNING: PolySet -> Manifold conversion failed: NotManifold\nERROR: [manifold] Input mesh is not closed!\n"
+        #expect(outcome(output, exit: 0) == .failed(reason: "OpenSCAD wrote no mesh"))   // got past the error: no mesh here
+        #expect(outcome(output, exit: 1) == .failed(reason: "ERROR: [manifold] Input mesh is not closed!"))
+    }
+
+    /// Evaluation stopped at the error; OpenSCAD exits 0 with only the geometry before it.
+    @Test func anErrorNamingItsPlaceFailsEvenWhenOpenSCADExitsZero() {
+        let output = "ERROR: Assertion 'false' failed in file Box.scad, line 2\n"
+        #expect(outcome(output, exit: 0) == .failed(reason: "ERROR: Assertion 'false' failed in file Box.scad, line 2"))
+    }
+
     @Test func aFailureWithNoErrorLineGivesItsLastLine() {
         #expect(outcome("first\nlast\n", exit: 2) == .failed(reason: "last"))
         #expect(outcome("", exit: 2) == .failed(reason: "OpenSCAD exited with code 2"))
@@ -100,6 +113,25 @@ struct RenderJobTests {
 
     private func render(_ text: String, document: URL? = nil) async -> RenderOutcome {
         await RenderJob.run(text, document: document, executable: Self.executable).outcome
+    }
+
+    /// A mesh Manifold repaired renders, its errors counted for the status line.
+    @Test(.enabled(if: GoldenAnswers.openSCADIsPinned, "OpenSCAD \(OpenSCADVersion.required) isn't installed in /Applications"))
+    func aRepairedMeshRendersWithItsErrorsCounted() async {
+        let text = "polyhedron([[0,0,0],[1,0,0],[0,1,0]], [[0,1,2,5]]);\ncube(5);\n"
+        let result = await RenderJob.run(text, document: nil, executable: Self.executable)
+        guard case .rendered(let mesh, _, _) = result.outcome else {
+            Issue.record("not rendered: \(result.outcome)")
+            return
+        }
+        #expect(!mesh.triangles.isEmpty)
+        #expect(result.messages.unlinedSummary?.contains("error") == true)
+    }
+
+    /// OpenSCAD exits 0 with the cube written, but the assert stopped it: still a failure.
+    @Test(.enabled(if: GoldenAnswers.openSCADIsPinned, "OpenSCAD \(OpenSCADVersion.required) isn't installed in /Applications"))
+    func anAssertAfterGeometryStillFails() async {
+        #expect(await render("cube(1);\nassert(false);\n").isFailure)
     }
 
     /// The document's messages come back by line, a library's don't, and one with no line apart.
