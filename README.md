@@ -20,6 +20,7 @@ are dedicated to the public domain under CC0 (`Fixtures/LICENSE`).
 | Code folding and bracket pairing | Next | |
 | Completion that knows your variables, modules, and the built-ins | Next | |
 | Refactoring: rename, extract into a module or function, inline a variable | Next | |
+| Surround statements with a transform or module call, never regrouping them in a way that changes the model | Next | |
 | Warnings where a name's meaning changes with scope | Next | |
 | Live 3D view of the model | Planned | |
 | Errors show cleanly, associated with their location | Planned | |
