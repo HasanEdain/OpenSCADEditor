@@ -700,6 +700,32 @@ Does not use: shotkit — a private package; the public repository must build wi
   must record an issue when what it points at is missing.
 - **`TreeShape`** prints a tree compactly for tests: `(+ 1 (* 2 3))`.
 
+## Customizer (`SCADEditor/Customizer/`)
+
+- **`CustomizerReader.parameters(in:)`** reads a file's customizer
+  parameters as OpenSCAD 2026.10.31 does (`Spikes/CustomizerReading.md`):
+  one walk over the root's children, tokens and statements, carrying the
+  group, the caption and the parameter whose line comment may still come.
+  A **`CustomizerParameter`** is its name, its literal `Value` (`number`,
+  `boolean`, `string`, `vector` of numbers; `literal(_:in:)` reads only these),
+  its `Control`, its group (`nil` after a block comment naming none), its
+  caption, and the range its value is written in, for editing. Statements
+  stop at the first `{` outside a comment, a string's included; a name
+  assigned again replaces its entry in place; a file with a syntax error
+  (`SyntaxTree.diagnostics`) has none.
+- **`CustomizerAnnotation.control(for:comment:)`** gives the control: a
+  checkbox for a boolean whatever its comment; for a number a slider
+  (`Slider`: min, step, max, not a range type, since OpenSCAD's widening can
+  leave min past max), a dropdown, or a spinbox; for a string a dropdown or a
+  text field with an optional maximum length; for a vector fields, with a
+  slider each when given a range. A slider is widened to hold its initial
+  value at an end the comment wrote; a dropdown lacking the initial value gets
+  it first, named as OpenSCAD writes it.
+- **`CustomizerReaderTests`** runs the pinned OpenSCAD's
+  `--export-format=param` on each probe of the spike and on every fixture,
+  and compares value by value (**`ExportedParameter`**, one shape for both
+  readings; JSON booleans told from numbers by their Core Foundation type).
+
 ## Running OpenSCAD (`SCADEditor/OpenSCAD/`)
 
 - **`OpenSCADInstall`**: the located `.app` bundle, its executable

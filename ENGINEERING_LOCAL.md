@@ -180,9 +180,12 @@
   code. An edit that leaves an expectation pointing at nothing fails at once,
   so keeping the answer apart from the file costs nothing silent.
 - **A fixture's customizer answer is OpenSCAD's own reading of it**, its
-  `--export-format=param` JSON, which `golden.sh` writes for every model as
-  `Golden/<name>.param.json`. The editor's test compares its reading with it
+  `--export-format=param` JSON, which the test (`CustomizerReaderTests`) has
+  the pinned OpenSCAD write for every fixture and for each probe of
+  `Spikes/CustomizerReading.md`, then compares with the editor's reading
   value by value (OpenSCAD writes numbers as floats). **Why:** OpenSCAD is the
   oracle here too, and checking every fixture, not only the customizer ones,
   shows the editor reads a plain file's parameters the way OpenSCAD does
-  (`Spikes/CustomizerExport.md`).
+  (`Spikes/CustomizerExport.md`). The export renders nothing, so it takes
+  about 0.1 s a fixture where a `golden.sh` run takes minutes, and it doesn't
+  wait on `golden.sh`'s geometry checks passing (decided 2026-12-06).
