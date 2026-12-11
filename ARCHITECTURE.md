@@ -1938,7 +1938,7 @@ Results: `Spikes/RenderCLI.md`.
 - **Navigation** (symbol menu, jump to definition) — Tool: in-repo code, reading the parse tree and scope resolution. Leaves: `jump-to-definition-cross-file`.
 - **Refactoring and scope warnings** — Tool: in-repo code. Leaves: `refactor-cross-file`.
 - **Rendering** — Tool: OpenSCAD, the user's own install, through its command-line tool. Leaves: `render-pipeline`.
-- **Batch export from the app** — Tool: OpenSCAD's command line through `render-pipeline`, in-repo naming matching `Tools/scad-batch`. Leaves: `batch-export`, `batch-script-install`.
+- **Batch export from the app** — Tool: OpenSCAD's command line through `render-pipeline`, in-repo naming matching `Tools/scad-batch`. Leaves: `batch-naming`, `batch-sets-read`, `batch-export`, `batch-script-install`.
 - **OpenSCAD version compatibility** — Tool: in-repo code; reports are JSON files submitted as GitHub pull requests and rendered into a table. Leaves: `compat-predict`, `compat-report`, `compat-submit`, `compat-table`, `openscad-version-compat`.
 - **Native preview and render diff** — Tool: ~Packages/MeshBooleanKit (built in `~Programming/3DBooleanRender`). Leaves: `engine-adopt`, `preview-evaluate`, `preview-boundary-coloring`, `preview-view`, `preview-diff`.
 - **App settings** — Tool: `UserDefaults`. Leaves: `preview-setting`.

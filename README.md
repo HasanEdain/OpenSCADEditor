@@ -252,6 +252,15 @@ empty, starts with `.` (Finder would hide its file) or is too long for a file
 name, or a set file names one set twice, the batch says which and renders
 nothing, rather than overwrite or hide a variant.
 
+In the app, Model › Export Variants… lists the sets in the file OpenSCAD's
+customizer keeps beside your model (`box.json` for `box.scad`), or in one
+you open, each checked. Choose the formats (binary STL, ASCII STL, 3MF,
+OFF, OBJ, WRL) and a folder, and Export renders what's in the editor, as
+Render does, unsaved edits included, showing each set's progress and any
+set that fails with OpenSCAD's error while the rest carry on. If the app
+can't read the set file, it asks for its folder, as it does for a file
+your model uses.
+
 The script is `scad-batch model.scad sets.json folder`. Give `--format`
 once for each format you want (`--format stl --format 3mf` writes both for
 every set), `--jobs` for how many sets render at once, and `--list` to see

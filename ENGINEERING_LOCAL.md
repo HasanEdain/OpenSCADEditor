@@ -228,7 +228,7 @@
   case-insensitively, after that replacement), a name is empty, starts with
   `.`, makes a file name over 255 bytes with its extension, or the set file
   repeats a name. STL is written binary (`--export-format=binstl`)
-  unless the user chooses ASCII. `batch-script` and `batch-export` follow
+  unless the user chooses ASCII. `batch-script` and `batch-naming` follow
   this one rule, and their tests require the same names. **Why:** OpenSCAD
   renders a wrong or ambiguous set as the defaults and exits 0
   (`Spikes/BatchCLI.md`), so a collision would silently overwrite one
