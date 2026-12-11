@@ -41,10 +41,7 @@ nonisolated struct CompletionInsertion: Equatable, Sendable {
 
     /// A built-in's slots, or a definition's parameters; `nil` when they can't be found.
     private static func slots(of item: CompletionItem, resolution: ScopeResolution?) -> [BuiltinSignature.Slot]? {
-        if item.isBuiltin {
-            let table = item.namespace == .module ? BuiltinSignatures.modules : BuiltinSignatures.functions
-            return table[item.name]?.slots
-        }
+        if item.isBuiltin { return BuiltinSignatures.signature(of: item.name, in: item.namespace)?.slots }
         guard let definition = item.definition, let names = resolution?.parameterNames(of: definition) else { return nil }
         return names.map(BuiltinSignature.Slot.parameter)
     }

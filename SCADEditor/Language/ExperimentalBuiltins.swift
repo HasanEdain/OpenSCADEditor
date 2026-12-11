@@ -24,6 +24,20 @@ nonisolated enum ExperimentalBuiltins {
     /// Each gated module's name, with the feature it needs.
     static let modules: [String: String] = [roofName: "roof"]
 
+    /// The gated modules that take children, as the stock ones in
+    /// `BuiltinNames.modulesTakingChildren` do (`BuiltinChildrenTests`).
+    static let modulesTakingChildren: Set<String> = [roofName]
+
+    /// The gated modules `features` enable.
+    static func enabledModules(_ features: Set<String>) -> Set<String> {
+        Set(modules.filter { features.contains($0.value) }.keys)
+    }
+
+    /// The gated functions `features` enable.
+    static func enabledFunctions(_ features: Set<String>) -> Set<String> {
+        Set(functions.filter { features.contains($0.value) }.keys)
+    }
+
     /// Whether `name` is a built-in module under `features`: always for a
     /// stock one, and for a gated one only when its feature is enabled.
     static func isModule(_ name: String, enabling features: Set<String>) -> Bool {

@@ -55,4 +55,27 @@ nonisolated enum BuiltinSignatures {
         "textmetrics": .parameters("text"), "fontmetrics": BuiltinSignature(),
         "dxf_dim": .parameters("file"), "dxf_cross": .parameters("file"),
     ]
+
+    /// The gated modules' (`ExperimentalBuiltins.modules`), checked with
+    /// their features enabled.
+    static let gatedModules: [String: BuiltinSignature] = [
+        ExperimentalBuiltins.roofName: .parameters("method", "convexity"),
+    ]
+
+    /// The gated functions' (`ExperimentalBuiltins.functions`): `object()`
+    /// takes any number of members, so it is completed by name.
+    static let gatedFunctions: [String: BuiltinSignature] = [
+        ExperimentalBuiltins.importName: .parameters("file"),
+        "object": BuiltinSignature(),
+        "has_key": .parameters("object", "key"),
+    ]
+
+    /// The signature of the built-in `name` in `namespace`, stock or gated.
+    static func signature(of name: String, in namespace: Namespace) -> BuiltinSignature? {
+        switch namespace {
+        case .module: modules[name] ?? gatedModules[name]
+        case .function: functions[name] ?? gatedFunctions[name]
+        case .variable: nil
+        }
+    }
 }

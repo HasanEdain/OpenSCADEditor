@@ -210,7 +210,8 @@ a JSON file, reading it as OpenSCAD does, through the folders you've granted,
 `object()` and `has_key()`, building and asking about objects as
 OpenSCAD does, with its warnings, the `roof()` module, vector swizzles
 (`v.w`, `c.rgb`, `v.yx`), and `lazy-union`'s grouping in Surround With and
-Extract.
+Extract. While a feature is on, its built-ins (`import()`, `object()`,
+`has_key()`, `roof()`) are colored and completed like OpenSCAD's others.
 
 The status line also says how long after OpenSCAD the model reached the
 screen; most models are there a tenth of a second later. For smooth curves

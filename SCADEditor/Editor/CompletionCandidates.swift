@@ -4,7 +4,8 @@ import Foundation
 /// the name's start in the namespaces its place allows, and OpenSCAD's
 /// built-ins for them, matched by the start of the name ignoring case;
 /// yours first, then built-ins, each alphabetical. A name of yours hides a
-/// built-in of the same name, as it does when OpenSCAD runs.
+/// built-in of the same name, as it does when OpenSCAD runs. A gated
+/// built-in is offered while the analysis follows its feature.
 nonisolated enum CompletionCandidates {
 
     static func items(for context: CompletionContext, analysis: DocumentAnalysis?, current: SourceText) -> [CompletionItem] {
@@ -18,7 +19,8 @@ nonisolated enum CompletionCandidates {
             }
         }
         let yours = Set(items.map(\.id))
-        let builtins = builtins(for: context.place).filter { fits($0.name, context) && !yours.contains($0.id) }
+        let features = analysis?.resolution.features ?? []
+        let builtins = builtins(for: context.place, features: features).filter { fits($0.name, context) && !yours.contains($0.id) }
         return sorted(items) + sorted(builtins)
     }
 
@@ -39,14 +41,16 @@ nonisolated enum CompletionCandidates {
         }
     }
 
-    private static func builtins(for place: CompletionPlace) -> [CompletionItem] {
+    private static func builtins(for place: CompletionPlace, features: Set<String>) -> [CompletionItem] {
         func builtin(_ name: String, _ namespace: Namespace) -> CompletionItem {
             CompletionItem(name: name, namespace: namespace, isBuiltin: true, origin: nil, definition: nil)
         }
         switch place {
-        case .statement: return BuiltinNames.modules.map { builtin($0, .module) }
+        case .statement:
+            return BuiltinNames.modules.union(ExperimentalBuiltins.enabledModules(features)).map { builtin($0, .module) }
         case .expression:
-            return BuiltinNames.functions.map { builtin($0, .function) } + BuiltinNames.constants.keys.map { builtin($0, .variable) }
+            return BuiltinNames.functions.union(ExperimentalBuiltins.enabledFunctions(features)).map { builtin($0, .function) }
+                + BuiltinNames.constants.keys.map { builtin($0, .variable) }
                 + BuiltinNames.specialVariables.map { builtin($0, .variable) }
         case .dollar: return BuiltinNames.specialVariables.map { builtin($0, .variable) }
         case .none: return []

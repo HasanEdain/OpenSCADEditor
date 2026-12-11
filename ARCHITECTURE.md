@@ -955,6 +955,19 @@ Does not use: shotkit — a private package; the public repository must build wi
   enabled`, then `Ignoring unknown function '…'`, statically and each time
   it runs (`runtimeUnknowns` maps a use to its messages;
   `ExperimentalBuiltinsTests`).
+- **Gated built-ins in the editor**: while the resolution's `features`
+  enable one, a gated built-in is colored as a built-in
+  (`SyntaxHighlights`, through `ExperimentalBuiltins.isModule`/`isFunction`),
+  offered in completion (`CompletionCandidates`, the analysis's features;
+  none before the first analysis) and, for a gated module taking children
+  (`ExperimentalBuiltins.modulesTakingChildren`: `roof`), in Surround
+  With…'s list; disabled, it is none of these, as before. Its signature is
+  in `BuiltinSignatures.gatedModules`/`gatedFunctions`, which
+  `signature(of:in:)` reads beside the stock tables (`roof(method,
+  convexity)`, `import(file)`, `has_key(object, key)`, `object()` by name).
+  `BuiltinSignatureTests` runs the gated probes with every gated feature
+  enabled, and `BuiltinChildrenTests` checks `roof` takes children
+  (`GatedBuiltinsEditorTests`).
 - **`import()` as a function** (`Evaluator+Import`, followed under
   `import-function`) binds `file` and `type` as a function's parameters,
   with their warnings (`ArgumentBinding`). The format is `type` when that
@@ -1863,7 +1876,6 @@ Results: `Spikes/RenderCLI.md`.
 - **Navigation** (symbol menu, jump to definition) — Tool: in-repo code, reading the parse tree and scope resolution. Leaves: `jump-to-definition-cross-file`.
 - **Refactoring and scope warnings** — Tool: in-repo code. Leaves: `refactor-cross-file`.
 - **Rendering** — Tool: OpenSCAD, the user's own install, through its command-line tool. Leaves: `render-pipeline`.
-- **Experimental features** — Tool: OpenSCAD's own preferences file, read through a security-scoped bookmark (Foundation, AppKit's `NSOpenPanel`); in-repo evaluator code. Leaves: `gated-builtins-editor`.
 - **OpenSCAD version compatibility** — Tool: in-repo code; reports are JSON files submitted as GitHub pull requests and rendered into a table. Leaves: `compat-predict`, `compat-report`, `compat-submit`, `compat-table`, `openscad-version-compat`.
 - **Native preview and render diff** — Tool: ~Packages/MeshBooleanKit (built in `~Programming/3DBooleanRender`). Leaves: `engine-adopt`, `preview-evaluate`, `preview-boundary-coloring`, `preview-view`, `preview-diff`.
 - **App settings** — Tool: `UserDefaults`. Leaves: `preview-setting`.

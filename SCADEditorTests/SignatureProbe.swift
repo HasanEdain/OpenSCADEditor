@@ -26,9 +26,10 @@ struct SignatureProbe {
 
     /// For each slot of each module: its name is a parameter, at its position;
     /// a vector slot takes a vector. For each function: it takes that many arguments.
-    static func all() -> [SignatureProbe] {
+    static func all(modules: [String: BuiltinSignature] = BuiltinSignatures.modules,
+                    functions: [String: BuiltinSignature] = BuiltinSignatures.functions) -> [SignatureProbe] {
         var probes: [SignatureProbe] = []
-        for (name, signature) in BuiltinSignatures.modules.sorted(by: { $0.key < $1.key }) {
+        for (name, signature) in modules.sorted(by: { $0.key < $1.key }) {
             for (position, slot) in signature.slots.enumerated() {
                 let named = "\(slot.parameter) = undef"
                 probes.append(SignatureProbe(line: "\(name)(\(arguments(position, then: named)));",
@@ -47,7 +48,7 @@ struct SignatureProbe {
                 }
             }
         }
-        for (index, (name, signature)) in BuiltinSignatures.functions.sorted(by: { $0.key < $1.key }).enumerated() {
+        for (index, (name, signature)) in functions.sorted(by: { $0.key < $1.key }).enumerated() {
             let ones = signature.slots.map { _ in "1" }.joined(separator: ", ")
             probes.append(SignatureProbe(line: "f\(index) = \(name)(\(ones));",
                                          expectation: .silent("number of parameters does not match"),

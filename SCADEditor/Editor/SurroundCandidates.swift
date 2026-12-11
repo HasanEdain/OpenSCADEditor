@@ -4,7 +4,8 @@ import Foundation
 /// document's and its libraries', whose body calls `children()`, then
 /// OpenSCAD's that take children, but `echo`, `assert` (whose children
 /// aren't geometry they shape) and `intersection_for` (whose arguments are
-/// loop variables, not values to fill in). Filtered and sorted as the
+/// loop variables, not values to fill in), and the gated ones the
+/// document's features enable (`roof`). Filtered and sorted as the
 /// completion list is; a module of yours hides a built-in of its name.
 nonisolated enum SurroundCandidates {
 
@@ -20,7 +21,8 @@ nonisolated enum SurroundCandidates {
                            origin: CompletionCandidates.origin(of: name.binding, in: resolution), definition: name.binding)
         }
         let taken = Set(yours.map(\.name))
-        let builtins = BuiltinNames.modulesTakingChildren.subtracting(leftOutBuiltins).filter {
+        let gated = ExperimentalBuiltins.modulesTakingChildren.intersection(ExperimentalBuiltins.enabledModules(resolution.features))
+        let builtins = BuiltinNames.modulesTakingChildren.union(gated).subtracting(leftOutBuiltins).filter {
             !taken.contains($0) && CompletionCandidates.matches($0, typed: word)
         }.map { CompletionItem(name: $0, namespace: .module, isBuiltin: true, origin: nil, definition: nil) }
         return CompletionCandidates.sorted(yours) + CompletionCandidates.sorted(builtins)

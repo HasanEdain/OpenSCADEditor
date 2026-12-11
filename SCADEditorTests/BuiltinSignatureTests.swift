@@ -23,10 +23,41 @@ struct BuiltinSignatureTests {
         }
     }
 
+    @Test func everyGatedBuiltinHasASignature() {
+        #expect(Set(BuiltinSignatures.gatedModules.keys) == Set(ExperimentalBuiltins.modules.keys))
+        #expect(Set(BuiltinSignatures.gatedFunctions.keys) == Set(ExperimentalBuiltins.functions.keys))
+    }
+
+    /// Stock signatures are found in their namespace, gated ones too, and nothing for a variable.
+    @Test func aSignatureIsFoundInItsNamespace() {
+        func names(_ name: String, _ namespace: Namespace) -> [String]? {
+            BuiltinSignatures.signature(of: name, in: namespace)?.slots.map(\.parameter)
+        }
+        #expect(names("cube", .module) == ["size"])
+        #expect(names("roof", .module) == ["method", "convexity"])
+        #expect(names("import", .module) == ["file"])
+        #expect(names("import", .function) == ["file"])
+        #expect(names("has_key", .function) == ["object", "key"])
+        #expect(names("object", .function) == [])
+        #expect(names("roof", .function) == nil)
+        #expect(names("PI", .variable) == nil)
+    }
+
     @Test(.enabled(if: isPinned, "OpenSCAD \(OpenSCADVersion.required) isn't installed in /Applications"))
     func openSCADAgreesWithEverySlot() async throws {
-        let probes = SignatureProbe.all()
-        let warnings = try await OpenSCADProbeRun.messages(probes.map(\.line))
+        try await Self.expectOpenSCADAgrees(with: SignatureProbe.all())
+    }
+
+    /// The gated signatures, with every gated feature enabled.
+    @Test(.enabled(if: isPinned, "OpenSCAD \(OpenSCADVersion.required) isn't installed in /Applications"))
+    func openSCADAgreesWithEveryGatedSlot() async throws {
+        let features = Set(ExperimentalBuiltins.modules.values).union(ExperimentalBuiltins.functions.values).sorted()
+        let probes = SignatureProbe.all(modules: BuiltinSignatures.gatedModules, functions: BuiltinSignatures.gatedFunctions)
+        try await Self.expectOpenSCADAgrees(with: probes, enabling: features)
+    }
+
+    private static func expectOpenSCADAgrees(with probes: [SignatureProbe], enabling features: [String] = []) async throws {
+        let warnings = try await OpenSCADProbeRun.messages(probes.map(\.line), enabling: features)
         for (index, probe) in probes.enumerated() {
             let onLine = warnings[index + 1] ?? []
             switch probe.expectation {

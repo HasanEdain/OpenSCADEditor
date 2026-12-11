@@ -44,8 +44,8 @@ nonisolated struct SyntaxHighlights: Sendable {
             switch (use.namespace, use.resolution) {
             case (.module, .binding): styles[use.range] = .module
             case (.function, .binding): styles[use.range] = .function
-            case (.module, .unresolved) where BuiltinNames.modules.contains(use.name),
-                 (.function, .unresolved) where BuiltinNames.functions.contains(use.name):
+            case (.module, .unresolved) where ExperimentalBuiltins.isModule(use.name, enabling: resolution.features),
+                 (.function, .unresolved) where ExperimentalBuiltins.isFunction(use.name, enabling: resolution.features):
                 styles[use.range] = .builtin
             default: break
             }
