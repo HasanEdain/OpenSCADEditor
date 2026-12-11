@@ -892,7 +892,10 @@ Does not use: shotkit — a private package; the public repository must build wi
   and a render to binary STL (`--export-format=binstl`) with
   `--backend=manifold` or `cgal` (**`RenderBackend`**). Binary, not ASCII:
   MeshViewKit read an 11,180-triangle export in 10 ms against ASCII's 430
-  (its `ReadSpeedSpike`), and it keeps OpenSCAD's own numbers.
+  (its `ReadSpeedSpike`), and it keeps OpenSCAD's own numbers. `export`
+  renders one set of a set file (`-p`, `-P`) in a given `--export-format`,
+  for Export Variants… (a set name starting with `-` is taken as the
+  value, checked on 2026.10.31).
 - **`ProcessRunner`**: runs a child process, reading stdout and stderr together
   while it runs; past its timeout (120 s) or on cancellation it sends SIGTERM,
   then SIGKILL after 2 s, and reports no exit code. A launch failure throws
@@ -1285,6 +1288,61 @@ same messages.
   Parameter Set` in its echo file when it can't read one. What OpenSCAD
   reads, the app and the script read; what it can't, both refuse as not
   JSON.
+
+## Export Variants (`SCADEditor/Batch/`)
+
+Model › Export Variants… renders a batch from the app, by the same rule
+and with the same OpenSCAD command as `Tools/scad-batch`.
+
+- **`BatchExportChoices`**: the set file, the chosen sets by index (a
+  repeated name is a row of its own), and the formats
+  (`offeredFormats`: binary STL, ASCII STL, 3MF, OFF, OBJ, WRL; STL alone
+  by default). `files()` passes the chosen names, in the file's order, to
+  `BatchNaming`, with every row of a chosen name, so a repeat is refused
+  even when one of its rows is chosen. It adds two refusals the script
+  can't meet (`BatchNamingRefusal.noSetChosen`, `noFormats`).
+- **`BatchExportJob.run`** renders one `BatchFile` as Render does, through
+  `RenderJob`'s launch (the editor's text on standard input, the
+  document's folder as working folder with its fallback, the library
+  search path, the enabled features), with `OpenSCADArguments.export`:
+  `-p` a copy of the set file's bytes, `-P` the set, `--export-format`.
+  OpenSCAD writes into a fresh folder of its own, and the file moves into
+  the output folder (replacing one of its name) only once the run
+  succeeded and wrote something. A run is read through
+  `RenderJob.problem`, which Render's `outcome` also uses, plus two
+  failures of the batch's own: an empty model, and OpenSCAD's `Cannot
+  open Parameter Set`, which it otherwise follows by rendering the
+  defaults.
+- **`BatchExportRun`** runs a batch's files in a task group, at most
+  `defaultJobs` (half the active processors, as the script) at once, a new
+  one starting as one finishes; each file's **`BatchFileState`** is
+  waiting, rendering or finished with its **`BatchFileOutcome`** (written,
+  failed with OpenSCAD's words, stopped). Stop cancels the group, which
+  stops OpenSCAD (`ProcessRunner`), and marks the files waiting stopped.
+  It logs `batch.finished` with its counts.
+- **`BatchExportModel`**, one a window, reads the set file through
+  `ParameterSetReading`: the one beside the saved model, or one opened
+  (kept while the window's model is the same file). Reading again keeps
+  the formats chosen, and the sets while the file names the same sets
+  by their bytes.
+- **`BatchExportControls`** puts the sheet on the document window and
+  `exportVariantsAction` in the focus for `ModelCommands`. Export checks
+  OpenSCAD (`OpenSCADLocator`), saying in the sheet what's wrong when it
+  isn't ready, then asks before replacing files in the folder (by
+  `fileExists`, so case-insensitively, as the volume). A granted folder
+  reads the set file again.
+- **The sheet**: `BatchExportSheet` holds `BatchSetFileStatus` (why no
+  sets show, with Open Set File… and Grant Access…), `BatchSetList`,
+  `BatchFormatChoices`, `BatchFolderRow`, the refusal, then
+  `BatchProgressList` of `BatchProgressRow`s and `BatchExportSummary`.
+  `BatchExportPanels` opens a JSON file and chooses or makes a folder,
+  each good until the app quits.
+- **Tests**: `BatchExportChoicesTests`; `BatchExportRunTests` with a
+  stand-in OpenSCAD (the cap, a replaced file, Stop, each failure's
+  reason, one that won't start); `BatchExportRenderTests` through the
+  pinned OpenSCAD (two sets, one named `-big/er`, in STL and 3MF from
+  standard input; an assert failing one set while the other is written; an
+  unreadable set file failing); `BatchExportModelTests`.
 
 ## Libraries (`SCADEditor/Libraries/`)
 
@@ -2011,7 +2069,7 @@ Results: `Spikes/RenderCLI.md`.
 - **Navigation** (symbol menu, jump to definition) — Tool: in-repo code, reading the parse tree and scope resolution. Leaves: `jump-to-definition-cross-file`.
 - **Refactoring and scope warnings** — Tool: in-repo code. Leaves: `refactor-cross-file`.
 - **Rendering** — Tool: OpenSCAD, the user's own install, through its command-line tool. Leaves: `render-pipeline`.
-- **Batch export from the app** — Tool: OpenSCAD's command line through `render-pipeline`, in-repo naming matching `Tools/scad-batch`. Leaves: `batch-export`, `batch-script-install`.
+- **Batch export from the app** — Tool: OpenSCAD's command line through `render-pipeline`, in-repo naming matching `Tools/scad-batch`. Leaves: `batch-script-install`.
 - **OpenSCAD version compatibility** — Tool: in-repo code; reports are JSON files submitted as GitHub pull requests and rendered into a table. Leaves: `compat-predict`, `compat-report`, `compat-submit`, `compat-table`, `openscad-version-compat`.
 - **Native preview and render diff** — Tool: ~Packages/MeshBooleanKit (built in `~Programming/3DBooleanRender`). Leaves: `engine-adopt`, `preview-evaluate`, `preview-boundary-coloring`, `preview-view`, `preview-diff`.
 - **App settings** — Tool: `UserDefaults`. Leaves: `preview-setting`.

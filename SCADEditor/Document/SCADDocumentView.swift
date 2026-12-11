@@ -29,6 +29,7 @@ struct SCADDocumentView: View {
                 ToolbarItem(placement: .navigation) { SymbolMenuButton(navigator: navigator) }
             }
             .modifier(RenderControls(document: document, fileURL: configuration?.fileURL, renders: renders))
+            .modifier(BatchExportControls(document: document, fileURL: configuration?.fileURL))
             .inspector(isPresented: $showsCustomizer) {
                 CustomizerPanel(parameters: parameters) { parameter, value, phase in
                     customizer.set(parameter.name, to: value, phase: phase)

@@ -96,7 +96,7 @@ nonisolated enum RenderJob {
     /// Runs `launch` from its working folder; if the sandbox won't let it
     /// start there, from `fallback`, where only absolute and library paths
     /// resolve, which is all the app could read from that folder anyway.
-    private static func start(_ launch: Launch, with run: Runner, else fallback: URL) async throws -> ProcessResult {
+    static func start(_ launch: Launch, with run: Runner, else fallback: URL) async throws -> ProcessResult {
         guard launch.workingFolder != fallback else { return try await run(launch) }
         do {
             return try await run(launch)
@@ -106,16 +106,31 @@ nonisolated enum RenderJob {
         }
     }
 
-    /// What `result` means: OpenSCAD's own words for a failure, `<stdin>`
-    /// read as the document's name (`documentName`). A file OpenSCAD
-    /// couldn't read (`UnreadFile`) is a failure's reason over the error
-    /// after it, as an unread library fails the render. An error naming
-    /// its place wins, as does any error when OpenSCAD exits non-zero; one
-    /// with no place from a run that exited 0 (the geometry stage's, its mesh
-    /// written) doesn't fail it, and shows on the status line
-    /// (`RenderMessages`). A model with no geometry (exit code 1) is empty, not failed. A mesh
-    /// that can't be read fails with MeshViewKit's reason.
+    /// What `result` means: OpenSCAD's own words for a failure (`problem`),
+    /// else its mesh, which fails with MeshViewKit's reason if it can't be read.
     static func outcome(of result: ProcessResult, mesh: URL, documentName: String) -> RenderOutcome {
+        if let problem = problem(of: result, documentName: documentName) { return problem }
+        guard fileSize(of: mesh) > 0 else { return .failed(reason: "OpenSCAD wrote no mesh") }
+        do {
+            let clock = ContinuousClock(), started = clock.now
+            let model = try STLReaderV1.mesh(contentsOf: mesh)
+            return .rendered(mesh: model, duration: result.duration, read: clock.now - started)
+        } catch {
+            return .failed(reason: error.localizedDescription)
+        }
+    }
+
+    /// Why `result` made no model, `.failed` or `.empty`, in OpenSCAD's own
+    /// words, `<stdin>` read as the document's name (`documentName`); `nil`
+    /// when OpenSCAD exited 0 with no error stopping it. A file OpenSCAD
+    /// couldn't read (`UnreadFile`) is a failure's reason over the error
+    /// after it, as an unread library fails the render. An error naming its
+    /// place wins, as does any error when OpenSCAD exits non-zero; one with
+    /// no place from a run that exited 0 (the geometry stage's, its output
+    /// written) doesn't fail it, and shows on the status line
+    /// (`RenderMessages`). A model with no geometry (exit code 1) is empty,
+    /// not failed. Render and Export Variants both read a run through this.
+    static func problem(of result: ProcessResult, documentName: String) -> RenderOutcome? {
         let lines = output(of: result, documentName: documentName).split(whereSeparator: \.isNewline).map(String.init)
         guard let exit = result.exitCode else {
             return .failed(reason: "it took longer than \(ProcessRunner.defaultTimeout.formatted(.units(allowed: [.seconds])))")
@@ -132,15 +147,12 @@ nonisolated enum RenderJob {
         }
         if lines.contains(where: { $0.contains(emptyModel) }) { return .empty(duration: result.duration) }
         guard exit == 0 else { return .failed(reason: unreadFile ?? lines.last ?? "OpenSCAD exited with code \(exit)") }
-        let size = (try? FileManager.default.attributesOfItem(atPath: mesh.path(percentEncoded: false))[.size] as? Int) ?? 0
-        guard size > 0 else { return .failed(reason: "OpenSCAD wrote no mesh") }
-        do {
-            let clock = ContinuousClock(), started = clock.now
-            let model = try STLReaderV1.mesh(contentsOf: mesh)
-            return .rendered(mesh: model, duration: result.duration, read: clock.now - started)
-        } catch {
-            return .failed(reason: error.localizedDescription)
-        }
+        return nil
+    }
+
+    /// The size of the file at `url` in bytes, 0 when there is none.
+    static func fileSize(of url: URL) -> Int {
+        (try? FileManager.default.attributesOfItem(atPath: url.path(percentEncoded: false))[.size] as? Int) ?? 0
     }
 
     /// OpenSCAD's output with `<stdin>` read as the document's own name.
@@ -149,7 +161,7 @@ nonisolated enum RenderJob {
     }
 
     /// Removes a render's folder once its mesh is read.
-    private static func discard(_ folder: URL) {
+    static func discard(_ folder: URL) {
         do {
             try FileManager.default.removeItem(at: folder)
         } catch {

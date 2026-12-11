@@ -259,9 +259,11 @@ In the app, Model › Export Variants… lists the sets in the file OpenSCAD's
 customizer keeps beside your model (`box.json` for `box.scad`), or in one
 you open, each checked. Choose the formats (binary STL, ASCII STL, 3MF,
 OFF, OBJ, WRL) and a folder, and Export renders what's in the editor, as
-Render does, unsaved edits included, showing each set's progress and any
-set that fails with OpenSCAD's error while the rest carry on. If the app
-can't read the set file, it asks for its folder, as it does for a file
+Render does, unsaved edits included, showing each file's progress and any
+set that fails with OpenSCAD's error while the rest carry on; Stop ends it,
+leaving only the files already written. If files of the same names are in
+the folder already, it names them and asks before replacing them. If the
+app can't read the set file, it asks for its folder, as it does for a file
 your model uses.
 
 The script is `scad-batch model.scad sets.json folder`. Give `--format`

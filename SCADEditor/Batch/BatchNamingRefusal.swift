@@ -7,6 +7,9 @@ nonisolated enum BatchNamingRefusal: Error, Equatable, Sendable {
     /// A name holds a NUL, which no argument can carry to OpenSCAD.
     case nulInName
     case noSets
+    /// The set file has sets, but none is chosen to export (the app's own: the script takes every set).
+    case noSetChosen
+    /// No format is chosen (the app's own: the script defaults to STL).
     case noFormats
     /// Two formats write one extension (`stl` and `binstl`), or one is given twice.
     case formatsShareExtension(BatchFormat, BatchFormat)
@@ -26,6 +29,8 @@ nonisolated enum BatchNamingRefusal: Error, Equatable, Sendable {
             "a set's name holds a NUL character, which can't be passed to OpenSCAD"
         case .noSets:
             "the set file has no parameter sets"
+        case .noSetChosen:
+            "no set is chosen"
         case .noFormats:
             "no format is chosen"
         case let .formatsShareExtension(first, second):

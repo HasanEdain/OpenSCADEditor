@@ -18,6 +18,17 @@ nonisolated enum BatchFormat: String, CaseIterable, Sendable {
         }
     }
 
+    /// What the Export Variants… sheet calls it.
+    var title: String {
+        switch self {
+        case .stl: "STL (binary)"
+        case .asciiSTL: "ASCII STL"
+        case .binarySTL: "Binary STL"
+        case .threeMF: "3MF"
+        default: rawValue.uppercased()
+        }
+    }
+
     /// OpenSCAD's `--export-format` for it: plain STL means binary here,
     /// where OpenSCAD's own `stl` is ASCII (`Spikes/BatchCLI.md`).
     var exportFormat: String {
