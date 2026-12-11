@@ -89,7 +89,8 @@ nonisolated enum RenderJob {
         log(outcome)
         let printed = output(of: result, documentName: name)
         let messages = RenderMessages.parse(printed, document: name)
-        return RenderResult(outcome: outcome, messages: messages, notEnabled: OpenSCADFeatures.notEnabled(in: printed))
+        return RenderResult(outcome: outcome, messages: messages, notEnabled: OpenSCADFeatures.notEnabled(in: printed),
+                            unreadFiles: UnreadFile.found(in: printed, document: document))
     }
 
     /// Runs `launch` from its working folder; if the sandbox won't let it
@@ -106,7 +107,9 @@ nonisolated enum RenderJob {
     }
 
     /// What `result` means: OpenSCAD's own words for a failure, `<stdin>`
-    /// read as the document's name (`documentName`). An error naming
+    /// read as the document's name (`documentName`). A file OpenSCAD
+    /// couldn't read (`UnreadFile`) is a failure's reason over the error
+    /// after it, as an unread library fails the render. An error naming
     /// its place wins, as does any error when OpenSCAD exits non-zero; one
     /// with no place from a run that exited 0 (the geometry stage's, its mesh
     /// written) doesn't fail it, and shows on the status line
@@ -121,11 +124,14 @@ nonisolated enum RenderJob {
         // An error naming its place stopped evaluation, and what OpenSCAD wrote is
         // only part of the model; one with none comes from the geometry stage
         // (Manifold repairing a mesh) and fails only when OpenSCAD did.
+        // A file it couldn't read is the likelier cause of a failure than the
+        // error that followed from it (an assert on what the file held).
+        let unreadFile = lines.first(where: { UnreadFile.isReadFailure($0) })
         if let error = lines.first(where: { $0.hasPrefix(errorPrefix) && (exit != 0 || $0.contains(placed)) }) {
-            return .failed(reason: error)
+            return .failed(reason: unreadFile ?? error)
         }
         if lines.contains(where: { $0.contains(emptyModel) }) { return .empty(duration: result.duration) }
-        guard exit == 0 else { return .failed(reason: lines.last ?? "OpenSCAD exited with code \(exit)") }
+        guard exit == 0 else { return .failed(reason: unreadFile ?? lines.last ?? "OpenSCAD exited with code \(exit)") }
         let size = (try? FileManager.default.attributesOfItem(atPath: mesh.path(percentEncoded: false))[.size] as? Int) ?? 0
         guard size > 0 else { return .failed(reason: "OpenSCAD wrote no mesh") }
         do {

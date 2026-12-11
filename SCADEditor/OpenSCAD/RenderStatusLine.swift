@@ -7,7 +7,8 @@ import SwiftUI
 /// reach the screen. OpenSCAD's messages with no line are counted after it
 /// ("2 warnings"), and listed when the count is clicked. A render that
 /// needed an experimental feature SCADEditor couldn't read says where to
-/// grant it.
+/// grant it; one that couldn't read a file offers **Grant access…** for
+/// the first such file (another, if any, comes up once that one is read).
 struct RenderStatusLine: View {
 
     let outcome: RenderOutcome?
@@ -17,6 +18,10 @@ struct RenderStatusLine: View {
     /// The render needed an experimental feature, and OpenSCAD's
     /// preferences weren't read.
     var featuresNotRead = false
+    /// The files the render couldn't read for want of a grant.
+    var unreadFiles: [UnreadFile] = []
+    /// Asks for the first of `unreadFiles`.
+    var grantAccess: () -> Void = {}
     @State private var showsMessages = false
 
     var body: some View {
@@ -38,6 +43,7 @@ struct RenderStatusLine: View {
                         .foregroundStyle(.secondary)
                         .textSelection(.enabled)
                 }
+                if let unread = unreadFiles.first { unreadNotice(unread, saysWhy: !outcome.isFailure) }
             }
             Spacer()
         }
@@ -45,6 +51,20 @@ struct RenderStatusLine: View {
         .padding(.horizontal)
         .padding(.vertical, Self.verticalPadding)
         .background(.bar)
+    }
+
+    /// The button that asks for `unread`, after what it needs when the
+    /// render didn't fail; a failure's reason, OpenSCAD's own, names it already.
+    @ViewBuilder
+    private func unreadNotice(_ unread: UnreadFile, saysWhy: Bool) -> some View {
+        if saysWhy {
+            let more = unreadFiles.count > 1 ? " (and \(unreadFiles.count - 1) more)" : ""
+            Text("· \(unread.message)\(more)")
+                .foregroundStyle(.secondary)
+                .textSelection(.enabled)
+        }
+        Button("Grant access…", action: grantAccess)
+            .buttonStyle(.link)
     }
 
     /// The count of messages with no line, listing them when clicked.
@@ -89,6 +109,21 @@ struct RenderStatusLine: View {
 
 #Preview("Needed a feature not read") {
     RenderStatusLine(outcome: .empty(duration: .milliseconds(240)), isRunning: false, featuresNotRead: true)
+}
+
+#Preview("Couldn't read a file") {
+    RenderStatusLine(outcome: .failed(reason: "WARNING: Could not read file '/Users/me/Models/Kitchen/Kitchen.json' in file Kitchen.scad, line 9"),
+                     isRunning: false,
+                     unreadFiles: [UnreadFile(file: URL(filePath: "/Users/me/Models/Kitchen/Kitchen.json"),
+                                              folder: URL(filePath: "/Users/me/Models/Kitchen/", directoryHint: .isDirectory))])
+}
+
+#Preview("Rendered without two files") {
+    RenderStatusLine(outcome: .rendered(mesh: MeshV1(), duration: .milliseconds(410)), isRunning: false,
+                     unreadFiles: [UnreadFile(file: URL(filePath: "/Users/me/Models/parts/handle.stl"),
+                                              folder: URL(filePath: "/Users/me/Models/", directoryHint: .isDirectory)),
+                                   UnreadFile(file: URL(filePath: "/Users/me/Models/parts/knob.stl"),
+                                              folder: URL(filePath: "/Users/me/Models/", directoryHint: .isDirectory))])
 }
 
 #Preview("Running") {

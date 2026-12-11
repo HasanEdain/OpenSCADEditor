@@ -16,6 +16,8 @@ final class RenderModel {
     private(set) var renderedText = ""
     /// The built-ins the last render said need a feature that wasn't enabled.
     private(set) var notEnabled: [String] = []
+    /// The files the last render couldn't read for want of a grant.
+    private(set) var unreadFiles: [UnreadFile] = []
     /// The last mesh a render made, kept until another replaces it.
     private(set) var mesh: MeshV1?
     /// Whether the window is showing what to do about OpenSCAD: set when a
@@ -54,7 +56,8 @@ final class RenderModel {
             let result = await RenderJob.run(text, document: document, executable: executable, searchPath: searchPath,
                                              features: features)
             guard !Task.isCancelled else { return }
-            finish(result.outcome, messages: result.messages, text: text, notEnabled: result.notEnabled)
+            finish(result.outcome, messages: result.messages, text: text, notEnabled: result.notEnabled,
+                   unreadFiles: result.unreadFiles)
         }
     }
 
@@ -68,8 +71,10 @@ final class RenderModel {
 
     /// Records how a render of `text` ended, and its messages; a new mesh
     /// replaces the one shown.
-    func finish(_ outcome: RenderOutcome, messages: RenderMessages = .none, text: String = "", notEnabled: [String] = []) {
+    func finish(_ outcome: RenderOutcome, messages: RenderMessages = .none, text: String = "", notEnabled: [String] = [],
+                unreadFiles: [UnreadFile] = []) {
         self.messages = messages
+        self.unreadFiles = unreadFiles
         self.notEnabled = notEnabled
         renderedText = text
         shownAfter = nil

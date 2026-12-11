@@ -919,7 +919,9 @@ Does not use: shotkit — a private package; the public repository must build wi
   `Can't open library` fails the render (OpenSCAD carries on without the
   file); an `ERROR:` line naming its place fails it, as does any `ERROR:`
   when OpenSCAD exits non-zero, with that line, OpenSCAD's `<stdin>` read
-  as the document's name. One with no place from a
+  as the document's name, unless OpenSCAD said earlier it couldn't read a
+  file: that line is the reason, the error being what followed from it
+  (Kitchen's assert on an unread `import()`). One with no place from a
   run that exited 0 is the geometry stage's (Manifold's `Input mesh is not
   closed!` as it repairs a mesh): OpenSCAD wrote the model, which renders,
   the error counted on the status line. An evaluation error stops at its
@@ -933,6 +935,18 @@ Does not use: shotkit — a private package; the public repository must build wi
   by line, one with no place kept apart, one about another file (a library)
   and `TRACE:` lines left out, repeats counted (`RenderMessagesTests`, on
   captured output; `RenderJobTests`, through the pinned OpenSCAD).
+  It carries too the **`UnreadFile`**s: each file OpenSCAD said it
+  couldn't read, in its four wordings (`import()` of JSON, of a mesh, of
+  SVG or DXF, and `surface()`; only the JSON one names its file and line,
+  `surface()`'s no line at all, so they are found by path, not placed on
+  lines), once each, kept only when `FileStatus` says it exists but needs
+  access, with the folder suggested: the lowest holding it and the
+  document's (`UnreadFileTests`, on recorded output and through the
+  pinned OpenSCAD with an unreadable JSON file). The status line offers
+  **Grant access…** for the first (`FolderGrantPanel`), saying what it
+  needs unless the render failed, whose reason names it already; a folder
+  granted (`LibraryAccess.grantsVersion`) renders again while the last
+  render had any.
   **`RenderModel`** keeps the last finished render's messages and the text
   it rendered. The status line adds the count of those with no place
   ("1 error, 2 warnings"), a link listing them in a `LineMarkerList`. The

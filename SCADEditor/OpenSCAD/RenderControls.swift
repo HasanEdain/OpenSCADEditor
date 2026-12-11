@@ -10,7 +10,9 @@ import SwiftUI
 /// Without a ready OpenSCAD they show what to do about it (`OpenSCADSheet`).
 /// A render that needed an experimental feature SCADEditor may not read
 /// asks for OpenSCAD's preferences once (`OpenSCADFeaturesSheet`), and
-/// its status line says so until they are read.
+/// its status line says so until they are read. One that couldn't read a
+/// file offers **Grant access…** on its status line (`FolderGrantPanel`),
+/// and renders again once a folder is granted.
 /// The editor stays usable throughout.
 struct RenderControls: ViewModifier {
 
@@ -22,6 +24,7 @@ struct RenderControls: ViewModifier {
     @Bindable var renders: RenderModel
     @Environment(OpenSCADLocator.self) private var locator
     @Environment(OpenSCADFeatureAccess.self) private var features
+    @Environment(LibraryAccess.self) private var libraries
     @State private var asksForFeatures = false
     @AppStorage(ModelViewPlacement.storageKey) private var placement = ModelViewPlacement.standard
 
@@ -50,7 +53,8 @@ struct RenderControls: ViewModifier {
                 if renders.isRunning || renders.outcome != nil {
                     RenderStatusLine(outcome: renders.outcome, isRunning: renders.isRunning, shownAfter: renders.shownAfter,
                                      messages: renders.messages,
-                                     featuresNotRead: !renders.notEnabled.isEmpty && !features.status.isRead)
+                                     featuresNotRead: !renders.notEnabled.isEmpty && !features.status.isRead,
+                                     unreadFiles: renders.unreadFiles, grantAccess: grantAccess)
                 }
             }
             .modifier(RenderWindowFeed(renders: renders, fileURL: fileURL))
@@ -75,6 +79,10 @@ struct RenderControls: ViewModifier {
             .onChange(of: renders.finishedCount) {
                 if !renders.notEnabled.isEmpty, features.shouldAsk { asksForFeatures = true }
             }
+            .onChange(of: libraries.grantsVersion) {
+                // A folder granted may hold what the last render couldn't read.
+                if !renders.unreadFiles.isEmpty, !renders.isRunning { render() }
+            }
             .onChange(of: locator.status) {
                 // Chosen from the sheet and ready: render what was asked for.
                 if renders.needsOpenSCAD, locator.status.isReady {
@@ -87,6 +95,12 @@ struct RenderControls: ViewModifier {
     /// The last render's model, once there is one.
     private var modelPane: ModelPane? {
         renders.mesh.map { ModelPane(mesh: $0, isCurrent: renders.meshIsCurrent, onShown: { renders.meshShown() }) }
+    }
+
+    /// Asks for the first file the last render couldn't read.
+    private func grantAccess() {
+        guard let unread = renders.unreadFiles.first else { return }
+        FolderGrantPanel.ask(for: unread, through: libraries)
     }
 
     private var render: RenderAction {
