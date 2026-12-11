@@ -1527,6 +1527,19 @@ Does not use: shotkit — a private package; the public repository must build wi
   documents analyse again. macOS keeps the access the open panel itself
   gave, at least until the app quits, so a removed folder may stay readable
   (checked 2026-11-27); Settings says so.
+- **The permission rows** Settings shows, and onboarding will share, are
+  each a section wrapping a content view of plain values, so a preview pins
+  every state: `OpenSCADSection`; `GrantedFoldersSection` over
+  **`GrantedFoldersContent`** and **`GrantedFolderRow`** (each folder by
+  **`HomeRelativePath`**, `~/…` inside the real home folder, else its full
+  path, truncated in the middle, the full path on hover), with **Add
+  Folder…** (`FolderGrantPanel.addFolder`, any folder, starting at
+  `~/Documents`); **`OpenSCADLibrarySection`** over
+  **`OpenSCADLibraryContent`**, for **`OpenSCADLibraryFolder`**
+  (`~/Documents/OpenSCAD/libraries`: absent when `FileStatus` says missing,
+  so hidden; granted through the first granted folder holding it; else
+  **Grant Access…**, `FolderGrantPanel.ask(forLibraryFolder:)`); and
+  `OpenSCADFeaturesSection` (`PermissionRowRulesTests`).
 - **`LibraryAccess`**, one for the app, opens the granted folders' scopes,
   through their saved bookmarks, at launch and when granted, and keeps them
   open, and holds the **`LibraryContext`** every

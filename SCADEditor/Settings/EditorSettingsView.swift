@@ -24,7 +24,10 @@ struct EditorSettingsView: View {
                 ThemeColorsPane()
             }
             Tab("Folders", systemImage: "folder") {
-                Form { GrantedFoldersSection() }
+                Form {
+                    GrantedFoldersSection()
+                    OpenSCADLibrarySection()
+                }
                     .formStyle(.grouped)
             }
             Tab("Shortcuts", systemImage: "keyboard") {

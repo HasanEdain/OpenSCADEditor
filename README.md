@@ -238,8 +238,10 @@ your model reads as it renders, such as one it `import()`s, is asked for under
 the editor once a render couldn't read it, and granting renders again. It opens at the folder that holds both your model
 and that file, so one grant usually covers the whole project. Your OpenSCAD
 library folder is asked for the same way, the first time a model uses it.
-Granted folders are remembered, and Settings lists them so you can remove
-one. Removing a folder makes SCADEditor forget it; macOS itself may still let
+Granted folders are remembered, and Settings lists them, each by its path
+from your home folder, so you can remove one; Add Folder… there grants the
+folder your projects live in up front, so you're never asked while working,
+and OpenSCAD's own library folder has a row of its own when you have one. Removing a folder makes SCADEditor forget it; macOS itself may still let
 SCADEditor read a folder you once chose, at least until you quit.
 
 Have a different OpenSCAD version? SCADEditor can test it and produce a

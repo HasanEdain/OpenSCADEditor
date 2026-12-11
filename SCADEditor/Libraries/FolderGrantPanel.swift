@@ -20,6 +20,37 @@ enum FolderGrantPanel {
             reason: " to render", through: access)
     }
 
+    /// Asks for OpenSCAD's own library folder, starting at it.
+    static func ask(forLibraryFolder folder: URL, through access: LibraryAccess) {
+        ask(name: "OpenSCAD’s library folder", file: folder, folder: folder, reason: " for the libraries your models use",
+            through: access)
+    }
+
+    /// Asks for any folder, the one the user's projects live in, so their
+    /// models reach every file in it without asking again.
+    static func addFolder(through access: LibraryAccess, startingAt start: URL = RealHome.url.appending(path: "Documents")) {
+        let panel = NSOpenPanel()
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = false
+        panel.allowsMultipleSelection = false
+        panel.directoryURL = start
+        panel.prompt = "Grant Access"
+        panel.message = "Choose the folder your projects live in, so models can use and include any file in it."
+        panel.begin { response in
+            guard response == .OK, let chosen = panel.url else { return }
+            grant(chosen, through: access)
+        }
+    }
+
+    private static func grant(_ folder: URL, through access: LibraryAccess) {
+        do {
+            try access.grant(folder)
+        } catch {
+            logger.error("couldn't remember a granted folder: \(error.localizedDescription, privacy: .public)")
+            NSAlert(error: error).runModal()
+        }
+    }
+
     /// Asks for `file`, shown as `name`, starting at `folder`; `reason`
     /// follows the name in the panel's message.
     private static func ask(name: String, file: URL, folder: URL, reason: String, through access: LibraryAccess) {
@@ -36,12 +67,7 @@ enum FolderGrantPanel {
                 refuse(chosen, name: name, suggested: folder)
                 return
             }
-            do {
-                try access.grant(chosen)
-            } catch {
-                logger.error("couldn't remember a granted folder: \(error.localizedDescription, privacy: .public)")
-                NSAlert(error: error).runModal()
-            }
+            grant(chosen, through: access)
         }
     }
 
