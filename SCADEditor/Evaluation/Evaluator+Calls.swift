@@ -100,75 +100,53 @@ nonisolated extension Evaluator {
     /// from its named argument, else its position's, else its default
     /// (evaluated where it was defined, in `definitionSource`), else
     /// `undef`; and the `$` variables the call passes. The arguments are
-    /// evaluated in the caller's file, where the call is. Warns, at `range`,
-    /// as OpenSCAD does about arguments that set no parameter or one already set.
+    /// evaluated in the caller's file, where the call is, and matched to
+    /// the parameters as `ArgumentBinding` says, its warnings at `range`.
     func bind(_ parameters: [SyntaxNode], definedIn definition: EvaluationFrame, in definitionSource: SourceText,
               includes definitionIncludes: [SourceFileID], _ list: SyntaxNode?,
               from caller: EvaluationFrame, invocation: ModuleInvocation? = nil,
               at range: SourceRange) throws -> EvaluationFrame {
-        let (positional, named) = try arguments(list, in: caller)
+        // A parameter without a name (a parse error) still holds its place.
         let parameterNames = inSource(definitionSource, includes: definitionIncludes) {
-            parameters.compactMap { $0.significantTokens.first.map(text) }
+            parameters.map { $0.significantTokens.first.map(text) ?? "" }
         }
-        warnAboutArguments(positional: positional.count, named: named.map(\.name), parameters: parameterNames, at: range)
+        let binding = try bound(list, to: parameterNames, in: caller, at: range)
         return try inSource(definitionSource, includes: definitionIncludes) {
-            try parameterFrame(parameters, definedIn: definition, positional: positional, named: named,
-                               from: caller, invocation: invocation)
+            try parameterFrame(parameters, definedIn: definition, binding: binding, from: caller, invocation: invocation)
         }
     }
 
     /// The parameters' frame, in the definition's file.
     private func parameterFrame(_ parameters: [SyntaxNode], definedIn definition: EvaluationFrame,
-                                positional: [Value], named: [(name: String, value: Value)],
+                                binding: ArgumentBinding,
                                 from caller: EvaluationFrame, invocation: ModuleInvocation?) throws -> EvaluationFrame {
         let frame = EvaluationFrame(parent: definition, caller: caller, invocation: invocation)
-        var parameterNames: Set<String> = []
         for (position, parameter) in parameters.enumerated() {
             guard let token = parameter.significantTokens.first else { continue }
-            let name = text(token)
-            parameterNames.insert(name)
             let value: Value
-            if let argument = named.last(where: { $0.name == name }) {
-                value = argument.value
-            } else if let argument = positional[safe: position] {
+            if let argument = binding.value(at: position) {
                 value = argument
             } else if let fallback = parameter.nodes.first {
                 value = try evaluate(fallback, in: definition)
             } else {
                 value = .undef
             }
-            frame.set(value, for: at(token), name: name)
+            frame.set(value, for: at(token), name: text(token))
         }
-        for argument in named where argument.name.hasPrefix("$") && !parameterNames.contains(argument.name) {
-            frame.setSpecial(argument.value, name: argument.name)
+        for argument in binding.specials {
+            guard let name = argument.name else { continue }
+            frame.setSpecial(argument.value, name: name)
         }
         return frame
     }
 
-    func warnAboutArguments(positional: Int, named: [String], parameters: [String], at range: SourceRange) {
-        if positional > parameters.count { warn("Too many unnamed arguments supplied", at: range) }
-        for name in named where !name.hasPrefix("$") {
-            guard let position = parameters.firstIndex(of: name) else {
-                warn("variable \"\(name)\" not specified as parameter", at: range)
-                continue
-            }
-            if position < positional { warn("argument \"\(name)\" overrides positional argument", at: range) }
-        }
-    }
-
-    /// A call's argument values, unnamed in order and named by name.
-    func arguments(_ list: SyntaxNode?, in frame: EvaluationFrame) throws
-        -> (positional: [Value], named: [(name: String, value: Value)]) {
-        var positional: [Value] = []
-        var named: [(name: String, value: Value)] = []
-        for argument in try orderedArguments(list, in: frame) {
-            if let name = argument.name {
-                named.append((name, argument.value))
-            } else {
-                positional.append(argument.value)
-            }
-        }
-        return (positional, named)
+    /// A call's arguments, evaluated in `frame` and matched to `parameters`,
+    /// with OpenSCAD's warnings about them at `range`.
+    func bound(_ list: SyntaxNode?, to parameters: [String], in frame: EvaluationFrame,
+               at range: SourceRange) throws -> ArgumentBinding {
+        let binding = ArgumentBinding(try orderedArguments(list, in: frame), parameters: parameters)
+        for warning in binding.warnings { warn(warning, at: range) }
+        return binding
     }
 
     /// Each argument's value, with its name if it has one, in the order written.

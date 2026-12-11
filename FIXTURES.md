@@ -52,6 +52,11 @@ folder beside the fixtures that use it.
 - `NamedCylinder.scad` — `cylinder(h=…, r=…)`.
 - `CylinderDiameter.scad` — `cylinder` with `d=`.
 
+### Arguments (`Language/Arguments/`)
+
+- `PositionalAfterNamed.scad` — asserts that an unnamed argument takes the next parameter not already named, in a function and a module.
+- `ArgumentWarnings.scad` — each of OpenSCAD's argument warnings on its line, for user modules and the built-ins `cube`, `hull`, `children` and `assert`; a `$` name says nothing.
+
 ### Expressions (`Language/Expressions/`)
 
 - `Arithmetic.scad` — `+`, `-`, `*`, `/`, `%`, `^`, with expressions whose result depends on precedence and grouping.

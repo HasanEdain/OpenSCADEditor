@@ -13,14 +13,9 @@ nonisolated extension Evaluator {
     static let jsonFormat = "json"
 
     func importFile(_ list: SyntaxNode?, in frame: EvaluationFrame, at range: SourceRange) throws -> Value {
-        let (positional, named) = try arguments(list, in: frame)
-        warnAboutArguments(positional: positional.count, named: named.map(\.name),
-                           parameters: Self.importParameters, at: range)
-        func argument(_ position: Int) -> Value {
-            named.last { $0.name == Self.importParameters[position] }?.value ?? positional[safe: position] ?? .undef
-        }
-        let name = if case .string(let text) = argument(0) { text } else { "" }
-        if case .string(let type) = argument(1) {
+        let binding = try bound(list, to: Self.importParameters, in: frame, at: range)
+        let name = if case .string(let text) = binding.value(at: 0) { text } else { "" }
+        if case .string(let type) = binding.value(at: 1) {
             guard type == Self.jsonFormat else {
                 warn("Unsupported file type '\(type)' while trying to import '\(name)'", at: range)
                 return .undef

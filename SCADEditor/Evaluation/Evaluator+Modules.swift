@@ -16,14 +16,21 @@ nonisolated extension Evaluator {
             let bindings = arguments?.nodes.filter { $0.kind == .argument } ?? []
             try loop(bindings[...], child: child, in: frame)
         } else if ExperimentalBuiltins.isModule(use.name, enabling: features) {
-            // A built-in's children run with the `$` variables it was passed.
-            let (positional, named) = try self.arguments(arguments, in: frame)
-            if use.name == ExperimentalBuiltins.roofName {
-                warnAboutRoofMethod(positional: positional, named: named, at: call.range)
+            let binding: ArgumentBinding
+            if let parameters = BuiltinModuleParameters.modules[use.name] {
+                binding = try bound(arguments, to: parameters, in: frame, at: call.range)
+            } else {
+                // One whose arguments OpenSCAD doesn't check: each `$` one is passed on.
+                binding = ArgumentBinding(try orderedArguments(arguments, in: frame), parameters: [])
             }
+            if use.name == ExperimentalBuiltins.roofName {
+                warnAboutRoofMethod(binding.value(at: 0) ?? .undef, at: call.range)
+            }
+            // A built-in's children run with the `$` variables it was passed.
             let inner = EvaluationFrame(parent: frame)
-            for argument in named where argument.name.hasPrefix("$") {
-                inner.setSpecial(argument.value, name: argument.name)
+            for argument in binding.specials {
+                guard let name = argument.name else { continue }
+                inner.setSpecial(argument.value, name: name)
             }
             try runChild(child, in: inner)
         } else {
@@ -59,13 +66,14 @@ nonisolated extension Evaluator {
     /// the call's children, each index's integer part; any other argument,
     /// or an index outside them, runs nothing for it, with OpenSCAD's message. They run where they
     /// were written, with this module's `$` variables, and with whichever
-    /// of their scope's assignments they need.
+    /// of their scope's assignments they need. Its arguments are checked
+    /// even outside a module, as OpenSCAD checks them.
     private func runChildren(_ arguments: SyntaxNode?, in frame: EvaluationFrame, at range: SourceRange) throws {
+        let binding = try bound(arguments, to: BuiltinModuleParameters.children, in: frame, at: range)
         guard let invocation = frame.enclosingInvocation else { return }
         let children = invocation.instantiations
         let selected: [Value]
-        let argument = try self.arguments(arguments, in: frame).positional.first
-        switch argument {
+        switch binding.value(at: 0) {
         case nil: selected = children.indices.map { .number(Double($0)) }
         case .number(let index)?: selected = [.number(index)]
         case .vector(let indices)?: selected = indices

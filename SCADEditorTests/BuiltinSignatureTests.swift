@@ -8,10 +8,7 @@ import Testing
 @Suite("Built-in signatures — checked by OpenSCAD", .timeLimit(.minutes(2)))
 struct BuiltinSignatureTests {
 
-    private static let openSCAD = GoldenAnswers.openSCADApp.appending(path: "Contents/MacOS/OpenSCAD")
     private static let isPinned = GoldenAnswers.openSCADIsPinned
-    /// The last line, which proves OpenSCAD ran every line before it.
-    private static let end = "probe-end"
 
     @Test func everyBuiltinHasASignature() {
         #expect(Set(BuiltinSignatures.modules.keys) == BuiltinNames.modules)
@@ -29,17 +26,7 @@ struct BuiltinSignatureTests {
     @Test(.enabled(if: isPinned, "OpenSCAD \(OpenSCADVersion.required) isn't installed in /Applications"))
     func openSCADAgreesWithEverySlot() async throws {
         let probes = SignatureProbe.all()
-        let folder = FileManager.default.temporaryDirectory.appending(path: "Signatures-\(UUID().uuidString)")
-        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        defer { try? FileManager.default.removeItem(at: folder) }
-        let file = folder.appending(path: "probes.scad")
-        let text = (probes.map(\.line) + ["echo(\"\(Self.end)\");"]).joined(separator: "\n") + "\n"
-        try text.write(to: file, atomically: true, encoding: .utf8)
-        let result = try await ProcessRunner.run(executable: Self.openSCAD, arguments: [
-            "-o", folder.appending(path: "probes.csg").path(percentEncoded: false), file.path(percentEncoded: false),
-        ])
-        #expect(result.output.contains(Self.end), "OpenSCAD stopped before the last line:\n\(result.output)")
-        let warnings = Self.warningsByLine(result.output)
+        let warnings = try await OpenSCADProbeRun.messages(probes.map(\.line))
         for (index, probe) in probes.enumerated() {
             let onLine = warnings[index + 1] ?? []
             switch probe.expectation {
@@ -48,18 +35,6 @@ struct BuiltinSignatureTests {
             case .clean: #expect(onLine.isEmpty, "\(probe.checks): \(onLine)")
             }
         }
-    }
-
-    /// OpenSCAD's warnings and errors, by the line they name.
-    private static func warningsByLine(_ log: String) -> [Int: [String]] {
-        var byLine: [Int: [String]] = [:]
-        for message in log.split(separator: "\n").map(String.init)
-        where message.hasPrefix("WARNING") || message.hasPrefix("ERROR") {
-            guard let marker = message.range(of: ", line ", options: .backwards),
-                  let line = Int(message[marker.upperBound...].prefix { $0.isNumber }) else { continue }
-            byLine[line, default: []].append(message)
-        }
-        return byLine
     }
 
     @Test func aUserModulesParametersComeFromItsDefinitionInOrder() throws {

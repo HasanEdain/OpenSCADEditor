@@ -361,6 +361,20 @@ Does not use: shotkit — a private package; the public repository must build wi
   name, a swapped pair and a short count failed all three.
   `ScopeResolution.parameterNames(of:)` gives a user module's or
   function's parameters in order, from its own file's tree.
+- **Built-in module parameters** (**`BuiltinModuleParameters`**): every
+  parameter of each built-in module, `roof` included, in position order,
+  every one of which can be given by position; `echo` and
+  `intersection_for` are absent, OpenSCAD checking neither's arguments.
+  Evaluation binds a built-in module's, `children()`'s and `assert`'s
+  arguments to it (`assert` evaluating all of them, passing or not, as
+  OpenSCAD does). `BuiltinModuleParameterTests` runs, for each module, each
+  name at its position and one later, as many unnamed arguments as it has
+  parameters and one more, an unknown name and a repeated one through
+  OpenSCAD 2026.10.31 (with `roof` enabled) and through the editor, and
+  requires the same argument warnings on every line; each completion slot
+  must be the parameter at its position. **`OpenSCADProbeRun`**, shared
+  with `BuiltinSignatureTests`, runs the probe lines and gives OpenSCAD's
+  messages by line.
 - **Visible names** (**`VisibleScopes`**, `ScopeResolution.visibility`):
   the resolver keeps every scope it makes in the document, with the text it
   governs (a body, a block, a call's children, a `let` or loop, a C-style
@@ -589,9 +603,13 @@ Does not use: shotkit — a private package; the public repository must build wi
   - **Indexing** takes the index's integer part (toward zero); `.x`, `.y`,
     `.z` are a vector's first three elements; strings index and iterate by
     Unicode scalar.
-- **Calls** bind each parameter from its named argument, else its position,
-  else its default (evaluated where the function was defined), else
-  `undef`; a `$` named argument is set for the callee. A built-in function
+- **Calls** bind their arguments as OpenSCAD does (**`ArgumentBinding`**,
+  from the names alone, so a pure value tested by `ArgumentBindingTests`):
+  in the order written, an unnamed argument takes the next parameter not
+  already named (`f(a = 1, 2)` sets `b`), and a named one its parameter, a
+  repeated name's last value winning. A parameter no argument sets takes
+  its default (evaluated where the function was defined), else `undef`; a
+  `$` named argument that is no parameter is set for the callee. A built-in function
   wins over a variable of the same name. Calls nest up to
   `maximumCallDepth` (9,000; OpenSCAD stops by stack size, a simple
   recursive function between 9,000 and 10,000) before "Recursion detected
@@ -645,13 +663,17 @@ Does not use: shotkit — a private package; the public repository must build wi
   - **Ranges** warn as they are made when they step away from their end, and
     `Bad range parameter in for statement: too many elements (N)` when a
     `for` or `each` would step through too many.
-  - **Calls** warn about extra unnamed arguments, a named one that sets no
-    parameter, and one that overrides a positional one; calling a value that
+  - **Calls** warn, from `ArgumentBinding` and in the order the arguments
+    were written, about extra unnamed arguments (once a call), a name given
+    twice, a named one that sets no parameter, and one that overrides a
+    positional one, for user modules and functions, `import()`, and every
+    built-in module but `echo` and `intersection_for`; calling a value that
     isn't a function is `Ignoring unknown function 'x'`. `children()` warns
     about an index outside the children or an argument of the wrong type.
   - `Undefined escape sequence` is found when the file is read, in all code
     (`SyntaxTree.escapeWarnings`, from **`StringLiteral.read`**).
-  - Built-in modules' argument checks are `evaluate-module-warnings`.
+  - Built-in modules' warnings about their values are `builtin-module-values`
+    and `evaluate-module-warnings`.
 - **Echoes** (`Evaluator.echo`): each `echo` statement or expression
   records an **`Echo`**, what OpenSCAD prints after `ECHO: ` (each value as
   it echoes, a named argument as `name = value`, joined by commas), its file
@@ -866,7 +888,7 @@ Does not use: shotkit — a private package; the public repository must build wi
   `ExperimentalBuiltinsTests`).
 - **`import()` as a function** (`Evaluator+Import`, followed under
   `import-function`) binds `file` and `type` as a function's parameters,
-  with their warnings (`warnAboutArguments`). The format is `type` when that
+  with their warnings (`ArgumentBinding`). The format is `type` when that
   is a string (only `"json"`), else the extension in any case. A relative
   path is found beside the file holding the call, never on the library path.
   An unsaved document reads no relative file. The file is read through
@@ -885,8 +907,7 @@ Does not use: shotkit — a private package; the public repository must build wi
   recurse (`JSONValueReaderTests`).
 - **`object()` and `has_key()`** (**`ObjectFunctions`**, followed under
   `object-function`) take every argument in the order written, named ones
-  included (`Evaluator.orderedArguments`, from which `arguments` splits
-  positional and named). In `object()` a named argument sets its member; an
+  included (`Evaluator.orderedArguments`, which `ArgumentBinding` reads too). In `object()` a named argument sets its member; an
   unnamed one is an object, whose members are set, or a list of
   `[key, value]` entries to set and `[key]` entries to remove. It stops at
   the first argument or entry it can't take with OpenSCAD's message, spaced
@@ -900,11 +921,10 @@ Does not use: shotkit — a private package; the public repository must build wi
   OpenSCAD's two messages, `Experimental builtin module 'roof' is not
   enabled` and then the unknown-module one, statically and each time it
   runs. On, it is a built-in module: its children run with the `$`
-  variables it was passed, and a `method` (named, else the first positional
-  argument) other than `"voronoi"` or `"straight"` warns `Unknown roof
+  variables it was passed, and a `method` other than `"voronoi"` or `"straight"` warns `Unknown roof
   method '<value>'. Using 'voronoi'.`, a string shown as its text and
-  anything else as `echo` prints it; `undef` is silent. Like every built-in
-  module, its other arguments aren't checked (`RoofTests`).
+  anything else as `echo` prints it; `undef` is silent. Its arguments are
+  checked as every built-in module's are (`RoofTests`).
 - **Renders with the features**: `RenderAction` passes the status's
   `enabled` to `RenderModel.start`, `RenderJob.run` and
   `OpenSCADArguments.render`, which adds `--enable=<name>` for each before

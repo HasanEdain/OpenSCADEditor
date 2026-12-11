@@ -118,23 +118,19 @@ nonisolated final class Evaluator {
         }
     }
 
-    /// An `assert` statement or expression's check.
+    /// An `assert` statement or expression's check. Every argument is
+    /// evaluated, passing or not, as OpenSCAD evaluates them.
     func checkAssert(_ node: SyntaxNode, in frame: EvaluationFrame) throws {
-        let arguments = node.nodes.first { $0.kind == .argumentList }?.nodes.filter { $0.kind == .argument } ?? []
-        let condition = argument(arguments, position: 0, name: "condition")
-        let conditionValue = try condition.flatMap(\.nodes.first).map { try evaluate($0, in: frame) } ?? .undef
-        guard !conditionValue.isTruthy else { return }
-        let message = try argument(arguments, position: 1, name: "message")?.nodes.first
-            .map { try evaluate($0, in: frame).echoed }
+        let list = node.nodes.first { $0.kind == .argumentList }
+        let binding = try bound(list, to: BuiltinModuleParameters.assert, in: frame, at: node.range)
+        guard !(binding.value(at: 0) ?? .undef).isTruthy else { return }
+        let message = binding.value(at: 1).map(\.echoed)
+        // The same arguments, in the same order, as `orderedArguments` evaluated.
+        let arguments = list?.nodes.filter { $0.kind == .argument } ?? []
+        let condition = binding.sources[safe: 0].flatMap { $0 }.flatMap { arguments[safe: $0] }
         let printed = condition?.nodes.first.map(ExpressionPrinter(source: source).string) ?? ""
         let keyword = node.significantTokens.first?.range ?? node.range
         throw EvaluationError(message: EvaluationError.assertionFailed(printed, message: message), range: keyword)
-    }
-
-    /// The argument at `position` among the unnamed ones, or named `name`.
-    private func argument(_ arguments: [SyntaxNode], position: Int, name: String) -> SyntaxNode? {
-        if let named = arguments.first(where: { ScopeResolver.argumentName($0).map(text) == name }) { return named }
-        return arguments.filter { ScopeResolver.argumentName($0) == nil }[safe: position]
     }
 
     // MARK: Names

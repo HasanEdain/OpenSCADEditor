@@ -24,6 +24,21 @@ struct AssertTests {
                 == ["2: Assertion '(x == 2)' failed: \"m\""])
     }
 
+    @Test func itsArgumentsAreBoundAsAnyModulesAre() async {
+        #expect(await Evaluate.diagnostics("assert(condition = false, \"m\");")
+                == ["1: Assertion 'false' failed: \"m\""])
+        #expect(await Evaluate.diagnostics("assert(message = \"m\", condition = false);")
+                == ["1: Assertion 'false' failed: \"m\""])
+        #expect(await Evaluate.diagnostics("x = assert(true, \"m\", 3) 1;")
+                == ["1: Too many unnamed arguments supplied"])
+    }
+
+    @Test func aPassingAssertStillEvaluatesItsMessage() async {
+        let tree = Parser.parse(SourceText("assert(true, echo(\"m\") \"x\");\nx = assert(true, echo(\"e\") 1) 2;\n"))
+        let evaluation = await Evaluation.run(tree)
+        #expect(evaluation.echoes.map(\.text) == ["\"e\"", "\"m\""])
+    }
+
     @Test func anAssertInAFunctionFailsWhereItIsWritten() async {
         #expect(await Evaluate.diagnostics("function f(x) = assert(x > 0) x;\ny = f(-1);")
                 == ["1: Assertion '(x > 0)' failed"])
