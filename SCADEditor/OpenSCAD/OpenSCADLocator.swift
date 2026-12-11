@@ -3,7 +3,7 @@ import UniformTypeIdentifiers
 import os
 
 /// The OpenSCAD the user chose, for every window: remembered across
-/// launches as a read-only security-scoped bookmark (`OpenSCADBookmarkStore`),
+/// launches as a read-only security-scoped bookmark (`BookmarkStore`),
 /// its scope kept open while the app runs, checked when Render asks, and
 /// chosen again through an open panel. Its own libraries join the library
 /// search (`LibraryAccess`).
@@ -18,12 +18,12 @@ final class OpenSCADLocator {
 
     private(set) var install: OpenSCADInstall?
     private(set) var status: OpenSCADStatus = .notChosen
-    private let store: OpenSCADBookmarkStore
+    private let store: BookmarkStore
     private let libraries: LibraryAccess?
     /// The bundle whose scope this opened, to close when another is chosen.
     private var opened: URL?
 
-    init(store: OpenSCADBookmarkStore = OpenSCADBookmarkStore(), libraries: LibraryAccess? = nil) {
+    init(store: BookmarkStore = BookmarkStore(key: BookmarkStore.openSCADKey), libraries: LibraryAccess? = nil) {
         self.store = store
         self.libraries = libraries
         if let bundle = store.resolve() { use(bundle) }

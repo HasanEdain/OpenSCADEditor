@@ -30,5 +30,5 @@ struct OpenSCADSection: View {
 #Preview("None chosen") {
     Form { OpenSCADSection() }
         .formStyle(.grouped)
-        .environment(OpenSCADLocator(store: OpenSCADBookmarkStore(defaults: UserDefaults(suiteName: "preview.openscad") ?? .standard)))
+        .environment(OpenSCADLocator(store: BookmarkStore(key: BookmarkStore.openSCADKey, defaults: UserDefaults(suiteName: "preview.openscad") ?? .standard)))
 }

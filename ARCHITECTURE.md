@@ -769,9 +769,11 @@ Does not use: shotkit — a private package; the public repository must build wi
 - **`OpenSCADInstall`**: the located `.app` bundle, its executable
   (`Contents/MacOS/OpenSCAD`), and whether it is quarantined (the
   `com.apple.quarantine` attribute on the bundle or the executable).
-- **`OpenSCADBookmarkStore`**: the located bundle as a read-only
-  security-scoped bookmark in `UserDefaults` key `openscadBookmark.v1`; a stale
-  bookmark is rewritten, an unresolvable one logged and read as none.
+- **`BookmarkStore`** (`SCADEditor/Libraries/`): one granted location as a
+  read-only security-scoped bookmark in `UserDefaults` under its key: the
+  located bundle under `openscadBookmark.v1`, OpenSCAD's preferences file
+  under `openscadPreferencesBookmark.v1`; a stale bookmark is rewritten, an
+  unresolvable one logged and read as none.
 - **`OpenSCADVersion`**: the `yyyy.mm.dd` in `--version` output, and whether it
   is the required 2026.10.31.
 - **`OpenSCADArguments`**: the command lines, with absolute paths: `--version`,
@@ -791,11 +793,31 @@ Does not use: shotkit — a private package; the public repository must build wi
   run). Each status's `message` names the version needed or how to fix it
   (`OpenSCADCheckTests`, with a stand-in runner and the installed one).
 - **`OpenSCADLocator`**, one for the app, holds the chosen install from
-  `OpenSCADBookmarkStore`, its scope open while the app runs, and its
+  `BookmarkStore`, its scope open while the app runs, and its
   status; `choose()` runs an open panel at /Applications with OpenSCAD.app
   selected when it's there (a file URL as `directoryURL` selects it), saves
   the bookmark and checks it, and hands the bundle to
   `LibraryAccess.useOpenSCAD(_:)`.
+- **`OpenSCADFeatureAccess`**, one for the app, reads which experimental
+  features OpenSCAD's own Preferences › Features turn on, from
+  `org.openscad.OpenSCAD.plist` in the real home folder's
+  `Library/Preferences` (**`RealHome`**), once at launch and once when
+  granted; never watched. `grant()` runs an open panel with that file
+  selected, refuses any other file with an alert, and saves the bookmark;
+  `forget()` removes it. Its **`OpenSCADFeatureStatus`** is not granted,
+  unreadable (with the reason), or read; `enabled` is empty unless read.
+  OpenSCAD rewrites the file by replacing it (a new inode), and the bookmark
+  still resolves to the new file, across a relaunch, without going stale
+  (`Spikes/FeaturesGrant.md`).
+- **`OpenSCADFeatures`** reads the file's contents, binary or XML: each
+  `feature.<name>` key holding a Boolean, the names on sorted; a key whose
+  value isn't a Boolean (told by its Core Foundation type, so `1` isn't on)
+  is left off and logged; names aren't checked against a list, as OpenSCAD
+  warns of one it doesn't know. Data that isn't a property list, or isn't a
+  dictionary, throws (`OpenSCADFeaturesTests`, `OpenSCADFeatureAccessTests`).
+  Settings › Editor shows the status (**`OpenSCADFeaturesSection`**,
+  **`OpenSCADFeaturesContent`**), a row per feature, with Grant Access… or
+  Remove.
 - **Render** (**`RenderControls`**, a modifier on each document window): the
   toolbar's Render and Model › Render (F6, **`ModelCommands`**, through the
   focused scene's `renderAction`) check the chosen OpenSCAD; without a ready
@@ -926,7 +948,7 @@ Does not use: shotkit — a private package; the public repository must build wi
   one already granted adds nothing), listed (a stale bookmark is written
   again, one that no longer resolves is dropped and logged) and removed.
   **`SecurityScopedBookmark`** makes and reads the bookmarks for it and for
-  `OpenSCADBookmarkStore`.
+  `BookmarkStore`.
 
 ## Editor analysis (`SCADEditor/Editor/`)
 
@@ -1590,7 +1612,7 @@ Results: `Spikes/RenderCLI.md`.
 - **Navigation** (symbol menu, jump to definition) — Tool: in-repo code, reading the parse tree and scope resolution. Leaves: `jump-to-definition-cross-file`.
 - **Refactoring and scope warnings** — Tool: in-repo code. Leaves: `refactor-cross-file`.
 - **Rendering** — Tool: OpenSCAD, the user's own install, through its command-line tool. Leaves: `render-pipeline`.
-- **Experimental features** — Tool: OpenSCAD's own preferences file, read through a security-scoped bookmark (Foundation, AppKit's `NSOpenPanel`); in-repo evaluator code. Leaves: `spike-features-grant`, `features-render`, `golden-features`, `feature-import-function`, `feature-object-function`, `features-survey`.
+- **Experimental features** — Tool: OpenSCAD's own preferences file, read through a security-scoped bookmark (Foundation, AppKit's `NSOpenPanel`); in-repo evaluator code. Leaves: `features-render`, `golden-features`, `feature-import-function`, `feature-object-function`, `features-survey`.
 - **OpenSCAD version compatibility** — Tool: in-repo code; reports are JSON files submitted as GitHub pull requests and rendered into a table. Leaves: `compat-predict`, `compat-report`, `compat-submit`, `compat-table`, `openscad-version-compat`.
 - **Native preview and render diff** — Tool: ~Packages/MeshBooleanKit (built in `~Programming/3DBooleanRender`). Leaves: `engine-adopt`, `preview-evaluate`, `preview-boundary-coloring`, `preview-view`, `preview-diff`.
 - **App settings** — Tool: `UserDefaults`. Leaves: `preview-setting`.

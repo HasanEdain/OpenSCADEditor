@@ -12,9 +12,9 @@ final class RenderSpikeModel {
     private(set) var install: OpenSCADInstall?
     private(set) var isBusy = false
 
-    private let store: OpenSCADBookmarkStore
+    private let store: BookmarkStore
 
-    init(store: OpenSCADBookmarkStore = OpenSCADBookmarkStore()) {
+    init(store: BookmarkStore = BookmarkStore(key: BookmarkStore.openSCADKey)) {
         self.store = store
     }
 

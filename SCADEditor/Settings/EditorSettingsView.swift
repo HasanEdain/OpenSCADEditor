@@ -16,6 +16,7 @@ struct EditorSettingsView: View {
                     EditorPreferencesSection()
                     ModelAxesSection()
                     OpenSCADSection()
+                    OpenSCADFeaturesSection()
                 }
                 .formStyle(.grouped)
             }
@@ -38,5 +39,6 @@ struct EditorSettingsView: View {
     EditorSettingsView()
         .environment(EditorAppearance())
         .environment(LibraryAccess(store: GrantedFolderStore(defaults: UserDefaults(suiteName: "preview.settings") ?? .standard)))
-        .environment(OpenSCADLocator(store: OpenSCADBookmarkStore(defaults: UserDefaults(suiteName: "preview.settings") ?? .standard)))
+        .environment(OpenSCADLocator(store: BookmarkStore(key: BookmarkStore.openSCADKey, defaults: UserDefaults(suiteName: "preview.settings") ?? .standard)))
+        .environment(OpenSCADFeatureAccess(store: BookmarkStore(key: BookmarkStore.openSCADPreferencesKey, defaults: UserDefaults(suiteName: "preview.settings") ?? .standard)))
 }

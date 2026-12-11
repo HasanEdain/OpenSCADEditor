@@ -5,6 +5,8 @@ import SwiftUI
     @State private var appearance = EditorAppearance()
     @State private var libraries: LibraryAccess
     @State private var locator: OpenSCADLocator
+    // Read once, as the app launches (`OpenSCADFeatureAccess`).
+    @State private var features = OpenSCADFeatureAccess()
     @State private var renderWindow = RenderWindowModel()
 
     init() {
@@ -48,6 +50,7 @@ import SwiftUI
                 .environment(appearance)
                 .environment(libraries)
                 .environment(locator)
+                .environment(features)
         }
 
         // Renders show here when the toolbar's chooser says so. It reopens
