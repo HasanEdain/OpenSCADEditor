@@ -710,7 +710,11 @@ Does not use: shotkit — a private package; the public repository must build wi
     first): a type check passes `undef` and its own type, `sphere`'s
     unknown style is written unescaped, `linear_extrude`'s `height` wins
     over `h` unless `undef`, and each pair of names warns when neither is
-    `undef`. The colours are the `module-values-colour` leaf.
+    `undef`. `color` warns of a name or `#` code it can't parse
+    (**`CSSColourNames`**, CSS's named colours in any case, or 3, 4, 6 or
+    8 ASCII hex digits), then each of a vector's first four numbers out of
+    range, then `alpha`, a number checked as a 32-bit float and written
+    with one decimal, as OpenSCAD writes it.
 - **Echoes** (`Evaluator.echo`): each `echo` statement or expression
   records an **`Echo`**, what OpenSCAD prints after `ECHO: ` (each value as
   it echoes, a named argument as `name = value`, joined by commas), its file
@@ -1819,7 +1823,6 @@ Results: `Spikes/RenderCLI.md`.
 - **Editor window frames, reopening and tabs** — Tool: AppKit (`NSWindow` frames, `NSDocumentController`, native window tabbing), `UserDefaults`. Leaves: `window-frames`, `reopen-documents`, `window-tabs`.
 - **About window** — Tool: AppKit's standard About panel. Leaves: `about-window`.
 - **Lessons** — Tool: in-repo lesson files and Markdown, Foundation's Markdown parsing (to confirm), SwiftUI. Leaves: `decide-lesson-options`, `lesson-models`, `lessons-document`, `spike-markdown-blocks`, `lessons-window`, `help-menu`.
-- **Parsing, scope resolution and evaluation** — Tool: in-repo code, in the app target. Leaves: `module-values-colour`.
 - **Language features** (coloring, presentation mode, folding, pairing, completion) — Tool: in-repo code. Leaves: `teaching-presentation`.
 - **Navigation** (symbol menu, jump to definition) — Tool: in-repo code, reading the parse tree and scope resolution. Leaves: `jump-to-definition-cross-file`.
 - **Refactoring and scope warnings** — Tool: in-repo code. Leaves: `refactor-cross-file`.

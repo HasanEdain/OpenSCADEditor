@@ -1,4 +1,5 @@
 import Foundation
+@testable import SCADEditor
 
 /// The lines one parameter alone can't show: pairs of parameters, ranges of
 /// values, and the `$` facet variables.
@@ -169,5 +170,18 @@ extension ModuleValueProbe {
         "color(\"#f00\") square(1);", "color(\"#f00f\") square(1);", "color(\"#ff0000\") square(1);",
         "color(\"#ff000080\") square(1);", "color(\"#FF0000\") square(1);", "color(\"#ff00\") square(1);",
         "color(\"#ff00000\") square(1);", "color(\"#gg0000\") square(1);", "color(\"ff0000\") square(1);",
-    ]
+        // A name exactly, in any case; a code of 3, 4, 6 or 8 ASCII hex digits; the text written raw.
+        "color(\" red\") square(1);", "color(\"lightgoldenrod\") square(1);", "color(\"none\") square(1);",
+        "color(\"#\") square(1);", "color(\"#fffff\") square(1);", "color(\"#f00 \") square(1);",
+        "color(\"#ＦＦＦ\") square(1);", "color(\"a\\\"b\") square(1);", "color(\"é\") square(1);",
+        "color(\"nosuch\", alpha = 2) square(1);",
+        // A vector's first four numbers, others skipped; checked and written as a 32-bit float.
+        "color([1, 2, 3, 4, 5]) square(1);", "color([0.5, true, 2]) square(1);", "color([1, \"a\", 3]) square(1);",
+        "color([1/0, 0, 0]) square(1);", "color([-1/0, 0, 0]) square(1);", "color([1 + 1e-9, 0, 0]) square(1);",
+        "color([-1e-9, 0, 0]) square(1);", "color([-1e-46, 0, 0]) square(1);", "color([1.25, 0, 0]) square(1);",
+        "color([1.35, 0, 0]) square(1);", "color([123456789, 0, 0]) square(1);", "color([1e20, 0, 0]) square(1);",
+        "color([1, 0, 0, 2], alpha = 0.5) square(1);", "color(\"red\", alpha = 0/0) square(1);",
+        "color(\"red\", alpha = \"s\") square(1);", "color([0.5, 0, 0], alpha = 12345.678) square(1);",
+    ] + CSSColourNames.all.sorted().map { "color(\"\($0)\") square(1);" }
+        + CSSColourNames.all.sorted().map { "color(\"\($0.uppercased())\") square(1);" }
 }

@@ -32,6 +32,7 @@ nonisolated enum ModuleValueWarnings {
         case "text": text(value)
         case "linear_extrude": linearExtrude(value)
         case "rotate_extrude": rotateExtrude(value)
+        case "color": colour(c: value("c"), alpha: value("alpha"))
         case "cylinder": cylinder(value)
         case "offset": offset(value)
         default: []
