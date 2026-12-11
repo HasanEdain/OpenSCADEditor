@@ -12,7 +12,9 @@ struct ModuleVectorWarningsTests {
     private static func vector(_ elements: Value...) -> Value { .vector(elements) }
 
     private static func messages(_ module: String, _ arguments: [String: Value]) -> [String] {
-        ModuleValueWarnings.messages(module: module) { arguments[$0] ?? .undef }
+        ModuleValueWarnings.messages(module: module, value: { arguments[$0] ?? .undef }) {
+            BuiltinNames.specialDefaults[$0] ?? .undef
+        }
     }
 
     @Test func aSizeIsAnyNumberOrExactlyItsCountOfNumbers() {

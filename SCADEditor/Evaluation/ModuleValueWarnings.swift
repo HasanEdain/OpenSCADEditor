@@ -6,11 +6,17 @@ import Foundation
 /// evaluates the file: what a value does to the geometry is the render's.
 nonisolated enum ModuleValueWarnings {
 
-    /// The value a parameter was given by name, `undef` when none was.
+    /// A value by name, `undef` when nothing sets it.
     typealias Lookup = (String) -> Value
 
-    /// `module`'s warnings, its parameters' values read through `value`.
-    static func messages(module: String, value: Lookup) -> [String] {
+    /// `module`'s warnings, its parameters' values read through `value` and
+    /// the `$` variables it sees through `special`: the facet variables
+    /// first, for a module that reads them, then its parameters.
+    static func messages(module: String, value: Lookup, special: Lookup) -> [String] {
+        (facetReaders.contains(module) ? facets(special) : []) + parameters(module: module, value: value)
+    }
+
+    private static func parameters(module: String, value: Lookup) -> [String] {
         switch module {
         case "cube": size(of: "cube", value("size"), count: 3)
         case "square": size(of: "square", value("size"), count: 2)

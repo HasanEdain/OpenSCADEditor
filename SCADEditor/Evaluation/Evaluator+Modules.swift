@@ -16,25 +16,26 @@ nonisolated extension Evaluator {
             let bindings = arguments?.nodes.filter { $0.kind == .argument } ?? []
             try loop(bindings[...], child: child, in: frame)
         } else if ExperimentalBuiltins.isModule(use.name, enabling: features) {
-            let binding: ArgumentBinding
-            if let parameters = BuiltinModuleParameters.modules[use.name] {
-                binding = try bound(arguments, to: parameters, in: frame, at: call.range)
-                let value = { (name: String) in parameters.firstIndex(of: name).flatMap(binding.value(at:)) ?? .undef }
-                for message in ModuleValueWarnings.messages(module: use.name, value: value) {
-                    warn(message, at: call.range)
-                }
+            let parameters = BuiltinModuleParameters.modules[use.name]
+            let binding = if let parameters {
+                try bound(arguments, to: parameters, in: frame, at: call.range)
             } else {
                 // One whose arguments OpenSCAD doesn't check: each `$` one is passed on.
-                binding = ArgumentBinding(try orderedArguments(arguments, in: frame), parameters: [])
+                ArgumentBinding(try orderedArguments(arguments, in: frame), parameters: [])
             }
-            if use.name == ExperimentalBuiltins.roofName {
-                warnAboutRoofMethod(binding.value(at: 0) ?? .undef, at: call.range)
-            }
-            // A built-in's children run with the `$` variables it was passed.
+            // A built-in, and its children, run with the `$` variables it was passed.
             let inner = EvaluationFrame(parent: frame)
             for argument in binding.specials {
                 guard let name = argument.name else { continue }
                 inner.setSpecial(argument.value, name: name)
+            }
+            if let parameters {
+                let value = { (name: String) in parameters.firstIndex(of: name).flatMap(binding.value(at:)) ?? .undef }
+                let messages = ModuleValueWarnings.messages(module: use.name, value: value) { special($0, in: inner) }
+                for message in messages { warn(message, at: call.range) }
+            }
+            if use.name == ExperimentalBuiltins.roofName {
+                warnAboutRoofMethod(binding.value(at: 0) ?? .undef, at: call.range)
             }
             try runChild(child, in: inner)
         } else {

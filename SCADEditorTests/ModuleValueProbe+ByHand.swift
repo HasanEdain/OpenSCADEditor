@@ -95,6 +95,16 @@ extension ModuleValueProbe {
         "linear_extrude(height = 1, $fn = -1) circle(1);",
         "linear_extrude(height = 1) circle(1, $fn = -1);",
         "cube(1, $fn = -1);",
+        // `$fn` warns only when a negative number; `$fs` and `$fa` read anything but a number as 0.
+        "circle(1, $fn = -1/0);", "circle(1, $fn = -0.5);", "circle(1, $fn = 1/0);", "circle(1, $fn = undef);",
+        "circle(1, $fn = true);", "circle(1, $fs = 0.00999);", "circle(1, $fs = 0/0);", "circle(1, $fs = \"s\");",
+        "circle(1, $fs = undef);", "circle(1, $fs = -1/0);", "circle(1, $fa = 0/0);", "circle(1, $fa = \"s\");",
+        "circle(1, $fa = undef);", "circle(1, $fa = -5);", "circle(1, $fa = 1/0);",
+        // `import` reads them too, `offset` and the transforms don't; a child inherits them.
+        "import(\"x.svg\", $fn = -1);", "import(\"x.svg\", origin = 1, $fs = 0);", "offset(r = 1, $fn = -1) square(1);",
+        "translate([1, 0], $fn = -1) circle(1);", "rotate_extrude($fn = -1) circle(1);",
+        "polygon([[0, 0], [1, 0], [0, 1]], $fn = -1);", "text(\"a\", $fn = -1);",
+        "module facet_probe() circle(1); facet_probe($fs = 0);", "let($fn = -1) sphere(1);",
     ]
 
     private static let radius = [
