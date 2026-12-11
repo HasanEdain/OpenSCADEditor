@@ -52,6 +52,8 @@ nonisolated final class Evaluator {
     private(set) var warnings: [Diagnostic] = []
     /// What each `echo` printed, in the order OpenSCAD prints it.
     private(set) var echoes: [Echo] = []
+    /// The files `import()` needed a grant to read (`Evaluator+Import`).
+    var unreadImports: [UnreadImport] = []
 
     init(_ tree: SyntaxTree, resolution: ScopeResolution, preview: Bool) {
         self.tree = tree

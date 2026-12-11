@@ -231,7 +231,9 @@ library such as BOSL2) needs SCADEditor to be allowed to read them; macOS lets
 an app read only what you've opened or granted. The first time a model reaches
 for a file it can't read, the line is marked with what's missing and a
 **Grant access…** button; when the file is one that a file your model uses
-reaches for, your model's line leading to it is marked, naming both. A file
+reaches for, your model's line leading to it is marked, naming both. A JSON
+file read with `import()` is asked for the same way, on the line that reads
+it, when OpenSCAD's `import-function` feature is on. A file
 your model reads as it renders, such as one it `import()`s, is asked for under
 the editor once a render couldn't read it, and granting renders again. It opens at the folder that holds both your model
 and that file, so one grant usually covers the whole project. Your OpenSCAD

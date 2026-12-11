@@ -1510,7 +1510,12 @@ Does not use: shotkit — a private package; the public repository must build wi
   references, followed from each `.loaded` file once, so a cycle ends), once
   per line and file (**`AccessNeed`**: where the document's `<…>` is, the
   file, the folder suggested, and `neededBy`, the file naming it when that
-  isn't the document). The window adds a warning marker for each, "Can't
+  isn't the document). Then each JSON file `import()` couldn't read for
+  want of a grant (`Evaluation.unreadImports`, **`UnreadImport`**, recorded
+  when `FileContents` says it needs access): on its call when the document
+  makes it, else on the document's `use` or `include` whose files reach the
+  file holding the call; its folder the lowest holding both the document and
+  the file, or the file's own for an unsaved document (`ImportAccessNeedTests`). The window adds a warning marker for each, "Can't
   read `<name>` without access to “`<folder>`”" (", needed by `<file>`," when
   second-hand), with **Grant access…**, which opens
   **`FolderGrantPanel`**: the open panel at the suggested folder. A chosen
@@ -1707,7 +1712,7 @@ Results: `Spikes/RenderCLI.md`.
 - **Navigation** (symbol menu, jump to definition) — Tool: in-repo code, reading the parse tree and scope resolution. Leaves: `jump-to-definition-cross-file`.
 - **Refactoring and scope warnings** — Tool: in-repo code. Leaves: `refactor-cross-file`.
 - **Rendering** — Tool: OpenSCAD, the user's own install, through its command-line tool. Leaves: `render-pipeline`.
-- **Experimental features** — Tool: OpenSCAD's own preferences file, read through a security-scoped bookmark (Foundation, AppKit's `NSOpenPanel`); in-repo evaluator code. Leaves: `import-access-need`, `feature-object-function`, `features-survey`.
+- **Experimental features** — Tool: OpenSCAD's own preferences file, read through a security-scoped bookmark (Foundation, AppKit's `NSOpenPanel`); in-repo evaluator code. Leaves: `feature-object-function`, `features-survey`.
 - **OpenSCAD version compatibility** — Tool: in-repo code; reports are JSON files submitted as GitHub pull requests and rendered into a table. Leaves: `compat-predict`, `compat-report`, `compat-submit`, `compat-table`, `openscad-version-compat`.
 - **Native preview and render diff** — Tool: ~Packages/MeshBooleanKit (built in `~Programming/3DBooleanRender`). Leaves: `engine-adopt`, `preview-evaluate`, `preview-boundary-coloring`, `preview-view`, `preview-diff`.
 - **App settings** — Tool: `UserDefaults`. Leaves: `preview-setting`.

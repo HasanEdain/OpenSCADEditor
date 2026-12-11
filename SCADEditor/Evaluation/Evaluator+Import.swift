@@ -54,7 +54,11 @@ nonisolated extension Evaluator {
                 warn("Failed to parse file '\(path)': \(error.reason)", at: range)
                 return .undef
             }
-        case .needsAccess, .missing:
+        case .needsAccess:
+            unreadImports.append(UnreadImport(name: name, file: url, location: FileRange(file: source.file, range: range)))
+            warn("Could not read file '\(path)'", at: range)
+            return .undef
+        case .missing:
             warn("Could not read file '\(path)'", at: range)
             return .undef
         }

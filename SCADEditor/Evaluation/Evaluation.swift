@@ -17,6 +17,8 @@ nonisolated struct Evaluation: Sendable {
     let diagnostics: [Diagnostic]
     /// What each `echo` printed before evaluation ended, in OpenSCAD's order.
     let echoes: [Echo]
+    /// The files `import()` couldn't read without a grant, in call order.
+    var unreadImports: [UnreadImport] = []
 
     /// Evaluates `tree`, with the files it uses and includes read through
     /// `loader` (and used files' resolutions reused from `cache`); nothing
@@ -60,6 +62,6 @@ nonisolated struct Evaluation: Sendable {
             // The message quotes the file's code, so only its line is public.
             logger.notice("Evaluation stopped on line \(line, privacy: .public)")
         }
-        return Evaluation(diagnostics: diagnostics, echoes: evaluator.echoes)
+        return Evaluation(diagnostics: diagnostics, echoes: evaluator.echoes, unreadImports: evaluator.unreadImports)
     }
 }
