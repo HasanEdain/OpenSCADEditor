@@ -47,7 +47,8 @@ struct CustomizerReaderTests {
         #expect(ours == exported, "\(path):\n ours \(ours)\n OpenSCAD's \(exported)")
     }
 
-    /// OpenSCAD's export of `text`, written as a probe file.
+    /// OpenSCAD's export of `text`, written as a probe file, with the
+    /// experimental features it names enabled (`FixtureFeatures`).
     static func export(_ text: String) async throws -> [ExportedParameter] {
         let folder = FileManager.default.temporaryDirectory.appending(path: "Customizer-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -55,8 +56,9 @@ struct CustomizerReaderTests {
         let file = folder.appending(path: "probe.scad"), output = folder.appending(path: "probe.json")
         try text.write(to: file, atomically: true, encoding: .utf8)
         _ = try await ProcessRunner.run(executable: GoldenAnswers.openSCADApp.appending(path: "Contents/MacOS/OpenSCAD"),
-                                        arguments: ["--export-format=param", "-o", output.path(percentEncoded: false),
-                                                    file.path(percentEncoded: false)])
+                                        arguments: FixtureFeatures.flags(for: text)
+                                            + ["--export-format=param", "-o", output.path(percentEncoded: false),
+                                               file.path(percentEncoded: false)])
         // A file OpenSCAD can't parse exports nothing: no parameters.
         guard FileManager.default.fileExists(atPath: output.path(percentEncoded: false)) else { return [] }
         return try ExportedParameter.parse(Data(contentsOf: output))

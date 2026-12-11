@@ -68,7 +68,9 @@
   entitlement, and no feature list of our own. The editor follows a feature
   only once a leaf teaches it; until then it evaluates as stock OpenSCAD
   does and says which enabled features it doesn't follow. A fixture for a
-  feature gets its expected results from OpenSCAD run with that feature.
+  feature names it in a comment, `// features: import-function` (several
+  separated by commas), and gets its expected results from OpenSCAD run
+  with it: `golden.sh` and the customizer export enable what it names.
   **Why:** OpenSCAD's command line ignores its GUI's feature settings (an
   `object()` call echoes `undef` without `--enable=object-function`, `1`
   with it), so a file the owner's OpenSCAD renders would render empty here

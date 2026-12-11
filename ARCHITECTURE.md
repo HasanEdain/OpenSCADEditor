@@ -694,7 +694,11 @@ Does not use: shotkit — a private package; the public repository must build wi
   `.log`: the `ECHO:` lines of its `== csg` run.
 - **`Fixture`** loads one file below `Fixtures/` (`allPaths` lists all 118),
   parses it, and reads its markers as **`ExpectedMessage`**s, the same way
-  `golden.sh` does.
+  `golden.sh` does. **`FixtureFeatures`** reads the experimental features a
+  fixture is for, `// features: a, b`, as `golden.sh` does, which enables
+  them for every run of it (a misspelled name draws OpenSCAD's
+  unknown-feature warning, failing the run); the customizer export enables
+  them too (`FixtureFeaturesTests`).
 - **`FixtureExpectation`** is the hook for what a file can't say about
   itself: a protocol, so each kind of expectation is its own type, and each
   must record an issue when what it points at is missing.
