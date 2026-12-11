@@ -25,6 +25,7 @@ are dedicated to the public domain under CC0 (`Fixtures/LICENSE`).
 | Live 3D view of the model | Planned | |
 | Errors show cleanly, associated with their location | Planned | |
 | Customizer parameters as native controls | Next | |
+| Render every variant of a model to its own file in one batch | Planned | |
 | Renders use the experimental features you turn on in OpenSCAD's own Preferences | Next | |
 | Instant native preview of core shapes, no OpenSCAD needed | Planned | |
 
@@ -247,8 +248,9 @@ run yourself. Each file is named after its set: `1/8in` becomes
 `1-8in.stl`, a `/`, `:` or line break turning into `-` while spaces and
 accents stay. STL is written binary unless you choose otherwise. If two sets
 would land in the same file (`small` and `Small` do on a Mac), a name is
-empty, or a set file names one set twice, the batch says so and renders
-nothing, rather than overwrite one variant with another.
+empty, starts with `.` (Finder would hide its file) or is too long for a file
+name, or a set file names one set twice, the batch says which and renders
+nothing, rather than overwrite or hide a variant.
 
 ### Libraries and the files a model uses
 
