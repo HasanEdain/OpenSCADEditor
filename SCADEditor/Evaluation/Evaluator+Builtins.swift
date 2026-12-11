@@ -3,8 +3,9 @@ import Foundation
 nonisolated extension Evaluator {
 
     /// A call of a name no definition in the file supplies: a built-in, or
-    /// `undef`. A built-in takes its arguments by position; a named argument
-    /// is evaluated but not passed.
+    /// `undef`. A built-in takes every argument by position, in the order
+    /// written, its name ignored, as OpenSCAD 2026.10.31 does (checked by
+    /// running it: `pow(exp=3, base=2)` is 9). `import()` alone reads names.
     func builtin(_ name: String, _ list: SyntaxNode?, in frame: EvaluationFrame, at range: SourceRange) throws -> Value {
         // A used file's call isn't among the document's unknowns, so a gated
         // built-in is checked here too: undef, as any unknown there is.
@@ -13,7 +14,7 @@ nonisolated extension Evaluator {
         if ObjectFunctions.names.contains(name) {
             return ObjectFunctions.call(name, try orderedArguments(list, in: frame)) { self.warn($0, at: range) }
         }
-        let (positional, _) = try arguments(list, in: frame)
+        let positional = try orderedArguments(list, in: frame).map(\.value)
         if BuiltinFunctions.unsupported.contains(name) {
             warn(BuiltinFunctions.unsupportedMessage(name), at: range)
             return .undef

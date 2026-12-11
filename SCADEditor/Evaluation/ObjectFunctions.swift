@@ -1,10 +1,9 @@
 import Foundation
 
 /// `object()` and `has_key()`, under `object-function`, as OpenSCAD
-/// 2026.10.31 gives them (checked by running it). Unlike the older
-/// built-ins, `object()` reads its arguments' names, so both take every
-/// argument in the order written. Each failure warns in OpenSCAD's words
-/// and gives `undef`; `object()` stops at its first.
+/// 2026.10.31 gives them (checked by running it). Both take every argument
+/// in the order written; `object()` alone reads their names. Each failure
+/// warns in OpenSCAD's words and gives `undef`; each stops at its first.
 nonisolated enum ObjectFunctions {
 
     /// One argument as written: its name, if given, and value.

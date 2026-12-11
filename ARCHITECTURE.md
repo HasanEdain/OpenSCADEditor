@@ -622,8 +622,11 @@ Does not use: shotkit — a private package; the public repository must build wi
   elements), the `is_` tests (exactly one argument), `version` and
   `version_num` (`undef` given any argument). `textmetrics`,
   `fontmetrics`, `dxf_dim`, `dxf_cross` and `rands` are `undef` with a
-  warning that the editor doesn't evaluate them. Built-ins take arguments by
-  position.
+  warning that the editor doesn't evaluate them. Built-ins take every
+  argument by position, in the order written, a named one's name ignored
+  (`pow(exp=3, base=2)` is 9; `Evaluator.orderedArguments`), so a named one
+  counts toward the number too; only `import()` and `object()` read names
+  (`BuiltinNamedArgumentTests`).
 - **Warnings** from evaluation use OpenSCAD's exact words (each probed) and
   land on the line where the expression, call or statement starts; every
   occurrence is reported, as OpenSCAD prints them.
