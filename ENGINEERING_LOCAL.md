@@ -224,16 +224,20 @@
 - **A batch render names each file after its set alone,** `<set>.<ext>`:
   `/`, `:` and control characters (line breaks included) become `-`, and
   everything else, spaces and non-ASCII, stays. Before anything renders,
-  the whole batch is refused if two names would make one file (compared
-  case-insensitively, after that replacement), a name is empty, starts with
-  `.`, makes a file name over 255 bytes with its extension, or the set file
+  the whole batch is refused if two names would make one file (compared,
+  after that replacement, as the default APFS volume compares them:
+  canonically decomposed and fully case folded, so `ß` and `ss`, or `ǅ`
+  and `ǆ`, are one file), a name is empty, starts with `.`, makes a file
+  name over 255 bytes with its extension, holds a NUL, or the set file
   repeats a name. STL is written binary (`--export-format=binstl`)
   unless the user chooses ASCII. `batch-script` and `batch-naming` follow
   this one rule, and their tests require the same names. **Why:** OpenSCAD
   renders a wrong or ambiguous set as the defaults and exits 0
   (`Spikes/BatchCLI.md`), so a collision would silently overwrite one
   variant with another; names differing only by case are one file on the
-  default APFS volume; a repeated name reads as its first value to OpenSCAD
+  default APFS volume, measured on it rather than taken from a library
+  (`iconv`'s decomposition corrupts emoji); a NUL can't be passed as an
+  argument; a repeated name reads as its first value to OpenSCAD
   and its last to `jq`; a leading `.` hides the file in Finder, and
   shortening a long name could make a collision the check never saw; and
   binary STL is a third the size, is what the app

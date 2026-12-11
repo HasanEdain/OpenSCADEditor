@@ -1162,17 +1162,23 @@ file names only. It follows the batch naming rule (`ENGINEERING_LOCAL.md`);
 the facts it rests on are `Spikes/BatchCLI.md`'s.
 
 - **Only what ships with macOS:** zsh, `/usr/bin/jq` (jq-1.7.1-apple),
-  `iconv`, `xargs`, `mktemp`. It sets `LC_ALL=en_US.UTF-8` itself, so
+  `osascript` (JavaScript), `xargs`, `mktemp`. It sets `LC_ALL=en_US.UTF-8` itself, so
   non-ASCII names fold and measure the same under any caller's locale.
 - **Set names** come from `jq --stream`, in the file's order with repeats
   kept (a set ends with the event closing its object, or, empty, with a
   single event): `keys_unsorted` would merge a repeat away. The file must
   hold a `parameterSets` object of objects (`jq -e`), else it's refused.
-- **Names** replace `/`, `:` and `[:cntrl:]` with `-`. The collision key is
-  the file name decomposed (`iconv -t UTF-8-MAC`) and lowercased (`${(L)…}`),
-  as the default APFS volume compares; the byte length is counted under
-  `LC_ALL=C`. Formats are checked first: two writing one extension (`stl`
-  and `binstl`) are refused.
+- **Names** replace `/`, `:` and `[:cntrl:]` with `-`, the byte length
+  counted under `LC_ALL=C`. A name holding a NUL is refused first: `jq
+  --raw-output0` can't print one and an argument can't carry it. Formats
+  are checked next: two writing one extension (`stl` and `binstl`) are
+  refused. Every candidate file's collision key comes from one `osascript`
+  JavaScript call (`--` before the names, so a leading `-` isn't an
+  option): NFD, lower, upper, lower, NFD, answering for each file the first
+  with the same key; the checks then run in `BatchNaming`'s order.
+  `iconv -t UTF-8-MAC` was dropped: it truncates characters beyond the
+  Basic Multilingual Plane (🧩 became U+F9E9) and leaves combining marks
+  unordered, and towlower misses full folding (`ß`/`ss`).
 - **Formats:** `stl` (binary), `asciistl`, `binstl`, `3mf`, `off`, `obj`,
   `wrl`, `pov`, `svg`, `dxf`, `pdf`, `png`, `csg`. `--export-format` applies
   to every `-o` of a run, so binary STL and another format can't share one;
@@ -1212,6 +1218,38 @@ the facts it rests on are `Spikes/BatchCLI.md`'s.
   renders a `.zy` swizzle assert with `vector-swizzle` on (beside data
   values and other keys) and off, with no preferences file, with a
   non-Boolean value, and refuses a file that isn't settings.
+
+## Batch naming (`SCADEditor/Batch/`)
+
+The batch naming rule in Swift, which `Tools/scad-batch` follows check for
+check, in the same order, with the same messages.
+
+- **`BatchFormat`**: the script's `--format` names one for one
+  (`fileExtension`; `exportFormat`, where `stl` is `binstl`).
+- **`BatchNaming.files(for:formats:) throws(BatchNamingRefusal)`** gives
+  each set's `BatchFile`s (set name, format, file name), each set's formats
+  in turn; or the first refusal: a NUL in any name, no sets, no formats,
+  two formats sharing an extension, then name by name a repeat, an empty
+  name, a hidden file, a name over 255 bytes, a collision.
+  `BatchNamingRefusal.message` is the script's text after `scad-batch: `.
+- **Names are compared by their bytes**, never as Swift strings, whose `==`
+  and hashing treat canonically equivalent strings as one: `Café` composed
+  and decomposed are two sets (no repeat) but one file (a collision).
+- **`stem(of:)`** replaces `/`, `:` and what `BatchNameText.isControl`
+  says, which calls `iswcntrl` in the `en_US.UTF-8` locale (through
+  `uselocale`, as Swift doesn't see `iswcntrl_l`), the call zsh's
+  `[:cntrl:]` makes: macOS counts U+200B as a control, Unicode doesn't.
+- **`collisionKey(of:)`** is NFD, lowercased, uppercased, lowercased, NFD:
+  full case folding (`ẞ` uppercases to itself, hence lowercase first).
+  `BatchNamingTests.theKeyMatchesTheVolume` writes each pair of a list
+  into the test's container and requires the key to agree with whether
+  the volume took them for one file (`ß`/`ss`, `ǅ`/`ǆ`, U+F900/U+8C48 one;
+  `İ`/`i`, fullwidth `Ａ`/`A`, `²`/`2`, 🧩/U+F9E9 apart).
+- **`BatchNamingParityTests`** runs the script's `--list` and the Swift
+  rule on 45 cases (separators, C0/DEL/C1 and format characters, case and
+  composition, the volume's pairs, repeats, empty, leading dots, 255 bytes
+  either side, NUL, no sets, every format) and requires the same names, by
+  byte, or the same message.
 
 ## Libraries (`SCADEditor/Libraries/`)
 

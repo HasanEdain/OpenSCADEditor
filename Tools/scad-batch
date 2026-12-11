@@ -22,7 +22,7 @@
 # nothing. A set that fails is reported and the rest still render.
 #
 # Exit status: 0 every file written; 1 a set failed; 2 refused, nothing run.
-# Needs OpenSCAD 2026.10.31 and /usr/bin/jq (part of macOS).
+# Needs OpenSCAD 2026.10.31; /usr/bin/jq and osascript are part of macOS.
 
 emulate -L zsh
 setopt err_return no_unset pipe_fail extended_glob
@@ -91,7 +91,7 @@ features_in() {
 # Prints one report line (and OpenSCAD's errors on failure); exits 1 on failure.
 render_one() {
     local format=$1 name=$2
-    local file="$(file_stem $name).$(extension $format)"
+    local file="$(file_stem "$name").$(extension $format)"
     local log
     local -a enable=(${=SCAD_BATCH_FEATURES})
     if log=$("$SCAD_BATCH_OPENSCAD" "$SCAD_BATCH_MODEL" -p "$SCAD_BATCH_SETS" -P "$name" \
@@ -156,41 +156,66 @@ fi
 
 "$JQ" -e '.parameterSets | type == "object" and all(.[]; type == "object")' "$sets" >/dev/null 2>&1 \
     || refuse "'$sets' isn't a parameter-set file: JSON with a \"parameterSets\" object of sets"
+# An argument can't hold a NUL, so such a set can't be named to OpenSCAD.
+"$JQ" -e 'all(.parameterSets | keys_unsorted[]; explode | all(. != 0))' "$sets" >/dev/null 2>&1 \
+    || refuse "a set's name holds a NUL character, which can't be passed to OpenSCAD"
 # Every set's name, in the file's order, repeats kept: each set ends with the
 # event closing its object (path of 3), or, empty, with one event (path of 2).
 local -a names
-names=("${(@0)$("$JQ" --raw-output0 --stream \
+local listed
+listed=$("$JQ" --raw-output0 --stream \
     'select(.[0][0] == "parameterSets" and ((length == 1 and (.[0] | length) == 3) or (length == 2 and (.[0] | length) == 2))) | .[0][1]' \
-    "$sets")}")
+    "$sets") || refuse "can't list the sets in '$sets'"
+names=("${(@0)listed}")
 # (@0) leaves an empty last element after the final NUL.
 [[ ${#names} -gt 0 && -z ${names[-1]} ]] && names[-1]=()
-(( ${#names} )) || refuse "'$sets' has no parameter sets"
+(( ${#names} )) || refuse "the set file has no parameter sets"
 
 # --- The file names, refused before anything runs ----------------------------
 
-local -A seen_set seen_file
-local -a files
-local name format stem file key bytes
+local -A seen_set seen_extension
+local -a files candidates candidate_sets groups
+local name format stem file bytes
+local -i index=0 first
 for format in $formats; do
-    key=$(extension $format)
-    [[ -z ${seen_file[$key]-} ]] || refuse "formats ${seen_file[$key]} and $format both write .$key files"
-    seen_file[$key]=$format
+    file=$(extension $format)
+    [[ -z ${seen_extension[$file]-} ]] || refuse "formats ${seen_extension[$file]} and $format both write .$file files"
+    seen_extension[$file]=$format
 done
-seen_file=()
+# Every file the sets would write, in order, and for each the first of them
+# the default APFS volume takes for the same file: it decomposes a name and
+# folds its case fully (`ß` is `ss`, `ǅ` is `ǆ`), which JavaScript's
+# Unicode mappings give (lowercased first, as `ẞ` uppercases to itself).
+for name in "${names[@]}"; do
+    stem=$(file_stem "$name")
+    for format in $formats; do
+        candidates+=("$stem.$(extension $format)")
+        candidate_sets+=("$name")
+    done
+done
+groups=(${=$(osascript -l JavaScript -e '
+    function run(files) {
+        const key = s => s.normalize("NFD").toLowerCase().toUpperCase().toLowerCase().normalize("NFD")
+        const first = new Map()
+        return files.map((file, i) => {
+            if (!first.has(key(file))) first.set(key(file), i)
+            return first.get(key(file)) + 1
+        }).join(" ")
+    }' -- "${candidates[@]}" 2>/dev/null)}) || refuse "can't compare the file names: osascript failed"
+(( ${#groups} == ${#candidates} )) || refuse "can't compare the file names: osascript answered ${#groups} of ${#candidates}"
 for name in "${names[@]}"; do
     [[ -z ${seen_set[(e)$name]-} ]] || refuse "the set file repeats the set '$name': OpenSCAD and the editor would read it differently"
     seen_set[(e)$name]=1
     [[ -n $name ]] || refuse "a set has an empty name"
-    stem=$(file_stem $name)
+    stem=$(file_stem "$name")
     [[ $stem != .* ]] || refuse "the set '$name' would make a hidden file, starting with '.'"
     for format in $formats; do
-        file="$stem.$(extension $format)"
+        index+=1
+        file=$candidates[index]
         bytes=$(LC_ALL=C; print -r -- ${#file})
         (( bytes <= NAME_MAX_BYTES )) || refuse "the set '$name' makes a file name of $bytes bytes; the most is $NAME_MAX_BYTES"
-        # Compared as the default APFS volume does: decomposed, case folded.
-        key=${(L)"$(print -rn -- $file | iconv -f UTF-8 -t UTF-8-MAC)"}
-        [[ -z ${seen_file[(e)$key]-} ]] || refuse "the sets '${seen_file[(e)$key]}' and '$name' would both write '$file'"
-        seen_file[(e)$key]=$name
+        first=$groups[index]
+        (( first == index )) || refuse "the sets '$candidate_sets[first]' and '$name' would both write '$file'"
         files+=("$file")
     done
 done

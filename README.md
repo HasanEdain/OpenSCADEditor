@@ -247,9 +247,10 @@ renders to its own file in one batch, from the app or from a script you can
 run yourself. Each file is named after its set: `1/8in` becomes
 `1-8in.stl`, a `/`, `:` or line break turning into `-` while spaces and
 accents stay. STL is written binary unless you choose otherwise. If two sets
-would land in the same file (`small` and `Small` do on a Mac), a name is
-empty, starts with `.` (Finder would hide its file) or is too long for a file
-name, or a set file names one set twice, the batch says which and renders
+would land in the same file (`small` and `Small` do on a Mac, and so do
+`ß` and `ss`), a name is empty, holds a NUL character, starts with `.`
+(Finder would hide its file) or is too long for a file name, or a set file
+names one set twice, the batch says which and renders
 nothing, rather than overwrite or hide a variant.
 
 In the app, Model › Export Variants… lists the sets in the file OpenSCAD's
