@@ -84,7 +84,8 @@ you clicked, and the list says which; select several whole statements to wrap th
 all, such as a cube and a cylinder to make a `difference()` of them, or a
 difference's holes to move them together. It won't group parts in a way
 that changes the model (a difference's first part with the ones cut from
-it, or any of an `intersection()`'s), and says why. With OpenSCAD's
+it, or any of an `intersection()`'s or an `intersection_for`'s), and says
+why. With OpenSCAD's
 `lazy-union` feature on, it follows that too: a `for`'s or an `if`'s parts
 belong to the call around them, and the file's top-level parts stay
 separate objects, so neither is grouped. One ⌘Z undoes either.

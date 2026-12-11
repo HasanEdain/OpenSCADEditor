@@ -222,7 +222,7 @@ Does not use: shotkit — a private package; the public repository must build wi
   see: `ChildGrouping.refusal(wrapping:in:resolution:)` decides, as for
   Surround With…, and its refusal is `ExtractRefusal.grouping` (a
   `difference`'s later children extract together; its first with others,
-  a maybe-child first, or several under `intersection`, `minkowski` or a
+  a maybe-child first, or several under `intersection`, `minkowski`, `intersection_for` or a
   module reading its children apart are refused, bare blocks read through).
   `ExtractCSGTests` has the
   pinned OpenSCAD export `RenameCase.scad`'s flattened CSG before and after
@@ -324,6 +324,12 @@ Does not use: shotkit — a private package; the public repository must build wi
   `SurroundCSGTests` wraps the knob's later children, its first child
   alone and two unioned statements in `union()` and requires the same
   `CSGShape`, and shows the refused first-with-grips wrap changes it.
+  `intersection_for` separates: it intersects every statement of every
+  pass, its body not unioned per pass (measured on 2026.10.31);
+  `IntersectionForCSGTests` shows a wrap of two of its body's statements
+  changes OpenSCAD's CSG and one alone doesn't, stock and under
+  `lazy-union`, through **`WrapVerdict`** (the rule's verdict on a marked
+  selection beside OpenSCAD's, with the features given).
   **Under `lazy-union`** (followed when the resolution's `features` hold
   it, `ChildGrouping+Place`): `place(of:in:lazyUnion:)` reads up through
   `for`, `if`/`else`, `let`, `echo`, `assert` and `#` as well as bare
@@ -343,7 +349,7 @@ Does not use: shotkit — a private package; the public repository must build wi
   (24 triangles) where their `union()` exports one (36).
   `ChildGroupingLazyUnionTests` runs each case with and without the
   feature; `LazyUnionCSGTests` has the pinned OpenSCAD, with the feature,
-  export each wrap's CSG (`CSGShape.exported(from:features:)`, the top
+  export each wrap's CSG (`WrapVerdict`, `CSGShape.exported(from:features:)`, the top
   level kept apart) and requires the same model for every wrap allowed
   and a different one for every wrap refused.
 - **Surround With…** (**`SurroundTarget`**, **`SurroundPlan`**,

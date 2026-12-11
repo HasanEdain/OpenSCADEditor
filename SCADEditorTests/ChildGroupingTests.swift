@@ -64,6 +64,13 @@ struct ChildGroupingTests {
         #expect(wrapping("\(name)() { cube(9); |if (a) cube(1); }") == .failure(.grouping(.separates(name))))
     }
 
+    /// It intersects every statement of every pass.
+    @Test func intersectionForsBodyIsTreatedApart() {
+        let loop = BuiltinNames.loopModule
+        #expect(wrapping("\(loop) (i = [1:2]) { ⟨cube(i); sphere(i);⟩ }") == .failure(.grouping(.separates(loop))))
+        #expect(wrapping("\(loop) (i = [1:2]) { |cube(i); sphere(i); }") == .success("cube(i);"))
+    }
+
     @Test func aModuleReadingItsChildrenApartIsRespected() {
         let counts = "module m() { echo($children); children(); }\n"
         #expect(wrapping(counts + "m() { ⟨cube(1); cube(2);⟩ }") == .failure(.grouping(.separates("m"))))

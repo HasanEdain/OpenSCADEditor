@@ -4,9 +4,11 @@ nonisolated extension ChildGrouping {
 
     /// The built-in modules that don't union their children: `difference`
     /// and `intersection` take the first apart from the rest, `minkowski`
-    /// sums them in turn. Several of their children made one call's would
-    /// become one child, which OpenSCAD's `.csg` shows as a `group()`.
-    static let separatingModules: Set<String> = ["difference", "intersection", "minkowski"]
+    /// sums them in turn, and `intersection_for` intersects every statement
+    /// of every pass (its body isn't unioned per pass; measured on
+    /// 2026.10.31). Several of their children made one call's would become
+    /// one child, which OpenSCAD's `.csg` shows as a `group()`.
+    static let separatingModules: Set<String> = ["difference", "intersection", "minkowski", BuiltinNames.loopModule]
 
     /// The most module bodies read to decide one treatment; past it, a
     /// module (a recursive one, say) is taken to treat its children apart.
