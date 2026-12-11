@@ -229,7 +229,8 @@ A model that `use`s or `include`s other files (its project's parts, or a
 library such as BOSL2) needs SCADEditor to be allowed to read them; macOS lets
 an app read only what you've opened or granted. The first time a model reaches
 for a file it can't read, the line is marked with what's missing and a
-**Grant access…** button. It opens at the folder that holds both your model
+**Grant access…** button; when the file is one that a file your model uses
+reaches for, your model's line leading to it is marked, naming both. It opens at the folder that holds both your model
 and that file, so one grant usually covers the whole project. Your OpenSCAD
 library folder is asked for the same way, the first time a model uses it.
 Granted folders are remembered, and Settings lists them so you can remove

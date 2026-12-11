@@ -1439,11 +1439,15 @@ Does not use: shotkit — a private package; the public repository must build wi
   `DocumentAnalysis` (now with every parser, scope and escape message,
   resolved through the libraries) and evaluation's messages, evaluation
   reusing the analysis's resolution (`Evaluation.run(_:resolution:)`).
-- **Asking for access**: `EditorAnalysis.accessNeeds` lists each `use` and
-  `include` in the document's own file whose file needs a grant
-  (**`AccessNeed`**: where its `<…>` is, the file, the folder suggested). The
-  window adds a warning marker for each, "Can't read `<name>` without access
-  to “`<folder>`”", with **Grant access…**, which opens
+- **Asking for access**: `EditorAnalysis.accessNeeds` lists each file
+  needing a grant on the document's own `use` or `include` that leads to it,
+  directly or through the files it reads at any depth (the resolution's
+  references, followed from each `.loaded` file once, so a cycle ends), once
+  per line and file (**`AccessNeed`**: where the document's `<…>` is, the
+  file, the folder suggested, and `neededBy`, the file naming it when that
+  isn't the document). The window adds a warning marker for each, "Can't
+  read `<name>` without access to “`<folder>`”" (", needed by `<file>`," when
+  second-hand), with **Grant access…**, which opens
   **`FolderGrantPanel`**: the open panel at the suggested folder. A chosen
   folder that doesn't hold the file is refused with an alert; otherwise
   `LibraryAccess.grant(_:)` saves its bookmark and opens it, and every open

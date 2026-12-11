@@ -29,6 +29,59 @@ struct LibraryAccessTests {
         #expect(result.accessNeeds.isEmpty)
     }
 
+    /// The document at `path`'s access needs, read through `files`.
+    private func needs(_ path: String, _ files: MemoryLoader) async -> [AccessNeed] {
+        let source = SourceText(files.files[path] ?? "", file: SourceFileID(URL(filePath: path)))
+        return await EditorAnalysis.make(source, libraries: LibraryContext(loader: files, cache: UsedFileCache())).accessNeeds
+    }
+
+    @Test func aNeedInAUsedFileIsOfferedOnTheDocumentsLineLeadingToIt() async {
+        let text = "use <lib/Table.scad>\ncube(1);"
+        let files = MemoryLoader(files: ["/m/doc.scad": text, "/m/lib/Table.scad": "use <../libs/Hasan.scad>"],
+                                 locked: ["/m/libs/Hasan.scad"])
+        let found = await needs("/m/doc.scad", files)
+        #expect(found.map(\.name) == ["../libs/Hasan.scad"])
+        #expect(found.first?.location == (text as NSString).range(of: "<lib/Table.scad>").location)
+        #expect(found.first?.neededBy?.name == "Table.scad")
+        #expect(found.first?.message == "Can't read ../libs/Hasan.scad, needed by Table.scad, without access to “libs”")
+    }
+
+    @Test func aNeedTwoFilesDeepThroughAnIncludeIsFound() async {
+        let files = MemoryLoader(files: ["/m/doc.scad": "include <a.scad>", "/m/a.scad": "use <b.scad>",
+                                         "/m/b.scad": "include <x/c.scad>"],
+                                 locked: ["/m/x/c.scad"])
+        let found = await needs("/m/doc.scad", files)
+        #expect(found.map(\.name) == ["x/c.scad"])
+        #expect(found.first?.neededBy?.name == "b.scad")
+        #expect(found.first?.location == ("include <a.scad>" as NSString).range(of: "<a.scad>").location)
+    }
+
+    @Test func filesUsingEachOtherAreFollowedOnceAndAFileIsAskedForOnce() async {
+        // a and b use each other and both use the locked file: one marker.
+        let files = MemoryLoader(files: ["/m/doc.scad": "use <a.scad>",
+                                         "/m/a.scad": "use <b.scad>\nuse <x/c.scad>",
+                                         "/m/b.scad": "use <a.scad>\nuse <x/c.scad>"],
+                                 locked: ["/m/x/c.scad"])
+        let found = await needs("/m/doc.scad", files)
+        #expect(found.count == 1)
+        #expect(found.first?.file.path(percentEncoded: false) == "/m/x/c.scad")
+    }
+
+    @Test func eachOfTheDocumentsLinesOffersWhatItLeadsTo() async {
+        // The document names the file itself and also reaches it through a.
+        let text = "use <x/c.scad>\nuse <a.scad>"
+        let files = MemoryLoader(files: ["/m/doc.scad": text, "/m/a.scad": "use <x/c.scad>"],
+                                 locked: ["/m/x/c.scad"])
+        let found = await needs("/m/doc.scad", files)
+        #expect(found.map(\.location) == ["<x/c.scad>", "<a.scad>"].map { (text as NSString).range(of: $0).location })
+        #expect(found.map(\.neededBy?.name) == [nil, "a.scad"])
+    }
+
+    @Test func aDocumentUsingItselfEndsAndNeedsNothing() async {
+        let files = MemoryLoader(files: ["/m/doc.scad": "use <doc.scad>"])
+        #expect(await needs("/m/doc.scad", files).isEmpty)
+    }
+
     private func scratch() throws -> (LibraryAccess, URL) {
         let suite = "LibraryAccessTests.\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suite))

@@ -16,7 +16,8 @@ enum FolderGrantPanel {
         panel.allowsMultipleSelection = false
         panel.directoryURL = need.folder
         panel.prompt = "Grant Access"
-        panel.message = "SCADEditor needs to read \(need.name). Choose a folder that holds it, such as your project’s folder."
+        let by = need.neededBy.map { " for \($0.name)" } ?? ""
+        panel.message = "SCADEditor needs to read \(need.name)\(by). Choose a folder that holds it, such as your project’s folder."
         panel.begin { response in
             guard response == .OK, let folder = panel.url else { return }
             guard LibraryResolver.contains(folder, need.file) else {
