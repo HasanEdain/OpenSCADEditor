@@ -23,7 +23,7 @@ enum ModuleValueKind: CaseIterable, Hashable {
 
     /// The kinds the editor gives as OpenSCAD does, so far: each leaf adds
     /// its own as it lands.
-    static let landed: Set<ModuleValueKind> = [.vectors]
+    static let landed: Set<ModuleValueKind> = [.vectors, .points]
 
     /// The kind of warning that `parameter`, given alone to `module`, is
     /// about, or `nil` for one OpenSCAD never warns of by its value.

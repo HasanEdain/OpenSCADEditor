@@ -59,6 +59,24 @@ extension ModuleValueProbe {
         "polyhedron(points = [[0, 0, 0], [1, 0, 0], [0, 1, 0]], faces = [0, 1, 2]);",
         "polyhedron(points = [[0, 0], [1, 0], [0, 1]], faces = [[0, 1, 2]]);",
         "polyhedron(points = [[0, 0, 0], [1, 0, 0], [0, 1, 0]]);",
+        // An index converts as `size_t` does: truncated, negative and `nan` 0, saturating.
+        "polygon([[0, 0], [1, 0], [0, 1]], [[0, 1.5, 2.9]]);", "polygon([[0, 0], [1, 0], [0, 1]], [[0, 1, -1e30]]);",
+        "polygon([[0, 0], [1, 0], [0, 1]], [[0, 1, 0/0]]);", "polygon([[0, 0], [1, 0], [0, 1]], [[0, 1, 1/0]]);",
+        "polygon([[0, 0], [1, 0], [0, 1]], [[0, 1, 1e19]]);", "polygon([[0, 0], [1, 0], [0, 1]], [[0, 1, 1e30]]);",
+        // Bounds count every point given, converted or not.
+        "polygon([[0, 0], \"a\", [0, 1]], [[0, 1, 2]]);", "polygon([[0, 0], \"a\", [0, 1]], [[0, 1, 3]]);",
+        "polygon([], [[0]]);", "polyhedron([], [[0, 1, 2]]);", "polyhedron([[0, 0, 0], \"a\", [0, 1, 0]], [[0, 1, 2, 3]]);",
+        // Each path or face, each entry, in order; points that aren't a vector stop the check.
+        "polygon([[0, 0], [1, 0], [0, 1]], [[0, 9], \"a\", [7]]);", "polygon([[0, 0], [1, 0], [0, 1]], [[0, 1, undef]]);",
+        "polygon([[0, 0], [1, 0], [0, 1]], [[0, 1, true]]);", "polygon([[0, 0], [1, 0], [0, 1]], [[0 : 2]]);",
+        "polygon([[0, 0], [1, 0], [0, 1]], \"abc\");", "polygon([[0, 0], [1, 0], [0, 1]], [[]]);",
+        "polygon(\"s\", [[0, 1, 9]]);", "polyhedron(\"s\", \"t\");", "polyhedron([[0, 0, 0]], [[0, [1]], [0 : 1]]);",
+        "polyhedron([[0, 0, 0], [1, 0, 0], [0, 1, 0]], faces = undef);", "polyhedron([], []);",
+        // Points: a polygon's exactly two finite numbers; a polyhedron's as `translate` reads them.
+        "polygon([[0, 0], \"a\", [1, 2, 3], [true, 1], [1]]);", "polygon([[0, 0], [1, 1/0], [0, 1]]);",
+        "polyhedron([[0, 0], [0/0, \"a\"], [0, 1]], [[0, 1, 2]]);",
+        "polyhedron([[0, 0, 0], [1, 1/0, 0], [0, 1, 0]], [[0, 1, 2]]);",
+        "polyhedron([[0, 0, 0], \"a\", [1, 2], [true, 1, 1]], [[0, 1, 2]]);",
     ]
 
     /// Each facet variable's edges on `circle`; the common ones on every

@@ -19,6 +19,8 @@ nonisolated enum ModuleValueWarnings {
         case "scale": scale(value("v"))
         case "rotate": rotate(a: value("a"), v: value("v"))
         case ExperimentalBuiltins.importName: origin(value("origin"))
+        case "polygon": polygon(points: value("points"), paths: value("paths"))
+        case "polyhedron": polyhedron(points: value("points"), faces: value("faces"))
         default: []
         }
     }

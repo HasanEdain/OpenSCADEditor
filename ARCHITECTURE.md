@@ -691,7 +691,12 @@ Does not use: shotkit — a private package; the public repository must build wi
     `translate`, `mirror`, `scale`, `rotate` and `import`'s `origin`, read
     by **`VectorConversion`** with OpenSCAD's leniency (two elements always
     convert, as zeros when either isn't a number; only `translate`, `rotate`'s angle
-    and `origin` want finite numbers). The other kinds are the
+    and `origin` want finite numbers). `polygon`'s and `polyhedron`'s
+    points are there too: points that aren't a vector stop the check, each
+    point that won't convert is warned of (a polyhedron's read as
+    `translate` reads its vector), then each path or face entry, an index
+    converting as OpenSCAD's `size_t` cast does on Apple silicon and
+    counted against every point given. The other kinds are the
     `module-values-*` leaves.
 - **Echoes** (`Evaluator.echo`): each `echo` statement or expression
   records an **`Echo`**, what OpenSCAD prints after `ECHO: ` (each value as
@@ -1801,7 +1806,7 @@ Results: `Spikes/RenderCLI.md`.
 - **Editor window frames, reopening and tabs** — Tool: AppKit (`NSWindow` frames, `NSDocumentController`, native window tabbing), `UserDefaults`. Leaves: `window-frames`, `reopen-documents`, `window-tabs`.
 - **About window** — Tool: AppKit's standard About panel. Leaves: `about-window`.
 - **Lessons** — Tool: in-repo lesson files and Markdown, Foundation's Markdown parsing (to confirm), SwiftUI. Leaves: `decide-lesson-options`, `lesson-models`, `lessons-document`, `spike-markdown-blocks`, `lessons-window`, `help-menu`.
-- **Parsing, scope resolution and evaluation** — Tool: in-repo code, in the app target. Leaves: `module-values-points`, `module-values-facets`, `module-values-radius`, `module-values-typed`, `module-values-colour`.
+- **Parsing, scope resolution and evaluation** — Tool: in-repo code, in the app target. Leaves: `module-values-facets`, `module-values-radius`, `module-values-typed`, `module-values-colour`.
 - **Language features** (coloring, presentation mode, folding, pairing, completion) — Tool: in-repo code. Leaves: `teaching-presentation`.
 - **Navigation** (symbol menu, jump to definition) — Tool: in-repo code, reading the parse tree and scope resolution. Leaves: `jump-to-definition-cross-file`.
 - **Refactoring and scope warnings** — Tool: in-repo code. Leaves: `refactor-cross-file`.
