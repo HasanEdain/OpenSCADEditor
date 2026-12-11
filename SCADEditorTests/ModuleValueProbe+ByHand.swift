@@ -140,6 +140,22 @@ extension ModuleValueProbe {
         "linear_extrude(height = 1, scale = [1, 2]) square(1);", "linear_extrude(height = 1, scale = -1) square(1);",
         "linear_extrude(height = 1, slices = -1) square(1);", "linear_extrude(height = 1, segments = 2.5) square(1);",
         "rotate_extrude(angle = 90, a = 90) square(1);", "rotate_extrude(a = 90, angle = 90) square(1);",
+        // Each module's own reading order, not the order written.
+        "text(em = \"x\", spacing = \"x\", valign = 1, halign = 1, script = 1, language = 1, direction = 1, font = 1, size = \"x\", text = 1);",
+        "linear_extrude(segments = \"x\", slices = \"x\", scale = \"x\", v = 1, height = \"x\") square(1);",
+        "linear_extrude(height = 1, h = 2, v = 1) square(1);", "text(text = function(x) x);",
+        // `height` wins over `h` unless `undef`; a pair warns only when both aren't `undef`.
+        "linear_extrude(height = \"x\", h = 2) square(1);", "linear_extrude(height = 1, h = \"x\") square(1);",
+        "linear_extrude(height = undef, h = 2) square(1);", "linear_extrude(v = 1, h = \"x\") square(1);",
+        "rotate_extrude(angle = undef, a = 90) square(1);", "rotate_extrude(angle = 0/0, a = 0/0) square(1);",
+        "rotate_extrude(90, a = 90) square(1);",
+        // `v` is three numbers, `nan` and `inf` among them; `scale` finite; the counts finite.
+        "linear_extrude(v = [1, 0/0, 1]) square(1);", "linear_extrude(v = [true, 1, 1]) square(1);",
+        "linear_extrude(scale = [1, 1/0]) square(1);", "linear_extrude(scale = [true, 1]) square(1);",
+        "linear_extrude(scale = -1/0) square(1);", "linear_extrude(slices = -1/0) square(1);",
+        "linear_extrude(height = -1/0) square(1);", "linear_extrude(height = 1e30) square(1);",
+        // `style` is case-sensitive and written unescaped; it comes after the radius.
+        "sphere(1, style = \"\");", "sphere(1, style = \"a\\\"b\");", "sphere(1, style = function(x) x);",
     ]
 
     private static let colour = [

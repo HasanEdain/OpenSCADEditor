@@ -27,7 +27,11 @@ nonisolated enum ModuleValueWarnings {
         case ExperimentalBuiltins.importName: origin(value("origin"))
         case "polygon": polygon(points: value("points"), paths: value("paths"))
         case "polyhedron": polyhedron(points: value("points"), faces: value("faces"))
-        case "circle", "sphere": radius(value)
+        case "circle": radius(value)
+        case "sphere": radius(value) + sphereStyle(value("style"))
+        case "text": text(value)
+        case "linear_extrude": linearExtrude(value)
+        case "rotate_extrude": rotateExtrude(value)
         case "cylinder": cylinder(value)
         case "offset": offset(value)
         default: []
