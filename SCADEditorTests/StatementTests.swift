@@ -70,13 +70,16 @@ struct StatementTests {
         module b() {
             assert($parent_modules == 2);
             assert(parent_module(0) == "b");
-            assert(parent_module() == "b");
+            assert(parent_module() == "a");
             assert(parent_module(1) == "a");
             assert(is_undef(parent_module(2)));
         }
         """
         await holds(modules + "\na();\ntranslate([0, 0, 0]) a();")
         await holds("function f() = parent_module(0);\nmodule m() { assert(f() == \"m\"); assert($parent_modules == 1); }\nm();")
+        // The default is the caller of the innermost module, even read through a function.
+        await holds("function f() = parent_module();\nmodule d() assert(f() == \"e\");\nmodule e() d();\ne();")
+        await holds("module c() assert(is_undef(parent_module()));\nc();")
         await holds("assert(is_undef(parent_module(0)));\nassert(is_undef($parent_modules));\nassert(is_undef($children));")
     }
 

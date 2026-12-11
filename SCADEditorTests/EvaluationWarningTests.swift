@@ -60,6 +60,8 @@ struct EvaluationWarningTests {
                 == ["1: Children index (-1) out of bounds (1 children)"])
         #expect(await warnings("parent_module(-1)") == ["Negative parent module index (-1) not allowed"])
         #expect(await warnings("parent_module(0)") == ["Parent module index (0) greater than the number of modules on the stack"])
+        // With no index it is 1, the caller: a module called from the top has none.
+        #expect(await warnings("parent_module()") == ["Parent module index (1) greater than the number of modules on the stack"])
         #expect(await warnings("parent_module(\"a\")")
                 == ["parent_module() parameter could not be converted: argument 0: expected number, found string (\"a\")"])
         #expect(await warnings("parent_module(1, 2)")

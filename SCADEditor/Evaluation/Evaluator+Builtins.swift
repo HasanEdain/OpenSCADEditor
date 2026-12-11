@@ -27,11 +27,14 @@ nonisolated extension Evaluator {
     }
 
     /// `parent_module(n)`: the name of the user-defined module `n` calls out
-    /// from the innermost (0, the default); `undef`, with OpenSCAD's
-    /// message, below 0 or past the outermost.
+    /// from the innermost (0); `undef`, with OpenSCAD's message, below 0 or
+    /// past the outermost. With no `n` it is 1, the module that called this
+    /// one, as OpenSCAD 2026.10.31 has it (checked by running it).
+    static let parentModuleDefaultDepth = 1
+
     private func parentModule(_ call: BuiltinCall) -> Value {
         guard call.expect(0 ... 1, saying: "1") else { return .undef }
-        var depth = 0
+        var depth = Self.parentModuleDefaultDepth
         if !call.arguments.isEmpty {
             guard let number = call.number(0) else { return .undef }
             guard let whole = Value.integer(number).flatMap({ Int(exactly: $0) }) else { return .undef }

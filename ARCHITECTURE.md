@@ -554,7 +554,8 @@ Does not use: shotkit — a private package; the public repository must build wi
   them, runs nothing. A built-in module evaluates its arguments and runs its
   children with the `$` variables it was passed; an unknown module does
   neither. `parent_module(n)` names the user module `n` calls out
-  (`moduleStack`). Module calls share `maximumCallDepth` with functions:
+  (`moduleStack`), 0 being the innermost; with no `n` it is 1, the module
+  that called it (`parentModuleDefaultDepth`, checked against 2026.10.31). Module calls share `maximumCallDepth` with functions:
   "Recursion detected calling module 'm'" (OpenSCAD, by stack size, near
   15,000).
 - **`Value`**: `undef`, bool, number (`Double`), string, vector,
