@@ -894,6 +894,17 @@ Does not use: shotkit — a private package; the public repository must build wi
   for any member, `undef` ones included, and stops at its first bad argument
   (`BuiltinCall.object`). Checked against 2026.10.31
   (`ObjectFunctionTests`).
+- **`roof()`** (**`Evaluator+Roof`**, followed under `roof`) is the one
+  gated module (`ExperimentalBuiltins.modules`, with `isModule` and
+  `isDisabledModule` beside the functions'). Off, each call gives
+  OpenSCAD's two messages, `Experimental builtin module 'roof' is not
+  enabled` and then the unknown-module one, statically and each time it
+  runs. On, it is a built-in module: its children run with the `$`
+  variables it was passed, and a `method` (named, else the first positional
+  argument) other than `"voronoi"` or `"straight"` warns `Unknown roof
+  method '<value>'. Using 'voronoi'.`, a string shown as its text and
+  anything else as `echo` prints it; `undef` is silent. Like every built-in
+  module, its other arguments aren't checked (`RoofTests`).
 - **Renders with the features**: `RenderAction` passes the status's
   `enabled` to `RenderModel.start`, `RenderJob.run` and
   `OpenSCADArguments.render`, which adds `--enable=<name>` for each before

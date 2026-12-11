@@ -43,9 +43,9 @@ struct OpenSCADFeaturesContent: View {
 
 #Preview("Read") {
     Form {
-        // Followed, no effect on the editor, and not yet checked: only `roof` is marked.
+        // Followed, no effect on the editor, and not yet checked: only `lazy-union` is marked.
         OpenSCADFeaturesContent(status: .read(OpenSCADFeatures(enabled: ["import-function", "object-function",
-                                                                         "predictible-output", "roof"])),
+                                                                         "predictible-output", "lazy-union"])),
                                 grant: {}, remove: {})
     }
     .formStyle(.grouped)

@@ -200,8 +200,8 @@ marks any enabled feature the editor itself doesn't follow yet, leaving out
 those that change nothing it shows; its warnings
 then are the ones OpenSCAD gives without it. The editor follows `import()` of
 a JSON file, reading it as OpenSCAD does, through the folders you've granted,
-and `object()` and `has_key()`, building and asking about objects as
-OpenSCAD does, with its warnings.
+`object()` and `has_key()`, building and asking about objects as
+OpenSCAD does, with its warnings, and the `roof()` module.
 
 The status line also says how long after OpenSCAD the model reached the
 screen; most models are there a tenth of a second later. For smooth curves

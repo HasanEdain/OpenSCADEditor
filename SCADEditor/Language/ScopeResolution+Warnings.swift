@@ -99,7 +99,7 @@ nonisolated extension ScopeResolution {
             switch use.namespace {
             case .variable: return !BuiltinNames.specialVariables.contains(use.name) && BuiltinNames.constants[use.name] == nil
             case .function: return !usesUnread && !ExperimentalBuiltins.isFunction(use.name, enabling: features)
-            case .module: return !usesUnread && !BuiltinNames.modules.contains(use.name)
+            case .module: return !usesUnread && !ExperimentalBuiltins.isModule(use.name, enabling: features)
             }
         }
     }
@@ -139,10 +139,13 @@ nonisolated extension ScopeResolution {
     private func unknownMessages(_ use: NameUse) -> [String] {
         switch use.namespace {
         case .variable: [Diagnostic.unknownVariable(use.name)]
-        case .module: [Diagnostic.unknownModule(use.name)]
+        case .module:
+            ExperimentalBuiltins.isDisabledModule(use.name, enabling: features)
+                ? [Diagnostic.experimentalNotEnabled("module", use.name), Diagnostic.unknownModule(use.name)]
+                : [Diagnostic.unknownModule(use.name)]
         case .function:
             ExperimentalBuiltins.isDisabledFunction(use.name, enabling: features)
-                ? [Diagnostic.experimentalNotEnabled(use.name), Diagnostic.unknownFunction(use.name)]
+                ? [Diagnostic.experimentalNotEnabled("function", use.name), Diagnostic.unknownFunction(use.name)]
                 : [Diagnostic.unknownFunction(use.name)]
         }
     }

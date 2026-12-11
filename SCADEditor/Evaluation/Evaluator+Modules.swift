@@ -15,9 +15,12 @@ nonisolated extension Evaluator {
         } else if use.name == BuiltinNames.loopModule {
             let bindings = arguments?.nodes.filter { $0.kind == .argument } ?? []
             try loop(bindings[...], child: child, in: frame)
-        } else if BuiltinNames.modules.contains(use.name) {
+        } else if ExperimentalBuiltins.isModule(use.name, enabling: features) {
             // A built-in's children run with the `$` variables it was passed.
-            let (_, named) = try self.arguments(arguments, in: frame)
+            let (positional, named) = try self.arguments(arguments, in: frame)
+            if use.name == ExperimentalBuiltins.roofName {
+                warnAboutRoofMethod(positional: positional, named: named, at: call.range)
+            }
             let inner = EvaluationFrame(parent: frame)
             for argument in named where argument.name.hasPrefix("$") {
                 inner.setSpecial(argument.value, name: argument.name)

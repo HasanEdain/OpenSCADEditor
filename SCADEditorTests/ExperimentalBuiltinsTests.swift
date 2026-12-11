@@ -79,7 +79,7 @@ struct ExperimentalBuiltinsTests {
         ("object-function", false),
         ("predictible-output", false),
         ("ai-features", false),
-        ("roof", true),
+        ("roof", false),
         ("vector-swizzle", true),
         ("lazy-union", true),
         ("a-feature-from-a-later-openscad", true),
@@ -93,7 +93,7 @@ struct ExperimentalBuiltinsTests {
     }
 
     @Test func onlyFeaturesTheEditorFollowsAreFollowed() {
-        let status = OpenSCADFeatureStatus.read(OpenSCADFeatures(enabled: ["import-function", "object-function", "roof"]))
+        let status = OpenSCADFeatureStatus.read(OpenSCADFeatures(enabled: ["import-function", "object-function", "lazy-union"]))
         #expect(status.followed.isSubset(of: EditorFeatureSupport.followed))
         #expect(status.followed == ["import-function", "object-function"])
     }

@@ -149,6 +149,11 @@ Each names `// features: object-function`; stock OpenSCAD gives `object()` and `
 - `HasKey.scad` — `has_key()` for a member, one whose value is `undef`, a missing one, and an empty object.
 - `ObjectWarnings.scad` — `object()` and `has_key()` given what they can't take: each warning on its line, and `undef`.
 
+### Roof (`Language/Roof/`)
+
+- `Roof.scad` — names `// features: roof`: `roof()` over a square with each way of giving its method, and two unknown methods, each warning on its line.
+- `RoofNotEnabled.scad` — `roof()` without the feature: OpenSCAD's two warnings on its line.
+
 ## Scope (`Scope/`)
 
 - `ShadowParameter.scad` — a top-level variable and a module parameter with the same name, each used.
