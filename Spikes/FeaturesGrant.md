@@ -26,6 +26,8 @@ relaunched. What it read came from its log; the file's inode from `stat`.
 - **The bookmark follows the replacement.** After the relaunch it resolved
   to the new file and the sandbox let it be read; it wasn't reported stale,
   so nothing needed rewriting.
+- **Granting takes one click.** The open panel opened in the real
+  Preferences folder with the file selected; the owner had only to confirm.
 - **No entitlement and no folder grant are needed**: the open panel's grant
   of the one file is enough, as `ENGINEERING_LOCAL.md` requires.
 - A list of features in one footnote was unreadable in Settings; each now
