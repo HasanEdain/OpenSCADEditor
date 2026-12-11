@@ -71,7 +71,10 @@
   file is read once as the app launches, never watched, so every window
   renders alike and a change in OpenSCAD applies at the next launch. Never
   a grant of the Preferences folder, never a temporary-exception
-  entitlement, and no feature list of our own. The editor follows a feature
+  entitlement, and no feature list of our own. `Tools/scad-batch`, which
+  runs outside the sandbox, reads the same keys from the same file at each
+  run and enables them the same way, so a batch renders as the app does.
+  The editor follows a feature
   only once a leaf teaches it; until then it evaluates as stock OpenSCAD
   does and says which enabled features it doesn't follow, except those
   found to change nothing it shows (`Spikes/ExperimentalFeatures.md`),

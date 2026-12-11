@@ -257,7 +257,9 @@ once for each format you want (`--format stl --format 3mf` writes both for
 every set), `--jobs` for how many sets render at once, and `--list` to see
 the file names it would write without rendering anything. A set that fails
 to render is reported with OpenSCAD's error, and the others still render.
-It needs nothing beyond macOS and OpenSCAD 2026.10.31.
+It turns on the experimental features you've turned on in OpenSCAD's own
+Preferences, as the app's renders do, and says which. It needs nothing
+beyond macOS and OpenSCAD 2026.10.31.
 
 ### Libraries and the files a model uses
 

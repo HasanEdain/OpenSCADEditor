@@ -1,10 +1,15 @@
 #!/bin/zsh
 # scad-batch — render every parameter set of an OpenSCAD model to its own file.
 #
-#   scad-batch [--format F]... [--jobs N] [--openscad PATH] model.scad sets.json folder
+#   scad-batch [--format F]... [--jobs N] [--openscad PATH] [--preferences PLIST]
+#              model.scad sets.json folder
 #   scad-batch --list [--format F]... model.scad sets.json
 #
 # sets.json is OpenSCAD's own parameter-set file, as its customizer saves it.
+# Renders enable the experimental features OpenSCAD's own preferences turn
+# on (its command line ignores them), read from
+# ~/Library/Preferences/org.openscad.OpenSCAD.plist unless --preferences
+# names another file; with no such file, none are enabled.
 # Each set is written to folder/<set>.<ext>, the naming rule SCADEditor's
 # batch export follows too (ENGINEERING_LOCAL.md):
 #   - `/`, `:` and control characters in a set's name become `-`;
@@ -25,6 +30,7 @@ setopt err_return no_unset pipe_fail extended_glob
 readonly REQUIRED_VERSION="2026.10.31"
 readonly DEFAULT_OPENSCAD="/Applications/OpenSCAD.app/Contents/MacOS/OpenSCAD"
 readonly JQ="/usr/bin/jq"
+readonly DEFAULT_PREFERENCES="$HOME/Library/Preferences/org.openscad.OpenSCAD.plist"
 # Longest file name APFS takes, in bytes.
 readonly NAME_MAX_BYTES=255
 readonly FORMATS=(stl asciistl binstl 3mf off obj wrl pov svg dxf pdf png csg)
@@ -62,13 +68,34 @@ file_stem() {
     print -r -- "${name//[\/:[:cntrl:]]/-}"
 }
 
+# The features a preferences file turns on, one a line, each `on <name>`, or
+# `bad <name>` for a `feature.` key whose value isn't a Boolean. plutil's XML
+# puts each top-level key on its own line, indented once, and its value on
+# the next; JSON can't be used, as the file holds data values.
+features_in() {
+    local xml
+    xml=$(plutil -convert xml1 -o - -- "$1" 2>/dev/null) || return 1
+    # A dictionary of settings, as OpenSCAD writes; plutil also takes plain
+    # text as an old-style property list holding one string.
+    [[ $xml == *$'\n<dict>\n'* || $xml == *$'\n<dict/>\n'* ]] || return 1
+    print -r -- $xml | awk '
+        /^\t<key>feature\..+<\/key>$/ {
+            name = $0; sub(/^\t<key>feature\./, "", name); sub(/<\/key>$/, "", name)
+            getline value
+            if (value == "\t<true/>") print "on " name
+            else if (value != "\t<false/>") print "bad " name
+        }'
+}
+
 # Renders one set in one format: the worker xargs runs, several at once.
 # Prints one report line (and OpenSCAD's errors on failure); exits 1 on failure.
 render_one() {
     local format=$1 name=$2
     local file="$(file_stem $name).$(extension $format)"
     local log
+    local -a enable=(${=SCAD_BATCH_FEATURES})
     if log=$("$SCAD_BATCH_OPENSCAD" "$SCAD_BATCH_MODEL" -p "$SCAD_BATCH_SETS" -P "$name" \
+            "--enable="${^enable} \
             --export-format="$(export_format $format)" -o "$SCAD_BATCH_TEMP/$file" 2>&1) \
         && [[ -s "$SCAD_BATCH_TEMP/$file" ]] \
         && mv -f -- "$SCAD_BATCH_TEMP/$file" "$SCAD_BATCH_FOLDER/$file"; then
@@ -90,7 +117,7 @@ fi
 # --- Options ---------------------------------------------------------------
 
 local -a formats positional
-local list=false openscad=${OPENSCAD:-$DEFAULT_OPENSCAD}
+local list=false openscad=${OPENSCAD:-$DEFAULT_OPENSCAD} preferences=$DEFAULT_PREFERENCES
 local jobs=$(( $(sysctl -n hw.activecpu) / CPUS_PER_JOB ))
 (( jobs >= 1 )) || jobs=1
 while (( $# )); do
@@ -103,8 +130,10 @@ while (( $# )); do
             jobs=$2; shift 2 ;;
         --openscad) (( $# >= 2 )) || refuse "--openscad needs a path"
             openscad=$2; shift 2 ;;
+        --preferences) (( $# >= 2 )) || refuse "--preferences needs a path"
+            preferences=$2; shift 2 ;;
         --list) list=true; shift ;;
-        --help|-h) sed -n '2,21s/^# \{0,1\}//p' -- "$0"; exit 0 ;;
+        --help|-h) sed -n '2,/^$/s/^# \{0,1\}//p' "$0"; exit 0 ;;
         --) shift; positional+=("$@"); break ;;
         -*) refuse "unknown option '$1'; see --help" ;;
         *) positional+=("$1"); shift ;;
@@ -177,6 +206,25 @@ fi
 local version=$("$openscad" --version 2>&1 || true)
 [[ $version == "OpenSCAD version $REQUIRED_VERSION" ]] \
     || refuse "needs OpenSCAD $REQUIRED_VERSION; '$openscad' is ${version:-unreadable}"
+
+# OpenSCAD's own experimental features. A file that isn't a property list is
+# refused rather than rendered as if no feature were on.
+local -a features
+local line
+if [[ -e $preferences ]]; then
+    local found
+    found=$(features_in "$preferences") || refuse "can't read OpenSCAD's preferences '$preferences' as a property list of settings"
+    for line in ${(f)found}; do
+        case $line in
+            on\ *) features+=(${line#on }) ;;
+            bad\ *) print -ru2 -- "scad-batch: OpenSCAD's preference feature.${line#bad } isn't on or off; left off" ;;
+        esac
+    done
+    features=(${(o)features})
+    print -r -- "features: ${${(j:, :)features}:-none}"
+else
+    print -ru2 -- "scad-batch: no OpenSCAD preferences at '$preferences'; rendering with no experimental features"
+fi
 mkdir -p -- "$folder" || refuse "can't make the folder '$folder'"
 
 # Files render into a hidden folder beside their place, then move in whole,
@@ -187,7 +235,7 @@ trap 'rm -rf -- "$temp"' EXIT
 trap 'exit 130' INT TERM
 
 export SCAD_BATCH_OPENSCAD=$openscad SCAD_BATCH_MODEL=$model SCAD_BATCH_SETS=$sets
-export SCAD_BATCH_FOLDER=$folder SCAD_BATCH_TEMP=$temp
+export SCAD_BATCH_FOLDER=$folder SCAD_BATCH_TEMP=$temp SCAD_BATCH_FEATURES="${features[*]}"
 local result=0
 for name in "${names[@]}"; do
     for format in $formats; do print -rn -- "$format"$'\0'"$name"$'\0'; done

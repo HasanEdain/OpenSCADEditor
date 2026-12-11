@@ -1177,9 +1177,21 @@ the facts it rests on are `Spikes/BatchCLI.md`'s.
   `wrl`, `pov`, `svg`, `dxf`, `pdf`, `png`, `csg`. `--export-format` applies
   to every `-o` of a run, so binary STL and another format can't share one;
   each set and format is a run of its own, always with `--export-format`.
+- **Experimental features** are read, unless `--list`, from
+  `~/Library/Preferences/org.openscad.OpenSCAD.plist` or `--preferences`'
+  file, and passed to every run as `--enable=<name>`, printed first as
+  `features: a, b` (or `none`). `plutil -convert xml1` reads it binary or
+  XML; JSON can't be used, as OpenSCAD's file holds data values. The XML is
+  required to hold a top-level dictionary (plutil takes plain text as an
+  old-style string), and `awk` takes each top-level `feature.<name>` key's
+  next line: `<true/>` enables it, `<false/>` doesn't, anything else is
+  warned of and left off, as the app reads them. No file is said on
+  standard error and renders with none; an unknown name is only warned of
+  by OpenSCAD.
 - **Refused before anything runs** (exit 2): a bad command line, an
   unreadable model or set file, a naming refusal, and, unless `--list`, an
-  OpenSCAD whose `--version` isn't `OpenSCAD version 2026.10.31`.
+  OpenSCAD whose `--version` isn't `OpenSCAD version 2026.10.31` or a
+  preferences file that isn't a property list of settings.
 - **Rendering:** the (format, name) pairs go NUL-separated to
   `xargs -0 -n 2 -P jobs`, which runs the script again as
   `--render-one format name` (paths through `SCAD_BATCH_*` variables). Jobs
@@ -1196,7 +1208,10 @@ the facts it rests on are `Spikes/BatchCLI.md`'s.
   in `--list` mode, with no OpenSCAD; `BatchScriptRenderTests` renders
   `CustomizerDropdown.scad` through the pinned OpenSCAD (binary STL of the
   set's size, a 3MF, nothing else left in the folder), a failing set beside
-  a good one, and refuses another OpenSCAD.
+  a good one, and refuses another OpenSCAD; `BatchScriptFeatureTests`
+  renders a `.zy` swizzle assert with `vector-swizzle` on (beside data
+  values and other keys) and off, with no preferences file, with a
+  non-Boolean value, and refuses a file that isn't settings.
 
 ## Libraries (`SCADEditor/Libraries/`)
 
