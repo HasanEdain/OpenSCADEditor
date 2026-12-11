@@ -20,17 +20,29 @@ final class OpenSCADFeatureAccess {
 
     private static let logger = Logger(subsystem: "com.npcdevelopment.scadeditor", category: "openscad")
 
+    /// Where Not Now is remembered; its suffix versions what is stored.
+    static let declinedKey = "openscadFeaturesDeclined.v1"
+
     private(set) var status: OpenSCADFeatureStatus = .notGranted
+    /// Whether the user said Not Now when a render asked; Settings can
+    /// still grant.
+    private(set) var declined: Bool
     private let store: BookmarkStore
+
+    /// Whether a render that needed a feature should ask for the grant.
+    var shouldAsk: Bool { status == .notGranted && !declined }
 
     init(store: BookmarkStore = BookmarkStore(key: BookmarkStore.openSCADPreferencesKey)) {
         self.store = store
+        declined = store.defaults.bool(forKey: Self.declinedKey)
         if let file = store.resolve() { read(file) }
     }
 
     /// Asks for OpenSCAD's preferences file, then reads it. A different
     /// file is refused with an alert rather than granted to no purpose.
-    func grant() {
+    /// `true` once the features were read.
+    @discardableResult
+    func grant() -> Bool {
         let panel = NSOpenPanel()
         panel.message = "To use the experimental features you turn on in OpenSCAD, SCADEditor needs to read OpenSCAD’s preferences. The file is selected; choose Grant Access."
         panel.prompt = "Grant Access"
@@ -41,19 +53,26 @@ final class OpenSCADFeatureAccess {
         let file = Self.preferencesFile
         panel.directoryURL = FileManager.default.fileExists(atPath: file.path(percentEncoded: false))
             ? file : file.deletingLastPathComponent()
-        guard panel.runModal() == .OK, let chosen = panel.url else { return }
+        guard panel.runModal() == .OK, let chosen = panel.url else { return false }
         guard chosen.lastPathComponent == Self.fileName else {
             refuse(chosen)
-            return
+            return false
         }
         do {
             try store.save(chosen)
         } catch {
             Self.logger.error("OpenSCAD's preferences couldn't be remembered: \(error.localizedDescription, privacy: .public)")
             NSAlert(error: error).runModal()
-            return
+            return false
         }
         read(store.resolve() ?? chosen)
+        return status.isRead
+    }
+
+    /// Remembers Not Now, so renders stop asking.
+    func decline() {
+        declined = true
+        store.defaults.set(true, forKey: Self.declinedKey)
     }
 
     /// Forgets the grant; renders use no experimental features.

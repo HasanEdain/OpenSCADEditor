@@ -18,9 +18,16 @@ struct OpenSCADFeaturesContent: View {
         }
         // One row per feature, so a list of nine stays readable.
         ForEach(status.enabled, id: \.self) { name in
-            Text(name)
-                .font(.body.monospaced())
-                .textSelection(.enabled)
+            LabeledContent {
+                if !EditorFeatureSupport.follows(name) {
+                    Text("not yet checked by the editor")
+                        .foregroundStyle(.secondary)
+                }
+            } label: {
+                Text(name)
+                    .font(.body.monospaced())
+                    .textSelection(.enabled)
+            }
         }
         Text(status.message)
             .font(.footnote)

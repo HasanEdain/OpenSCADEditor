@@ -22,6 +22,22 @@ nonisolated struct OpenSCADFeatures: Equatable, Sendable {
         case notDictionary
     }
 
+    /// What OpenSCAD 2026.10.31 prints for a built-in whose experimental
+    /// feature isn't enabled: `Experimental builtin function 'import' is not
+    /// enabled`, or `module 'roof'`. (`vector-swizzle` prints nothing.)
+    private static let notEnabledPattern = /Experimental builtin (?:function|module) '([^']+)' is not enabled/
+
+    /// The built-ins OpenSCAD's `output` says need a feature that wasn't
+    /// enabled, each once, in the order first named.
+    static func notEnabled(in output: String) -> [String] {
+        var names: [String] = []
+        for match in output.matches(of: notEnabledPattern) {
+            let name = String(match.1)
+            if !names.contains(name) { names.append(name) }
+        }
+        return names
+    }
+
     init(enabled: [String], unreadable: [String] = []) {
         self.enabled = enabled.sorted()
         self.unreadable = unreadable.sorted()

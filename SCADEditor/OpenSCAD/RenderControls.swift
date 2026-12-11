@@ -8,6 +8,9 @@ import SwiftUI
 /// `ModelSplit`) or in the shared Render window (`RenderWindowFeed`), as
 /// the toolbar's `PlacementChooser` says.
 /// Without a ready OpenSCAD they show what to do about it (`OpenSCADSheet`).
+/// A render that needed an experimental feature SCADEditor may not read
+/// asks for OpenSCAD's preferences once (`OpenSCADFeaturesSheet`), and
+/// its status line says so until they are read.
 /// The editor stays usable throughout.
 struct RenderControls: ViewModifier {
 
@@ -18,6 +21,8 @@ struct RenderControls: ViewModifier {
     /// The window's renders, owned by the window so the editor can mark their messages.
     @Bindable var renders: RenderModel
     @Environment(OpenSCADLocator.self) private var locator
+    @Environment(OpenSCADFeatureAccess.self) private var features
+    @State private var asksForFeatures = false
     @AppStorage(ModelViewPlacement.storageKey) private var placement = ModelViewPlacement.standard
 
     func body(content: Content) -> some View {
@@ -44,7 +49,8 @@ struct RenderControls: ViewModifier {
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 if renders.isRunning || renders.outcome != nil {
                     RenderStatusLine(outcome: renders.outcome, isRunning: renders.isRunning, shownAfter: renders.shownAfter,
-                                     messages: renders.messages)
+                                     messages: renders.messages,
+                                     featuresNotRead: !renders.notEnabled.isEmpty && !features.status.isRead)
                 }
             }
             .modifier(RenderWindowFeed(renders: renders, fileURL: fileURL))
@@ -54,6 +60,20 @@ struct RenderControls: ViewModifier {
                               choose: { Task { await locator.choose() } },
                               tryAgain: { Task { await locator.refresh() } },
                               dismiss: { renders.needsOpenSCAD = false })
+            }
+            .sheet(isPresented: $asksForFeatures) {
+                OpenSCADFeaturesSheet(builtins: renders.notEnabled,
+                                      grant: {
+                                          asksForFeatures = false
+                                          if features.grant() { render() }
+                                      },
+                                      notNow: {
+                                          asksForFeatures = false
+                                          features.decline()
+                                      })
+            }
+            .onChange(of: renders.finishedCount) {
+                if !renders.notEnabled.isEmpty, features.shouldAsk { asksForFeatures = true }
             }
             .onChange(of: locator.status) {
                 // Chosen from the sheet and ready: render what was asked for.
@@ -70,7 +90,7 @@ struct RenderControls: ViewModifier {
     }
 
     private var render: RenderAction {
-        RenderAction(document: document, fileURL: fileURL, locator: locator, renders: renders)
+        RenderAction(document: document, fileURL: fileURL, locator: locator, renders: renders, features: features)
     }
 }
 

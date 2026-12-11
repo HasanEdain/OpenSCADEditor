@@ -43,6 +43,24 @@ struct OpenSCADFeatureAccessTests {
         #expect(access.status.enabled.isEmpty)
     }
 
+    @Test func withNoGrantARenderAsksUntilDeclined() throws {
+        let defaults = try #require(UserDefaults(suiteName: "OpenSCADFeatureAccessTests.\(UUID().uuidString)"))
+        let store = BookmarkStore(key: BookmarkStore.openSCADPreferencesKey, defaults: defaults)
+        let access = OpenSCADFeatureAccess(store: store)
+        #expect(access.shouldAsk)
+        access.decline()
+        #expect(!access.shouldAsk)
+        // Not Now holds on the next launch too.
+        #expect(!OpenSCADFeatureAccess(store: store).shouldAsk)
+    }
+
+    @Test func withAGrantARenderNeverAsks() throws {
+        let data = try PropertyListSerialization.data(fromPropertyList: ["feature.roof": false], format: .binary, options: 0)
+        let access = OpenSCADFeatureAccess(store: try scratch(data))
+        #expect(access.status.isRead)
+        #expect(!access.shouldAsk)
+    }
+
     @Test func forgettingTheGrantForgetsTheFeatures() throws {
         let data = try PropertyListSerialization.data(fromPropertyList: ["feature.roof": true], format: .binary, options: 0)
         let store = try scratch(data)

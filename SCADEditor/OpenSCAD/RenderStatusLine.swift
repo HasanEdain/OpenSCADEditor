@@ -5,13 +5,18 @@ import SwiftUI
 /// running. A failure carries OpenSCAD's own message, selectable to copy.
 /// A render's model, once drawn, adds how long after OpenSCAD it took to
 /// reach the screen. OpenSCAD's messages with no line are counted after it
-/// ("2 warnings"), and listed when the count is clicked.
+/// ("2 warnings"), and listed when the count is clicked. A render that
+/// needed an experimental feature SCADEditor couldn't read says where to
+/// grant it.
 struct RenderStatusLine: View {
 
     let outcome: RenderOutcome?
     let isRunning: Bool
     var shownAfter: Duration?
     var messages: RenderMessages = .none
+    /// The render needed an experimental feature, and OpenSCAD's
+    /// preferences weren't read.
+    var featuresNotRead = false
     @State private var showsMessages = false
 
     var body: some View {
@@ -27,6 +32,11 @@ struct RenderStatusLine: View {
                     .textSelection(.enabled)
                 if outcome != .stopped, let count = messages.unlinedSummary {
                     messagesButton(count)
+                }
+                if featuresNotRead {
+                    Text(Self.featuresNotReadText)
+                        .foregroundStyle(.secondary)
+                        .textSelection(.enabled)
                 }
             }
             Spacer()
@@ -53,6 +63,8 @@ struct RenderStatusLine: View {
         return "\(outcome.summary) · shown \(RenderOutcome.seconds(shownAfter)) later"
     }
 
+    static let featuresNotReadText = "· needs an experimental feature; let SCADEditor read OpenSCAD’s preferences in Settings › Editor"
+
     private static let spacing: CGFloat = 6
     private static let verticalPadding: CGFloat = 4
     private static let lineLimit = 3
@@ -73,6 +85,10 @@ struct RenderStatusLine: View {
                         RenderMessages.Message(severity: .warning, text: "PolySet -> Manifold conversion failed: NotManifold", line: nil),
                         RenderMessages.Message(severity: .error, text: "[manifold] Input mesh is not closed!", line: nil),
                      ]))
+}
+
+#Preview("Needed a feature not read") {
+    RenderStatusLine(outcome: .empty(duration: .milliseconds(240)), isRunning: false, featuresNotRead: true)
 }
 
 #Preview("Running") {

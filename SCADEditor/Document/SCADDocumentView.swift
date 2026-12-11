@@ -95,5 +95,6 @@ struct SCADDocumentView: View {
         .environment(EditorAppearance())
         .environment(LibraryAccess())
         .environment(OpenSCADLocator(store: BookmarkStore(key: BookmarkStore.openSCADKey, defaults: UserDefaults(suiteName: "preview.document") ?? .standard)))
+        .environment(OpenSCADFeatureAccess(store: BookmarkStore(key: BookmarkStore.openSCADPreferencesKey, defaults: UserDefaults(suiteName: "preview.document") ?? .standard)))
         .frame(width: 600, height: 400)
 }

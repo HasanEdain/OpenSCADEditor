@@ -10,6 +10,11 @@ nonisolated enum OpenSCADFeatureStatus: Equatable, Sendable {
     /// Read as SCADEditor launched (or when the grant was given).
     case read(OpenSCADFeatures)
 
+    var isRead: Bool {
+        if case .read = self { return true }
+        return false
+    }
+
     /// The features renders use: none unless the file was read.
     var enabled: [String] {
         if case .read(let features) = self { return features.enabled }

@@ -11,12 +11,12 @@ nonisolated enum OpenSCADArguments {
     /// Renders `input` to a binary STL at `output` with `backend`: a
     /// fortieth of ASCII's read time (an 11,180-triangle model read in 10 ms
     /// against 430), and OpenSCAD's own numbers rather than printed decimals.
-    static func render(input: URL, output: URL, backend: RenderBackend) -> [String] {
-        [
-            "--backend=\(backend.rawValue)",
-            "--export-format=binstl",
-            "-o", output.path(percentEncoded: false),
-            input.path(percentEncoded: false),
-        ]
+    /// Each of `features` is enabled (`--enable=<name>`): the experimental
+    /// features OpenSCAD's own preferences turn on, which its command line
+    /// otherwise ignores (`OpenSCADFeatureAccess`).
+    static func render(input: URL, output: URL, backend: RenderBackend, features: [String] = []) -> [String] {
+        ["--backend=\(backend.rawValue)", "--export-format=binstl"]
+            + features.map { "--enable=\($0)" }
+            + ["-o", output.path(percentEncoded: false), input.path(percentEncoded: false)]
     }
 }

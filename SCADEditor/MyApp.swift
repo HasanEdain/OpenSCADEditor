@@ -22,6 +22,7 @@ import SwiftUI
                 .environment(appearance)
                 .environment(libraries)
                 .environment(locator)
+                .environment(features)
                 .environment(renderWindow)
         } makeDocument: { _, _ in
             SCADDocument()

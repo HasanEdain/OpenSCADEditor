@@ -14,6 +14,8 @@ final class RenderModel {
     /// it rendered, which their lines number.
     private(set) var messages: RenderMessages = .none
     private(set) var renderedText = ""
+    /// The built-ins the last render said need a feature that wasn't enabled.
+    private(set) var notEnabled: [String] = []
     /// The last mesh a render made, kept until another replaces it.
     private(set) var mesh: MeshV1?
     /// Whether the window is showing what to do about OpenSCAD: set when a
@@ -38,17 +40,18 @@ final class RenderModel {
         return false
     }
 
-    /// Renders `text`, the document at `document`, with `install`, stopping a render already running.
-    func start(_ text: String, document: URL?, install: OpenSCADInstall) {
+    /// Renders `text`, the document at `document`, with `install` and the
+    /// experimental `features` enabled, stopping a render already running.
+    func start(_ text: String, document: URL?, install: OpenSCADInstall, features: [String] = []) {
         task?.cancel()
         isRunning = true
         shownAfter = nil
         awaitingShown = nil
         let executable = install.executableURL
         task = Task {
-            let result = await RenderJob.run(text, document: document, executable: executable)
+            let result = await RenderJob.run(text, document: document, executable: executable, features: features)
             guard !Task.isCancelled else { return }
-            finish(result.outcome, messages: result.messages, text: text)
+            finish(result.outcome, messages: result.messages, text: text, notEnabled: result.notEnabled)
         }
     }
 
@@ -62,8 +65,9 @@ final class RenderModel {
 
     /// Records how a render of `text` ended, and its messages; a new mesh
     /// replaces the one shown.
-    func finish(_ outcome: RenderOutcome, messages: RenderMessages = .none, text: String = "") {
+    func finish(_ outcome: RenderOutcome, messages: RenderMessages = .none, text: String = "", notEnabled: [String] = []) {
         self.messages = messages
+        self.notEnabled = notEnabled
         renderedText = text
         shownAfter = nil
         awaitingShown = nil

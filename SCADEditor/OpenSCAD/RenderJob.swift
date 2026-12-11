@@ -33,7 +33,7 @@ nonisolated enum RenderJob {
     /// otherwise run on the main actor it is called from, and a large STL's
     /// read would freeze the window.
     @concurrent
-    static func run(_ text: String, document: URL?, executable: URL,
+    static func run(_ text: String, document: URL?, executable: URL, features: [String] = [],
                     run: Runner = { try await ProcessRunner.run(executable: $0, arguments: $1) }) async -> RenderResult {
         let folder = FileManager.default.temporaryDirectory.appending(path: "Render-\(UUID().uuidString)", directoryHint: .isDirectory)
         defer { discard(folder) }
@@ -47,7 +47,8 @@ nonisolated enum RenderJob {
         }
         let result: ProcessResult
         do {
-            result = try await run(executable, OpenSCADArguments.render(input: input, output: mesh, backend: .manifold))
+            result = try await run(executable, OpenSCADArguments.render(input: input, output: mesh, backend: .manifold,
+                                                                features: features))
         } catch {
             logger.error("OpenSCAD didn't launch: \(error.localizedDescription, privacy: .public)")
             return RenderResult(outcome: .failed(reason: "OpenSCAD didn't start"))
@@ -58,8 +59,9 @@ nonisolated enum RenderJob {
         }
         let outcome = outcome(of: result, mesh: mesh, copy: input)
         log(outcome)
-        let messages = RenderMessages.parse(output(of: result, copy: input), document: input.lastPathComponent)
-        return RenderResult(outcome: outcome, messages: messages)
+        let printed = output(of: result, copy: input)
+        let messages = RenderMessages.parse(printed, document: input.lastPathComponent)
+        return RenderResult(outcome: outcome, messages: messages, notEnabled: OpenSCADFeatures.notEnabled(in: printed))
     }
 
     /// What `result` means: OpenSCAD's own words for a failure, the copy's
