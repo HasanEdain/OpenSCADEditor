@@ -61,7 +61,9 @@
 - **Renders use the experimental features OpenSCAD's own preferences
   enable**, read from its `org.openscad.OpenSCAD.plist` (`feature.<name>`
   keys) through a one-file grant the user gives in an open panel, kept as a
-  read-only security-scoped bookmark, and passed as `--enable=<name>`. Never
+  read-only security-scoped bookmark, and passed as `--enable=<name>`. The
+  file is read once as the app launches, never watched, so every window
+  renders alike and a change in OpenSCAD applies at the next launch. Never
   a grant of the Preferences folder, never a temporary-exception
   entitlement, and no feature list of our own. The editor follows a feature
   only once a leaf teaches it; until then it evaluates as stock OpenSCAD

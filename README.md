@@ -185,6 +185,8 @@ in step. macOS lets SCADEditor read OpenSCAD's preferences only with your
 permission, so the first render asks you to open that one file, already
 selected, and remembers it; say no and renders use none of them, and the
 status line says so. Settings shows the permission and lets you remove it.
+SCADEditor reads the features as it opens, so a change in OpenSCAD's
+Preferences takes effect the next time you open SCADEditor.
 The status line also names any enabled feature the editor itself doesn't
 follow yet; its warnings then are the ones OpenSCAD gives without it.
 
