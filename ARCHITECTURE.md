@@ -783,8 +783,12 @@ Does not use: shotkit — a private package; the public repository must build wi
   (its `ReadSpeedSpike`), and it keeps OpenSCAD's own numbers.
 - **`ProcessRunner`**: runs a child process, reading stdout and stderr together
   while it runs; past its timeout (120 s) or on cancellation it sends SIGTERM,
-  then SIGKILL after 2 s, and reports no exit code. A launch failure throws.
-  The child inherits the app's sandbox. Returns a **`ProcessResult`**.
+  then SIGKILL after 2 s, and reports no exit code. A launch failure throws
+  (as does a working folder the sandbox won't enter). It can give the child
+  standard input (written beside the read, then closed, so input larger
+  than a pipe's buffer can't stall it), a working folder, and environment
+  variables over the app's own. The child inherits the app's sandbox.
+  Returns a **`ProcessResult`**.
 - **`OpenSCADCheck`** turns an install into an **`OpenSCADStatus`**: not
   OpenSCAD (no executable), quarantined (neither run: macOS won't launch it,
   and only the user can clear it, from the Finder), and otherwise what
@@ -896,24 +900,26 @@ Does not use: shotkit — a private package; the public repository must build wi
   acts on rather than a closure, so SwiftUI can compare it. Settings › Editor's **`OpenSCADSection`**
   shows the chosen app and its status, with Change…. The editor never waits
   on any of it.
-- **`RenderSource`** is the text OpenSCAD reads: the document's, written to
-  a temporary file, so each path relative to its folder is made absolute
-  from the parse tree, nothing else changed and no line moved, so
-  OpenSCAD's line numbers are the document's: a `use` or `include` only when
-  the file is beside the document (`LibraryResolver` with no search path),
-  since one on the library path is found the same from the copy; a literal
-  path given to `import` or `surface`, which read only from beside the file,
-  always. An unsaved document's text is as it is (`RenderSourceTests`).
-- **`RenderJob`** writes it, named as the document (`Untitled.scad`
-  unsaved, so OpenSCAD's messages name it), to a fresh temporary folder and
-  renders it with Manifold to a binary STL beside it, off the main actor
+- **`RenderJob`** gives OpenSCAD the editor's text, unsaved edits and all,
+  on its standard input (`OpenSCADArguments.Input.standardInput`, `-`),
+  with its working folder the document's own, so every relative path in
+  it, a `use`, an `import`, one computed at run time (Kitchen's
+  `import(kitDocument)`), resolves as from the saved file; nothing is
+  rewritten. OpenSCAD searches for libraries along the editor's
+  `LibrarySearchPath`, given as `OPENSCADPATH`: its own default user library
+  is below the sandbox's `HOME`. A **`RenderJob.Launch`** holds what a run
+  is given. If the sandbox won't let it start in the document's folder, it
+  starts in the render's temporary folder (logged), where only absolute and
+  library paths resolve, all the app could read from that folder anyway; an
+  unsaved document starts there too. It renders with Manifold to a binary
+  STL in that temporary folder, off the main actor
   (`@concurrent`, since approachable concurrency would otherwise keep a
   `nonisolated async` function on its caller's), cancelled with its
   task. **`RenderOutcome`** reads the answer as OpenSCAD 2026.10.31 gives it:
   `Can't open library` fails the render (OpenSCAD carries on without the
   file); an `ERROR:` line naming its place fails it, as does any `ERROR:`
-  when OpenSCAD exits non-zero, with that line, the copy's folder taken off
-  its path (written relative to the container). One with no place from a
+  when OpenSCAD exits non-zero, with that line, OpenSCAD's `<stdin>` read
+  as the document's name. One with no place from a
   run that exited 0 is the geometry stage's (Manifold's `Input mesh is not
   closed!` as it repairs a mesh): OpenSCAD wrote the model, which renders,
   the error counted on the status line. An evaluation error stops at its
@@ -922,8 +928,8 @@ Does not use: shotkit — a private package; the public repository must build wi
   otherwise the written STL is read into a `MeshV1` (MeshViewKit's
   reader; one it can't read fails the render), with its time. Beside the
   outcome, a **`RenderResult`** carries **`RenderMessages`**, parsed from
-  the same output with the copy's folder taken off: each `ERROR:`,
-  `WARNING:` or `DEPRECATED:` line ending ` in file <copy>, line <n>` kept
+  the same output with `<stdin>` read as the document's name: each `ERROR:`,
+  `WARNING:` or `DEPRECATED:` line ending ` in file <document>, line <n>` kept
   by line, one with no place kept apart, one about another file (a library)
   and `TRACE:` lines left out, repeats counted (`RenderMessagesTests`, on
   captured output; `RenderJobTests`, through the pinned OpenSCAD).
@@ -932,8 +938,11 @@ Does not use: shotkit — a private package; the public repository must build wi
   ("1 error, 2 warnings"), a link listing them in a `LineMarkerList`. The
   render's folder is removed once it returns. It logs
   `{"event": "render.finished", "v": 1, "outcome", "ms"}` (`RenderJobTests`,
-  rendering through the pinned OpenSCAD: a copy of a file using a library
-  beside it renders, and the same text unsaved doesn't).
+  rendering through the pinned OpenSCAD: a file using a library beside it,
+  importing a mesh beside it by a literal or a computed path, and using a
+  library found only on the editor's search path renders, and the same text
+  unsaved, or without that search path, doesn't; a document in a folder
+  OpenSCAD can't start in renders from the temporary one).
 - Logged under subsystem `com.npcdevelopment.scadeditor`, categories
   `process` and `openscad`.
 

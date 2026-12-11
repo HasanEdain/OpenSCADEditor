@@ -14,9 +14,25 @@ nonisolated enum OpenSCADArguments {
     /// Each of `features` is enabled (`--enable=<name>`): the experimental
     /// features OpenSCAD's own preferences turn on, which its command line
     /// otherwise ignores (`OpenSCADFeatureAccess`).
-    static func render(input: URL, output: URL, backend: RenderBackend, features: [String] = []) -> [String] {
+    static func render(input: Input, output: URL, backend: RenderBackend, features: [String] = []) -> [String] {
         ["--backend=\(backend.rawValue)", "--export-format=binstl"]
             + features.map { "--enable=\($0)" }
-            + ["-o", output.path(percentEncoded: false), input.path(percentEncoded: false)]
+            + ["-o", output.path(percentEncoded: false), input.argument]
+    }
+
+    /// Where OpenSCAD reads the model.
+    enum Input: Equatable {
+        /// A file, whose own folder its relative paths start from.
+        case file(URL)
+        /// Standard input (`-`), its relative paths starting from OpenSCAD's
+        /// working folder; its messages name it `<stdin>`.
+        case standardInput
+
+        var argument: String {
+            switch self {
+            case .file(let url): url.path(percentEncoded: false)
+            case .standardInput: "-"
+            }
+        }
     }
 }

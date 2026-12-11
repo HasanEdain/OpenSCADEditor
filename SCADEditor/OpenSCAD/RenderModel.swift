@@ -42,14 +42,17 @@ final class RenderModel {
 
     /// Renders `text`, the document at `document`, with `install` and the
     /// experimental `features` enabled, stopping a render already running.
+    /// OpenSCAD searches for libraries where the editor does.
     func start(_ text: String, document: URL?, install: OpenSCADInstall, features: [String] = []) {
         task?.cancel()
         isRunning = true
         shownAfter = nil
         awaitingShown = nil
         let executable = install.executableURL
+        let searchPath = LibrarySearchPath(openscad: install.bundleURL)
         task = Task {
-            let result = await RenderJob.run(text, document: document, executable: executable, features: features)
+            let result = await RenderJob.run(text, document: document, executable: executable, searchPath: searchPath,
+                                             features: features)
             guard !Task.isCancelled else { return }
             finish(result.outcome, messages: result.messages, text: text, notEnabled: result.notEnabled)
         }

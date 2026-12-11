@@ -16,7 +16,7 @@ struct RenderFeaturesTests {
     // MARK: Arguments
 
     @Test func eachFeatureIsEnabledBeforeTheFiles() {
-        let arguments = OpenSCADArguments.render(input: URL(filePath: "/tmp/in.scad"), output: URL(filePath: "/tmp/out.stl"),
+        let arguments = OpenSCADArguments.render(input: .file(URL(filePath: "/tmp/in.scad")), output: URL(filePath: "/tmp/out.stl"),
                                                  backend: .manifold, features: ["import-function", "object-function"])
         #expect(arguments == ["--backend=manifold", "--export-format=binstl",
                               "--enable=import-function", "--enable=object-function",
@@ -24,7 +24,7 @@ struct RenderFeaturesTests {
     }
 
     @Test func noFeaturesAddNothing() {
-        let arguments = OpenSCADArguments.render(input: URL(filePath: "/tmp/in.scad"), output: URL(filePath: "/tmp/out.stl"),
+        let arguments = OpenSCADArguments.render(input: .file(URL(filePath: "/tmp/in.scad")), output: URL(filePath: "/tmp/out.stl"),
                                                  backend: .manifold, features: [])
         #expect(!arguments.contains { $0.hasPrefix("--enable") })
     }
@@ -53,8 +53,8 @@ struct RenderFeaturesTests {
     @Test func aRenderPassesItsFeaturesAndReportsWhatWasMissing() async {
         let passed = Mutex<[String]>([])
         let result = await RenderJob.run("cube(1);", document: nil, executable: URL(filePath: "/tmp/OpenSCAD"),
-                                         features: ["roof"]) { _, arguments in
-            passed.withLock { $0 = arguments }
+                                         features: ["roof"]) { launch in
+            passed.withLock { $0 = launch.arguments }
             return ProcessResult(exitCode: 1, output: "WARNING: Experimental builtin function 'object' is not enabled in file a.scad, line 1\nCurrent top level object is empty.\n",
                                  duration: .milliseconds(50))
         }

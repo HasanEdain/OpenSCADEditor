@@ -31,4 +31,11 @@ nonisolated struct LibrarySearchPath: Sendable {
         let bundled = bundle.map { $0.appending(path: Self.bundledLibraries, directoryHint: .isDirectory) }
         folders = fromEnvironment + [user] + (bundled.map { [$0] } ?? [])
     }
+
+    /// The search path as `OPENSCADPATH` for OpenSCAD run from the sandbox,
+    /// so it looks where the editor looks: its own default user library is
+    /// below `HOME`, the container, where nothing is.
+    var environment: [String: String] {
+        [Self.environmentVariable: folders.map { $0.path(percentEncoded: false) }.joined(separator: ":")]
+    }
 }

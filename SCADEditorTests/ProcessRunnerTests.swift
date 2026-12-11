@@ -42,4 +42,31 @@ struct ProcessRunnerTests {
         #expect(result.exitCode == 0)
         #expect(result.output.utf8.count == 1_000_000)
     }
+
+    @Test func inputReachesTheChildWhole() async throws {
+        // Larger than a pipe's buffer, so the write can't finish before the child reads.
+        let text = String(repeating: "é cube(1);\n", count: 20_000)
+        let result = try await ProcessRunner.run(executable: shell, arguments: ["-c", "cat"], input: Data(text.utf8))
+        #expect(result.succeeded)
+        #expect(result.output == text)
+    }
+
+    @Test func emptyInputEndsAtOnce() async throws {
+        let result = try await ProcessRunner.run(executable: shell, arguments: ["-c", "cat; echo done"], input: Data())
+        #expect(result.output == "done\n")
+    }
+
+    @Test func theChildStartsInTheWorkingFolder() async throws {
+        let folder = FileManager.default.temporaryDirectory.resolvingSymlinksInPath()
+        let result = try await ProcessRunner.run(executable: shell, arguments: ["-c", "pwd -P"], workingFolder: folder)
+        let printed = URL(filePath: result.output.trimmingCharacters(in: .newlines), directoryHint: .isDirectory)
+        #expect(printed.standardizedFileURL == folder.standardizedFileURL)
+    }
+
+    @Test func aWorkingFolderThatDoesntExistIsALaunchFailure() async {
+        await #expect(throws: (any Error).self) {
+            try await ProcessRunner.run(executable: shell, arguments: ["-c", "true"],
+                                        workingFolder: URL(filePath: "/nonexistent/folder"))
+        }
+    }
 }

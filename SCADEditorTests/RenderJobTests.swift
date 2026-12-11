@@ -5,29 +5,27 @@ import Testing
 @testable import SCADEditor
 
 /// A render of the editor's current text: how OpenSCAD's answer is read,
-/// and real renders through the pinned OpenSCAD, from an unsaved copy.
+/// and real renders through the pinned OpenSCAD, the text on its standard
+/// input and its working folder the document's.
 @Suite("Render — running OpenSCAD on the current text", .serialized, .timeLimit(.minutes(2)))
 struct RenderJobTests {
 
-    private static let copy = URL(filePath: "/tmp/Render-X/Box.scad")
+    /// Stands in for OpenSCAD where the runner is replaced.
+    private static let standIn = URL(filePath: "/tmp/OpenSCAD")
+    /// In a folder that doesn't exist, so OpenSCAD starts from the fallback.
     private static let document = URL(filePath: "/Users/me/Box.scad")
     private static let noMesh = URL(filePath: "/tmp/Render-X/none.stl")
 
     private func outcome(_ output: String, exit: Int32? = 0, mesh: URL = noMesh) -> RenderOutcome {
         RenderJob.outcome(of: ProcessResult(exitCode: exit, output: output, duration: .milliseconds(500)),
-                          mesh: mesh, copy: Self.copy)
+                          mesh: mesh, documentName: "Box.scad")
     }
 
     // MARK: Reading the answer
 
+    /// As 2026.10.31 names a model read from standard input.
     @Test func anErrorIsOpenSCADsOwnWithTheDocumentsName() {
-        let failed = outcome("ERROR: Parser error in file \"/tmp/Render-X/Box.scad\", line 3: syntax error\n", exit: 1)
-        #expect(failed == .failed(reason: "ERROR: Parser error in file \"Box.scad\", line 3: syntax error"))
-    }
-
-    /// As 2026.10.31 writes it: relative to its working folder, the container.
-    @Test func aPathRelativeToTheContainerIsTheDocumentsNameToo() {
-        let failed = outcome("ERROR: Parser error: syntax error in file tmp/Render-X/Box.scad, line 2\n", exit: 1)
+        let failed = outcome("ERROR: Parser error: syntax error in file <stdin>, line 2\n", exit: 1)
         #expect(failed == .failed(reason: "ERROR: Parser error: syntax error in file Box.scad, line 2"))
     }
 
@@ -38,7 +36,7 @@ struct RenderJobTests {
 
     @Test func anUnreadLibraryFailsEvenWhenOpenSCADCarriesOn() {
         let line = "WARNING: Can't open library 'Library/Library.scad'. in file Box.scad, line 1"
-        #expect(outcome("WARNING: Can't open library 'Library/Library.scad'. in file tmp/Render-X/Box.scad, line 1\n", exit: 0)
+        #expect(outcome("WARNING: Can't open library 'Library/Library.scad'. in file <stdin>, line 1\n", exit: 0)
                 == .failed(reason: line))
     }
 
@@ -83,7 +81,7 @@ struct RenderJobTests {
     @MainActor
     @Test func aRenderRunsOffTheMainThread() async {
         let onMain = Mutex<Bool?>(nil)
-        _ = await RenderJob.run("cube(1);", document: nil, executable: Self.copy) { _, _ in
+        _ = await RenderJob.run("cube(1);", document: nil, executable: Self.standIn) { _ in
             onMain.withLock { $0 = pthread_main_np() != 0 }
             throw CocoaError(.executableNotLoadable)
         }
@@ -91,7 +89,7 @@ struct RenderJobTests {
     }
 
     @Test func aLaunchThatThrowsFails() async {
-        let result = await RenderJob.run("cube(1);", document: nil, executable: Self.copy) { _, _ in
+        let result = await RenderJob.run("cube(1);", document: nil, executable: Self.standIn) { _ in
             throw CocoaError(.executableNotLoadable)
         }
         #expect(result == RenderResult(outcome: .failed(reason: "OpenSCAD didn't start")))
@@ -157,26 +155,71 @@ struct RenderJobTests {
         #expect(mesh.boundingBox == BoundingBoxV1(min: .zero, max: SIMD3(10, 10, 10)))
     }
 
-    /// The unsaved copy reads the library beside the document: the point of rewriting its paths.
+    /// The text reads the library beside the document, from its folder; unsaved, it has none.
     @Test(.enabled(if: GoldenAnswers.openSCADIsPinned, "OpenSCAD \(OpenSCADVersion.required) isn't installed in /Applications"))
-    func aCopyOfAFileThatUsesALibraryBesideItRenders() async throws {
+    func aFileThatUsesALibraryBesideItRenders() async throws {
         let document = Fixture.folder.appending(path: "Language/UseInclude/Use.scad")
         let text = try String(contentsOf: document, encoding: .utf8)
         guard case .rendered = await render(text, document: document) else {
-            Issue.record("didn't render the copy of Use.scad")
+            Issue.record("didn't render Use.scad's text")
             return
         }
         #expect(await render(text).isFailure)                            // unsaved, the library isn't found
     }
 
     @Test(.enabled(if: GoldenAnswers.openSCADIsPinned, "OpenSCAD \(OpenSCADVersion.required) isn't installed in /Applications"))
-    func aCopyOfAFileThatImportsAMeshBesideItRenders() async throws {
+    func aFileThatImportsAMeshBesideItRenders() async throws {
         let document = Fixture.folder.appending(path: "NativePreview/UnsupportedImport.scad")
         let result = await render(try String(contentsOf: document, encoding: .utf8), document: document)
         guard case .rendered = result else {
-            Issue.record("didn't render the copy of UnsupportedImport.scad: \(result)")
+            Issue.record("didn't render UnsupportedImport.scad's text: \(result)")
             return
         }
+    }
+
+    /// A path held in a variable, which no rewriting of literal paths could
+    /// reach, resolves from the document's folder (Kitchen's `import(kitDocument)`).
+    @Test(.enabled(if: GoldenAnswers.openSCADIsPinned, "OpenSCAD \(OpenSCADVersion.required) isn't installed in /Applications"))
+    func aComputedPathResolvesFromTheDocumentsFolder() async {
+        let document = Fixture.folder.appending(path: "NativePreview/UnsupportedImport.scad")
+        let text = "shape = str(\"UnsupportedImport\", \"Shape.stl\");\nimport(shape);\n"
+        let result = await render(text, document: document)
+        guard case .rendered = result else {
+            Issue.record("didn't render the computed import: \(result)")
+            return
+        }
+        // Unsaved, there is no document folder to find it from.
+        if case .rendered = await render(text) { Issue.record("an unsaved text found the mesh beside the document") }
+    }
+
+    /// A library found only along the editor's search path is found by
+    /// OpenSCAD too: its own user library is below the sandbox's `HOME`.
+    @Test(.enabled(if: GoldenAnswers.openSCADIsPinned, "OpenSCAD \(OpenSCADVersion.required) isn't installed in /Applications"))
+    func aLibraryOnTheEditorsSearchPathIsFound() async throws {
+        let library = FileManager.default.temporaryDirectory.appending(path: "Library-\(UUID().uuidString)", directoryHint: .isDirectory)
+        try FileManager.default.createDirectory(at: library, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: library) }
+        try Data("module block() cube(2);\n".utf8).write(to: library.appending(path: "Blocks Ü.scad"))
+        let text = "use <Blocks Ü.scad>\nblock();\n"
+        let found = await RenderJob.run(text, document: nil, executable: Self.executable,
+                                        searchPath: LibrarySearchPath(folders: [library]))
+        guard case .rendered = found.outcome else {
+            Issue.record("the library on the search path wasn't found: \(found.outcome)")
+            return
+        }
+        #expect(await render(text).isFailure)                            // without it, OpenSCAD can't find it
+    }
+
+    /// A document whose folder OpenSCAD can't start in still renders, from
+    /// the temporary folder, its messages still naming it.
+    @Test(.enabled(if: GoldenAnswers.openSCADIsPinned, "OpenSCAD \(OpenSCADVersion.required) isn't installed in /Applications"))
+    func aFolderOpenSCADCantStartInFallsBack() async {
+        let result = await RenderJob.run("cube(1);\necho(nothing);\n", document: Self.document, executable: Self.executable)
+        guard case .rendered = result.outcome else {
+            Issue.record("didn't render: \(result.outcome)")
+            return
+        }
+        #expect(result.messages.lined.map(\.line) == [2])
     }
 
     @Test(.enabled(if: GoldenAnswers.openSCADIsPinned, "OpenSCAD \(OpenSCADVersion.required) isn't installed in /Applications"))

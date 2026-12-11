@@ -29,6 +29,13 @@ struct LibraryResolverTests {
         #expect(noOpenSCAD.folders.count == 1)
     }
 
+    /// Given to OpenSCAD as `OPENSCADPATH`, in the same order.
+    @Test func theSearchPathIsGivenToOpenSCADInOrder() {
+        let path = LibrarySearchPath(environment: ["OPENSCADPATH": "/a"], home: Self.home, openscad: Self.bundle)
+        #expect(path.environment == ["OPENSCADPATH": "/a/:/Users/u/Documents/OpenSCAD/libraries/:/Applications/OpenSCAD.app/Contents/Resources/libraries/"])
+        #expect(LibrarySearchPath(folders: []).environment == ["OPENSCADPATH": ""])
+    }
+
     @Test func theDocumentsFolderComesFirst() {
         let files = ["/Users/u/Models/Stove/parts/lib.scad": FileStatus.readable,
                      "/Users/u/Documents/OpenSCAD/libraries/lib.scad": .readable]

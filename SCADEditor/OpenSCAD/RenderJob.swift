@@ -3,18 +3,43 @@ import MeshViewKit
 import os
 
 /// One render of a document's current text through the chosen OpenSCAD:
-/// the text (`RenderSource`) written to a fresh temporary folder under the
-/// document's own name (so OpenSCAD's messages name it), rendered
-/// with Manifold to a binary STL beside it, and the result read as a
-/// `RenderOutcome`, the mesh read into memory. Cancelling the task stops
-/// OpenSCAD (`ProcessRunner`). The folder is removed before it returns.
+/// the text given on OpenSCAD's standard input, unsaved edits and all,
+/// with its working folder the document's own, so every relative path in
+/// it (a `use`, an `import`, one computed at run time) resolves as OpenSCAD
+/// resolves it from the saved file. Rendered with Manifold to a binary STL
+/// in a fresh temporary folder, also the working folder while the document
+/// is unsaved, and the result read as a `RenderOutcome`, the mesh read
+/// into memory. Cancelling the task stops OpenSCAD (`ProcessRunner`). The
+/// folder is removed before it returns.
 nonisolated enum RenderJob {
 
-    typealias Runner = @Sendable (URL, [String]) async throws -> ProcessResult
+    /// What one run of OpenSCAD is given.
+    struct Launch: Sendable {
+        let executable: URL
+        let arguments: [String]
+        /// The text, on its standard input.
+        let input: Data
+        let workingFolder: URL
+        /// Over the app's own: `OPENSCADPATH` (`LibrarySearchPath`).
+        let environment: [String: String]
 
-    /// The copy's name while the document is unsaved.
+        func from(_ folder: URL) -> Launch {
+            Launch(executable: executable, arguments: arguments, input: input, workingFolder: folder, environment: environment)
+        }
+    }
+
+    typealias Runner = @Sendable (Launch) async throws -> ProcessResult
+
+    static let processRunner: Runner = {
+        try await ProcessRunner.run(executable: $0.executable, arguments: $0.arguments, input: $0.input,
+                                    workingFolder: $0.workingFolder, environment: $0.environment)
+    }
+
+    /// The document's name in messages while it is unsaved.
     static let untitled = "Untitled.scad"
     static let meshName = "model.stl"
+    /// What OpenSCAD 2026.10.31 calls a model read from standard input.
+    static let standardInputName = "<stdin>"
     /// What OpenSCAD 2026.10.31 prints when a `use` or `include` can't be
     /// read (`Can't open library 'Library/Library.scad'.`): it carries on
     /// without the file, so the render is wrong, not partial.
@@ -28,27 +53,30 @@ nonisolated enum RenderJob {
     private static let logger = Logger(subsystem: "com.npcdevelopment.scadeditor", category: "render")
 
     /// Renders `text`, the document at `document` (`nil` while unsaved), with
-    /// `executable`. `@concurrent`, so writing the copy and reading the mesh
-    /// happen off the caller's actor: a `nonisolated async` function would
-    /// otherwise run on the main actor it is called from, and a large STL's
-    /// read would freeze the window.
+    /// `executable`, its libraries searched for along `searchPath` as the
+    /// editor searches, and the experimental `features` enabled. `@concurrent`,
+    /// so reading the mesh happens off the caller's actor: a `nonisolated
+    /// async` function would otherwise run on the main actor it is called
+    /// from, and a large STL's read would freeze the window.
     @concurrent
-    static func run(_ text: String, document: URL?, executable: URL, features: [String] = [],
-                    run: Runner = { try await ProcessRunner.run(executable: $0, arguments: $1) }) async -> RenderResult {
+    static func run(_ text: String, document: URL?, executable: URL, searchPath: LibrarySearchPath? = nil,
+                    features: [String] = [], run: Runner = processRunner) async -> RenderResult {
         let folder = FileManager.default.temporaryDirectory.appending(path: "Render-\(UUID().uuidString)", directoryHint: .isDirectory)
         defer { discard(folder) }
-        let input = folder.appending(path: document?.lastPathComponent ?? untitled), mesh = folder.appending(path: meshName)
+        let mesh = folder.appending(path: meshName), name = document?.lastPathComponent ?? untitled
         do {
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-            try RenderSource.text(text, document: document).write(to: input, atomically: true, encoding: .utf8)
         } catch {
-            logger.error("the render's copy couldn't be written: \(error.localizedDescription, privacy: .public)")
-            return RenderResult(outcome: .failed(reason: "its copy of the text couldn't be written"))
+            logger.error("the render's folder couldn't be made: \(error.localizedDescription, privacy: .public)")
+            return RenderResult(outcome: .failed(reason: "its folder couldn't be made"))
         }
+        let launch = Launch(executable: executable,
+                            arguments: OpenSCADArguments.render(input: .standardInput, output: mesh, backend: .manifold, features: features),
+                            input: Data(text.utf8), workingFolder: document?.deletingLastPathComponent() ?? folder,
+                            environment: searchPath?.environment ?? [:])
         let result: ProcessResult
         do {
-            result = try await run(executable, OpenSCADArguments.render(input: input, output: mesh, backend: .manifold,
-                                                                features: features))
+            result = try await start(launch, with: run, else: folder)
         } catch {
             logger.error("OpenSCAD didn't launch: \(error.localizedDescription, privacy: .public)")
             return RenderResult(outcome: .failed(reason: "OpenSCAD didn't start"))
@@ -57,24 +85,35 @@ nonisolated enum RenderJob {
             log(.stopped)
             return RenderResult(outcome: .stopped)
         }
-        let outcome = outcome(of: result, mesh: mesh, copy: input)
+        let outcome = outcome(of: result, mesh: mesh, documentName: name)
         log(outcome)
-        let printed = output(of: result, copy: input)
-        let messages = RenderMessages.parse(printed, document: input.lastPathComponent)
+        let printed = output(of: result, documentName: name)
+        let messages = RenderMessages.parse(printed, document: name)
         return RenderResult(outcome: outcome, messages: messages, notEnabled: OpenSCADFeatures.notEnabled(in: printed))
     }
 
-    /// What `result` means: OpenSCAD's own words for a failure, the copy's
-    /// folder taken off its name, so it reads as the document's. OpenSCAD
-    /// writes that folder relative to its working folder (the app's
-    /// container), so any path ending in it is the copy's. An error naming
+    /// Runs `launch` from its working folder; if the sandbox won't let it
+    /// start there, from `fallback`, where only absolute and library paths
+    /// resolve, which is all the app could read from that folder anyway.
+    private static func start(_ launch: Launch, with run: Runner, else fallback: URL) async throws -> ProcessResult {
+        guard launch.workingFolder != fallback else { return try await run(launch) }
+        do {
+            return try await run(launch)
+        } catch {
+            logger.notice("OpenSCAD couldn't start in the document's folder, so from a temporary one: \(error.localizedDescription, privacy: .public)")
+            return try await run(launch.from(fallback))
+        }
+    }
+
+    /// What `result` means: OpenSCAD's own words for a failure, `<stdin>`
+    /// read as the document's name (`documentName`). An error naming
     /// its place wins, as does any error when OpenSCAD exits non-zero; one
     /// with no place from a run that exited 0 (the geometry stage's, its mesh
     /// written) doesn't fail it, and shows on the status line
     /// (`RenderMessages`). A model with no geometry (exit code 1) is empty, not failed. A mesh
     /// that can't be read fails with MeshViewKit's reason.
-    static func outcome(of result: ProcessResult, mesh: URL, copy: URL) -> RenderOutcome {
-        let lines = output(of: result, copy: copy).split(whereSeparator: \.isNewline).map(String.init)
+    static func outcome(of result: ProcessResult, mesh: URL, documentName: String) -> RenderOutcome {
+        let lines = output(of: result, documentName: documentName).split(whereSeparator: \.isNewline).map(String.init)
         guard let exit = result.exitCode else {
             return .failed(reason: "it took longer than \(ProcessRunner.defaultTimeout.formatted(.units(allowed: [.seconds])))")
         }
@@ -98,11 +137,9 @@ nonisolated enum RenderJob {
         }
     }
 
-    /// OpenSCAD's output with the copy's folder taken off every path to it,
-    /// so a message names the copy as the document's own file.
-    static func output(of result: ProcessResult, copy: URL) -> String {
-        let folder = NSRegularExpression.escapedPattern(for: copy.deletingLastPathComponent().lastPathComponent + "/")
-        return result.output.replacingOccurrences(of: #"[^\s"']*"# + folder, with: "", options: .regularExpression)
+    /// OpenSCAD's output with `<stdin>` read as the document's own name.
+    static func output(of result: ProcessResult, documentName: String) -> String {
+        result.output.replacingOccurrences(of: standardInputName, with: documentName)
     }
 
     /// Removes a render's folder once its mesh is read.

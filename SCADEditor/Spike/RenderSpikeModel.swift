@@ -96,7 +96,7 @@ final class RenderSpikeModel {
         try? FileManager.default.removeItem(at: output)
         let result = await withAccess(to: install) {
             try await ProcessRunner.run(executable: install.executableURL,
-                                        arguments: OpenSCADArguments.render(input: file, output: output,
+                                        arguments: OpenSCADArguments.render(input: .file(file), output: output,
                                                                             backend: backend))
         }
         switch result {
