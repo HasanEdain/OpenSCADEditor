@@ -672,7 +672,7 @@ Does not use: shotkit — a private package; the public repository must build wi
     about an index outside the children or an argument of the wrong type.
   - `Undefined escape sequence` is found when the file is read, in all code
     (`SyntaxTree.escapeWarnings`, from **`StringLiteral.read`**).
-  - Built-in modules' warnings about their values are `builtin-module-values`.
+  - Built-in modules' warnings about their values are the `module-values-*` leaves.
 - **Echoes** (`Evaluator.echo`): each `echo` statement or expression
   records an **`Echo`**, what OpenSCAD prints after `ECHO: ` (each value as
   it echoes, a named argument as `name = value`, joined by commas), its file
@@ -1781,12 +1781,12 @@ Results: `Spikes/RenderCLI.md`.
 - **Editor window frames, reopening and tabs** — Tool: AppKit (`NSWindow` frames, `NSDocumentController`, native window tabbing), `UserDefaults`. Leaves: `window-frames`, `reopen-documents`, `window-tabs`.
 - **About window** — Tool: AppKit's standard About panel. Leaves: `about-window`.
 - **Lessons** — Tool: in-repo lesson files and Markdown, Foundation's Markdown parsing (to confirm), SwiftUI. Leaves: `decide-lesson-options`, `lesson-models`, `lessons-document`, `spike-markdown-blocks`, `lessons-window`, `help-menu`.
-- **Parsing, scope resolution and evaluation** — Tool: in-repo code, in the app target. Leaves: `builtin-module-values`.
+- **Parsing, scope resolution and evaluation** — Tool: in-repo code, in the app target. Leaves: `module-values-oracle`, `module-values-vectors`, `module-values-points`, `module-values-facets`, `module-values-radius`, `module-values-typed`, `module-values-colour`.
 - **Language features** (coloring, presentation mode, folding, pairing, completion) — Tool: in-repo code. Leaves: `teaching-presentation`.
 - **Navigation** (symbol menu, jump to definition) — Tool: in-repo code, reading the parse tree and scope resolution. Leaves: `jump-to-definition-cross-file`.
 - **Refactoring and scope warnings** — Tool: in-repo code. Leaves: `refactor-cross-file`.
 - **Rendering** — Tool: OpenSCAD, the user's own install, through its command-line tool. Leaves: `render-pipeline`.
-- **Experimental features** — Tool: OpenSCAD's own preferences file, read through a security-scoped bookmark (Foundation, AppKit's `NSOpenPanel`); in-repo evaluator code. Leaves: `builtin-module-values`, `feature-vector-swizzle`, `feature-lazy-union`, `gated-builtins-editor`.
+- **Experimental features** — Tool: OpenSCAD's own preferences file, read through a security-scoped bookmark (Foundation, AppKit's `NSOpenPanel`); in-repo evaluator code. Leaves: `module-values-oracle`, `feature-vector-swizzle`, `feature-lazy-union`, `gated-builtins-editor`.
 - **OpenSCAD version compatibility** — Tool: in-repo code; reports are JSON files submitted as GitHub pull requests and rendered into a table. Leaves: `compat-predict`, `compat-report`, `compat-submit`, `compat-table`, `openscad-version-compat`.
 - **Native preview and render diff** — Tool: ~Packages/MeshBooleanKit (built in `~Programming/3DBooleanRender`). Leaves: `engine-adopt`, `preview-evaluate`, `preview-boundary-coloring`, `preview-view`, `preview-diff`.
 - **App settings** — Tool: `UserDefaults`. Leaves: `preview-setting`.
