@@ -178,6 +178,16 @@ one needed; a newly downloaded copy that macOS still blocks is explained, with
 how to clear it. Settings › Editor shows which OpenSCAD renders and lets you
 change it. Everything else works without OpenSCAD.
 
+Renders use the experimental features you turn on in OpenSCAD's own
+Preferences › Features, such as reading a JSON file with `import()`, so a
+file renders here as it does in OpenSCAD; there is no second list to keep
+in step. macOS lets SCADEditor read OpenSCAD's preferences only with your
+permission, so the first render asks you to open that one file, already
+selected, and remembers it; say no and renders use none of them, and the
+status line says so. Settings shows the permission and lets you remove it.
+The status line also names any enabled feature the editor itself doesn't
+follow yet; its warnings then are the ones OpenSCAD gives without it.
+
 The status line also says how long after OpenSCAD the model reached the
 screen; most models are there a tenth of a second later. For smooth curves
 that stay quick, put `$fa = 6; $fs = 0.5;` at the top of a model while you

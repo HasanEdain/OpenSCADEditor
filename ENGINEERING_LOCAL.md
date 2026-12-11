@@ -58,6 +58,21 @@
   other version with a message naming the one it needs. **Why:** one version
   means one set of options and one error format to parse; broader support is
   later work (`openscad-version-compat`), and this rule leaves when it lands.
+- **Renders use the experimental features OpenSCAD's own preferences
+  enable**, read from its `org.openscad.OpenSCAD.plist` (`feature.<name>`
+  keys) through a one-file grant the user gives in an open panel, kept as a
+  read-only security-scoped bookmark, and passed as `--enable=<name>`. Never
+  a grant of the Preferences folder, never a temporary-exception
+  entitlement, and no feature list of our own. The editor follows a feature
+  only once a leaf teaches it; until then it evaluates as stock OpenSCAD
+  does and says which enabled features it doesn't follow. A fixture for a
+  feature gets its expected results from OpenSCAD run with that feature.
+  **Why:** OpenSCAD's command line ignores its GUI's feature settings (an
+  `object()` call echoes `undef` without `--enable=object-function`, `1`
+  with it), so a file the owner's OpenSCAD renders would render empty here
+  (Kitchen). Mirroring keeps one place to choose them, and a file renders
+  as it does in OpenSCAD's GUI. The folder would expose every app's
+  settings, and the entitlement risks review (decided 2026-12-10).
 - **The supported-version list is built into the app at build time** from the
   merged compatibility reports; the app never fetches it. **Why:** no network
   access, and no fallback path for when a fetch fails. A newly supported version
@@ -130,7 +145,8 @@
   experimental features (`lazy-union` changes how `for`, `if` and `let` merge
   their children). Expected results for the rest come from stock 2026.10.31
   (`spike-render-cli`, `compat-report`). **Why:** ModelBench always renders with
-  the design standard's features on, and the app targets a plain install.
+  the design standard's features on, while the app's expected results
+  enable only the feature a fixture is for.
 - **A value-only fixture carries its answer as `assert()` lines** (e.g.
   `assert(1 + 2 * 3 == 7);`), and ends with `cube(1);` so ModelBench renders it
   instead of skipping it as a library. Our evaluator must pass the same
