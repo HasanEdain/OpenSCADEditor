@@ -218,3 +218,17 @@
   (`Spikes/CustomizerExport.md`). The export renders nothing, so it takes
   about 0.1 s a fixture where a `golden.sh` run takes minutes, and it doesn't
   wait on `golden.sh`'s geometry checks passing (decided 2026-12-06).
+- **A batch render names each file after its set alone,** `<set>.<ext>`:
+  `/`, `:` and control characters (line breaks included) become `-`, and
+  everything else, spaces and non-ASCII, stays. Before anything renders,
+  the whole batch is refused if two names would make one file (compared
+  case-insensitively, after that replacement), a name is empty, or the set
+  file repeats a name. STL is written binary (`--export-format=binstl`)
+  unless the user chooses ASCII. `batch-script` and `batch-export` follow
+  this one rule, and their tests require the same names. **Why:** OpenSCAD
+  renders a wrong or ambiguous set as the defaults and exits 0
+  (`Spikes/BatchCLI.md`), so a collision would silently overwrite one
+  variant with another; names differing only by case are one file on the
+  default APFS volume; a repeated name reads as its first value to OpenSCAD
+  and its last to `jq`; and binary STL is a third the size, is what the app
+  reads, and is OpenSCAD's planned default (decided 2026-12-10).

@@ -241,6 +241,15 @@ typed it, and one ⌘Z takes back a whole drag. Nothing renders until you press
 Render. While you're typing a half-finished line, the controls keep showing the
 last complete reading.
 
+Every variant in a parameter-set file, the kind OpenSCAD's customizer saves,
+renders to its own file in one batch, from the app or from a script you can
+run yourself. Each file is named after its set: `1/8in` becomes
+`1-8in.stl`, a `/`, `:` or line break turning into `-` while spaces and
+accents stay. STL is written binary unless you choose otherwise. If two sets
+would land in the same file (`small` and `Small` do on a Mac), a name is
+empty, or a set file names one set twice, the batch says so and renders
+nothing, rather than overwrite one variant with another.
+
 ### Libraries and the files a model uses
 
 A model that `use`s or `include`s other files (its project's parts, or a
