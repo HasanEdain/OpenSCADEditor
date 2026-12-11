@@ -25,7 +25,7 @@ are dedicated to the public domain under CC0 (`Fixtures/LICENSE`).
 | Live 3D view of the model | Planned | |
 | Errors show cleanly, associated with their location | Planned | |
 | Customizer parameters as native controls | Next | |
-| Render every variant of a model to its own file in one batch | Planned | |
+| Render every variant of a model to its own file in one batch | Next | |
 | Renders use the experimental features you turn on in OpenSCAD's own Preferences | Next | |
 | Instant native preview of core shapes, no OpenSCAD needed | Planned | |
 
