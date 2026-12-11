@@ -16,7 +16,7 @@ nonisolated enum HomeRelativePath {
     }
 }
 
-private extension String {
+nonisolated private extension String {
     /// Without a final `/`, except for the root folder itself.
     var trimmingTrailingSlash: String {
         count > 1 && hasSuffix("/") ? String(dropLast()) : self
