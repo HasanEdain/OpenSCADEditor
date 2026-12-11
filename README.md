@@ -242,6 +242,13 @@ typed it, and one ⌘Z takes back a whole drag. Nothing renders until you press
 Render. While you're typing a half-finished line, the controls keep showing the
 last complete reading.
 
+The customizer's values can be kept as named presets, in the same file
+OpenSCAD's own customizer uses (`box.json` beside `box.scad`), so OpenSCAD
+and SCADEditor share them. Save as Preset… names the values the controls
+show; choosing a preset writes its values into your file, as if you had moved
+each control, and one ⌘Z takes them all back. You never need OpenSCAD's own
+window to make variants to export.
+
 Every variant in a parameter-set file, the kind OpenSCAD's customizer saves,
 renders to its own file in one batch, from the app or from a script you can
 run yourself. Each file is named after its set: `1/8in` becomes
@@ -255,8 +262,8 @@ nothing, rather than overwrite or hide a variant. A set file OpenSCAD itself
 couldn't read (a trailing comma, a comment, `NaN`) is refused the same way,
 since OpenSCAD would quietly render every variant with the model's defaults.
 
-In the app, Model › Export Variants… lists the sets in the file OpenSCAD's
-customizer keeps beside your model (`box.json` for `box.scad`), or in one
+In the app, Model › Export Variants… lists the presets kept beside your
+model (`box.json` for `box.scad`), saved in SCADEditor or OpenSCAD, or in one
 you open, each checked. Choose the formats (binary STL, ASCII STL, 3MF,
 OFF, OBJ, WRL) and a folder, and Export renders what's in the editor, as
 Render does, unsaved edits included, showing each file's progress and any
