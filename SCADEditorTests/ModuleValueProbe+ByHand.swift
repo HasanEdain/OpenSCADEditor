@@ -1,0 +1,102 @@
+import Foundation
+
+/// The lines one parameter alone can't show: pairs of parameters, ranges of
+/// values, and the `$` facet variables.
+extension ModuleValueProbe {
+
+    private static func probes(_ kinds: Set<ModuleValueKind>, _ lines: [String]) -> [ModuleValueProbe] {
+        lines.map { ModuleValueProbe(line: $0, kinds: kinds) }
+    }
+
+    static let byHand: [ModuleValueProbe] =
+        probes([.vectors], vectors) + probes([.points], points) + probes([.facets], facets)
+        + probes([.radius], radius) + probes([.facets, .radius], facetsBeforeRadius) + probes([.typed], typed)
+        + probes([.colour], colour)
+
+    private static let vectors = [
+        "rotate(a = [1, 2, 3], v = [0, 0, 1]) square(1);",
+        "rotate(a = [1, 2, 3], v = \"s\") square(1);",
+        "rotate(a = [1, 2], v = [0, 0, 1]) square(1);",
+        "rotate(a = 1, v = [0, 0, 1]) square(1);",
+        "rotate(a = 1, v = \"s\") square(1);",
+        "rotate(a = \"s\", v = \"s\") square(1);",
+        "cube(size = 1, center = \"s\");",
+        "square(size = [1, 2], center = 2);",
+        "translate([1, 2]) square(1);",
+        "mirror([0, 0, 0]) square(1);",
+        "scale([0, 0, 0]) square(1);",
+    ]
+
+    private static let points = [
+        "polygon(points = [[0, 0], [1, 0], [0, 1]], paths = [[0, 1, 5]]);",
+        "polygon(points = [[0, 0], [1, 0], [0, 1]], paths = [[0, 1, -1]]);",
+        "polygon(points = [[0, 0], [1, 0], [0, 1]], paths = [[0, \"a\", 2]]);",
+        "polygon(points = [[0, 0], [1, 0], [0, 1]], paths = [0, 1, 2]);",
+        "polygon(points = [[0, 0], [1, 0], [0, 1]], paths = [[0, 1, 2], [0, 9]]);",
+        "polygon(points = [[0, 0, 0], [1, 0, 0], [0, 1, 0]]);",
+        "polygon(points = [[0, 0], [1, 0/0], [0, 1]]);",
+        "polyhedron(points = [[0, 0, 0], [1, 0, 0], [0, 1, 0]], faces = [[0, 1, 9]]);",
+        "polyhedron(points = [[0, 0, 0], [1, 0, 0], [0, 1, 0]], faces = [[0, 1, \"a\"]]);",
+        "polyhedron(points = [[0, 0, 0], [1, 0, 0], [0, 1, 0]], faces = [0, 1, 2]);",
+        "polyhedron(points = [[0, 0], [1, 0], [0, 1]], faces = [[0, 1, 2]]);",
+        "polyhedron(points = [[0, 0, 0], [1, 0, 0], [0, 1, 0]]);",
+    ]
+
+    /// Each facet variable's edges on `circle`; the common ones on every
+    /// module that makes facets, and on one that doesn't.
+    private static let facets = [
+        "circle(1, $fn = -1);", "circle(1, $fn = 0);", "circle(1, $fn = 0/0);", "circle(1, $fn = \"s\");",
+        "circle(1, $fs = 0);", "circle(1, $fs = -1);", "circle(1, $fs = 0.001);", "circle(1, $fs = 0.01);",
+        "circle(1, $fs = 1/0);", "circle(1, $fa = 0);", "circle(1, $fa = 0.001);", "circle(1, $fa = 0.01);",
+        "circle(1, $fn = -1, $fs = 0, $fa = 0);",
+        "sphere(1, $fn = -1);", "sphere(1, $fs = 0);", "sphere(1, $fa = 0);",
+        "cylinder(h = 1, r = 1, $fn = -1);", "cylinder(h = 1, r = 1, $fs = 0);", "cylinder(h = 1, r = 1, $fa = 0);",
+        "rotate_extrude($fn = -1) square(1);", "rotate_extrude($fs = 0) square(1);",
+        "rotate_extrude($fa = 0) square(1);",
+        "linear_extrude(height = 1, $fn = -1) square(1);", "linear_extrude(height = 1, $fs = 0) square(1);",
+        "linear_extrude(height = 1, $fa = 0) square(1);",
+        "linear_extrude(height = 1, $fn = -1) circle(1);",
+        "linear_extrude(height = 1) circle(1, $fn = -1);",
+        "cube(1, $fn = -1);",
+    ]
+
+    private static let radius = [
+        "circle(r = 1, d = 2);", "circle(r = undef, d = 2);", "circle(r = \"s\", d = 2);",
+        "sphere(r = 1, d = 2);",
+        "cylinder(h = 1, r = 1, d = 2);", "cylinder(h = 1, r1 = 1, d1 = 2);", "cylinder(h = 1, r2 = 1, d2 = 2);",
+        "cylinder(h = 1, r = 1, r1 = 2);", "cylinder(h = 1, r = 1, r2 = 2);", "cylinder(h = 1, d = 1, d1 = 2);",
+        "cylinder(h = 1, d = 1, d2 = 2);", "cylinder(h = 1, r = 1, d1 = 2);", "cylinder(h = 1, d = 1, r1 = 2);",
+        "cylinder(h = 1, r = 1, d = 2, r1 = 1, d1 = 2);",
+        "offset(r = 1, delta = 1) square(1);", "offset(delta = 1, r = 1) square(1);",
+        "offset(r = undef, delta = 1) square(1);", "offset(r = 1, chamfer = true) square(1);",
+    ]
+
+    /// OpenSCAD gives the facet warnings first.
+    private static let facetsBeforeRadius = [
+        "circle(r = 1, d = 2, $fs = 0);",
+        "cylinder(h = 1, r = 1, d = 2, $fn = -1);",
+    ]
+
+    private static let typed = [
+        "text(1, size = \"x\");", "text(\"a\", size = \"x\", font = 1);", "text(\"a\", halign = \"middle\");",
+        "sphere(1, style = \"orig\");", "sphere(1, style = \"octa\");", "sphere(1, style = \"ORIG\");",
+        "linear_extrude(height = 1, h = 2) square(1);", "linear_extrude(1, h = 2) square(1);",
+        "linear_extrude(height = 1, v = [0, 0, 1]) square(1);", "linear_extrude(height = 1, v = [0, 0]) square(1);",
+        "linear_extrude(height = 1, scale = [1, 2]) square(1);", "linear_extrude(height = 1, scale = -1) square(1);",
+        "linear_extrude(height = 1, slices = -1) square(1);", "linear_extrude(height = 1, segments = 2.5) square(1);",
+        "rotate_extrude(angle = 90, a = 90) square(1);", "rotate_extrude(a = 90, angle = 90) square(1);",
+    ]
+
+    private static let colour = [
+        "color([2, 0, 0]) square(1);", "color([0, 2, 3]) square(1);", "color([-1, 0, 0]) square(1);",
+        "color([0, 0, 0, 2]) square(1);", "color([2, 2, 2, 2]) square(1);", "color([0/0, 0, 0]) square(1);",
+        "color(\"red\", alpha = 2) square(1);", "color(\"red\", alpha = -1) square(1);",
+        "color(\"red\", alpha = 1/0) square(1);", "color(\"red\", 0.5) square(1);",
+        "color([1, 0, 0, 0.5], alpha = 2) square(1);",
+        "color(\"RED\") square(1);", "color(\"RebeccaPurple\") square(1);", "color(\"transparent\") square(1);",
+        "color(\"nosuch\") square(1);", "color(\"\") square(1);",
+        "color(\"#f00\") square(1);", "color(\"#f00f\") square(1);", "color(\"#ff0000\") square(1);",
+        "color(\"#ff000080\") square(1);", "color(\"#FF0000\") square(1);", "color(\"#ff00\") square(1);",
+        "color(\"#ff00000\") square(1);", "color(\"#gg0000\") square(1);", "color(\"ff0000\") square(1);",
+    ]
+}

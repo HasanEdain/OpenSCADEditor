@@ -375,6 +375,18 @@ Does not use: shotkit — a private package; the public repository must build wi
   must be the parameter at its position. **`OpenSCADProbeRun`**, shared
   with `BuiltinSignatureTests`, runs the probe lines and gives OpenSCAD's
   messages by line.
+- **Built-in module values, checked by OpenSCAD**
+  (`ModuleValueOracleTests`): **`ModuleValueProbe`** is the probe of
+  `Spikes/BuiltinModuleValues.md`, every parameter of every module but
+  `assert` and `children()` given each of 16 values alone, then lines
+  written by hand for pairs of parameters, ranges of values and the facet
+  variables. Each line carries the **`ModuleValueKind`**s it can give,
+  taken from the parameters it sets, never from a message's words. The test
+  runs every line through OpenSCAD 2026.10.31 and the editor, and requires
+  the same messages, in order, on each line whose kinds have all landed
+  (`ModuleValueKind.landed`), a line with none always. It also requires
+  each kind to warn somewhere, so the probe reaches every check. Marking
+  every kind landed failed 483 lines.
 - **Visible names** (**`VisibleScopes`**, `ScopeResolution.visibility`):
   the resolver keeps every scope it makes in the document, with the text it
   governs (a body, a block, a call's children, a `let` or loop, a C-style
@@ -1781,12 +1793,12 @@ Results: `Spikes/RenderCLI.md`.
 - **Editor window frames, reopening and tabs** — Tool: AppKit (`NSWindow` frames, `NSDocumentController`, native window tabbing), `UserDefaults`. Leaves: `window-frames`, `reopen-documents`, `window-tabs`.
 - **About window** — Tool: AppKit's standard About panel. Leaves: `about-window`.
 - **Lessons** — Tool: in-repo lesson files and Markdown, Foundation's Markdown parsing (to confirm), SwiftUI. Leaves: `decide-lesson-options`, `lesson-models`, `lessons-document`, `spike-markdown-blocks`, `lessons-window`, `help-menu`.
-- **Parsing, scope resolution and evaluation** — Tool: in-repo code, in the app target. Leaves: `module-values-oracle`, `module-values-vectors`, `module-values-points`, `module-values-facets`, `module-values-radius`, `module-values-typed`, `module-values-colour`.
+- **Parsing, scope resolution and evaluation** — Tool: in-repo code, in the app target. Leaves: `module-values-vectors`, `module-values-points`, `module-values-facets`, `module-values-radius`, `module-values-typed`, `module-values-colour`.
 - **Language features** (coloring, presentation mode, folding, pairing, completion) — Tool: in-repo code. Leaves: `teaching-presentation`.
 - **Navigation** (symbol menu, jump to definition) — Tool: in-repo code, reading the parse tree and scope resolution. Leaves: `jump-to-definition-cross-file`.
 - **Refactoring and scope warnings** — Tool: in-repo code. Leaves: `refactor-cross-file`.
 - **Rendering** — Tool: OpenSCAD, the user's own install, through its command-line tool. Leaves: `render-pipeline`.
-- **Experimental features** — Tool: OpenSCAD's own preferences file, read through a security-scoped bookmark (Foundation, AppKit's `NSOpenPanel`); in-repo evaluator code. Leaves: `module-values-oracle`, `feature-vector-swizzle`, `feature-lazy-union`, `gated-builtins-editor`.
+- **Experimental features** — Tool: OpenSCAD's own preferences file, read through a security-scoped bookmark (Foundation, AppKit's `NSOpenPanel`); in-repo evaluator code. Leaves: `feature-vector-swizzle`, `feature-lazy-union`, `gated-builtins-editor`.
 - **OpenSCAD version compatibility** — Tool: in-repo code; reports are JSON files submitted as GitHub pull requests and rendered into a table. Leaves: `compat-predict`, `compat-report`, `compat-submit`, `compat-table`, `openscad-version-compat`.
 - **Native preview and render diff** — Tool: ~Packages/MeshBooleanKit (built in `~Programming/3DBooleanRender`). Leaves: `engine-adopt`, `preview-evaluate`, `preview-boundary-coloring`, `preview-view`, `preview-diff`.
 - **App settings** — Tool: `UserDefaults`. Leaves: `preview-setting`.
