@@ -73,7 +73,9 @@
   a grant of the Preferences folder, never a temporary-exception
   entitlement, and no feature list of our own. The editor follows a feature
   only once a leaf teaches it; until then it evaluates as stock OpenSCAD
-  does and says which enabled features it doesn't follow. A fixture for a
+  does and says which enabled features it doesn't follow, except those
+  found to change nothing it shows (`Spikes/ExperimentalFeatures.md`),
+  which a pin bump checks again. A fixture for a
   feature names it in a comment, `// features: import-function` (several
   separated by commas), and gets its expected results from OpenSCAD run
   with it: `golden.sh` and the customizer export enable what it names.

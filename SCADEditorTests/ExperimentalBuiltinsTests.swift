@@ -74,6 +74,24 @@ struct ExperimentalBuiltinsTests {
         #expect(OpenSCADFeatureStatus.unreadable(reason: "x").followed.isEmpty)
     }
 
+    @Test(arguments: [
+        ("import-function", false),
+        ("object-function", false),
+        ("predictible-output", false),
+        ("ai-features", false),
+        ("roof", true),
+        ("vector-swizzle", true),
+        ("lazy-union", true),
+        ("a-feature-from-a-later-openscad", true),
+    ])
+    func settingsMarksOnlyFeaturesTheEditorMayGetWrong(_ feature: String, _ marked: Bool) {
+        #expect(EditorFeatureSupport.isMarked(feature) == marked)
+    }
+
+    @Test func aFeatureIsNeverBothFollowedAndWithoutEffect() {
+        #expect(EditorFeatureSupport.followed.isDisjoint(with: EditorFeatureSupport.noEffect))
+    }
+
     @Test func onlyFeaturesTheEditorFollowsAreFollowed() {
         let status = OpenSCADFeatureStatus.read(OpenSCADFeatures(enabled: ["import-function", "object-function", "roof"]))
         #expect(status.followed.isSubset(of: EditorFeatureSupport.followed))

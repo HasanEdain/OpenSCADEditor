@@ -843,8 +843,10 @@ Does not use: shotkit — a private package; the public repository must build wi
   Settings › Editor shows the status (**`OpenSCADFeaturesSection`**,
   **`OpenSCADFeaturesContent`**), a row per feature, with Grant Access… or
   Remove; a feature the editor's evaluation doesn't follow
-  (**`EditorFeatureSupport`**, empty until a `feature-<name>` leaf) is marked
-  "not yet checked by the editor".
+  (**`EditorFeatureSupport`**: `followed` grows with each `feature-<name>`
+  leaf) is marked "not yet checked by the editor", unless it is in
+  `noEffect`, the features `Spikes/ExperimentalFeatures.md` found change
+  nothing the editor shows (`isMarked`).
 - **The editor's analysis follows features** through
   `ScopeResolution.features`, given to `ScopeResolution`,
   `DocumentAnalysis`, `EditorAnalysis.make`, `DocumentAnalyzer` and

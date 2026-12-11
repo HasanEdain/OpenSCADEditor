@@ -19,7 +19,7 @@ struct OpenSCADFeaturesContent: View {
         // One row per feature, so a list of nine stays readable.
         ForEach(status.enabled, id: \.self) { name in
             LabeledContent {
-                if !EditorFeatureSupport.follows(name) {
+                if EditorFeatureSupport.isMarked(name) {
                     Text("not yet checked by the editor")
                         .foregroundStyle(.secondary)
                 }
@@ -43,7 +43,9 @@ struct OpenSCADFeaturesContent: View {
 
 #Preview("Read") {
     Form {
-        OpenSCADFeaturesContent(status: .read(OpenSCADFeatures(enabled: ["import-function", "object-function"])),
+        // Followed, no effect on the editor, and not yet checked: only `roof` is marked.
+        OpenSCADFeaturesContent(status: .read(OpenSCADFeatures(enabled: ["import-function", "object-function",
+                                                                         "predictible-output", "roof"])),
                                 grant: {}, remove: {})
     }
     .formStyle(.grouped)

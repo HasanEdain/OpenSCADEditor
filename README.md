@@ -196,7 +196,8 @@ already selected. Without it, renders use none of them, and a render that
 needed one says so. Settings shows the permission and lets you remove it.
 SCADEditor reads the features as it opens, so a change in OpenSCAD's
 Preferences takes effect the next time you open SCADEditor. Settings also
-marks any enabled feature the editor itself doesn't follow yet; its warnings
+marks any enabled feature the editor itself doesn't follow yet, leaving out
+those that change nothing it shows; its warnings
 then are the ones OpenSCAD gives without it. The editor follows `import()` of
 a JSON file, reading it as OpenSCAD does, through the folders you've granted,
 and `object()` and `has_key()`, building and asking about objects as
