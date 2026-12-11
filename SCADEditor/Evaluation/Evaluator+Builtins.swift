@@ -10,6 +10,9 @@ nonisolated extension Evaluator {
         // built-in is checked here too: undef, as any unknown there is.
         if ExperimentalBuiltins.isDisabledFunction(name, enabling: features) { return .undef }
         if name == ExperimentalBuiltins.importName { return try importFile(list, in: frame, at: range) }
+        if ObjectFunctions.names.contains(name) {
+            return ObjectFunctions.call(name, try orderedArguments(list, in: frame)) { self.warn($0, at: range) }
+        }
         let (positional, _) = try arguments(list, in: frame)
         if BuiltinFunctions.unsupported.contains(name) {
             warn(BuiltinFunctions.unsupportedMessage(name), at: range)

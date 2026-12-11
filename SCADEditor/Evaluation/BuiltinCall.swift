@@ -55,6 +55,15 @@ nonisolated struct BuiltinCall {
         return text
     }
 
+    func object(_ index: Int) -> ObjectValue? {
+        guard let value = arguments[safe: index] else { return nil }
+        guard case .object(let object) = value else {
+            unconverted("argument \(index)", expected: "object", found: value)
+            return nil
+        }
+        return object
+    }
+
     /// `where` is `argument 0` or `vector element 1`.
     func unconverted(_ place: String, expected: String, found value: Value) {
         warn("\(name)() parameter could not be converted: \(place): expected \(expected), "

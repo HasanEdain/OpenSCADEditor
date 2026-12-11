@@ -141,6 +141,14 @@ Each names `// features: import-function`; stock OpenSCAD gives `import()` no va
 - `ImportJSON.scad` — `import()` of `ImportJSON.json` beside it: a string, a number, a list, `true`, `null` as `undef` and a nested object, each checked with `assert`.
 - `ImportMissing.scad` — `import()` of a file that isn't there: OpenSCAD's warning on its line, and `undef`.
 
+### Objects (`Language/Objects/`)
+
+Each names `// features: object-function`; stock OpenSCAD gives `object()` and `has_key()` no value.
+
+- `ObjectFunction.scad` — `object()` from named arguments, `[key, value]` lists and other objects, applied in order: a later value keeps its place, a `[key]` entry removes a member, which set again comes last.
+- `HasKey.scad` — `has_key()` for a member, one whose value is `undef`, a missing one, and an empty object.
+- `ObjectWarnings.scad` — `object()` and `has_key()` given what they can't take: each warning on its line, and `undef`.
+
 ## Scope (`Scope/`)
 
 - `ShadowParameter.scad` — a top-level variable and a module parameter with the same name, each used.

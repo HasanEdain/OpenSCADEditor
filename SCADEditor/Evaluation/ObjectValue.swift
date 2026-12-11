@@ -30,6 +30,31 @@ nonisolated struct ObjectValue: Equatable {
 
     static let empty = ObjectValue([])
 
+    /// Builds an object member by member, as `object()` does: setting a
+    /// name it has keeps its place, removing one forgets its place, so set
+    /// again it comes last.
+    struct Builder {
+        private var names: [String] = []
+        private var values: [String: Value] = [:]
+
+        mutating func set(_ name: String, _ value: Value) {
+            if values.updateValue(value, forKey: name) == nil { names.append(name) }
+        }
+
+        mutating func set(_ object: ObjectValue) {
+            for member in object.members { set(member.name, member.value) }
+        }
+
+        mutating func remove(_ name: String) {
+            guard values.removeValue(forKey: name) != nil else { return }
+            names.removeAll { $0 == name }
+        }
+
+        var object: ObjectValue {
+            ObjectValue(names.compactMap { name in values[name].map { (name, $0) } })
+        }
+    }
+
     var isEmpty: Bool { members.isEmpty }
     var count: Int { members.count }
     var names: [String] { members.map(\.name) }

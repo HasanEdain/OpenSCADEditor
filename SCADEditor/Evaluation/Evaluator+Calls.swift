@@ -161,14 +161,21 @@ nonisolated extension Evaluator {
         -> (positional: [Value], named: [(name: String, value: Value)]) {
         var positional: [Value] = []
         var named: [(name: String, value: Value)] = []
-        for argument in list?.nodes ?? [] where argument.kind == .argument {
-            let value = try argument.nodes.first.map { try evaluate($0, in: frame) } ?? .undef
-            if let name = ScopeResolver.argumentName(argument) {
-                named.append((text(name), value))
+        for argument in try orderedArguments(list, in: frame) {
+            if let name = argument.name {
+                named.append((name, argument.value))
             } else {
-                positional.append(value)
+                positional.append(argument.value)
             }
         }
         return (positional, named)
+    }
+
+    /// Each argument's value, with its name if it has one, in the order written.
+    func orderedArguments(_ list: SyntaxNode?, in frame: EvaluationFrame) throws -> [ObjectFunctions.Argument] {
+        try (list?.nodes ?? []).filter { $0.kind == .argument }.map { argument in
+            let value = try argument.nodes.first.map { try evaluate($0, in: frame) } ?? .undef
+            return ObjectFunctions.Argument(name: ScopeResolver.argumentName(argument).map(text), value: value)
+        }
     }
 }

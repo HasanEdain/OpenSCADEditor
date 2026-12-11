@@ -566,7 +566,9 @@ Does not use: shotkit — a private package; the public repository must build wi
     written, a JSON import gives byte order; a repeated name keeps its first
     place and takes its last value), as 2026.10.31 has them (probed
     2026-12-10 through `import()` and `object()`, since only experimental
-    builtins make one). Printed `{ a = 1; b = "x"; }`, `{ }` when empty;
+    builtins make one). **`ObjectValue.Builder`** builds one member by
+    member: setting a name keeps its place, removing one forgets it, so set
+    again it comes last. Printed `{ a = 1; b = "x"; }`, `{ }` when empty;
     `o.k` and `o["k"]` read a member, anything else (a missing name, a
     number index, a member of a non-object) `undef` silently; `for` steps
     through its names but `each` takes it whole; `len` counts its members;
@@ -875,6 +877,17 @@ Does not use: shotkit — a private package; the public repository must build wi
   stack of open containers, so no depth exhausts a thread's stack, and
   fails past `maximumDepth` (256), since printing and comparing values
   recurse (`JSONValueReaderTests`).
+- **`object()` and `has_key()`** (**`ObjectFunctions`**, followed under
+  `object-function`) take every argument in the order written, named ones
+  included (`Evaluator.orderedArguments`, from which `arguments` splits
+  positional and named). In `object()` a named argument sets its member; an
+  unnamed one is an object, whose members are set, or a list of
+  `[key, value]` entries to set and `[key]` entries to remove. It stops at
+  the first argument or entry it can't take with OpenSCAD's message, spaced
+  as OpenSCAD spaces it, and gives `undef`. `has_key(object, name)` is true
+  for any member, `undef` ones included, and stops at its first bad argument
+  (`BuiltinCall.object`). Checked against 2026.10.31
+  (`ObjectFunctionTests`).
 - **Renders with the features**: `RenderAction` passes the status's
   `enabled` to `RenderModel.start`, `RenderJob.run` and
   `OpenSCADArguments.render`, which adds `--enable=<name>` for each before
@@ -1737,7 +1750,7 @@ Results: `Spikes/RenderCLI.md`.
 - **Navigation** (symbol menu, jump to definition) — Tool: in-repo code, reading the parse tree and scope resolution. Leaves: `jump-to-definition-cross-file`.
 - **Refactoring and scope warnings** — Tool: in-repo code. Leaves: `refactor-cross-file`.
 - **Rendering** — Tool: OpenSCAD, the user's own install, through its command-line tool. Leaves: `render-pipeline`.
-- **Experimental features** — Tool: OpenSCAD's own preferences file, read through a security-scoped bookmark (Foundation, AppKit's `NSOpenPanel`); in-repo evaluator code. Leaves: `feature-object-function`, `features-survey`.
+- **Experimental features** — Tool: OpenSCAD's own preferences file, read through a security-scoped bookmark (Foundation, AppKit's `NSOpenPanel`); in-repo evaluator code. Leaves: `features-survey`.
 - **OpenSCAD version compatibility** — Tool: in-repo code; reports are JSON files submitted as GitHub pull requests and rendered into a table. Leaves: `compat-predict`, `compat-report`, `compat-submit`, `compat-table`, `openscad-version-compat`.
 - **Native preview and render diff** — Tool: ~Packages/MeshBooleanKit (built in `~Programming/3DBooleanRender`). Leaves: `engine-adopt`, `preview-evaluate`, `preview-boundary-coloring`, `preview-view`, `preview-diff`.
 - **App settings** — Tool: `UserDefaults`. Leaves: `preview-setting`.

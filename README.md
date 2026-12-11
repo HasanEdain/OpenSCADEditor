@@ -198,7 +198,9 @@ SCADEditor reads the features as it opens, so a change in OpenSCAD's
 Preferences takes effect the next time you open SCADEditor. Settings also
 marks any enabled feature the editor itself doesn't follow yet; its warnings
 then are the ones OpenSCAD gives without it. The editor follows `import()` of
-a JSON file, reading it as OpenSCAD does, through the folders you've granted.
+a JSON file, reading it as OpenSCAD does, through the folders you've granted,
+and `object()` and `has_key()`, building and asking about objects as
+OpenSCAD does, with its warnings.
 
 The status line also says how long after OpenSCAD the model reached the
 screen; most models are there a tenth of a second later. For smooth curves

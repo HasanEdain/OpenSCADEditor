@@ -75,8 +75,8 @@ struct ExperimentalBuiltinsTests {
     }
 
     @Test func onlyFeaturesTheEditorFollowsAreFollowed() {
-        let status = OpenSCADFeatureStatus.read(OpenSCADFeatures(enabled: ["import-function", "roof"]))
+        let status = OpenSCADFeatureStatus.read(OpenSCADFeatures(enabled: ["import-function", "object-function", "roof"]))
         #expect(status.followed.isSubset(of: EditorFeatureSupport.followed))
-        #expect(status.followed == ["import-function"])
+        #expect(status.followed == ["import-function", "object-function"])
     }
 }
