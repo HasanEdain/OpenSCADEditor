@@ -15,7 +15,9 @@ nonisolated extension ScopeResolution {
     func warnings() -> [Diagnostic] {
         var found = overwrites().compactMap { diagnostic($0.message, at: $0.location, .warning) }
         found += missingFiles().compactMap { diagnostic($0.message, at: $0.location, .warning) }
-        found += unknownUses().compactMap { diagnostic(Self.unknownMessage($0), at: $0.location, .warning) }
+        found += unknownUses().flatMap { use in
+            unknownMessages(use).compactMap { diagnostic($0, at: use.location, .warning) }
+        }
         found += digitNames().compactMap { diagnostic(Diagnostic.digitName($0.name), at: $0.location, .deprecated) }
         return found.uniqued().sorted(by: inReadingOrder)
     }
@@ -72,8 +74,8 @@ nonisolated extension ScopeResolution {
     /// (which callers may set, so only running the code can tell). The
     /// evaluator gives the warning each time, so a loop's count matches
     /// OpenSCAD's (`evaluation-repeats`).
-    func runtimeUnknowns() -> [FileRange: String] {
-        Dictionary(unknownUses(includingDynamic: true).map { ($0.location, Self.unknownMessage($0)) },
+    func runtimeUnknowns() -> [FileRange: [String]] {
+        Dictionary(unknownUses(includingDynamic: true).map { ($0.location, unknownMessages($0)) },
                    uniquingKeysWith: { first, _ in first })
     }
 
@@ -96,7 +98,7 @@ nonisolated extension ScopeResolution {
             guard use.resolution == .unresolved else { return false }
             switch use.namespace {
             case .variable: return !BuiltinNames.specialVariables.contains(use.name) && BuiltinNames.constants[use.name] == nil
-            case .function: return !usesUnread && !BuiltinNames.functions.contains(use.name)
+            case .function: return !usesUnread && !ExperimentalBuiltins.isFunction(use.name, enabling: features)
             case .module: return !usesUnread && !BuiltinNames.modules.contains(use.name)
             }
         }
@@ -132,11 +134,16 @@ nonisolated extension ScopeResolution {
         return (defined + used).filter { $0.name.first?.isNumber ?? false }
     }
 
-    private static func unknownMessage(_ use: NameUse) -> String {
+    /// What OpenSCAD says of an unknown use, in its order: a gated
+    /// built-in's feature not being enabled comes first.
+    private func unknownMessages(_ use: NameUse) -> [String] {
         switch use.namespace {
-        case .variable: Diagnostic.unknownVariable(use.name)
-        case .function: Diagnostic.unknownFunction(use.name)
-        case .module: Diagnostic.unknownModule(use.name)
+        case .variable: [Diagnostic.unknownVariable(use.name)]
+        case .module: [Diagnostic.unknownModule(use.name)]
+        case .function:
+            ExperimentalBuiltins.isDisabledFunction(use.name, enabling: features)
+                ? [Diagnostic.experimentalNotEnabled(use.name), Diagnostic.unknownFunction(use.name)]
+                : [Diagnostic.unknownFunction(use.name)]
         }
     }
 }

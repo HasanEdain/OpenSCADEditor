@@ -21,9 +21,11 @@ enum Evaluate {
         value(expression, after: prelude)?.echoed
     }
 
-    /// The diagnostics from evaluating `text`, as `line: message`.
-    static func diagnostics(_ text: String) async -> [String] {
-        await Evaluation.run(Parser.parse(SourceText(text))).diagnostics.map { "\($0.line): \($0.message)" }
+    /// The diagnostics from evaluating `text`, as `line: message`,
+    /// following the experimental `features`.
+    static func diagnostics(_ text: String, features: Set<String> = []) async -> [String] {
+        await Evaluation.run(Parser.parse(SourceText(text)), features: features).diagnostics
+            .map { "\($0.line): \($0.message)" }
     }
 
     /// The errors only, for tests about what stops evaluation.

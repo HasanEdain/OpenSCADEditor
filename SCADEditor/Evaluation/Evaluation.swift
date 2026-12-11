@@ -21,10 +21,13 @@ nonisolated struct Evaluation: Sendable {
     /// Evaluates `tree`, with the files it uses and includes read through
     /// `loader` (and used files' resolutions reused from `cache`); nothing
     /// when it has a syntax error, since OpenSCAD doesn't run such a file.
-    /// `preview` is `$preview`.
+    /// `preview` is `$preview`; `features` the experimental features to
+    /// follow (`ScopeResolution.features`).
     static func run(_ tree: SyntaxTree, preview: Bool = true, loader: (any SourceLoader)? = nil,
-                    cache: UsedFileCache? = nil) async -> Evaluation {
-        await run(tree, preview: preview) { ScopeResolution(tree, loader: loader, cache: cache) }
+                    cache: UsedFileCache? = nil, features: Set<String> = []) async -> Evaluation {
+        await run(tree, preview: preview) {
+            ScopeResolution(tree, loader: loader, cache: cache, features: features)
+        }
     }
 
     /// Evaluates `tree` with a resolution already made for it.

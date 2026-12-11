@@ -40,6 +40,11 @@ nonisolated struct Diagnostic: Hashable, Sendable {
     static func unknownVariable(_ name: String) -> String { "Ignoring unknown variable \"\(name)\"" }
     static func unknownModule(_ name: String) -> String { "Ignoring unknown module '\(name)'" }
     static func unknownFunction(_ name: String) -> String { "Ignoring unknown function '\(name)'" }
+    /// Before `unknownFunction`, for a function whose experimental feature
+    /// isn't enabled (`ExperimentalBuiltins`).
+    static func experimentalNotEnabled(_ name: String) -> String {
+        "Experimental builtin function '\(name)' is not enabled"
+    }
 
     /// `inFile` names the first assignment's file when it, or the
     /// overwrite, isn't in the document.

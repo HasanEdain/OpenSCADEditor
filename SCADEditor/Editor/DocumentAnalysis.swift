@@ -22,10 +22,11 @@ nonisolated struct DocumentAnalysis: Sendable {
         self.init(SourceText(text))
     }
 
-    init(_ source: SourceText, libraries: LibraryContext? = nil) {
+    /// `features` are the experimental features the editor follows.
+    init(_ source: SourceText, libraries: LibraryContext? = nil, features: Set<String> = []) {
         self.source = source
         tree = Parser.parse(source)
-        resolution = ScopeResolution(tree, loader: libraries?.loader, cache: libraries?.cache)
+        resolution = ScopeResolution(tree, loader: libraries?.loader, cache: libraries?.cache, features: features)
         highlights = SyntaxHighlights(tree, resolution: resolution)
         pairs = BracketPairs(tree)
         folds = FoldRegions.regions(in: tree, pairs: pairs)

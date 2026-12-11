@@ -839,6 +839,23 @@ Does not use: shotkit — a private package; the public repository must build wi
   Remove; a feature the editor's evaluation doesn't follow
   (**`EditorFeatureSupport`**, empty until a `feature-<name>` leaf) is marked
   "not yet checked by the editor".
+- **The editor's analysis follows features** through
+  `ScopeResolution.features`, given to `ScopeResolution`,
+  `DocumentAnalysis`, `EditorAnalysis.make`, `DocumentAnalyzer` and
+  `Evaluation.run`; the evaluator reads it from the resolution, so the
+  static warnings and evaluation agree. The app passes
+  `OpenSCADFeatureStatus.followed`, the enabled features the editor follows
+  (enabled ∩ `EditorFeatureSupport.followed`), so an enabled feature the
+  editor doesn't follow evaluates as stock OpenSCAD. `SCADDocumentView`
+  makes a new analyzer when that set changes. `FixtureRun` passes the
+  fixture's `// features:`. **`ExperimentalBuiltins`** lists the built-in
+  functions a feature gates (`import` → `import-function`; `object`,
+  `has_key` → `object-function`, checked against 2026.10.31). A gated
+  function whose feature is off is unknown, and its unknown-use messages are
+  OpenSCAD's two, in its order: `Experimental builtin function '…' is not
+  enabled`, then `Ignoring unknown function '…'`, statically and each time
+  it runs (`runtimeUnknowns` maps a use to its messages;
+  `ExperimentalBuiltinsTests`).
 - **Renders with the features**: `RenderAction` passes the status's
   `enabled` to `RenderModel.start`, `RenderJob.run` and
   `OpenSCADArguments.render`, which adds `--enable=<name>` for each before
@@ -1671,7 +1688,7 @@ Results: `Spikes/RenderCLI.md`.
 - **Navigation** (symbol menu, jump to definition) — Tool: in-repo code, reading the parse tree and scope resolution. Leaves: `jump-to-definition-cross-file`.
 - **Refactoring and scope warnings** — Tool: in-repo code. Leaves: `refactor-cross-file`.
 - **Rendering** — Tool: OpenSCAD, the user's own install, through its command-line tool. Leaves: `render-pipeline`.
-- **Experimental features** — Tool: OpenSCAD's own preferences file, read through a security-scoped bookmark (Foundation, AppKit's `NSOpenPanel`); in-repo evaluator code. Leaves: `object-value`, `evaluator-features`, `feature-import-function`, `feature-object-function`, `features-survey`.
+- **Experimental features** — Tool: OpenSCAD's own preferences file, read through a security-scoped bookmark (Foundation, AppKit's `NSOpenPanel`); in-repo evaluator code. Leaves: `feature-import-function`, `feature-object-function`, `features-survey`.
 - **OpenSCAD version compatibility** — Tool: in-repo code; reports are JSON files submitted as GitHub pull requests and rendered into a table. Leaves: `compat-predict`, `compat-report`, `compat-submit`, `compat-table`, `openscad-version-compat`.
 - **Native preview and render diff** — Tool: ~Packages/MeshBooleanKit (built in `~Programming/3DBooleanRender`). Leaves: `engine-adopt`, `preview-evaluate`, `preview-boundary-coloring`, `preview-view`, `preview-diff`.
 - **App settings** — Tool: `UserDefaults`. Leaves: `preview-setting`.

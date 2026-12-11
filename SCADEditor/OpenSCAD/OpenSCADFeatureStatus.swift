@@ -21,6 +21,13 @@ nonisolated enum OpenSCADFeatureStatus: Equatable, Sendable {
         return []
     }
 
+    /// The enabled features the editor's own analysis follows
+    /// (`EditorFeatureSupport`); for the rest it evaluates as stock
+    /// OpenSCAD does.
+    var followed: Set<String> {
+        Set(enabled).intersection(EditorFeatureSupport.followed)
+    }
+
     /// What Settings says.
     var message: String {
         switch self {

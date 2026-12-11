@@ -29,12 +29,13 @@ nonisolated struct EditorAnalysis: Sendable {
     var diagnostics: [Diagnostic] { analysis.diagnostics + evaluation.diagnostics }
 
     /// Analyses `source` off the main actor, reading its libraries through
-    /// `libraries`.
+    /// `libraries`, following the experimental `features`.
     @concurrent
-    static func make(_ source: SourceText, libraries: LibraryContext?) async -> EditorAnalysis {
+    static func make(_ source: SourceText, libraries: LibraryContext?,
+                     features: Set<String> = []) async -> EditorAnalysis {
         let clock = ContinuousClock()
         let start = clock.now
-        let analysis = DocumentAnalysis(source, libraries: libraries)
+        let analysis = DocumentAnalysis(source, libraries: libraries, features: features)
         let evaluation = await Evaluation.run(analysis.tree, resolution: analysis.resolution)
         return EditorAnalysis(analysis: analysis, evaluation: evaluation, duration: clock.now - start)
     }

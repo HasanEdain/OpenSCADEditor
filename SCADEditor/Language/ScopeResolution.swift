@@ -23,13 +23,19 @@ nonisolated struct ScopeResolution: Sendable {
     let usedDefinitions: [FileRange: SourceFileID]
     /// The document's scopes, for the names visible at a place (`names(at:)`).
     let visibility: VisibleScopes
+    /// The experimental features the editor follows for this document: a
+    /// gated built-in (`ExperimentalBuiltins`) is known only when its
+    /// feature is here, in its warnings and its evaluation alike.
+    let features: Set<String>
     /// Each binding by its location, so `binding(at:)` looks up.
     private let bindingsByLocation: [FileRange: Binding]
 
     /// Resolves `tree`, reading the files it uses and includes through
     /// `loader`; without one, their names are unknown and may exist. A used
     /// file's resolution is reused from `cache` while its files are unchanged.
-    init(_ tree: SyntaxTree, loader: (any SourceLoader)? = nil, cache: UsedFileCache? = nil) {
+    /// `features` are the experimental features to follow.
+    init(_ tree: SyntaxTree, loader: (any SourceLoader)? = nil, cache: UsedFileCache? = nil,
+         features: Set<String> = []) {
         var resolver = ScopeResolver(source: tree.source, loader: loader, cache: cache)
         resolver.resolveFile(tree)
         file = tree.source.file
@@ -42,6 +48,7 @@ nonisolated struct ScopeResolution: Sendable {
         includeTargets = resolver.includeTargets
         usedDefinitions = resolver.usedDefinitions
         visibility = VisibleScopes(file: tree.source.file, frames: resolver.frames, cutoffs: resolver.cutoffs)
+        self.features = features
         bindingsByLocation = Dictionary(bindings.map { ($0.location, $0) }) { first, _ in first }
     }
 

@@ -7,6 +7,7 @@ struct SCADDocumentView: View {
 
     let document: SCADDocument
     @Environment(LibraryAccess.self) private var libraries
+    @Environment(OpenSCADFeatureAccess.self) private var features
     @Environment(\.documentConfiguration) private var configuration
     @State private var analyzer: DocumentAnalyzer?
     @State private var tokenizer = LiveTokenizer()
@@ -54,6 +55,11 @@ struct SCADDocumentView: View {
                 analyzer = nil
                 analyse()
             }
+            .onChange(of: features.status.followed) {
+                // The features followed changed (OpenSCAD's preferences granted or forgotten).
+                analyzer = nil
+                analyse()
+            }
     }
 
     /// The latest analysis's messages (an overwrite's with **Rename…**), a marker with a **Grant access…**
@@ -81,7 +87,7 @@ struct SCADDocumentView: View {
     /// Analyses the current text as the file it is (`unsaved` until saved,
     /// so its `use`s resolve from the search path only).
     private func analyse() {
-        let analyzer = analyzer ?? DocumentAnalyzer(libraries: libraries.context)
+        let analyzer = analyzer ?? DocumentAnalyzer(libraries: libraries.context, features: features.status.followed)
         self.analyzer = analyzer
         let file = configuration?.fileURL.map(SourceFileID.init) ?? .unsaved
         let source = SourceText(document.text, file: file)

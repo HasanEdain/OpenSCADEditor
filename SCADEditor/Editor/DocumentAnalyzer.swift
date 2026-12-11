@@ -26,9 +26,10 @@ final class DocumentAnalyzer {
         self.analyse = analyse
     }
 
-    /// An analyzer reading libraries through `libraries`.
-    convenience init(libraries: LibraryContext?) {
-        self.init { source in await EditorAnalysis.make(source, libraries: libraries) }
+    /// An analyzer reading libraries through `libraries` and following the
+    /// experimental `features`.
+    convenience init(libraries: LibraryContext?, features: Set<String> = []) {
+        self.init { source in await EditorAnalysis.make(source, libraries: libraries, features: features) }
     }
 
     /// The document's text changed: analyse it once the running analysis,

@@ -38,7 +38,7 @@ nonisolated final class Evaluator {
     private let uses: [FileRange: NameUse]
     /// The uses OpenSCAD warns are unknown each time they run, with the
     /// warning (`ScopeResolution.runtimeUnknowns`).
-    private let unknowns: [FileRange: String]
+    private let unknowns: [FileRange: [String]]
     /// For each name's first assignment in a scope, its last, whose value wins.
     private let winners: [FileRange: FileRange]
     var callDepth = 0
@@ -166,8 +166,8 @@ nonisolated final class Evaluator {
     /// time it runs it; `false`, saying nothing, if it isn't one it warns of.
     @discardableResult
     func warnIfUnknown(_ token: Token) -> Bool {
-        guard let message = unknowns[at(token)] else { return false }
-        warn(message, at: token.range)
+        guard let messages = unknowns[at(token)] else { return false }
+        for message in messages { warn(message, at: token.range) }
         return true
     }
 
