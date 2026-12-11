@@ -36,8 +36,13 @@ struct CSGShape: Equatable, CustomStringConvertible {
     private static let union = "union()"
 
     /// The tree with module calls' groups taken out where they change nothing.
-    var normalized: CSGShape {
+    var normalized: CSGShape { normalized(topLevelApart: false) }
+
+    /// The tree normalized; with `topLevelApart` (`lazy-union`), the top
+    /// level keeps its children apart, each an object of its own.
+    func normalized(topLevelApart: Bool) -> CSGShape {
         let separates = ChildGrouping.separatingModules.contains { header.hasPrefix($0 + "(") }
+            || (topLevelApart && header.isEmpty)
         let isDifference = header.hasPrefix(Self.difference)
         let children = children.map(\.normalized).map { child in
             // `union()` unions its children as a module call's `group()` does.

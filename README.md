@@ -84,7 +84,10 @@ you clicked, and the list says which; select several whole statements to wrap th
 all, such as a cube and a cylinder to make a `difference()` of them, or a
 difference's holes to move them together. It won't group parts in a way
 that changes the model (a difference's first part with the ones cut from
-it, or any of an `intersection()`'s), and says why. One ⌘Z undoes either.
+it, or any of an `intersection()`'s), and says why. With OpenSCAD's
+`lazy-union` feature on, it follows that too: a `for`'s or an `if`'s parts
+belong to the call around them, and the file's top-level parts stay
+separate objects, so neither is grouped. One ⌘Z undoes either.
 
 Each line's number is shown in the gutter beside it, the caret's line
 brighter than the rest; a wrapped line has one number, and folded lines are
@@ -204,8 +207,9 @@ those that change nothing it shows; its warnings
 then are the ones OpenSCAD gives without it. The editor follows `import()` of
 a JSON file, reading it as OpenSCAD does, through the folders you've granted,
 `object()` and `has_key()`, building and asking about objects as
-OpenSCAD does, with its warnings, the `roof()` module, and vector swizzles
-(`v.w`, `c.rgb`, `v.yx`).
+OpenSCAD does, with its warnings, the `roof()` module, vector swizzles
+(`v.w`, `c.rgb`, `v.yx`), and `lazy-union`'s grouping in Surround With and
+Extract.
 
 The status line also says how long after OpenSCAD the model reached the
 screen; most models are there a tenth of a second later. For smooth curves

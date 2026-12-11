@@ -311,9 +311,9 @@ Does not use: shotkit — a private package; the public repository must build wi
   `Presence` is `certain` (a module call, `for`, `let`, a `#` over one;
   each makes a child, a `group()` even when empty), `never` (an
   assignment, a definition, `;`, `use`, `include`) or `maybe` (`if`,
-  `echo`, `assert`, `%`, `*`, `!`, which may make nothing). `container(of:)`
-  is the module call whose children the run is, through bare blocks;
-  under anything else the run groups freely. `treatment(of:)` reads the
+  `echo`, `assert`, `%`, `*`, `!`, which may make nothing). `place(of:in:lazyUnion:)`
+  finds the module call whose children the run is, through bare blocks;
+  under anything else the run groups freely. `treatment(of:file:in:)` reads the
   call: built-ins by `separatingModules`, `difference` apart; a module of
   the document or a library by whether its body reads `$children` or calls
   `children` with an index; one whose body can't be seen as separating.
@@ -324,6 +324,28 @@ Does not use: shotkit — a private package; the public repository must build wi
   `SurroundCSGTests` wraps the knob's later children, its first child
   alone and two unioned statements in `union()` and requires the same
   `CSGShape`, and shows the refused first-with-grips wrap changes it.
+  **Under `lazy-union`** (followed when the resolution's `features` hold
+  it, `ChildGrouping+Place`): `place(of:in:lazyUnion:)` reads up through
+  `for`, `if`/`else`, `let`, `echo`, `assert` and `#` as well as bare
+  blocks, collecting the earlier siblings in each block on the way
+  (`Place.before`; a statement before the run in a `for`'s body precedes
+  it in every pass); `%` and `*` stop it (nothing they hold is in the
+  model), `!` and the file make the holder `.topLevel`, whose children are
+  each an object of their own, so only one certain child may be wrapped
+  (`Refusal.topLevel`). A `for`, a `let` and an unindexed built-in
+  `children()` (`isAllChildren`) are `maybe`, since each passes up any
+  number. A module reads its children apart when such a `children()`,
+  wrapped alone, would be refused where it sits; reading stops at
+  `deepestModuleReading` (16) module bodies, a recursive module's
+  included, and takes the module to separate. Measured on 2026.10.31's
+  `.csg`: a user module's call still makes a `group()`, `intersection_for`
+  is unchanged, and two overlapping top-level cubes export as two bodies
+  (24 triangles) where their `union()` exports one (36).
+  `ChildGroupingLazyUnionTests` runs each case with and without the
+  feature; `LazyUnionCSGTests` has the pinned OpenSCAD, with the feature,
+  export each wrap's CSG (`CSGShape.exported(from:features:)`, the top
+  level kept apart) and requires the same model for every wrap allowed
+  and a different one for every wrap refused.
 - **Surround With…** (**`SurroundTarget`**, **`SurroundPlan`**,
   **`SurroundCandidates`**): `SurroundTarget.find` takes a selection of
   whole sibling statements (`ExtractSelection`), or for a caret the
@@ -1835,7 +1857,7 @@ Results: `Spikes/RenderCLI.md`.
 - **Navigation** (symbol menu, jump to definition) — Tool: in-repo code, reading the parse tree and scope resolution. Leaves: `jump-to-definition-cross-file`.
 - **Refactoring and scope warnings** — Tool: in-repo code. Leaves: `refactor-cross-file`.
 - **Rendering** — Tool: OpenSCAD, the user's own install, through its command-line tool. Leaves: `render-pipeline`.
-- **Experimental features** — Tool: OpenSCAD's own preferences file, read through a security-scoped bookmark (Foundation, AppKit's `NSOpenPanel`); in-repo evaluator code. Leaves: `feature-lazy-union`, `gated-builtins-editor`.
+- **Experimental features** — Tool: OpenSCAD's own preferences file, read through a security-scoped bookmark (Foundation, AppKit's `NSOpenPanel`); in-repo evaluator code. Leaves: `gated-builtins-editor`.
 - **OpenSCAD version compatibility** — Tool: in-repo code; reports are JSON files submitted as GitHub pull requests and rendered into a table. Leaves: `compat-predict`, `compat-report`, `compat-submit`, `compat-table`, `openscad-version-compat`.
 - **Native preview and render diff** — Tool: ~Packages/MeshBooleanKit (built in `~Programming/3DBooleanRender`). Leaves: `engine-adopt`, `preview-evaluate`, `preview-boundary-coloring`, `preview-view`, `preview-diff`.
 - **App settings** — Tool: `UserDefaults`. Leaves: `preview-setting`.

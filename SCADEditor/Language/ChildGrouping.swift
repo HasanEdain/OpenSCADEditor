@@ -2,10 +2,11 @@ import Foundation
 
 /// Whether wrapping a run of sibling statements in one module call keeps the
 /// model: the run becomes one child of the call holding it, which matters
-/// only where that call treats its children apart. Children are read as
-/// OpenSCAD reads them (measured on 2026.10.31): a bare block's statements
-/// are its parent's children, and a statement is certainly a child, never
-/// one, or maybe one, as `Presence` says.
+/// only where that call treats its children apart, or, under `lazy-union`,
+/// at the top level. Children are read as OpenSCAD reads them (measured on
+/// 2026.10.31): what passes its children up is in `place(of:in:lazyUnion:)`,
+/// and a statement is certainly a child, never one, or maybe one, as
+/// `Presence` says.
 nonisolated enum ChildGrouping {
 
     /// Whether a statement makes a child of the call holding it.
@@ -35,47 +36,44 @@ nonisolated enum ChildGrouping {
         case firstOfDifference
         /// The call named treats its children apart.
         case separates(String)
+        /// Under `lazy-union`, each top-level child is an object of its own.
+        case topLevel
 
         var message: String {
             switch self {
             case .firstOfDifference:
                 "`difference()` cuts its later children from its first; wrapped here, its first child would change"
             case .separates(let name): "`\(name)()` treats its children apart; wrapped here, they would change"
+            case .topLevel:
+                "with `lazy-union`, each top-level child is an object of its own; wrapped here, they would be joined"
             }
         }
     }
 
     /// Why wrapping `run`, sibling statements of `tree`'s file, in one call
-    /// would change the model; `nil` when it wouldn't.
-    static func refusal(wrapping run: [SyntaxNode], in tree: SyntaxTree, resolution: ScopeResolution) -> Refusal? {
-        guard let first = run.first, let container = container(of: first, in: tree.root),
-              let children = container.childStatement.map({ flattened([$0]) }) else { return nil }
+    /// would change the model; `nil` when it wouldn't. `depth` counts the
+    /// module bodies being read on the way, a recursive module's included.
+    static func refusal(wrapping run: [SyntaxNode], in tree: SyntaxTree, resolution: ScopeResolution,
+                        depth: Int = 0) -> Refusal? {
+        let lazyUnion = resolution.features.contains(lazyUnionFeature)
+        guard let first = run.first, let place = place(of: first, in: tree.root, lazyUnion: lazyUnion) else { return nil }
+        let presence = { (statement: SyntaxNode) in
+            Self.presence(of: statement, lazyUnion: lazyUnion, file: tree.source.file, resolution: resolution)
+        }
         let wrapped = flattened(run).map(presence).filter { $0 != .never }
         let isOneCertain = wrapped == [.certain]
-        switch treatment(of: container, in: resolution) {
+        guard case .call(let container) = place.holder else { return isOneCertain ? nil : .topLevel }
+        switch treatment(of: container, file: tree.source.file, in: resolution, depth: depth) {
         case .unions:
             return nil
         case .difference:
-            let before = children.filter { $0.range.end <= first.range.start }.map(presence).filter { $0 != .never }
+            let before = place.before.map(presence).filter { $0 != .never }
             if before.contains(.certain) { return nil }
             if before.isEmpty, isOneCertain { return nil }
             return .firstOfDifference
         case .separates(let name):
             return isOneCertain ? nil : .separates(name)
         }
-    }
-
-    /// The module call whose children `statement` is among, through any bare
-    /// blocks; `nil` under anything else (a definition, `if`, `for`, the file).
-    static func container(of statement: SyntaxNode, in root: SyntaxNode) -> SyntaxNode? {
-        guard var path = root.ancestors(of: statement) else { return nil }
-        while let parent = path.popLast() {
-            if parent.kind == .moduleCall { return parent }
-            guard parent.kind == .block, let above = path.last else { return nil }
-            if above.kind == .moduleCall { return above }
-            guard above.kind == .block else { return nil }
-        }
-        return nil
     }
 
     /// `statements` with each bare block replaced by its own, as OpenSCAD
@@ -86,16 +84,22 @@ nonisolated enum ChildGrouping {
         }
     }
 
-    static func presence(of statement: SyntaxNode) -> Presence {
+    /// Whether `statement`, in `file`, makes a child. Under `lazy-union`, a
+    /// `for`, `let` or `children()` passes up as many as it makes, none
+    /// included, so none is certain.
+    static func presence(of statement: SyntaxNode, lazyUnion: Bool, file: SourceFileID,
+                         resolution: ScopeResolution) -> Presence {
         switch statement.kind {
         case .assignment, .moduleDefinition, .functionDefinition, .emptyStatement, .useStatement, .includeStatement:
             return .never
-        case .moduleCall, .forStatement, .letStatement:
-            return .certain
+        case .forStatement, .letStatement:
+            return lazyUnion ? .maybe : .certain
+        case .moduleCall:
+            return lazyUnion && isAllChildren(statement, file: file, in: resolution) ? .maybe : .certain
         case .modifier:
             let isHash = statement.significantTokens.first?.kind == .symbol(.hash)
             guard isHash, let inner = statement.childStatement else { return .maybe }
-            return presence(of: inner)
+            return presence(of: inner, lazyUnion: lazyUnion, file: file, resolution: resolution)
         default:
             return .maybe
         }

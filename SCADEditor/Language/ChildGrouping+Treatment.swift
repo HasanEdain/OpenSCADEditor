@@ -8,19 +8,27 @@ nonisolated extension ChildGrouping {
     /// become one child, which OpenSCAD's `.csg` shows as a `group()`.
     static let separatingModules: Set<String> = ["difference", "intersection", "minkowski"]
 
-    /// How `container`, a module call, treats its children: a built-in as
-    /// `separatingModules` says; a module of the document or a library by
-    /// whether its body reads `$children` or calls `children` with an index;
-    /// a module whose body can't be seen as separating them.
-    static func treatment(of container: SyntaxNode, in resolution: ScopeResolution) -> Treatment {
+    /// The most module bodies read to decide one treatment; past it, a
+    /// module (a recursive one, say) is taken to treat its children apart.
+    static let deepestModuleReading = 16
+
+    /// How `container`, a module call in `file`, treats its children: a
+    /// built-in as `separatingModules` says; a module of the document or a
+    /// library by whether its body reads `$children`, calls `children` with
+    /// an index, or under `lazy-union` passes all its children where
+    /// grouping them would change the model; a module whose body can't be
+    /// seen as separating them.
+    static func treatment(of container: SyntaxNode, file: SourceFileID, in resolution: ScopeResolution,
+                          depth: Int = 0) -> Treatment {
         guard let callee = container.callee,
               let use = resolution.uses.first(where: {
-                  $0.namespace == .module && $0.location.file == resolution.file && $0.range == callee.range
+                  $0.namespace == .module && $0.location == FileRange(file: file, range: callee.range)
               }) else { return .unions }
         switch use.resolution {
         case .binding(let module):
-            guard let tree = resolution.trees[module.file] else { return .separates(use.name) }
-            return readsChildrenApart(definedAt: module, in: resolution, tree: tree) ? .separates(use.name) : .unions
+            guard depth < deepestModuleReading, let tree = resolution.trees[module.file] else { return .separates(use.name) }
+            let apart = readsChildrenApart(definedAt: module, in: resolution, tree: tree, depth: depth + 1)
+            return apart ? .separates(use.name) : .unions
         case .dynamic:
             return .separates(use.name)
         case .unresolved:
@@ -41,20 +49,28 @@ nonisolated extension ChildGrouping {
         return body
     }
 
-    /// Whether the module defined at `name` reads `$children`, or calls `children` with an argument.
-    private static func readsChildrenApart(definedAt name: FileRange, in resolution: ScopeResolution, tree: SyntaxTree) -> Bool {
+    /// Whether the module defined at `name` reads `$children`, calls
+    /// `children` with an argument, or under `lazy-union` calls it without
+    /// one where its children, grouped, would change the model.
+    private static func readsChildrenApart(definedAt name: FileRange, in resolution: ScopeResolution, tree: SyntaxTree,
+                                           depth: Int) -> Bool {
         guard let body = definition(at: name, in: tree) else { return true }
         let inside = { (use: NameUse) in
             use.location.file == name.file && body.range.start <= use.range.start && use.range.end <= body.range.end
         }
         if resolution.uses.contains(where: { $0.name == BuiltinNames.childrenVariable && inside($0) }) { return true }
-        var indexed = false
+        let lazyUnion = resolution.features.contains(lazyUnionFeature)
+        var apart = false
         body.walk { node in
-            guard node.kind == .moduleCall, let callee = node.callee,
+            guard !apart, node.kind == .moduleCall, let callee = node.callee,
                   resolution.uses.contains(where: { $0.name == BuiltinNames.childrenModule && $0.range == callee.range && inside($0) }),
                   let arguments = node.nodes.first(where: { $0.kind == .argumentList }) else { return }
-            if arguments.nodes.contains(where: { $0.kind == .argument }) { indexed = true }
+            if arguments.nodes.contains(where: { $0.kind == .argument }) {
+                apart = true
+            } else if lazyUnion {
+                apart = refusal(wrapping: [node], in: tree, resolution: resolution, depth: depth) != nil
+            }
         }
-        return indexed
+        return apart
     }
 }

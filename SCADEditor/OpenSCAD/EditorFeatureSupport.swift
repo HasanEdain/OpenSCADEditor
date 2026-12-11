@@ -7,7 +7,9 @@ import Foundation
 /// editor shows.
 nonisolated enum EditorFeatureSupport {
 
-    static let followed: Set<String> = ["import-function", "object-function", "roof", Evaluator.swizzleFeature]
+    static let followed: Set<String> = [
+        "import-function", "object-function", "roof", Evaluator.swizzleFeature, ChildGrouping.lazyUnionFeature,
+    ]
 
     /// Features that change nothing the editor evaluates or reports, found
     /// by running OpenSCAD 2026.10.31 with and without each
