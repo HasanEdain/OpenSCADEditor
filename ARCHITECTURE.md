@@ -1605,6 +1605,7 @@ Results: `Spikes/RenderCLI.md`.
 ## Planned
 
 - **Editor window frames, reopening and tabs** — Tool: AppKit (`NSWindow` frames, `NSDocumentController`, native window tabbing), `UserDefaults`. Leaves: `window-frames`, `reopen-documents`, `window-tabs`.
+- **Onboarding** — Tool: SwiftUI (a `Window` scene, the Settings rows shared), `UserDefaults`. Leaves: `onboarding`.
 - **About window** — Tool: AppKit's standard About panel. Leaves: `about-window`.
 - **Lessons** — Tool: in-repo lesson files and Markdown, Foundation's Markdown parsing (to confirm), SwiftUI. Leaves: `decide-lesson-options`, `lesson-models`, `lessons-document`, `spike-markdown-blocks`, `lessons-window`, `help-menu`.
 - **Parsing, scope resolution and evaluation** — Tool: in-repo code, in the app target. Leaves: `evaluate-module-warnings`.

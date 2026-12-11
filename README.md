@@ -29,7 +29,12 @@ are dedicated to the public domain under CC0 (`Fixtures/LICENSE`).
 
 ## Getting started
 
-The first launch opens a set of lessons that build a printable, parametric
+The first launch begins with a short welcome that explains each thing
+SCADEditor asks permission for, and why: where OpenSCAD is installed, the
+folder your projects live in, so files they `use` or `include` open without
+asking, and OpenSCAD's own preferences, for its experimental features. Each
+can be granted there or skipped, and is asked for again only when something
+needs it; **Help › Permissions…** shows the welcome again. It then opens a set of lessons that build a printable, parametric
 storage system step by step, from a single cube to containers of your own
 shape, layout, compartments, lid and pull, each lesson adding one idea of the
 language. Open
@@ -182,13 +187,14 @@ Renders use the experimental features you turn on in OpenSCAD's own
 Preferences › Features, such as reading a JSON file with `import()`, so a
 file renders here as it does in OpenSCAD; there is no second list to keep
 in step. macOS lets SCADEditor read OpenSCAD's preferences only with your
-permission, so the first render asks you to open that one file, already
-selected, and remembers it; say no and renders use none of them, and the
-status line says so. Settings shows the permission and lets you remove it.
+permission: the first-launch welcome offers it, and a render that needs a
+feature asks once, if you haven't already answered, opening that one file
+already selected. Without it, renders use none of them, and a render that
+needed one says so. Settings shows the permission and lets you remove it.
 SCADEditor reads the features as it opens, so a change in OpenSCAD's
-Preferences takes effect the next time you open SCADEditor.
-The status line also names any enabled feature the editor itself doesn't
-follow yet; its warnings then are the ones OpenSCAD gives without it.
+Preferences takes effect the next time you open SCADEditor. Settings also
+marks any enabled feature the editor itself doesn't follow yet; its warnings
+then are the ones OpenSCAD gives without it.
 
 The status line also says how long after OpenSCAD the model reached the
 screen; most models are there a tenth of a second later. For smooth curves
