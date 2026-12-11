@@ -116,6 +116,14 @@ extension ModuleValueProbe {
         "cylinder(h = 1, r = 1, d = 2, r1 = 1, d1 = 2);",
         "offset(r = 1, delta = 1) square(1);", "offset(delta = 1, r = 1) square(1);",
         "offset(r = undef, delta = 1) square(1);", "offset(r = 1, chamfer = true) square(1);",
+        // Given means a number, `nan` and `inf` among them.
+        "circle(r = 1, d = 0/0);", "circle(r = 1/0, d = 2);", "circle(r = 1, d = true);", "circle(r = 1, d = [1]);",
+        "circle(1, d = 2);", "sphere(r = 1, d = \"s\");",
+        "cylinder(h = 1, r = 1, d = 2, r1 = 1, d1 = 2, r2 = 1, d2 = 2);", "cylinder(h = 1, r = 0/0, r1 = 2);",
+        "cylinder(h = 1, r = \"s\", r1 = 2);", "cylinder(h = 1, r = 1, r2 = [2]);", "cylinder(1, 1, 2, d = 3);",
+        "cylinder(1, 1, d2 = 3);", "cylinder(h = 1, d = 1, d1 = 2, d2 = 3, r = 4);",
+        "offset(r = 0/0, delta = 1) square(1);", "offset(1, 2) square(1);", "offset(r = 1, delta = \"s\") square(1);",
+        "offset(r = 1, delta = 1, chamfer = true) square(1);",
     ]
 
     /// OpenSCAD gives the facet warnings first.
