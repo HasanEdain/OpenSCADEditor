@@ -989,7 +989,12 @@ Does not use: shotkit — a private package; the public repository must build wi
   strings and numbers, overflow failing, `null` as `undef`. It keeps its own
   stack of open containers, so no depth exhausts a thread's stack, and
   fails past `maximumDepth` (256), since printing and comparing values
-  recurse (`JSONValueReaderTests`).
+  recurse (`JSONValueReaderTests`). It reads into **`JSONNode`**s (object
+  members in the file's order, repeats kept), which `value` turns into a
+  `Value` with its own step stack, sorting keys and keeping a repeat's last.
+  **`JSONReading`** says whose reading it follows: `importFunction` as
+  above, or `parameterSetFile`, `-p`'s Boost reader, which takes the value
+  alone (anything after it refused) and reads a number beyond a double.
 - **`object()` and `has_key()`** (**`ObjectFunctions`**, followed under
   `object-function`) take every argument in the order written, named ones
   included (`Evaluator.orderedArguments`, which `ArgumentBinding` reads too). In `object()` a named argument sets its member; an
@@ -1166,8 +1171,14 @@ the facts it rests on are `Spikes/BatchCLI.md`'s.
   non-ASCII names fold and measure the same under any caller's locale.
 - **Set names** come from `jq --stream`, in the file's order with repeats
   kept (a set ends with the event closing its object, or, empty, with a
-  single event): `keys_unsorted` would merge a repeat away. The file must
-  hold a `parameterSets` object of objects (`jq -e`), else it's refused.
+  single event): `keys_unsorted` would merge a repeat away. The file is
+  first checked as OpenSCAD's `-p` reads it, since OpenSCAD renders a file
+  it can't read as the defaults and exits 0: `osascript`'s `JSON.parse`
+  (strict, nothing after the value, unlike `jq`, which takes `NaN`), then
+  a search for an unpaired surrogate escape, which `JSON.parse` lets by.
+  It must then hold a `parameterSets` object of objects (`jq -e`), and only
+  one: a `jq -n --stream` count refuses a second, which OpenSCAD would
+  ignore and `jq` read.
 - **Names** replace `/`, `:` and `[:cntrl:]` with `-`, the byte length
   counted under `LC_ALL=C`. A name holding a NUL is refused first: `jq
   --raw-output0` can't print one and an argument can't carry it. Formats
@@ -1219,10 +1230,11 @@ the facts it rests on are `Spikes/BatchCLI.md`'s.
   values and other keys) and off, with no preferences file, with a
   non-Boolean value, and refuses a file that isn't settings.
 
-## Batch naming (`SCADEditor/Batch/`)
+## Batch naming and set files (`SCADEditor/Batch/`)
 
-The batch naming rule in Swift, which `Tools/scad-batch` follows check for
-check, in the same order, with the same messages.
+The batch naming rule and the reading of a set file in Swift, which
+`Tools/scad-batch` follows check for check, in the same order, with the
+same messages.
 
 - **`BatchFormat`**: the script's `--format` names one for one
   (`fileExtension`; `exportFormat`, where `stl` is `binstl`).
@@ -1250,6 +1262,29 @@ check, in the same order, with the same messages.
   composition, the volume's pairs, repeats, empty, leading dots, 255 bytes
   either side, NUL, no sets, every format) and requires the same names, by
   byte, or the same message.
+- **`ParameterSetFile(data:) throws(ParameterSetFileError)`** reads a set
+  file through `JSONValueReader` in `parameterSetFile` mode, keeping its
+  bytes (`data`, so a batch passes OpenSCAD the file it listed) and its
+  `setNames` in the file's order, repeats kept, as the script lists them.
+  It refuses JSON OpenSCAD can't read (`notJSON`, with the reader's
+  reason), JSON without a `parameterSets` object of objects (`notSetFile`),
+  and `parameterSets` twice (`repeatedParameterSets`), with the script's
+  messages. `besideModel(_:)` is the file the customizer keeps: `box.json`
+  for `box.scad`.
+- **`ParameterSetReading.read(_:for:)`** reads one from disk: `read`,
+  `missing`, `needsAccess` (an `UnreadFile` naming the folder the model and
+  the file share, through `LibraryResolver.commonFolder`, or the file's own
+  for an unsaved model), `failed` with the system's reason, or `refused`.
+  Its status and contents are injected for `ParameterSetFileTests`.
+- **`ParameterSetFileParityTests`** writes 13 files (a saved one, a
+  byte-order mark, `1e999`, a surrogate pair; `NaN`, `Infinity`, trailing
+  data, a second document, a trailing comma, a comment, a raw tab, an
+  unpaired surrogate, invalid UTF-8) and runs each through the app, the
+  script's `--list` and the pinned OpenSCAD, which must echo the model's
+  value (else the test fails, never passes), and says `Cannot open
+  Parameter Set` in its echo file when it can't read one. What OpenSCAD
+  reads, the app and the script read; what it can't, both refuse as not
+  JSON.
 
 ## Libraries (`SCADEditor/Libraries/`)
 
@@ -1976,7 +2011,7 @@ Results: `Spikes/RenderCLI.md`.
 - **Navigation** (symbol menu, jump to definition) — Tool: in-repo code, reading the parse tree and scope resolution. Leaves: `jump-to-definition-cross-file`.
 - **Refactoring and scope warnings** — Tool: in-repo code. Leaves: `refactor-cross-file`.
 - **Rendering** — Tool: OpenSCAD, the user's own install, through its command-line tool. Leaves: `render-pipeline`.
-- **Batch export from the app** — Tool: OpenSCAD's command line through `render-pipeline`, in-repo naming matching `Tools/scad-batch`. Leaves: `batch-naming`, `batch-sets-read`, `batch-export`, `batch-script-install`.
+- **Batch export from the app** — Tool: OpenSCAD's command line through `render-pipeline`, in-repo naming matching `Tools/scad-batch`. Leaves: `batch-export`, `batch-script-install`.
 - **OpenSCAD version compatibility** — Tool: in-repo code; reports are JSON files submitted as GitHub pull requests and rendered into a table. Leaves: `compat-predict`, `compat-report`, `compat-submit`, `compat-table`, `openscad-version-compat`.
 - **Native preview and render diff** — Tool: ~Packages/MeshBooleanKit (built in `~Programming/3DBooleanRender`). Leaves: `engine-adopt`, `preview-evaluate`, `preview-boundary-coloring`, `preview-view`, `preview-diff`.
 - **App settings** — Tool: `UserDefaults`. Leaves: `preview-setting`.

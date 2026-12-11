@@ -85,7 +85,7 @@ struct BatchScriptNamingTests {
         let sets = try batch.write(text, to: "sets.json")
         let result = try await batch.run(["--list", model, sets])
         #expect(result.exitCode == BatchScript.refused)
-        #expect(result.output.contains("isn't a parameter-set file"), "\(result.output)")
+        #expect(result.output.contains("the set file isn't"), "\(result.output)")
     }
 
     @Test(arguments: [["--jobs", "0"], ["--jobs", "two"], ["--format"], ["--bogus"], ["only-one.scad"]])

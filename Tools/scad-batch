@@ -154,8 +154,33 @@ fi
 
 # --- The sets --------------------------------------------------------------
 
+# Read as OpenSCAD's -p reads it, as the app does: strict JSON, alone, valid
+# UTF-8 with paired surrogates, a byte-order mark allowed. OpenSCAD renders
+# a file it can't read as the defaults, and jq is looser (it takes NaN), so
+# JavaScript's JSON.parse checks it first, with the surrogates it lets by.
+local strict
+strict=$(osascript -l JavaScript -e '
+    function run(argv) {
+        const text = $.NSString.stringWithContentsOfFileEncodingError(argv[0], $.NSUTF8StringEncoding, null)
+        if (text.isNil()) return "it isn'"'"'t UTF-8"
+        const lone = /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/
+        let unpaired = false
+        try {
+            JSON.parse(text.js.replace(/^﻿/, ""), (key, value) => {
+                if (lone.test(key) || (typeof value === "string" && lone.test(value))) unpaired = true
+                return value
+            })
+        } catch (error) { return error.message }
+        return unpaired ? "a string holds an unpaired surrogate" : ""
+    }' -- "$sets" 2>&1) || refuse "can't check the set file: osascript failed"
+[[ -z $strict ]] || refuse "the set file isn't JSON as OpenSCAD reads it: $strict"
 "$JQ" -e '.parameterSets | type == "object" and all(.[]; type == "object")' "$sets" >/dev/null 2>&1 \
-    || refuse "'$sets' isn't a parameter-set file: JSON with a \"parameterSets\" object of sets"
+    || refuse "the set file isn't a parameter-set file: JSON with a \"parameterSets\" object of sets"
+# OpenSCAD reads the first of a repeated "parameterSets", jq the last. Each
+# one ends with one event: closing its last set (path of 2), or, empty, its
+# own (path of 1).
+[[ $("$JQ" -n --stream '[inputs | select(.[0][0] == "parameterSets" and ((length == 1 and (.[0] | length) == 2) or (length == 2 and (.[0] | length) == 1)))] | length' "$sets") == 1 ]] \
+    || refuse "the set file holds \"parameterSets\" twice: OpenSCAD and the editor would read it differently"
 # An argument can't hold a NUL, so such a set can't be named to OpenSCAD.
 "$JQ" -e 'all(.parameterSets | keys_unsorted[]; explode | all(. != 0))' "$sets" >/dev/null 2>&1 \
     || refuse "a set's name holds a NUL character, which can't be passed to OpenSCAD"

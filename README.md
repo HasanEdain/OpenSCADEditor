@@ -251,7 +251,9 @@ would land in the same file (`small` and `Small` do on a Mac, and so do
 `ß` and `ss`), a name is empty, holds a NUL character, starts with `.`
 (Finder would hide its file) or is too long for a file name, or a set file
 names one set twice, the batch says which and renders
-nothing, rather than overwrite or hide a variant.
+nothing, rather than overwrite or hide a variant. A set file OpenSCAD itself
+couldn't read (a trailing comma, a comment, `NaN`) is refused the same way,
+since OpenSCAD would quietly render every variant with the model's defaults.
 
 In the app, Model › Export Variants… lists the sets in the file OpenSCAD's
 customizer keeps beside your model (`box.json` for `box.scad`), or in one
