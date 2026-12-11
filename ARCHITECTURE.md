@@ -967,7 +967,10 @@ Does not use: shotkit — a private package; the public repository must build wi
   convexity)`, `import(file)`, `has_key(object, key)`, `object()` by name).
   `BuiltinSignatureTests` runs the gated probes with every gated feature
   enabled, and `BuiltinChildrenTests` checks `roof` takes children
-  (`GatedBuiltinsEditorTests`).
+  (`GatedBuiltinsEditorTests`). Go to definition (`DefinitionLookup`) and
+  the hides-a-built-in check of Rename and Extract (`RenamePlan`,
+  `ExtractPlan+Make`) ask `ExperimentalBuiltins` with the same features,
+  so every feature reads a gated name one way (`GatedBuiltinsLookupTests`).
 - **`import()` as a function** (`Evaluator+Import`, followed under
   `import-function`) binds `file` and `type` as a function's parameters,
   with their warnings (`ArgumentBinding`). The format is `type` when that

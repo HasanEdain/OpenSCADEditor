@@ -60,8 +60,8 @@ nonisolated struct RenamePlan: Equatable, Sendable {
             return .notAName(newName)
         }
         let builtin = switch definition.namespace {
-        case .module: BuiltinNames.modules.contains(newName)
-        case .function: BuiltinNames.functions.contains(newName)
+        case .module: ExperimentalBuiltins.isModule(newName, enabling: resolution.features)
+        case .function: ExperimentalBuiltins.isFunction(newName, enabling: resolution.features)
         case .variable: BuiltinNames.constants[newName] != nil
         }
         if builtin { return .hidesBuiltin(newName) }

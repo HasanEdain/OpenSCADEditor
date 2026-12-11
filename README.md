@@ -211,7 +211,9 @@ a JSON file, reading it as OpenSCAD does, through the folders you've granted,
 OpenSCAD does, with its warnings, the `roof()` module, vector swizzles
 (`v.w`, `c.rgb`, `v.yx`), and `lazy-union`'s grouping in Surround With and
 Extract. While a feature is on, its built-ins (`import()`, `object()`,
-`has_key()`, `roof()`) are colored and completed like OpenSCAD's others.
+`has_key()`, `roof()`) are treated like OpenSCAD's others: colored,
+completed, shown as built-in by Go to Definition, and refused as a new name
+by Rename and Extract.
 
 The status line also says how long after OpenSCAD the model reached the
 screen; most models are there a tenth of a second later. For smooth curves

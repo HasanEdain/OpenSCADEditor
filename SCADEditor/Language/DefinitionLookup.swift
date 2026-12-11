@@ -22,15 +22,16 @@ nonisolated enum DefinitionLookup {
         case .dynamic:
             return .dynamic(name: use.name)
         case .unresolved:
-            return isBuiltin(use.name, use.namespace) ? .builtin(name: use.name, namespace: use.namespace)
-                                                      : .undefined(name: use.name)
+            let builtin = isBuiltin(use.name, use.namespace, enabling: resolution.features)
+            return builtin ? .builtin(name: use.name, namespace: use.namespace) : .undefined(name: use.name)
         }
     }
 
-    private static func isBuiltin(_ name: String, _ namespace: Namespace) -> Bool {
+    /// Whether `name` is a built-in in `namespace`, a gated one while `features` enable it.
+    private static func isBuiltin(_ name: String, _ namespace: Namespace, enabling features: Set<String>) -> Bool {
         switch namespace {
-        case .module: BuiltinNames.modules.contains(name)
-        case .function: BuiltinNames.functions.contains(name)
+        case .module: ExperimentalBuiltins.isModule(name, enabling: features)
+        case .function: ExperimentalBuiltins.isFunction(name, enabling: features)
         case .variable: BuiltinNames.specialVariables.contains(name) || BuiltinNames.constants[name] != nil
         }
     }

@@ -88,7 +88,8 @@ nonisolated extension ExtractPlan {
         let tokens = Lexer.tokens(in: SourceText(name))
         guard tokens.count == 1, tokens[0].kind == .identifier, let first = name.first, !first.isNumber,
               !name.hasPrefix("$") else { return .notAName(name) }
-        let builtin = kind == .module ? BuiltinNames.modules.contains(name) : BuiltinNames.functions.contains(name)
+        let builtin = kind == .module ? ExperimentalBuiltins.isModule(name, enabling: resolution.features)
+                                      : ExperimentalBuiltins.isFunction(name, enabling: resolution.features)
         if builtin { return .hidesBuiltin(name) }
         let namespace: Namespace = kind == .module ? .module : .function
         if let other = resolution.bindings.first(where: { $0.name == name && $0.namespace == namespace }) {
