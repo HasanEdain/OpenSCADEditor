@@ -56,6 +56,23 @@ nonisolated struct FileSourceLoader: SourceLoader {
         }
     }
 
+    /// The file's bytes, through the granted folders' open scopes. A folder
+    /// reads as no bytes, as OpenSCAD reads one.
+    func contents(of url: URL) -> FileContents {
+        if (try? url.resourceValues(forKeys: [.isDirectoryKey]))?.isDirectory == true { return .read(Data()) }
+        do {
+            return .read(try Data(contentsOf: url))
+        } catch {
+            switch FileStatus.of(url) {
+            case .needsAccess: return .needsAccess
+            case .missing: return .missing
+            case .readable:
+                Self.logger.error("an imported file opened but couldn't be read: \(error.localizedDescription, privacy: .public)")
+                return .missing
+            }
+        }
+    }
+
     /// The file's modification date and size; `nil` when either is unknown.
     static func version(of url: URL) -> FileVersion? {
         guard let values = try? url.resourceValues(forKeys: [.contentModificationDateKey, .fileSizeKey]),

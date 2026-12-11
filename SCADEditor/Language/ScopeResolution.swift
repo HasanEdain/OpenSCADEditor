@@ -27,6 +27,9 @@ nonisolated struct ScopeResolution: Sendable {
     /// gated built-in (`ExperimentalBuiltins`) is known only when its
     /// feature is here, in its warnings and its evaluation alike.
     let features: Set<String>
+    /// What read the files it uses and includes, which evaluation reads
+    /// imported files through; `nil` reads none.
+    let loader: (any SourceLoader)?
     /// Each binding by its location, so `binding(at:)` looks up.
     private let bindingsByLocation: [FileRange: Binding]
 
@@ -49,6 +52,7 @@ nonisolated struct ScopeResolution: Sendable {
         usedDefinitions = resolver.usedDefinitions
         visibility = VisibleScopes(file: tree.source.file, frames: resolver.frames, cutoffs: resolver.cutoffs)
         self.features = features
+        self.loader = loader
         bindingsByLocation = Dictionary(bindings.map { ($0.location, $0) }) { first, _ in first }
     }
 

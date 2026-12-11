@@ -39,6 +39,10 @@ nonisolated final class Evaluator {
     /// The uses OpenSCAD warns are unknown each time they run, with the
     /// warning (`ScopeResolution.runtimeUnknowns`).
     private let unknowns: [FileRange: [String]]
+    /// The experimental features followed, and what reads imported files
+    /// (`ScopeResolution.features`, `.loader`).
+    let features: Set<String>
+    let loader: (any SourceLoader)?
     /// For each name's first assignment in a scope, its last, whose value wins.
     private let winners: [FileRange: FileRange]
     var callDepth = 0
@@ -58,6 +62,8 @@ nonisolated final class Evaluator {
         usedDefinitions = resolution.usedDefinitions
         uses = Dictionary(resolution.uses.map { ($0.location, $0) }, uniquingKeysWith: { first, _ in first })
         unknowns = resolution.runtimeUnknowns()
+        features = resolution.features
+        loader = resolution.loader
         var winners: [FileRange: FileRange] = [:]
         for (winner, group) in resolution.assignmentGroups {
             if let first = group.first { winners[first] = winner }

@@ -1,0 +1,8 @@
+{
+  "name": "shelf",
+  "count": 3,
+  "sizes": [10, 20.5],
+  "open": true,
+  "label": null,
+  "part": { "depth": 2 }
+}

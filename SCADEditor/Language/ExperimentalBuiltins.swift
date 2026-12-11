@@ -7,9 +7,12 @@ import Foundation
 /// `Ignoring unknown function '…'` on its line, each time it runs.
 nonisolated enum ExperimentalBuiltins {
 
+    /// `import()` as a function, reading JSON (`Evaluator+Import`).
+    static let importName = "import"
+
     /// Each gated function's name, with the feature it needs.
     static let functions: [String: String] = [
-        "import": "import-function",
+        importName: "import-function",
         "object": "object-function",
         "has_key": "object-function",
     ]

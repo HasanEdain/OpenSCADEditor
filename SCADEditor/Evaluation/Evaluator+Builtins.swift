@@ -6,6 +6,10 @@ nonisolated extension Evaluator {
     /// `undef`. A built-in takes its arguments by position; a named argument
     /// is evaluated but not passed.
     func builtin(_ name: String, _ list: SyntaxNode?, in frame: EvaluationFrame, at range: SourceRange) throws -> Value {
+        // A used file's call isn't among the document's unknowns, so a gated
+        // built-in is checked here too: undef, as any unknown there is.
+        if ExperimentalBuiltins.isDisabledFunction(name, enabling: features) { return .undef }
+        if name == ExperimentalBuiltins.importName { return try importFile(list, in: frame, at: range) }
         let (positional, _) = try arguments(list, in: frame)
         if BuiltinFunctions.unsupported.contains(name) {
             warn(BuiltinFunctions.unsupportedMessage(name), at: range)

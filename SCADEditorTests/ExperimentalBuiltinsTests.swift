@@ -30,7 +30,8 @@ struct ExperimentalBuiltinsTests {
 
     @Test func anEnabledFunctionIsKnown() async {
         let text = "x = import(\"a.json\");\n"
-        #expect(await Evaluate.diagnostics(text, features: ["import-function"]).isEmpty)
+        // Known, so called: an unsaved document reads no relative file.
+        #expect(await Evaluate.diagnostics(text, features: ["import-function"]) == ["1: Could not read file 'a.json'"])
         #expect(Self.staticWarnings(text, features: ["import-function"]).isEmpty)
     }
 
@@ -40,7 +41,8 @@ struct ExperimentalBuiltinsTests {
         #expect(warnings == ["1: Experimental builtin function 'object' is not enabled",
                              "1: Ignoring unknown function 'object'",
                              "2: Experimental builtin function 'has_key' is not enabled",
-                             "2: Ignoring unknown function 'has_key'"])
+                             "2: Ignoring unknown function 'has_key'",
+                             "3: Could not read file 'a.json'"])
     }
 
     @Test func aFunctionOfTheSameNameIsTheUsers() async {
@@ -75,6 +77,6 @@ struct ExperimentalBuiltinsTests {
     @Test func onlyFeaturesTheEditorFollowsAreFollowed() {
         let status = OpenSCADFeatureStatus.read(OpenSCADFeatures(enabled: ["import-function", "roof"]))
         #expect(status.followed.isSubset(of: EditorFeatureSupport.followed))
-        #expect(!status.followed.contains("roof"))
+        #expect(status.followed == ["import-function"])
     }
 }

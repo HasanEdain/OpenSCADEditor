@@ -145,7 +145,7 @@ nonisolated extension Evaluator {
         return frame
     }
 
-    private func warnAboutArguments(positional: Int, named: [String], parameters: [String], at range: SourceRange) {
+    func warnAboutArguments(positional: Int, named: [String], parameters: [String], at range: SourceRange) {
         if positional > parameters.count { warn("Too many unnamed arguments supplied", at: range) }
         for name in named where !name.hasPrefix("$") {
             guard let position = parameters.firstIndex(of: name) else {

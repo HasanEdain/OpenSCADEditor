@@ -6,7 +6,7 @@ import Foundation
 /// feature as not yet checked by the editor.
 nonisolated enum EditorFeatureSupport {
 
-    static let followed: Set<String> = []
+    static let followed: Set<String> = ["import-function"]
 
     static func follows(_ feature: String) -> Bool {
         followed.contains(feature)

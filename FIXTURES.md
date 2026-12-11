@@ -134,6 +134,13 @@ Their answer is OpenSCAD's `ECHO:` lines in their `.log`, in order.
 - `FacetAngle.scad` — `$fa` varied on small and large cylinders and spheres, with `$fs` tiny so `$fa` decides.
 - `FacetSize.scad` — `$fs` varied on small and large cylinders and spheres, with `$fa` tiny so `$fs` decides.
 
+### Import (`Language/Import/`)
+
+Each names `// features: import-function`; stock OpenSCAD gives `import()` no value.
+
+- `ImportJSON.scad` — `import()` of `ImportJSON.json` beside it: a string, a number, a list, `true`, `null` as `undef` and a nested object, each checked with `assert`.
+- `ImportMissing.scad` — `import()` of a file that isn't there: OpenSCAD's warning on its line, and `undef`.
+
 ## Scope (`Scope/`)
 
 - `ShadowParameter.scad` — a top-level variable and a module parameter with the same name, each used.

@@ -856,6 +856,25 @@ Does not use: shotkit — a private package; the public repository must build wi
   enabled`, then `Ignoring unknown function '…'`, statically and each time
   it runs (`runtimeUnknowns` maps a use to its messages;
   `ExperimentalBuiltinsTests`).
+- **`import()` as a function** (`Evaluator+Import`, followed under
+  `import-function`) binds `file` and `type` as a function's parameters,
+  with their warnings (`warnAboutArguments`). The format is `type` when that
+  is a string (only `"json"`), else the extension in any case. A relative
+  path is found beside the file holding the call, never on the library path.
+  An unsaved document reads no relative file. The file is read through
+  `SourceLoader.contents(of:)` (**`FileContents`**: its bytes, needs access,
+  or missing; a folder reads as no bytes), so the folder grants apply, and
+  a used file's call is checked against the features too. Each failure is
+  `undef` and OpenSCAD's warning on the call's line: `Could not read file`,
+  `Failed to parse file '…': <reason>`, `Unsupported file extension`,
+  `Unsupported file type`, `No file extension or type`
+  (`ImportFunctionTests`). **`JSONValueReader`** (with `+Strings`) reads the
+  bytes as OpenSCAD's reader does: the first value only, a byte-order mark
+  skipped, keys in byte order with a repeated key's last value, strict
+  strings and numbers, overflow failing, `null` as `undef`. It keeps its own
+  stack of open containers, so no depth exhausts a thread's stack, and
+  fails past `maximumDepth` (256), since printing and comparing values
+  recurse (`JSONValueReaderTests`).
 - **Renders with the features**: `RenderAction` passes the status's
   `enabled` to `RenderModel.start`, `RenderJob.run` and
   `OpenSCADArguments.render`, which adds `--enable=<name>` for each before
@@ -1688,7 +1707,7 @@ Results: `Spikes/RenderCLI.md`.
 - **Navigation** (symbol menu, jump to definition) — Tool: in-repo code, reading the parse tree and scope resolution. Leaves: `jump-to-definition-cross-file`.
 - **Refactoring and scope warnings** — Tool: in-repo code. Leaves: `refactor-cross-file`.
 - **Rendering** — Tool: OpenSCAD, the user's own install, through its command-line tool. Leaves: `render-pipeline`.
-- **Experimental features** — Tool: OpenSCAD's own preferences file, read through a security-scoped bookmark (Foundation, AppKit's `NSOpenPanel`); in-repo evaluator code. Leaves: `feature-import-function`, `feature-object-function`, `features-survey`.
+- **Experimental features** — Tool: OpenSCAD's own preferences file, read through a security-scoped bookmark (Foundation, AppKit's `NSOpenPanel`); in-repo evaluator code. Leaves: `import-access-need`, `feature-object-function`, `features-survey`.
 - **OpenSCAD version compatibility** — Tool: in-repo code; reports are JSON files submitted as GitHub pull requests and rendered into a table. Leaves: `compat-predict`, `compat-report`, `compat-submit`, `compat-table`, `openscad-version-compat`.
 - **Native preview and render diff** — Tool: ~Packages/MeshBooleanKit (built in `~Programming/3DBooleanRender`). Leaves: `engine-adopt`, `preview-evaluate`, `preview-boundary-coloring`, `preview-view`, `preview-diff`.
 - **App settings** — Tool: `UserDefaults`. Leaves: `preview-setting`.

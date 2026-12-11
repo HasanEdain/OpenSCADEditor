@@ -4,6 +4,12 @@
   parser library. **Why:** the app is a public demonstration of engineering
   ability, and the parser is its centrepiece; adopting one would demonstrate
   only integration.
+- **`import()`'s JSON is read by a reader of our own** that matches
+  OpenSCAD's on every input, malformed ones included: the first value only,
+  a repeated key's last value, no trailing commas. **Why:**
+  `JSONSerialization` keeps a repeated key's first value, takes trailing
+  commas and refuses trailing data, so a file would evaluate differently in
+  the editor than in a render (decided 2026-12-10).
 - **The parser and evaluator live in the app target**, with Swift's default
   `internal` access and `nonisolated` value types, tested by
   `SCADEditorTests`. **Why:** the app-hosted tests can run everything they

@@ -21,6 +21,12 @@ struct MemoryLoader: SourceLoader {
         return .loaded(LoadedFile(tree: Parser.parse(SourceText(text, file: SourceFileID(url))), version: version))
     }
 
+    func contents(of url: URL) -> FileContents {
+        let path = url.standardizedFileURL.path(percentEncoded: false)
+        if locked.contains(path) { return .needsAccess }
+        return files[path].map { .read(Data($0.utf8)) } ?? .missing
+    }
+
     /// The document at `path`, resolved with these files.
     func resolve(_ path: String, cache: UsedFileCache? = nil) -> ScopeResolution {
         ScopeResolution(Parser.parse(SourceText(files[path] ?? "", file: SourceFileID(URL(filePath: path)))),
