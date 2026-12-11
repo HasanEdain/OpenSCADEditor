@@ -1154,6 +1154,50 @@ Does not use: shotkit — a private package; the public repository must build wi
 - Logged under subsystem `com.npcdevelopment.scadeditor`, categories
   `process` and `openscad`.
 
+## Batch script (`Tools/scad-batch`)
+
+A zsh script, run as `scad-batch [--format F]… [--jobs N] [--openscad PATH]
+model.scad sets.json folder`, or with `--list` and no folder to print the
+file names only. It follows the batch naming rule (`ENGINEERING_LOCAL.md`);
+the facts it rests on are `Spikes/BatchCLI.md`'s.
+
+- **Only what ships with macOS:** zsh, `/usr/bin/jq` (jq-1.7.1-apple),
+  `iconv`, `xargs`, `mktemp`. It sets `LC_ALL=en_US.UTF-8` itself, so
+  non-ASCII names fold and measure the same under any caller's locale.
+- **Set names** come from `jq --stream`, in the file's order with repeats
+  kept (a set ends with the event closing its object, or, empty, with a
+  single event): `keys_unsorted` would merge a repeat away. The file must
+  hold a `parameterSets` object of objects (`jq -e`), else it's refused.
+- **Names** replace `/`, `:` and `[:cntrl:]` with `-`. The collision key is
+  the file name decomposed (`iconv -t UTF-8-MAC`) and lowercased (`${(L)…}`),
+  as the default APFS volume compares; the byte length is counted under
+  `LC_ALL=C`. Formats are checked first: two writing one extension (`stl`
+  and `binstl`) are refused.
+- **Formats:** `stl` (binary), `asciistl`, `binstl`, `3mf`, `off`, `obj`,
+  `wrl`, `pov`, `svg`, `dxf`, `pdf`, `png`, `csg`. `--export-format` applies
+  to every `-o` of a run, so binary STL and another format can't share one;
+  each set and format is a run of its own, always with `--export-format`.
+- **Refused before anything runs** (exit 2): a bad command line, an
+  unreadable model or set file, a naming refusal, and, unless `--list`, an
+  OpenSCAD whose `--version` isn't `OpenSCAD version 2026.10.31`.
+- **Rendering:** the (format, name) pairs go NUL-separated to
+  `xargs -0 -n 2 -P jobs`, which runs the script again as
+  `--render-one format name` (paths through `SCAD_BATCH_*` variables). Jobs
+  default to half the active processors, OpenSCAD's renderer being
+  multithreaded itself. Each run writes into a hidden `.scad-batch.XXXXXX`
+  folder inside the output folder and is moved into place only when
+  OpenSCAD exits 0 with a non-empty file, so a failed or interrupted render
+  leaves no partial file; the folder is removed on exit. A run that fails
+  prints `FAILED  <file>` and OpenSCAD's `ERROR` lines (else its last three)
+  and the batch carries on, exiting 1 at the end. An existing file of the
+  same name is replaced.
+- **Tests** run the script from the repo through `ProcessRunner`
+  (`BatchScript`): `BatchScriptNamingTests` checks names and every refusal
+  in `--list` mode, with no OpenSCAD; `BatchScriptRenderTests` renders
+  `CustomizerDropdown.scad` through the pinned OpenSCAD (binary STL of the
+  set's size, a 3MF, nothing else left in the folder), a failing set beside
+  a good one, and refuses another OpenSCAD.
+
 ## Libraries (`SCADEditor/Libraries/`)
 
 - **`LibraryResolver.resolve(_:from:)`** finds the file a `use` or `include`
@@ -1879,6 +1923,7 @@ Results: `Spikes/RenderCLI.md`.
 - **Navigation** (symbol menu, jump to definition) — Tool: in-repo code, reading the parse tree and scope resolution. Leaves: `jump-to-definition-cross-file`.
 - **Refactoring and scope warnings** — Tool: in-repo code. Leaves: `refactor-cross-file`.
 - **Rendering** — Tool: OpenSCAD, the user's own install, through its command-line tool. Leaves: `render-pipeline`.
+- **Batch export from the app** — Tool: OpenSCAD's command line through `render-pipeline`, in-repo naming matching `Tools/scad-batch`. Leaves: `batch-export`, `batch-script-install`.
 - **OpenSCAD version compatibility** — Tool: in-repo code; reports are JSON files submitted as GitHub pull requests and rendered into a table. Leaves: `compat-predict`, `compat-report`, `compat-submit`, `compat-table`, `openscad-version-compat`.
 - **Native preview and render diff** — Tool: ~Packages/MeshBooleanKit (built in `~Programming/3DBooleanRender`). Leaves: `engine-adopt`, `preview-evaluate`, `preview-boundary-coloring`, `preview-view`, `preview-diff`.
 - **App settings** — Tool: `UserDefaults`. Leaves: `preview-setting`.

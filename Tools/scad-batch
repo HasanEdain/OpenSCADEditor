@@ -1,0 +1,195 @@
+#!/bin/zsh
+# scad-batch — render every parameter set of an OpenSCAD model to its own file.
+#
+#   scad-batch [--format F]... [--jobs N] [--openscad PATH] model.scad sets.json folder
+#   scad-batch --list [--format F]... model.scad sets.json
+#
+# sets.json is OpenSCAD's own parameter-set file, as its customizer saves it.
+# Each set is written to folder/<set>.<ext>, the naming rule SCADEditor's
+# batch export follows too (ENGINEERING_LOCAL.md):
+#   - `/`, `:` and control characters in a set's name become `-`;
+#   - the whole batch is refused, before anything runs, if two names would
+#     make one file (compared case-insensitively), a name is empty or starts
+#     with `.`, a file name is over 255 bytes, or the file repeats a set name.
+# --format may be given more than once; stl (binary), asciistl, binstl, 3mf,
+# off, obj, wrl, pov, svg, dxf, pdf, png and csg. The default is stl.
+# --list prints the file names a render would write, one a line, and runs
+# nothing. A set that fails is reported and the rest still render.
+#
+# Exit status: 0 every file written; 1 a set failed; 2 refused, nothing run.
+# Needs OpenSCAD 2026.10.31 and /usr/bin/jq (part of macOS).
+
+emulate -L zsh
+setopt err_return no_unset pipe_fail extended_glob
+
+readonly REQUIRED_VERSION="2026.10.31"
+readonly DEFAULT_OPENSCAD="/Applications/OpenSCAD.app/Contents/MacOS/OpenSCAD"
+readonly JQ="/usr/bin/jq"
+# Longest file name APFS takes, in bytes.
+readonly NAME_MAX_BYTES=255
+readonly FORMATS=(stl asciistl binstl 3mf off obj wrl pov svg dxf pdf png csg)
+readonly EXIT_FAILED=1
+readonly EXIT_REFUSED=2
+# OpenSCAD's renderer is itself multithreaded, so by default half the
+# processors render at once.
+readonly CPUS_PER_JOB=2
+
+# Text is UTF-8 whatever the caller's locale, so non-ASCII names fold and
+# measure the same everywhere.
+export LC_ALL=en_US.UTF-8
+
+refuse() { print -ru2 -- "scad-batch: $1"; exit $EXIT_REFUSED }
+
+# The file extension for a format.
+extension() {
+    case $1 in
+        stl|asciistl|binstl) print -r -- stl ;;
+        *) print -r -- $1 ;;
+    esac
+}
+
+# OpenSCAD's --export-format for a format: plain stl means binary here.
+export_format() {
+    case $1 in
+        stl) print -r -- binstl ;;
+        *) print -r -- $1 ;;
+    esac
+}
+
+# A set's name made into a file name, before its extension.
+file_stem() {
+    local name=$1
+    print -r -- "${name//[\/:[:cntrl:]]/-}"
+}
+
+# Renders one set in one format: the worker xargs runs, several at once.
+# Prints one report line (and OpenSCAD's errors on failure); exits 1 on failure.
+render_one() {
+    local format=$1 name=$2
+    local file="$(file_stem $name).$(extension $format)"
+    local log
+    if log=$("$SCAD_BATCH_OPENSCAD" "$SCAD_BATCH_MODEL" -p "$SCAD_BATCH_SETS" -P "$name" \
+            --export-format="$(export_format $format)" -o "$SCAD_BATCH_TEMP/$file" 2>&1) \
+        && [[ -s "$SCAD_BATCH_TEMP/$file" ]] \
+        && mv -f -- "$SCAD_BATCH_TEMP/$file" "$SCAD_BATCH_FOLDER/$file"; then
+        print -r -- "wrote   $file"
+    else
+        local errors=(${(f)"$(print -r -- $log | grep -E '^(ERROR|WARNING: Can)' || true)"})
+        (( ${#errors} )) || errors=(${(f)"$(print -r -- $log | tail -n 3)"})
+        print -r -- "FAILED  $file"
+        print -rl -- "        "${^errors}
+        exit $EXIT_FAILED
+    fi
+}
+
+if [[ ${1-} == --render-one ]]; then
+    render_one "$2" "$3"
+    exit 0
+fi
+
+# --- Options ---------------------------------------------------------------
+
+local -a formats positional
+local list=false openscad=${OPENSCAD:-$DEFAULT_OPENSCAD}
+local jobs=$(( $(sysctl -n hw.activecpu) / CPUS_PER_JOB ))
+(( jobs >= 1 )) || jobs=1
+while (( $# )); do
+    case $1 in
+        --format) (( $# >= 2 )) || refuse "--format needs a format"
+            (( ${FORMATS[(Ie)$2]} )) || refuse "unknown format '$2'; one of: ${FORMATS[*]}"
+            formats+=($2); shift 2 ;;
+        --jobs) (( $# >= 2 )) || refuse "--jobs needs a number"
+            [[ $2 == <1-> ]] || refuse "--jobs takes a whole number from 1; got '$2'"
+            jobs=$2; shift 2 ;;
+        --openscad) (( $# >= 2 )) || refuse "--openscad needs a path"
+            openscad=$2; shift 2 ;;
+        --list) list=true; shift ;;
+        --help|-h) sed -n '2,21s/^# \{0,1\}//p' -- "$0"; exit 0 ;;
+        --) shift; positional+=("$@"); break ;;
+        -*) refuse "unknown option '$1'; see --help" ;;
+        *) positional+=("$1"); shift ;;
+    esac
+done
+(( ${#formats} )) || formats=(stl)
+
+local model sets folder=""
+if $list; then
+    (( ${#positional} == 2 )) || refuse "--list takes model.scad sets.json"
+    model=$positional[1] sets=$positional[2]
+else
+    (( ${#positional} == 3 )) || refuse "takes model.scad sets.json folder; see --help"
+    model=$positional[1] sets=$positional[2] folder=$positional[3]
+fi
+[[ -r $model ]] || refuse "can't read the model '$model'"
+[[ -r $sets ]] || refuse "can't read the set file '$sets'"
+
+# --- The sets --------------------------------------------------------------
+
+"$JQ" -e '.parameterSets | type == "object" and all(.[]; type == "object")' "$sets" >/dev/null 2>&1 \
+    || refuse "'$sets' isn't a parameter-set file: JSON with a \"parameterSets\" object of sets"
+# Every set's name, in the file's order, repeats kept: each set ends with the
+# event closing its object (path of 3), or, empty, with one event (path of 2).
+local -a names
+names=("${(@0)$("$JQ" --raw-output0 --stream \
+    'select(.[0][0] == "parameterSets" and ((length == 1 and (.[0] | length) == 3) or (length == 2 and (.[0] | length) == 2))) | .[0][1]' \
+    "$sets")}")
+# (@0) leaves an empty last element after the final NUL.
+[[ ${#names} -gt 0 && -z ${names[-1]} ]] && names[-1]=()
+(( ${#names} )) || refuse "'$sets' has no parameter sets"
+
+# --- The file names, refused before anything runs ----------------------------
+
+local -A seen_set seen_file
+local -a files
+local name format stem file key bytes
+for format in $formats; do
+    key=$(extension $format)
+    [[ -z ${seen_file[$key]-} ]] || refuse "formats ${seen_file[$key]} and $format both write .$key files"
+    seen_file[$key]=$format
+done
+seen_file=()
+for name in "${names[@]}"; do
+    [[ -z ${seen_set[(e)$name]-} ]] || refuse "the set file repeats the set '$name': OpenSCAD and the editor would read it differently"
+    seen_set[(e)$name]=1
+    [[ -n $name ]] || refuse "a set has an empty name"
+    stem=$(file_stem $name)
+    [[ $stem != .* ]] || refuse "the set '$name' would make a hidden file, starting with '.'"
+    for format in $formats; do
+        file="$stem.$(extension $format)"
+        bytes=$(LC_ALL=C; print -r -- ${#file})
+        (( bytes <= NAME_MAX_BYTES )) || refuse "the set '$name' makes a file name of $bytes bytes; the most is $NAME_MAX_BYTES"
+        # Compared as the default APFS volume does: decomposed, case folded.
+        key=${(L)"$(print -rn -- $file | iconv -f UTF-8 -t UTF-8-MAC)"}
+        [[ -z ${seen_file[(e)$key]-} ]] || refuse "the sets '${seen_file[(e)$key]}' and '$name' would both write '$file'"
+        seen_file[(e)$key]=$name
+        files+=("$file")
+    done
+done
+
+if $list; then
+    print -rl -- "${files[@]}"
+    exit 0
+fi
+
+# --- Rendering -------------------------------------------------------------
+
+[[ -x $openscad ]] || refuse "OpenSCAD isn't at '$openscad'; give its path with --openscad"
+local version=$("$openscad" --version 2>&1 || true)
+[[ $version == "OpenSCAD version $REQUIRED_VERSION" ]] \
+    || refuse "needs OpenSCAD $REQUIRED_VERSION; '$openscad' is ${version:-unreadable}"
+mkdir -p -- "$folder" || refuse "can't make the folder '$folder'"
+
+# Files render into a hidden folder beside their place, then move in whole,
+# so a failed or interrupted render never leaves a partial file.
+local temp
+temp=$(mktemp -d "$folder/.scad-batch.XXXXXX") || refuse "can't write into '$folder'"
+trap 'rm -rf -- "$temp"' EXIT
+trap 'exit 130' INT TERM
+
+export SCAD_BATCH_OPENSCAD=$openscad SCAD_BATCH_MODEL=$model SCAD_BATCH_SETS=$sets
+export SCAD_BATCH_FOLDER=$folder SCAD_BATCH_TEMP=$temp
+local result=0
+for name in "${names[@]}"; do
+    for format in $formats; do print -rn -- "$format"$'\0'"$name"$'\0'; done
+done | xargs -0 -n 2 -P "$jobs" /bin/zsh "$0" --render-one || result=$?
+(( result == 0 )) || { print -ru2 -- "scad-batch: some sets failed"; exit $EXIT_FAILED }

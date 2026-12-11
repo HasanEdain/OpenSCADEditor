@@ -252,6 +252,13 @@ empty, starts with `.` (Finder would hide its file) or is too long for a file
 name, or a set file names one set twice, the batch says which and renders
 nothing, rather than overwrite or hide a variant.
 
+The script is `scad-batch model.scad sets.json folder`. Give `--format`
+once for each format you want (`--format stl --format 3mf` writes both for
+every set), `--jobs` for how many sets render at once, and `--list` to see
+the file names it would write without rendering anything. A set that fails
+to render is reported with OpenSCAD's error, and the others still render.
+It needs nothing beyond macOS and OpenSCAD 2026.10.31.
+
 ### Libraries and the files a model uses
 
 A model that `use`s or `include`s other files (its project's parts, or a
