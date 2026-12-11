@@ -33,9 +33,11 @@ are dedicated to the public domain under CC0 (`Fixtures/LICENSE`).
 The first launch begins with a short welcome that explains each thing
 SCADEditor asks permission for, and why: where OpenSCAD is installed, the
 folder your projects live in, so files they `use` or `include` open without
-asking, and OpenSCAD's own preferences, for its experimental features. Each
-can be granted there or skipped, and is asked for again only when something
-needs it; **Help › Permissions…** shows the welcome again. It then opens a set of lessons that build a printable, parametric
+asking, OpenSCAD's own library folder when you have one, and OpenSCAD's own
+preferences, for its experimental features. Each can be granted there or
+skipped, and is asked for again only when something needs it; **Help ›
+Permissions…** shows the welcome again, and a later version that asks for
+something new shows it once more, saying what's new. It then opens a set of lessons that build a printable, parametric
 storage system step by step, from a single cube to containers of your own
 shape, layout, compartments, lid and pull, each lesson adding one idea of the
 language. Open

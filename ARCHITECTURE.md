@@ -1527,7 +1527,7 @@ Does not use: shotkit — a private package; the public repository must build wi
   documents analyse again. macOS keeps the access the open panel itself
   gave, at least until the app quits, so a removed folder may stay readable
   (checked 2026-11-27); Settings says so.
-- **The permission rows** Settings shows, and onboarding will share, are
+- **The permission rows** Settings and onboarding share are
   each a section wrapping a content view of plain values, so a preview pins
   every state: `OpenSCADSection`; `GrantedFoldersSection` over
   **`GrantedFoldersContent`** and **`GrantedFolderRow`** (each folder by
@@ -1540,6 +1540,19 @@ Does not use: shotkit — a private package; the public repository must build wi
   so hidden; granted through the first granted folder holding it; else
   **Grant Access…**, `FolderGrantPanel.ask(forLibraryFolder:)`); and
   `OpenSCADFeaturesSection` (`PermissionRowRulesTests`).
+- **Onboarding** is a `Window` scene (**`OnboardingWindow`**, id
+  `onboarding`) over **`OnboardingView`**: **`OnboardingWelcomeSection`**,
+  then the four permission rows above, and Continue. Each row is a
+  **`PermissionRow`**, whose raw value is stored, so never changes.
+  **`OnboardingSeen`** keeps the rows seen under
+  `onboarding.seenPermissions.v1`; the scene's `defaultLaunchBehavior` is
+  `.presented` while any row is unseen, decided as the app launches. The
+  welcome names the unseen rows as new, except on a first launch, when none
+  were seen. However the window closes, every row is marked seen, keeping
+  stored ones no case names. Continue, with no document open, shows the
+  Open panel, as a launch without onboarding does. **Help › Permissions…**
+  (**`OnboardingCommands`**) opens it again; Debug › Forget Onboarding
+  clears the key (`OnboardingSeenTests`).
 - **`LibraryAccess`**, one for the app, opens the granted folders' scopes,
   through their saved bookmarks, at launch and when granted, and keeps them
   open, and holds the **`LibraryContext`** every
@@ -1717,7 +1730,6 @@ Results: `Spikes/RenderCLI.md`.
 ## Planned
 
 - **Editor window frames, reopening and tabs** — Tool: AppKit (`NSWindow` frames, `NSDocumentController`, native window tabbing), `UserDefaults`. Leaves: `window-frames`, `reopen-documents`, `window-tabs`.
-- **Onboarding** — Tool: SwiftUI (a `Window` scene, the Settings rows shared), `UserDefaults`. Leaves: `onboarding`.
 - **About window** — Tool: AppKit's standard About panel. Leaves: `about-window`.
 - **Lessons** — Tool: in-repo lesson files and Markdown, Foundation's Markdown parsing (to confirm), SwiftUI. Leaves: `decide-lesson-options`, `lesson-models`, `lessons-document`, `spike-markdown-blocks`, `lessons-window`, `help-menu`.
 - **Parsing, scope resolution and evaluation** — Tool: in-repo code, in the app target. Leaves: `evaluate-module-warnings`.
