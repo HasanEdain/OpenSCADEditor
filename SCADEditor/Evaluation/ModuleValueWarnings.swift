@@ -1,0 +1,25 @@
+import Foundation
+
+/// A built-in module's own warnings about its argument values, in OpenSCAD
+/// 2026.10.31's words and order (`Spikes/BuiltinModuleValues.md`; checked
+/// against it by `ModuleValueOracleTests`). Only those it gives while it
+/// evaluates the file: what a value does to the geometry is the render's.
+nonisolated enum ModuleValueWarnings {
+
+    /// The value a parameter was given by name, `undef` when none was.
+    typealias Lookup = (String) -> Value
+
+    /// `module`'s warnings, its parameters' values read through `value`.
+    static func messages(module: String, value: Lookup) -> [String] {
+        switch module {
+        case "cube": size(of: "cube", value("size"), count: 3)
+        case "square": size(of: "square", value("size"), count: 2)
+        case "translate": VectorConversion.finiteVec3(value("v")) ? [] : [vecMessage("translate", value("v"))]
+        case "mirror": VectorConversion.vec3(value("v")) == nil ? [vecMessage("mirror", value("v"))] : []
+        case "scale": scale(value("v"))
+        case "rotate": rotate(a: value("a"), v: value("v"))
+        case ExperimentalBuiltins.importName: origin(value("origin"))
+        default: []
+        }
+    }
+}

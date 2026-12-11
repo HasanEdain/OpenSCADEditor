@@ -25,6 +25,25 @@ extension ModuleValueProbe {
         "translate([1, 2]) square(1);",
         "mirror([0, 0, 0]) square(1);",
         "scale([0, 0, 0]) square(1);",
+        // A vector `a` of up to three finite numbers ignores `v`; a number `a` reads `v` as a vec3.
+        "rotate([1, 2], 5) square(1);", "rotate([], [0, 0, 1]) square(1);", "rotate([1, 2, 3], undef) square(1);",
+        "rotate([1, 2, 3, 4], [0, 0, 1]) square(1);", "rotate([1, 1/0]) square(1);", "rotate([true]) square(1);",
+        "rotate(a = [0 : 2], v = [0, 0, 1]) square(1);", "rotate(a = 1/0, v = [1, 2, 3, 4]) square(1);",
+        "rotate(1, [1, 2]) square(1);", "rotate(1, [1, \"a\"]) square(1);", "rotate(1, [1, 1/0]) square(1);",
+        "rotate(1, [1, 0/0, 0]) square(1);", "rotate(1, [1, \"a\", 3]) square(1);", "rotate(1, true) square(1);",
+        "rotate(\"s\", [1, 2]) square(1);", "rotate() square(1);",
+        // Size: exactly the count of numbers, `nan` and `inf` among them; a `bool` isn't one.
+        "cube([1, 2, 0/0]);", "cube([1, 2, \"a\"]);", "cube([true, 1, 1]);", "cube(true);", "cube();",
+        "square([1, \"a\"]);", "square([0/0, 1]);", "square(-1/0);",
+        // Two elements always convert, as zeros when either isn't a number; translate then wants them finite.
+        "translate([1, \"a\"]) square(1);", "translate([0/0, \"a\"]) square(1);", "translate([1/0, 1]) square(1);",
+        "translate([1, 0/0, 3]) square(1);", "translate([1, 2, \"a\"]) square(1);", "translate() square(1);",
+        "mirror([1, 0/0]) square(1);", "mirror([1, 1/0, 3]) square(1);", "mirror([1, \"a\"]) square(1);",
+        "scale([1, 0/0, 3]) square(1);", "scale([true, 1, 1]) square(1);", "scale([1, \"a\"]) square(1);",
+        "scale(0/0) square(1);",
+        // `origin`: exactly two finite numbers.
+        "import(\"x.svg\", origin = [1, 0/0]);", "import(\"x.svg\", origin = [1, \"a\"]);",
+        "import(\"x.svg\", origin = [true, 1]);", "import(\"x.svg\", origin = 1);",
     ]
 
     private static let points = [

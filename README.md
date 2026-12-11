@@ -149,7 +149,9 @@ Settings, and shows a changed key as soon as you come back.
 
 As you type, problems are marked at the end of their lines: syntax errors,
 unknown names, failed asserts, arguments a module or function doesn't take
-(the built-in ones' included), as OpenSCAD warns of them. What each `echo` prints appears beside it
+(the built-in ones' included), values a built-in module can't use (a
+`translate` that isn't two or three numbers, a colour OpenSCAD doesn't know),
+as OpenSCAD warns of them. What each `echo` prints appears beside it
 too, as in OpenSCAD's console. A message that comes again each time a loop
 runs is marked once, with how many times it came (×100); an `echo` printing a
 different value each time shows each one. After a render, what OpenSCAD itself

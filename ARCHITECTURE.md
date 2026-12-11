@@ -684,7 +684,15 @@ Does not use: shotkit — a private package; the public repository must build wi
     about an index outside the children or an argument of the wrong type.
   - `Undefined escape sequence` is found when the file is read, in all code
     (`SyntaxTree.escapeWarnings`, from **`StringLiteral.read`**).
-  - Built-in modules' warnings about their values are the `module-values-*` leaves.
+  - A built-in module's warnings about its values come once its arguments
+    are bound, from **`ModuleValueWarnings`**, a pure function of the module
+    and its parameters' values giving OpenSCAD's messages in its order.
+    The vector conversions are there: `cube`'s and `square`'s size,
+    `translate`, `mirror`, `scale`, `rotate` and `import`'s `origin`, read
+    by **`VectorConversion`** with OpenSCAD's leniency (two elements always
+    convert, as zeros when either isn't a number; only `translate`, `rotate`'s angle
+    and `origin` want finite numbers). The other kinds are the
+    `module-values-*` leaves.
 - **Echoes** (`Evaluator.echo`): each `echo` statement or expression
   records an **`Echo`**, what OpenSCAD prints after `ECHO: ` (each value as
   it echoes, a named argument as `name = value`, joined by commas), its file
@@ -1793,7 +1801,7 @@ Results: `Spikes/RenderCLI.md`.
 - **Editor window frames, reopening and tabs** — Tool: AppKit (`NSWindow` frames, `NSDocumentController`, native window tabbing), `UserDefaults`. Leaves: `window-frames`, `reopen-documents`, `window-tabs`.
 - **About window** — Tool: AppKit's standard About panel. Leaves: `about-window`.
 - **Lessons** — Tool: in-repo lesson files and Markdown, Foundation's Markdown parsing (to confirm), SwiftUI. Leaves: `decide-lesson-options`, `lesson-models`, `lessons-document`, `spike-markdown-blocks`, `lessons-window`, `help-menu`.
-- **Parsing, scope resolution and evaluation** — Tool: in-repo code, in the app target. Leaves: `module-values-vectors`, `module-values-points`, `module-values-facets`, `module-values-radius`, `module-values-typed`, `module-values-colour`.
+- **Parsing, scope resolution and evaluation** — Tool: in-repo code, in the app target. Leaves: `module-values-points`, `module-values-facets`, `module-values-radius`, `module-values-typed`, `module-values-colour`.
 - **Language features** (coloring, presentation mode, folding, pairing, completion) — Tool: in-repo code. Leaves: `teaching-presentation`.
 - **Navigation** (symbol menu, jump to definition) — Tool: in-repo code, reading the parse tree and scope resolution. Leaves: `jump-to-definition-cross-file`.
 - **Refactoring and scope warnings** — Tool: in-repo code. Leaves: `refactor-cross-file`.

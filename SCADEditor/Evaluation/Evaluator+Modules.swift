@@ -19,6 +19,10 @@ nonisolated extension Evaluator {
             let binding: ArgumentBinding
             if let parameters = BuiltinModuleParameters.modules[use.name] {
                 binding = try bound(arguments, to: parameters, in: frame, at: call.range)
+                let value = { (name: String) in parameters.firstIndex(of: name).flatMap(binding.value(at:)) ?? .undef }
+                for message in ModuleValueWarnings.messages(module: use.name, value: value) {
+                    warn(message, at: call.range)
+                }
             } else {
                 // One whose arguments OpenSCAD doesn't check: each `$` one is passed on.
                 binding = ArgumentBinding(try orderedArguments(arguments, in: frame), parameters: [])
