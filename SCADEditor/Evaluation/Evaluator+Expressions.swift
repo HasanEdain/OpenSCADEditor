@@ -21,7 +21,8 @@ nonisolated extension Evaluator {
             return Self.index(try evaluate(target, in: frame), try evaluate(index, in: frame))
         case .member:
             guard let object = parts.first, let member = node.significantTokens.last else { return .undef }
-            return Self.member(try evaluate(object, in: frame), text(member))
+            return Self.member(try evaluate(object, in: frame), text(member),
+                               swizzle: features.contains(Self.swizzleFeature))
         case .call:
             return try call(node, in: frame)
         case .unary:
@@ -118,13 +119,6 @@ nonisolated extension Evaluator {
         }
     }
 
-    /// `.x`, `.y`, `.z`: a vector's first three elements; an object's member
-    /// of that name. `undef` otherwise, silently.
-    static func member(_ value: Value, _ name: String) -> Value {
-        if case .object(let object) = value { return object[name] ?? .undef }
-        guard case .vector(let elements) = value, let offset = ["x", "y", "z"].firstIndex(of: name) else { return .undef }
-        return elements[safe: offset] ?? .undef
-    }
 
     /// A `let`, `assert` or `echo` expression's new bindings or check, and
     /// the expression it leads to.

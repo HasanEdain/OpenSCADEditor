@@ -67,6 +67,8 @@ folder beside the fixtures that use it.
 - `Vectors.scad` — vector literals, including a nested vector.
 - `Indexing.scad` — indexing a vector, including a nested index (`v[1][0]`).
 - `Ranges.scad` — ranges `[a:b]` and `[a:step:b]`.
+- `VectorSwizzle.scad` — under `vector-swizzle`, `.w`, the colour letters and letter runs (`v.yx`, `c.rgb`) picking elements.
+- `VectorSwizzleOff.scad` — without the feature, only `.x`, `.y` and `.z` name elements; `.w` and runs are `undef`.
 
 ### Comments and strings (`Language/CommentsAndStrings/`)
 

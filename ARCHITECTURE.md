@@ -956,6 +956,14 @@ Does not use: shotkit — a private package; the public repository must build wi
   for any member, `undef` ones included, and stops at its first bad argument
   (`BuiltinCall.object`). Checked against 2026.10.31
   (`ObjectFunctionTests`).
+- **Members** (**`Evaluator+Swizzle`**, `Evaluator.member(_:_:swizzle:)`,
+  followed under `vector-swizzle`): an object's member is read by key
+  either way. Stock, only `x`, `y` and `z` name a vector's elements; under
+  the feature `w` and `r g b a` do too, and one to four letters, all from
+  one set (`xyzw` or `rgba`), pick elements, two or more making a vector
+  and a letter past the end an `undef` element. Anything else is `undef`,
+  silently (`VectorSwizzleTests`, `VectorSwizzle.scad`,
+  `VectorSwizzleOff.scad`; checked against 2026.10.31).
 - **`roof()`** (**`Evaluator+Roof`**, followed under `roof`) is the one
   gated module (`ExperimentalBuiltins.modules`, with `isModule` and
   `isDisabledModule` beside the functions'). Off, each call gives
@@ -1827,7 +1835,7 @@ Results: `Spikes/RenderCLI.md`.
 - **Navigation** (symbol menu, jump to definition) — Tool: in-repo code, reading the parse tree and scope resolution. Leaves: `jump-to-definition-cross-file`.
 - **Refactoring and scope warnings** — Tool: in-repo code. Leaves: `refactor-cross-file`.
 - **Rendering** — Tool: OpenSCAD, the user's own install, through its command-line tool. Leaves: `render-pipeline`.
-- **Experimental features** — Tool: OpenSCAD's own preferences file, read through a security-scoped bookmark (Foundation, AppKit's `NSOpenPanel`); in-repo evaluator code. Leaves: `feature-vector-swizzle`, `feature-lazy-union`, `gated-builtins-editor`.
+- **Experimental features** — Tool: OpenSCAD's own preferences file, read through a security-scoped bookmark (Foundation, AppKit's `NSOpenPanel`); in-repo evaluator code. Leaves: `feature-lazy-union`, `gated-builtins-editor`.
 - **OpenSCAD version compatibility** — Tool: in-repo code; reports are JSON files submitted as GitHub pull requests and rendered into a table. Leaves: `compat-predict`, `compat-report`, `compat-submit`, `compat-table`, `openscad-version-compat`.
 - **Native preview and render diff** — Tool: ~Packages/MeshBooleanKit (built in `~Programming/3DBooleanRender`). Leaves: `engine-adopt`, `preview-evaluate`, `preview-boundary-coloring`, `preview-view`, `preview-diff`.
 - **App settings** — Tool: `UserDefaults`. Leaves: `preview-setting`.

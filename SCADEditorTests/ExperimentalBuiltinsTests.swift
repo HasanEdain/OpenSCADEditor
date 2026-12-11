@@ -80,7 +80,7 @@ struct ExperimentalBuiltinsTests {
         ("predictible-output", false),
         ("ai-features", false),
         ("roof", false),
-        ("vector-swizzle", true),
+        ("vector-swizzle", false),
         ("lazy-union", true),
         ("a-feature-from-a-later-openscad", true),
     ])
