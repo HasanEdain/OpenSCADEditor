@@ -13,9 +13,9 @@ nonisolated extension Value {
     static func binary(_ symbol: Symbol, _ left: Value, _ right: Value, warn: Warn) -> Value {
         if symbol == .star { return multiply(left, right, warn: warn) }
         guard symbol == .equal || symbol == .notEqual || accepts(symbol, left, right) else {
-            if case .undef = left, case .undef = right, isComparison(symbol) {
-                // OpenSCAD words this one case the other way round.
-                warn("operation undefined (undefined \(symbol.rawValue) undefined)")
+            if isComparison(symbol), left.typeName == right.typeName, left.isUnordered {
+                // OpenSCAD words these the other way round.
+                warn("operation undefined (\(left.typeName) \(symbol.rawValue) \(right.typeName))")
             } else {
                 warn("undefined operation (\(left.typeName) \(symbol.rawValue) \(right.typeName))")
             }
@@ -41,6 +41,15 @@ nonisolated extension Value {
         case (.plus, .vector, .vector), (.minus, .vector, .vector): true
         case (.slash, .vector, .number), (.slash, .number, .vector): true
         case (_, .string, .string), (_, .bool, .bool), (_, .vector, .vector): isComparison(symbol)
+        default: false
+        }
+    }
+
+    /// Whether two of this value's type compare with the message worded the
+    /// other way round: `undef` and objects.
+    private var isUnordered: Bool {
+        switch self {
+        case .undef, .object: true
         default: false
         }
     }

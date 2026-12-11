@@ -5,7 +5,7 @@ nonisolated extension Value {
     /// The value written as OpenSCAD source that reads back as exactly it,
     /// for a parameter's default (`ExtractPlan`): numbers in full (`6`,
     /// `0.3333333333333333`), unlike echo's six digits. `nil` for what has no
-    /// such literal: `undef`, `inf`, `nan`, a range or a function.
+    /// such literal: `undef`, `inf`, `nan`, a range, a function or an object.
     var literalText: String? {
         switch self {
         case .bool(let value): value ? "true" : "false"
@@ -16,7 +16,7 @@ nonisolated extension Value {
                 guard let text, let element else { return nil }
                 return text == "[" ? text + element : text + ", " + element
             }.map { $0 + "]" }
-        case .undef, .range, .function: nil
+        case .undef, .range, .function, .object: nil
         }
     }
 

@@ -19,7 +19,7 @@ nonisolated extension Evaluator {
             return try branch.map { try elements($0, in: frame) } ?? []
         case .comprehensionEach:
             guard let operand = parts.first else { return [] }
-            return try elements(operand, in: frame).flatMap { iterated($0, at: node) }
+            return try elements(operand, in: frame).flatMap { eachIterated($0, at: node) }
         case .comprehensionLet:
             let (body, inner) = try prelude(node, in: frame)
             return try body.map { try elements($0, in: inner) } ?? []

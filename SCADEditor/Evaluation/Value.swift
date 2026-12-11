@@ -1,6 +1,6 @@
 import Foundation
 
-/// An OpenSCAD value, as 2026.10.31 has them (objects are later work).
+/// An OpenSCAD value, as 2026.10.31 has them.
 nonisolated enum Value: Equatable {
     case undef
     case bool(Bool)
@@ -10,9 +10,12 @@ nonisolated enum Value: Equatable {
     case vector([Value])
     case range(RangeValue)
     case function(FunctionValue)
+    /// Made by experimental builtins (`import()` of JSON, `object()`).
+    case object(ObjectValue)
 
     /// Whether the value counts as true in a condition: `undef`, `false`, 0,
-    /// `""` and `[]` are false; everything else, `nan` included, is true.
+    /// `""`, `[]` and an empty object are false; everything else, `nan`
+    /// included, is true.
     var isTruthy: Bool {
         switch self {
         case .undef: false
@@ -20,6 +23,7 @@ nonisolated enum Value: Equatable {
         case .number(let value): value != 0
         case .string(let value): !value.isEmpty
         case .vector(let elements): !elements.isEmpty
+        case .object(let object): !object.isEmpty
         case .range, .function: true
         }
     }
@@ -34,6 +38,7 @@ nonisolated enum Value: Equatable {
         case .vector: "vector"
         case .range: "range"
         case .function: "function"
+        case .object: "object"
         }
     }
 
@@ -41,15 +46,17 @@ nonisolated enum Value: Equatable {
         if case .number(let value) = self { value } else { nil }
     }
 
-    /// The elements a `for` or `each` steps through: a vector's elements, a
-    /// range's values, a string's characters, nothing for `undef`, and any
-    /// other value once. `nil` for a range with too many values.
+    /// The elements a `for` steps through: a vector's elements, a range's
+    /// values, a string's characters, an object's names, nothing for
+    /// `undef`, and any other value once. `nil` for a range with too many
+    /// values. (`each` takes an object whole: `Evaluator.eachIterated`.)
     var iterated: [Value]? {
         switch self {
         case .undef: []
         case .vector(let elements): elements
         case .range(let range): range.values.map { $0.map(Value.number) }
         case .string(let text): text.unicodeScalars.map { .string(String($0)) }
+        case .object(let object): object.names.map(Value.string)
         default: [self]
         }
     }

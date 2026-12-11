@@ -45,6 +45,8 @@ nonisolated extension Value {
             left.count == right.count && zip(left, right).allSatisfy { $0.equals($1) }
         case (.range(let left), .range(let right)):
             left.begin == right.begin && left.step == right.step && left.end == right.end
+        case (.object(let left), .object(let right)):
+            left.equals(right)
         default:
             self == other
         }

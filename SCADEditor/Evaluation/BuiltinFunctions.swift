@@ -38,7 +38,7 @@ nonisolated enum BuiltinFunctions {
         "is_string": test { if case .string = $0 { true } else { false } },
         "is_list": test { if case .vector = $0 { true } else { false } },
         "is_function": test { if case .function = $0 { true } else { false } },
-        "is_object": test { _ in false },
+        "is_object": test { if case .object = $0 { true } else { false } },
     ]
 
     private static func test(_ isMatch: @escaping (Value) -> Bool) -> (BuiltinCall) -> Value {

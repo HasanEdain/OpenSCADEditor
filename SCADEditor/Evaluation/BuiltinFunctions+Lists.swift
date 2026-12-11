@@ -20,6 +20,7 @@ nonisolated extension BuiltinFunctions {
         switch value {
         case .vector(let elements): return .number(Double(elements.count))
         case .string(let text): return .number(Double(text.unicodeScalars.count))
+        case .object(let object): return .number(Double(object.count))
         default:
             call.unconverted("argument 0", expected: "string", found: value)
             return .undef

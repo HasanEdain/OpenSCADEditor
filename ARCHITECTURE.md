@@ -558,10 +558,21 @@ Does not use: shotkit — a private package; the public repository must build wi
   "Recursion detected calling module 'm'" (OpenSCAD, by stack size, near
   15,000).
 - **`Value`**: `undef`, bool, number (`Double`), string, vector,
-  **`RangeValue`** and function; objects are later work. Truth: `undef`,
-  `false`, 0, `""` and `[]` are false, `nan` true. Indexing a range gives
+  **`RangeValue`**, function and object. Truth: `undef`,
+  `false`, 0, `""`, `[]` and an empty object are false, `nan` true. Indexing a range gives
   its parts, not its values: `[1:2:5][1]` is the step, 2 (BOSL2's
   `is_range` relies on it).
+  - **`ObjectValue`**: named members in order (`object()` keeps the order
+    written, a JSON import gives byte order; a repeated name keeps its first
+    place and takes its last value), as 2026.10.31 has them (probed
+    2026-12-10 through `import()` and `object()`, since only experimental
+    builtins make one). Printed `{ a = 1; b = "x"; }`, `{ }` when empty;
+    `o.k` and `o["k"]` read a member, anything else (a missing name, a
+    number index, a member of a non-object) `undef` silently; `for` steps
+    through its names but `each` takes it whole; `len` counts its members;
+    `==` compares names and values in order; other operators warn, two
+    objects compared worded `operation undefined (object <= object)` as two
+    `undef`s are (`ObjectValueTests`).
   - **Operators** (`Value+Operators`, `Value+Multiply`): anything on types
     an operator doesn't take is `undef`. `+`/`-` on vectors go element by
     element to the shorter; `*` between vectors is a dot product, vector by

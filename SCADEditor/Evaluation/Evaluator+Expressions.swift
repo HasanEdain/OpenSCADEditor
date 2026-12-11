@@ -78,6 +78,13 @@ nonisolated extension Evaluator {
         return .range(RangeValue(begin: begin, step: step, end: end))
     }
 
+    /// The elements `each` gives: as a `for` steps, but an object whole
+    /// (`for` steps through its names; checked against 2026.10.31).
+    func eachIterated(_ value: Value, at node: SyntaxNode) -> [Value] {
+        if case .object = value { return [value] }
+        return iterated(value, at: node)
+    }
+
     /// A warning reported on `node`'s line.
     func warner(at node: SyntaxNode) -> Warn {
         { message in self.warn(message, at: node.range) }
@@ -94,8 +101,13 @@ nonisolated extension Evaluator {
     }
 
     /// `value[index]`: a vector's element, a string's character or a range's
-    /// part (begin, step, end), at the index's integer part; `undef` outside.
+    /// part (begin, step, end), at the index's integer part; an object's
+    /// member by a string; `undef` outside, and for any other pairing.
     static func index(_ value: Value, _ index: Value) -> Value {
+        if case .object(let object) = value {
+            guard case .string(let name) = index else { return .undef }
+            return object[name] ?? .undef
+        }
         guard let number = index.number, let position = Value.integer(number),
               let offset = Int(exactly: position) else { return .undef }
         switch value {
@@ -106,8 +118,10 @@ nonisolated extension Evaluator {
         }
     }
 
-    /// `.x`, `.y`, `.z`: a vector's first three elements.
+    /// `.x`, `.y`, `.z`: a vector's first three elements; an object's member
+    /// of that name. `undef` otherwise, silently.
     static func member(_ value: Value, _ name: String) -> Value {
+        if case .object(let object) = value { return object[name] ?? .undef }
         guard case .vector(let elements) = value, let offset = ["x", "y", "z"].firstIndex(of: name) else { return .undef }
         return elements[safe: offset] ?? .undef
     }

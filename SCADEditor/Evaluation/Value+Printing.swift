@@ -14,6 +14,7 @@ nonisolated extension Value {
         case .range(let range):
             "[\(NumberFormat.string(range.begin)) : \(NumberFormat.string(range.step)) : \(NumberFormat.string(range.end))]"
         case .function(let function): ExpressionPrinter(source: function.source).string(function.node)
+        case .object(let object): object.echoed
         }
     }
 
