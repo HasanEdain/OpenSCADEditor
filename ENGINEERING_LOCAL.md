@@ -121,6 +121,18 @@
   **Why:** it needs no dialog and no grant; role `None` is refused, and
   the rank keeps the app out of Finder's Open With; the access lasts only
   while the presenter is registered (`Spikes/RelatedFile.md`).
+- **An exported model's file is remembered as a read-write
+  security-scoped bookmark beside the path it was chosen at,** one per
+  model, in the app's key-value storage: the only read-write bookmark the
+  app keeps. An export uses it only while it resolves to that same path;
+  a file moved (the Trash included) or deleted is chosen again in a save
+  panel. The file is replaced atomically with a complete render, never
+  written in place, and the bookmark is made again after each export.
+  **Why:** the owner re-exports after every change, so asking each time
+  is too much, and a save panel's one file is the narrowest grant there
+  is; the bookmark follows a moved file into the Trash and turns stale on
+  every atomic replace, so the path, not the stale flag, says whether the
+  file is still where the user put it (`Spikes/ExportBookmark.md`).
 - **The editor changes only the text a user action asks it to change.** A
   key or command may insert as much as it needs (a closing bracket, a
   completion's call with placeholders, a block wrapped around a statement,
