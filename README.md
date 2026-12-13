@@ -273,6 +273,13 @@ the folder already, it names them and asks before replacing them. If the
 app can't read the set file, it asks for its folder, as it does for a file
 your model uses.
 
+To export just the model, Model › Export STL saves your file and writes
+`box.stl` beside `box.scad`, so the STL is always made from exactly what's
+saved. A new file is saved first, wherever you choose. An older `box.stl` is
+replaced without asking, so you can export again after each change. The STL
+is binary, with the same experimental features your renders use, and a
+failed export shows OpenSCAD's error just as Render does.
+
 The script is `scad-batch model.scad sets.json folder`. Give `--format`
 once for each format you want (`--format stl --format 3mf` writes both for
 every set), `--jobs` for how many sets render at once, and `--list` to see
