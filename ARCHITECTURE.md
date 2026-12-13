@@ -1344,6 +1344,53 @@ and with the same OpenSCAD command as `Tools/scad-batch`.
   standard input; an assert failing one set while the other is written; an
   unreadable set file failing); `BatchExportModelTests`.
 
+## Export STL (`SCADEditor/Export/`)
+
+Model › Export STL saves the model, then renders it to a file the user
+chose once for it, replacing that file on each export after
+(`ENGINEERING_LOCAL.md`, `Spikes/ExportBookmark.md`).
+
+- **`ExportModelAction`** (`exportModelAction` in the focus, put there by
+  **`ModelExportControls`**) checks OpenSCAD, showing Render's sheet when
+  it isn't ready; saves through **`DocumentSaver`**; then takes the
+  remembered destination or asks in **`ExportPanel`**, a sheet suggesting
+  `box.stl` beside the model. Cancelling either panel ends it.
+- **`DocumentSaver`** finds the `NSDocument` behind the SwiftUI window
+  (`NSDocumentController.document(for:)`, the window from
+  **`WindowReader`**/**`WindowReference`**) and calls
+  `save(withDelegate:didSave:contextInfo:)`, which saves at once or shows
+  the save panel for a new document, awaiting its `didSave` through
+  **`SaveCallback`**, which keeps itself alive through `contextInfo`.
+  SwiftUI documents no save a view can wait on; that `DocumentGroup`
+  windows are backed by `NSDocument` was checked in the debugger. With no
+  document found, it logs and exports nothing.
+- **`ExportedFile`** is a read-write security-scoped bookmark and the
+  standardized path it was chosen at; `destination()` returns the file
+  only while the bookmark resolves to that path, so a file moved (the
+  Trash included) or deleted asks again. **`ExportedFileStore`** keeps one
+  per model, keyed by the model's path, as JSON under `exportedFiles.v1`;
+  storage it can't read asks again.
+- **`ModelExportJob.run`** renders the saved text as Render does
+  (`RenderJob`'s launch, `OpenSCADArguments.render`, binary STL, the
+  features enabled) into a fresh folder in the container, read through
+  `BatchExportJob.failure`; a run that writes nothing, or an empty file,
+  fails whatever its exit code, as OpenSCAD exits 0 when it couldn't write.
+- **`ModelExportModel`**, one a window, runs one export at a time: the
+  job, then **`ExportedFilePlacement`** (`replaceItemAt` over a file
+  there, else a move) inside the bookmark's scope, then the bookmark made
+  again, as the replace left it stale. A failure or Stop leaves the old
+  file whole. It logs `export.finished`. **`ModelExportOutcome`** and
+  **`ModelExportStatusLine`** show running with Stop, then how it ended,
+  until dismissed.
+- **Tests**: `ExportedFileTests` (in place, replaced, moved, deleted,
+  resolving elsewhere, per model across launches, unreadable storage);
+  `ModelExportJobTests` with a stand-in OpenSCAD (the arguments, exit 0
+  writing nothing, an empty file, OpenSCAD's error naming the model, an
+  empty model, no folder left, placing and replacing);
+  `ModelExportModelTests` (written and remembered, replaced and still
+  found, a failure leaving the old file, Stop, dismiss). Saving and the
+  panels were checked by hand.
+
 ## Libraries (`SCADEditor/Libraries/`)
 
 - **`LibraryResolver.resolve(_:from:)`** finds the file a `use` or `include`
