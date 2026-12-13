@@ -112,6 +112,15 @@
   the owner's 466 models a third of references climb to a parent folder, so a
   grant of the document's own folder covers only half, while one grant of the
   project's folder covers it (`decide-file-access`).
+- **A file named after the model beside it (`box.json` for `box.scad`)
+  is reached through related file access,** never a folder grant: its
+  extension is declared in `Info.plist` as a related item type by
+  extension only, role `Editor`, `LSHandlerRank` `None`, and every read
+  and write goes through an `NSFileCoordinator` for an `NSFilePresenter`
+  whose primary item is the open model, registered only for the access.
+  **Why:** it needs no dialog and no grant; role `None` is refused, and
+  the rank keeps the app out of Finder's Open With; the access lasts only
+  while the presenter is registered (`Spikes/RelatedFile.md`).
 - **The editor changes only the text a user action asks it to change.** A
   key or command may insert as much as it needs (a closing bracket, a
   completion's call with placeholders, a block wrapped around a statement,

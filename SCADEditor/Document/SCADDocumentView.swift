@@ -21,6 +21,14 @@ struct SCADDocumentView: View {
     @State private var customizer = CustomizerEditor()
 
     var body: some View {
+        #if DEBUG
+        editor.modifier(RelatedFileSpikeControls(document: document, fileURL: configuration?.fileURL))
+        #else
+        editor
+        #endif
+    }
+
+    private var editor: some View {
         SourceTextView(document: document, markers: markerFeed, renderMarkers: renderMarkerFeed, tokens: tokenizer.latest,
                        tokensGeneration: tokenizer.generation, analysis: analyzer?.latest?.analysis,
                        analysisGeneration: analyzer?.generation ?? 0, navigator: navigator,
